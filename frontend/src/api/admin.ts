@@ -11,6 +11,7 @@ import type {
   AdminCategoryInput,
   AdminLogResponse,
 } from '../types/admin';
+import type { NotificationInput, SiteNotification } from '../types/notification';
 
 // --- Dashboard ---
 type DashboardPayload = Omit<DashboardData, 'model_usage' | 'daily_new_users' | 'daily_tokens'> & {
@@ -105,6 +106,32 @@ export function updateAdminTemplate(id: string, data: AdminTemplateInput): Promi
 
 export function deleteAdminTemplate(id: string): Promise<{ message: string }> {
   return api.del(`/api/admin/templates/${id}`);
+}
+
+// --- Site notifications ---
+export function fetchAdminNotifications(): Promise<SiteNotification[]> {
+  return api.get<{ notifications: SiteNotification[] }>('/api/admin/notifications')
+    .then((result) => result.notifications ?? []);
+}
+
+export function createAdminNotification(data: NotificationInput): Promise<{ notification: SiteNotification }> {
+  return api.post('/api/admin/notifications', data);
+}
+
+export function updateAdminNotification(id: string, data: NotificationInput): Promise<{ notification: SiteNotification }> {
+  return api.put(`/api/admin/notifications/${id}`, data);
+}
+
+export function publishAdminNotification(id: string): Promise<{ notification: SiteNotification }> {
+  return api.put(`/api/admin/notifications/${id}/publish`, {});
+}
+
+export function unpublishAdminNotification(id: string): Promise<{ message: string }> {
+  return api.put(`/api/admin/notifications/${id}/unpublish`, {});
+}
+
+export function deleteAdminNotification(id: string): Promise<{ message: string }> {
+  return api.del(`/api/admin/notifications/${id}`);
 }
 
 export function fetchAdminTemplateCategories(): Promise<AdminCategory[]> {

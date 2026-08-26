@@ -14,6 +14,7 @@ const DashboardPage = lazy(() => import('./pages/admin/DashboardPage'));
 const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
 const AdminTemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
 const AdminLogsPage = lazy(() => import('./pages/admin/LogsPage'));
+const AdminNotificationsPage = lazy(() => import('./pages/admin/NotificationsPage'));
 import { LoginModal } from './components/auth/LoginModal';
 import { RegisterModal } from './components/auth/RegisterModal';
 import { AuthProvider } from './context/AuthContext';
@@ -267,6 +268,7 @@ function App() {
                   <Route path="users" element={<UsersPage />} />
                   <Route path="templates" element={<AdminTemplatesPage />} />
                   <Route path="logs" element={<AdminLogsPage />} />
+                  <Route path="notifications" element={<AdminNotificationsPage />} />
                 </Route>
               </Routes>
             </Suspense>

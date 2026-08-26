@@ -9,6 +9,7 @@
     "dashboard": "仪表盘",
     "users": "用户管理",
     "templates": "简历模板",
+    "notifications": "通知管理",
     "logs": "后端日志"
   },
   "dashboard": {
@@ -133,6 +134,49 @@
     "details": "查看 {{count}} 个结构化字段",
     "level": { "label": "日志级别", "all": "全部级别", "debug": "调试", "info": "信息", "warn": "警告", "error": "错误" },
     "source": { "label": "日志来源", "all": "全部来源", "app": "应用", "http": "HTTP" }
+  },
+  "notificationsAdmin": {
+    "title": "通知管理",
+    "subtitle": "创建、定时发布并维护导航栏中的站内通知",
+    "create": "新建通知",
+    "edit": "编辑通知",
+    "empty": "还没有通知",
+    "emptyHint": "创建第一条通知，向用户发布产品动态或维护消息",
+    "publishedCount": "{{count}} 条已发布",
+    "draftCount": "{{count}} 条草稿",
+    "publishNow": "立即发布",
+    "unpublish": "撤回",
+    "notSet": "未设置发布时间",
+    "expiresAt": "过期：{{date}}",
+    "status": { "published": "已发布", "draft": "草稿" },
+    "category": { "notice": "公告", "update": "产品更新", "maintenance": "服务维护" },
+    "form": {
+      "createTitle": "新建通知",
+      "editTitle": "编辑通知",
+      "title": "通知标题",
+      "content": "通知内容",
+      "category": "通知类型",
+      "status": "发布状态",
+      "publishedAt": "发布时间",
+      "expiresAt": "过期时间（可选）",
+      "scheduleHint": "选择“已发布”但设置未来时间，可用于定时发布；留空发布时间会在保存时立即发布。",
+      "cancel": "取消",
+      "save": "保存",
+      "saving": "保存中..."
+    },
+    "delete": { "title": "删除通知", "message": "确定删除通知“{{title}}”吗？此操作不可撤销。", "confirm": "删除" },
+    "toast": {
+      "loadFailed": "通知加载失败",
+      "required": "请填写通知标题和内容",
+      "created": "通知已创建",
+      "updated": "通知已更新",
+      "saveFailed": "通知保存失败",
+      "published": "通知已发布",
+      "unpublished": "通知已撤回",
+      "publishFailed": "发布状态更新失败",
+      "deleted": "通知已删除",
+      "deleteFailed": "通知删除失败"
+    }
   },
   "templatesAdmin": {
     "title": "简历模板管理",

@@ -8,6 +8,7 @@ import { getLocaleFromPath } from '../../utils/localePath';
 import { normalizeLanguage } from '../../utils/localSettings';
 import { buildAuthPath } from '../../utils/authNavigation';
 import { useToast } from '../common/Toast';
+import { NotificationCenter } from '../common/NotificationCenter';
 import {
   applyThemeMode,
   readStoredThemeMode,
@@ -331,6 +332,7 @@ export function NavbarAuth({ settingsShortcut }: NavbarAuthProps) {
 
   return (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <NotificationCenter />
       <ProfileAvatarButton
         username={username || t('login.title')}
         onClick={isLoggedIn ? () => navigate('/profile') : openLogin}

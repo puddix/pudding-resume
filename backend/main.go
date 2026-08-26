@@ -308,6 +308,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 
 		// Theme and template routes (public, no auth required)
 		api.GET("/themes", handlers.GetThemeLibraries)
+		api.GET("/notifications", handlers.ListPublishedNotifications)
 		api.GET("/template-categories", handlers.GetTemplateCategories)
 		templates := api.Group("/templates")
 		{
@@ -321,6 +322,12 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			// Dashboard
 			admin.GET("/dashboard", handlers.GetDashboard)
 			admin.GET("/logs", handlers.GetAdminLogs(authDependencies.Logs))
+			admin.GET("/notifications", handlers.ListAdminNotifications)
+			admin.POST("/notifications", handlers.CreateAdminNotification)
+			admin.PUT("/notifications/:id", handlers.UpdateAdminNotification)
+			admin.PUT("/notifications/:id/publish", handlers.PublishAdminNotification)
+			admin.PUT("/notifications/:id/unpublish", handlers.UnpublishAdminNotification)
+			admin.DELETE("/notifications/:id", handlers.DeleteAdminNotification)
 
 			// User management
 			admin.GET("/users", handlers.ListUsers)

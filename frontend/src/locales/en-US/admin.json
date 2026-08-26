@@ -9,6 +9,7 @@
     "dashboard": "Dashboard",
     "users": "Users",
     "templates": "Resume Templates",
+    "notifications": "Notifications",
     "logs": "Backend Logs"
   },
   "dashboard": {
@@ -133,6 +134,49 @@
     "details": "View {{count}} structured fields",
     "level": { "label": "Log level", "all": "All levels", "debug": "Debug", "info": "Info", "warn": "Warning", "error": "Error" },
     "source": { "label": "Log source", "all": "All sources", "app": "App", "http": "HTTP" }
+  },
+  "notificationsAdmin": {
+    "title": "Notification Management",
+    "subtitle": "Create, schedule, and maintain announcements shown in the navigation bar",
+    "create": "New Notification",
+    "edit": "Edit notification",
+    "empty": "No notifications yet",
+    "emptyHint": "Create the first notification for product news or maintenance updates",
+    "publishedCount": "{{count}} published",
+    "draftCount": "{{count}} drafts",
+    "publishNow": "Publish now",
+    "unpublish": "Unpublish",
+    "notSet": "No publish time",
+    "expiresAt": "Expires: {{date}}",
+    "status": { "published": "Published", "draft": "Draft" },
+    "category": { "notice": "Announcement", "update": "Product update", "maintenance": "Maintenance" },
+    "form": {
+      "createTitle": "New Notification",
+      "editTitle": "Edit Notification",
+      "title": "Title",
+      "content": "Content",
+      "category": "Category",
+      "status": "Status",
+      "publishedAt": "Publish time",
+      "expiresAt": "Expiry time (optional)",
+      "scheduleHint": "Choose Published with a future time to schedule. Leaving the publish time blank publishes on save.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving..."
+    },
+    "delete": { "title": "Delete notification", "message": "Delete “{{title}}”? This action cannot be undone.", "confirm": "Delete" },
+    "toast": {
+      "loadFailed": "Failed to load notifications",
+      "required": "Enter a title and content",
+      "created": "Notification created",
+      "updated": "Notification updated",
+      "saveFailed": "Failed to save notification",
+      "published": "Notification published",
+      "unpublished": "Notification unpublished",
+      "publishFailed": "Failed to update publish status",
+      "deleted": "Notification deleted",
+      "deleteFailed": "Failed to delete notification"
+    }
   },
   "templatesAdmin": {
     "title": "Resume Template Management",
