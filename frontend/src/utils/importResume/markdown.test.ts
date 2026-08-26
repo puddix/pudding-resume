@@ -38,4 +38,15 @@ describe('AI resume import schema', () => {
       { stage: 'normalizing', progress: 90 },
     ]);
   });
+
+  it('sends the canonical JSON contract only once', async () => {
+    mockedAIService.mockResolvedValue({ resume_data: {} } as never);
+
+    await parseTextWithAI('Pudding resume content');
+
+    const prompt = mockedAIService.mock.calls[0][0];
+    expect(prompt.match(/"personalInfo"/g)).toHaveLength(1);
+    expect(prompt).not.toContain('"YYYY-MM" or "YYYY-MM-DD"');
+    expect(prompt).not.toContain('"YYYY-MM" 或 "YYYY-MM-DD"');
+  });
 });

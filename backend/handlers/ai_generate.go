@@ -9,6 +9,25 @@ import (
 	"time"
 )
 
+const (
+	resumeGenerationTimeoutSeconds = 180
+	resumeGenerationMaxTokens      = 8192
+)
+
+type resumeGenerationCaller func(apiBaseURL, apiKey, model, systemPrompt, userMessage string, timeoutSeconds int, maxTokens int) (aiAPIResult, error)
+
+func generateResumeJSON(cfg resolvedAIConfig, prompt string, caller resumeGenerationCaller) (aiAPIResult, error) {
+	return caller(
+		cfg.ApiURL,
+		cfg.ApiKey,
+		cfg.Model,
+		cfg.SystemPrompt,
+		"请根据以下描述生成简历 JSON：\n"+prompt,
+		resumeGenerationTimeoutSeconds,
+		resumeGenerationMaxTokens,
+	)
+}
+
 func AiService(c *gin.Context) {
 	var req AiServiceRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -28,7 +47,7 @@ func AiService(c *gin.Context) {
 	}
 
 	startedAt := time.Now()
-	result, err := callAiApi(cfg.ApiURL, cfg.ApiKey, cfg.Model, cfg.SystemPrompt, "请根据以下描述生成简历 JSON：\n"+req.Prompt, 30)
+	result, err := generateResumeJSON(cfg, req.Prompt, callAiApiWithMaxTokens)
 	recordAIUsage(c, "service", cfg, result.Usage, err == nil, err, time.Since(startedAt))
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, fmt.Sprintf("AI 调用失败: %v", err))

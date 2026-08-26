@@ -98,6 +98,7 @@ func callAiApiWithMaxTokens(apiBaseURL, apiKey, model, systemPrompt, userMessage
 			Message struct {
 				Content string `json:"content"`
 			} `json:"message"`
+			FinishReason string `json:"finish_reason"`
 		} `json:"choices"`
 	}
 
@@ -107,6 +108,9 @@ func callAiApiWithMaxTokens(apiBaseURL, apiKey, model, systemPrompt, userMessage
 
 	if len(aiResp.Choices) == 0 {
 		return aiAPIResult{Usage: usage}, fmt.Errorf("AI API 未返回任何内容")
+	}
+	if aiResp.Choices[0].FinishReason == "length" {
+		return aiAPIResult{Usage: usage}, fmt.Errorf("AI 响应达到输出长度上限，请缩短输入内容或使用支持更长输出的模型")
 	}
 
 	content := strings.TrimSpace(aiResp.Choices[0].Message.Content)
