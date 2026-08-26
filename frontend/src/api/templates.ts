@@ -31,6 +31,19 @@ interface ApiTemplateCategory {
   sort_order: number;
 }
 
+export interface TemplateLibraryQuery {
+  page: number;
+  size: number;
+  category?: string;
+}
+
+export interface TemplateLibraryPage {
+  templates: TemplateLibraryEntry[];
+  total: number;
+  page: number;
+  size: number;
+}
+
 function mapTheme(t: ApiThemeLibrary): ThemeLibraryEntry {
   return {
     id: t.id,
@@ -48,17 +61,43 @@ export async function getThemeLibraries(): Promise<ThemeLibraryEntry[]> {
   return (res.themes || []).map(mapTheme);
 }
 
-/** Get all categorized resume content templates. */
-export async function getTemplateLibraries(): Promise<TemplateLibraryEntry[]> {
-  const res = await api.get<{ templates: ApiTemplateLibrary[] }>('/api/templates');
-  return (res.templates || []).map((template) => ({
+function mapTemplate(template: ApiTemplateLibrary): TemplateLibraryEntry {
+  return {
     id: template.id,
     name: template.name,
     categories: template.categories || [],
     content: template.content,
     defaultThemeId: template.default_theme_id,
     defaultTheme: mapTheme(template.default_theme),
-  }));
+  };
+}
+
+/** Get one server-paginated page of categorized resume content templates. */
+export async function getTemplateLibraries(query: TemplateLibraryQuery): Promise<TemplateLibraryPage> {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    size: String(query.size),
+  });
+  if (query.category) params.set('category', query.category);
+
+  const res = await api.get<{
+    templates: ApiTemplateLibrary[];
+    total: number;
+    page: number;
+    size: number;
+  }>(`/api/templates?${params.toString()}`);
+  return {
+    templates: (res.templates || []).map(mapTemplate),
+    total: res.total || 0,
+    page: res.page || query.page,
+    size: res.size || query.size,
+  };
+}
+
+/** Get one published resume template for its full-screen preview. */
+export async function getTemplateLibrary(id: string): Promise<TemplateLibraryEntry> {
+  const res = await api.get<{ template: ApiTemplateLibrary }>(`/api/templates/${encodeURIComponent(id)}`);
+  return mapTemplate(res.template);
 }
 
 /** Get enabled template categories in the order configured by administrators. */

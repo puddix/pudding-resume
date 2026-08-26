@@ -15,7 +15,6 @@ import {
 import {
   ALL_TEMPLATE_CATEGORY,
   deriveTemplateCategories,
-  filterResumeTemplates,
   useResumeTemplateLibrary,
 } from '../components/template/ResumeTemplateLibrary';
 import { useCreateResumeFromTemplate } from '../components/template/useCreateResumeFromTemplate';
@@ -31,25 +30,21 @@ export default function TemplatesPage() {
   const { creatingLayoutId, createFromTemplate } = useCreateResumeFromTemplate();
   const [currentPage, setCurrentPage] = useState(1);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const { entries, categories: categoryEntries, loading } = useResumeTemplateLibrary(!creatingLayoutId);
+  const requestedCategory = readTemplateCategory(searchParams);
+  const serverCategory = requestedCategory === ALL_TEMPLATE_CATEGORY ? undefined : requestedCategory;
+  const { entries, total, categories: categoryEntries, loading } = useResumeTemplateLibrary(
+    !creatingLayoutId,
+    currentPage,
+    TEMPLATES_PER_PAGE,
+    serverCategory,
+  );
 
   const categories = useMemo(() => deriveTemplateCategories(categoryEntries), [categoryEntries]);
-  const requestedCategory = readTemplateCategory(searchParams);
   const activeCategory = categories.includes(requestedCategory)
     ? requestedCategory
     : ALL_TEMPLATE_CATEGORY;
-  const filteredEntries = useMemo(
-    () => filterResumeTemplates(entries, activeCategory),
-    [entries, activeCategory],
-  );
-  const totalPages = Math.ceil(filteredEntries.length / TEMPLATES_PER_PAGE);
-  const visibleEntries = useMemo(
-    () => filteredEntries.slice(
-      (currentPage - 1) * TEMPLATES_PER_PAGE,
-      currentPage * TEMPLATES_PER_PAGE,
-    ),
-    [currentPage, filteredEntries],
-  );
+  const totalPages = Math.ceil(total / TEMPLATES_PER_PAGE);
+  const initialLoading = loading && entries.length === 0 && categoryEntries.length === 0;
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, []);
@@ -92,7 +87,7 @@ export default function TemplatesPage() {
               <span className="text-sm">{t('templatesPage.enteringEditor')}</span>
             </div>
           </div>
-        ) : loading ? (
+        ) : initialLoading ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-gray-400">
               <div className="w-8 h-8 border-2 border-gray-200 border-t-[#1e2836] rounded-full animate-spin" />
@@ -109,7 +104,7 @@ export default function TemplatesPage() {
                       {t('templatesPage.title')}
                     </h1>
                     <span className="inline-flex h-6 flex-shrink-0 items-center rounded-full bg-[var(--theme-accent)] px-[9px] text-xs font-semibold text-[var(--theme-accent-foreground)]">
-                      {t('templatesPage.count', { count: entries.length })}
+                      {t('templatesPage.count', { count: total })}
                     </span>
                   </div>
                 </div>
@@ -134,14 +129,19 @@ export default function TemplatesPage() {
             </div>
 
             <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
-              <div className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]" data-global-toolbar-content>
-                {filteredEntries.length === 0 ? (
+              <div
+                className="relative mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]"
+                data-global-toolbar-content
+                aria-busy={loading}
+              >
+                <div className={`transition-opacity duration-200 ${loading ? 'pointer-events-none opacity-50' : 'opacity-100'}`}>
+                {entries.length === 0 ? (
                   <div className="flex min-h-[360px] flex-col items-center justify-center text-gray-400">
                     <p className="text-sm">{t('templatesPage.empty')}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
-                    {visibleEntries.map((entry) => {
+                    {entries.map((entry) => {
                       const previewTheme = buildResumePreviewTheme(entry.defaultTheme);
 
                       return (
@@ -218,6 +218,7 @@ export default function TemplatesPage() {
                     />
                   </div>
                 )}
+                </div>
               </div>
             </div>
           </div>

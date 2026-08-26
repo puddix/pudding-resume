@@ -6,7 +6,7 @@ import { ResumePreview } from '../components/preview/PreviewComponents';
 import { ResumeCardPreviewProvider } from '../components/preview/ResumeCardPreviewProvider';
 import { FontPreloader } from '../components/common/FontPreloader';
 import { buildResumePreviewTheme } from '../components/layout/ResumeThemePicker';
-import { useResumeTemplateLibrary } from '../components/template/ResumeTemplateLibrary';
+import { useResumeTemplate } from '../components/template/ResumeTemplateLibrary';
 import { useCreateResumeFromTemplate } from '../components/template/useCreateResumeFromTemplate';
 import { calculateFitPreviewZoom } from '../utils/previewZoom';
 import type { TemplateLibraryEntry } from '../types/resume';
@@ -157,9 +157,8 @@ export default function TemplatePreviewPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation('resume');
-  const { entries, loading } = useResumeTemplateLibrary(true);
+  const { entry, loading } = useResumeTemplate(templateId);
   const { creatingLayoutId, createFromTemplate } = useCreateResumeFromTemplate();
-  const entry = entries.find((item) => item.id === templateId);
 
   useLayoutEffect(() => {
     document.documentElement.classList.add('resume-route-fullscreen');

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getTemplateCategories, getTemplateLibraries } from '../../api/templates';
+import { getTemplateCategories, getTemplateLibraries, getTemplateLibrary } from '../../api/templates';
 import type { TemplateCategoryEntry, TemplateLibraryEntry } from '../../types/resume';
 
 export const ALL_TEMPLATE_CATEGORY = '__all__';
@@ -8,75 +8,159 @@ export function deriveTemplateCategories(categories: TemplateCategoryEntry[]): s
   return [ALL_TEMPLATE_CATEGORY, ...categories.map((category) => category.name)];
 }
 
-export function filterResumeTemplates(
-  entries: TemplateLibraryEntry[],
-  activeCategory: string,
-): TemplateLibraryEntry[] {
-  if (activeCategory === ALL_TEMPLATE_CATEGORY) return entries;
-  return entries.filter((entry) => entry.categories.includes(activeCategory));
+interface TemplatePageData {
+  entries: TemplateLibraryEntry[];
+  total: number;
+  page: number;
+  size: number;
 }
 
-interface TemplateLibraryCache {
-  entries: TemplateLibraryEntry[];
-  categories: TemplateCategoryEntry[];
+interface TimedCache<T> {
+  data: T;
   cachedAt: number;
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
-let cache: TemplateLibraryCache | null = null;
-type TemplateLibraryData = Pick<TemplateLibraryCache, 'entries' | 'categories'>;
+const pageCache = new Map<string, TimedCache<TemplatePageData>>();
+const detailCache = new Map<string, TimedCache<TemplateLibraryEntry>>();
+let categoryCache: TimedCache<TemplateCategoryEntry[]> | null = null;
+const pendingPages = new Map<string, Promise<TemplatePageData>>();
+const pendingDetails = new Map<string, Promise<TemplateLibraryEntry>>();
+let pendingCategories: Promise<TemplateCategoryEntry[]> | null = null;
 
-let pendingRequest: Promise<TemplateLibraryData> | null = null;
+function isFresh(cachedAt: number) {
+  return Date.now() - cachedAt <= CACHE_TTL_MS;
+}
+
+function pageCacheKey(page: number, size: number, category?: string) {
+  return `${page}:${size}:${category || ''}`;
+}
+
+function readPageCache(key: string): TemplatePageData | null {
+  const cached = pageCache.get(key);
+  if (!cached) return null;
+  if (!isFresh(cached.cachedAt)) {
+    pageCache.delete(key);
+    return null;
+  }
+  return cached.data;
+}
+
+function readCategoryCache(): TemplateCategoryEntry[] | null {
+  if (!categoryCache) return null;
+  if (!isFresh(categoryCache.cachedAt)) {
+    categoryCache = null;
+    return null;
+  }
+  return categoryCache.data;
+}
+
+function readKnownTemplate(id: string): TemplateLibraryEntry | null {
+  const detail = detailCache.get(id);
+  if (detail && isFresh(detail.cachedAt)) return detail.data;
+  if (detail) detailCache.delete(id);
+
+  for (const [key, cached] of pageCache) {
+    if (!isFresh(cached.cachedAt)) {
+      pageCache.delete(key);
+      continue;
+    }
+    const entry = cached.data.entries.find((item) => item.id === id);
+    if (entry) return entry;
+  }
+  return null;
+}
 
 export function invalidateResumeTemplateLibraryCache() {
-  cache = null;
+  pageCache.clear();
+  detailCache.clear();
+  categoryCache = null;
 }
 
-function readCache(): TemplateLibraryData | null {
-  if (!cache || Date.now() - cache.cachedAt > CACHE_TTL_MS) return null;
-  return { entries: cache.entries, categories: cache.categories };
-}
-
-function loadTemplates(): Promise<TemplateLibraryData> {
-  const cached = readCache();
+function loadTemplatePage(page: number, size: number, category?: string): Promise<TemplatePageData> {
+  const key = pageCacheKey(page, size, category);
+  const cached = readPageCache(key);
   if (cached) return Promise.resolve(cached);
-  if (!pendingRequest) {
-    pendingRequest = Promise.all([getTemplateLibraries(), getTemplateCategories()])
-      .then(([entries, categories]) => {
-        const data = { entries, categories };
-        cache = { ...data, cachedAt: Date.now() };
-        return data;
-      })
-      .finally(() => {
-        pendingRequest = null;
-      });
-  }
-  return pendingRequest;
+  const pending = pendingPages.get(key);
+  if (pending) return pending;
+
+  const request = getTemplateLibraries({ page, size, category })
+    .then((result) => {
+      const data = { entries: result.templates, total: result.total, page: result.page, size: result.size };
+      pageCache.set(key, { data, cachedAt: Date.now() });
+      return data;
+    })
+    .finally(() => pendingPages.delete(key));
+  pendingPages.set(key, request);
+  return request;
 }
 
-export function useResumeTemplateLibrary(enabled: boolean) {
-  const cached = readCache();
-  const [entries, setEntries] = useState<TemplateLibraryEntry[]>(cached?.entries ?? []);
-  const [categories, setCategories] = useState<TemplateCategoryEntry[]>(cached?.categories ?? []);
-  const [loading, setLoading] = useState(enabled && !cached);
+function loadCategories(): Promise<TemplateCategoryEntry[]> {
+  const cached = readCategoryCache();
+  if (cached) return Promise.resolve(cached);
+  if (pendingCategories) return pendingCategories;
+
+  pendingCategories = getTemplateCategories()
+    .then((categories) => {
+      categoryCache = { data: categories, cachedAt: Date.now() };
+      return categories;
+    })
+    .finally(() => {
+      pendingCategories = null;
+    });
+  return pendingCategories;
+}
+
+function loadTemplateDetail(id: string): Promise<TemplateLibraryEntry> {
+  const cached = readKnownTemplate(id);
+  if (cached) return Promise.resolve(cached);
+  const pending = pendingDetails.get(id);
+  if (pending) return pending;
+
+  const request = getTemplateLibrary(id)
+    .then((entry) => {
+      detailCache.set(id, { data: entry, cachedAt: Date.now() });
+      return entry;
+    })
+    .finally(() => pendingDetails.delete(id));
+  pendingDetails.set(id, request);
+  return request;
+}
+
+export function useResumeTemplateLibrary(enabled: boolean, page = 1, size = 8, category?: string) {
+  const key = pageCacheKey(page, size, category);
+  const initialPage = readPageCache(key);
+  const [entries, setEntries] = useState<TemplateLibraryEntry[]>(initialPage?.entries ?? []);
+  const [total, setTotal] = useState(initialPage?.total ?? 0);
+  const [categories, setCategories] = useState<TemplateCategoryEntry[]>(readCategoryCache() ?? []);
+  const [loading, setLoading] = useState(enabled && !initialPage);
 
   useEffect(() => {
     if (!enabled) return;
-    const cachedEntries = readCache();
-    if (cachedEntries) {
-      setEntries(cachedEntries.entries);
-      setCategories(cachedEntries.categories);
-      setLoading(false);
-      return;
-    }
-
     let cancelled = false;
-    setLoading(true);
-    loadTemplates()
-      .then((loaded) => {
+    const cachedPage = readPageCache(key);
+    const cachedCategories = readCategoryCache();
+    if (cachedPage) {
+      setEntries(cachedPage.entries);
+      setTotal(cachedPage.total);
+    }
+    if (cachedCategories) setCategories(cachedCategories);
+    setLoading(!cachedPage);
+
+    Promise.all([
+      cachedPage ? Promise.resolve(cachedPage) : loadTemplatePage(page, size, category),
+      cachedCategories ? Promise.resolve(cachedCategories) : loadCategories(),
+    ])
+      .then(([loadedPage, loadedCategories]) => {
+        if (cancelled) return;
+        setEntries(loadedPage.entries);
+        setTotal(loadedPage.total);
+        setCategories(loadedCategories);
+      })
+      .catch(() => {
         if (!cancelled) {
-          setEntries(loaded.entries);
-          setCategories(loaded.categories);
+          setEntries([]);
+          setTotal(0);
         }
       })
       .finally(() => {
@@ -85,12 +169,51 @@ export function useResumeTemplateLibrary(enabled: boolean) {
     return () => {
       cancelled = true;
     };
-  }, [enabled]);
+  }, [category, enabled, key, page, size]);
 
   useEffect(() => {
     window.addEventListener('pudding:template-library-changed', invalidateResumeTemplateLibraryCache);
     return () => window.removeEventListener('pudding:template-library-changed', invalidateResumeTemplateLibraryCache);
   }, []);
 
-  return { entries, categories, loading };
+  return { entries, total, categories, loading };
+}
+
+export function useResumeTemplate(id: string | undefined) {
+  const initialEntry = id ? readKnownTemplate(id) : null;
+  const [entry, setEntry] = useState<TemplateLibraryEntry | null>(initialEntry);
+  const [loading, setLoading] = useState(Boolean(id && !initialEntry));
+
+  useEffect(() => {
+    if (!id) {
+      setEntry(null);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    const cached = readKnownTemplate(id);
+    if (cached) {
+      setEntry(cached);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    loadTemplateDetail(id)
+      .then((loaded) => {
+        if (!cancelled) setEntry(loaded);
+      })
+      .catch(() => {
+        if (!cancelled) setEntry(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  return { entry, loading };
 }

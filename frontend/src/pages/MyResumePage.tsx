@@ -29,6 +29,7 @@ export default function MyResumePage() {
     refreshList, removeResumeFromList, addResumeToList,
   } = useResumeLibrary(isLoggedIn, sessionLoading, currentPage, RESUMES_PER_PAGE);
   const totalPages = Math.ceil(totalResumeCount / RESUMES_PER_PAGE);
+  const initialLoading = loading && resumes.length === 0 && totalResumeCount === 0;
 
   const menu = useResumeMenu();
   const {
@@ -74,7 +75,7 @@ export default function MyResumePage() {
 
       {/* ========== Main Content ========== */}
       <main className="flex-1 flex min-h-0 flex-col pt-20 sm:pt-24">
-        {loading ? (
+        {initialLoading ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-gray-400">
               <div className="w-8 h-8 border-2 border-gray-200 border-t-[#1e2836] rounded-full animate-spin" />
@@ -151,7 +152,12 @@ export default function MyResumePage() {
               ref={scrollContainerRef}
               className="-mt-1 flex-1 overflow-y-auto pt-1"
             >
-              <div className="mx-auto w-full max-w-[1360px] px-4 pb-6 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]" data-global-toolbar-content>
+              <div
+                className="mx-auto w-full max-w-[1360px] px-4 pb-6 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]"
+                data-global-toolbar-content
+                aria-busy={loading}
+              >
+                <div className={`transition-opacity duration-200 ${loading ? 'pointer-events-none opacity-50' : 'opacity-100'}`}>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
                   {resumes.map((resume) => (
                     <ResumeCard
@@ -178,6 +184,7 @@ export default function MyResumePage() {
                     />
                   </div>
                 )}
+                </div>
               </div>
             </div>
           </div>

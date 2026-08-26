@@ -313,6 +313,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 		templates := api.Group("/templates")
 		{
 			templates.GET("", handlers.GetTemplateLibraries)
+			templates.GET("/:id", handlers.GetTemplateLibrary)
 		}
 
 		// Admin routes (require JWT + admin role)
