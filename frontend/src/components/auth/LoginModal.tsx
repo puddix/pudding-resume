@@ -27,6 +27,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
   const [globalError, setGlobalError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [switchingView, setSwitchingView] = useState(false);
 
   const reset = useCallback(() => {
     setEmail('');
@@ -35,6 +36,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
     setFieldErrors({});
     setGlobalError('');
     setLoading(false);
+    setSwitchingView(false);
   }, []);
 
   const handleClose = useCallback(() => {
@@ -44,7 +46,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const unlockScroll = lockModalScroll();
+    const unlockScroll = lockModalScroll({ preserveScrollbarGutter: false });
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') handleClose();
     };
@@ -54,6 +56,10 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [handleClose, open]);
+
+  useEffect(() => {
+    if (!open) reset();
+  }, [open, reset]);
 
   const handleSubmit = useCallback(async (event: React.FormEvent) => {
     event.preventDefault();
@@ -90,12 +96,20 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
     }
   }, [email, login, onClose, password, reset, showToast, t]);
 
+  const handleSwitchAnimationEnd = useCallback((event: React.AnimationEvent<HTMLDivElement>) => {
+    if (!switchingView || event.currentTarget !== event.target) return;
+    onSwitchToRegister();
+  }, [onSwitchToRegister, switchingView]);
+
   if (!open) return null;
 
   return createPortal(
     <div className="pudding-login-shell" role="dialog" aria-modal="true" aria-label={t('login.title')}>
       <section className="pudding-login-panel pudding-login-panel--centered-mobile">
-        <div className="pudding-login-form-wrap">
+        <div
+          className={`pudding-login-form-wrap pudding-auth-view ${switchingView ? 'is-sliding-out-left' : ''}`}
+          onAnimationEnd={handleSwitchAnimationEnd}
+        >
           <AuthThemeToggle />
           <header className="pudding-login-header pudding-login-header--centered">
             <img className="pudding-login-logo" src={logo} alt="Pudding Resume" />
@@ -173,7 +187,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
 
           <p className="pudding-login-register">
             {t('login.noAccount')}{' '}
-            <button type="button" onClick={() => { reset(); onSwitchToRegister(); }}>
+            <button type="button" onClick={() => setSwitchingView(true)} disabled={switchingView}>
               {t('login.register')}
             </button>
           </p>

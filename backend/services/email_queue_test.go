@@ -43,9 +43,10 @@ func newTestEmailQueue(t *testing.T, sender *queueTestMailer, attempts int) (*Re
 func TestRedisEmailQueueDeliversAndAcknowledges(t *testing.T) {
 	sender := &queueTestMailer{}
 	queue, client := newTestEmailQueue(t, sender, 3)
-	if err := queue.EnqueueRegistrationEmail(context.Background(), RegistrationEmailJob{
+	deliveryID, err := queue.EnqueueRegistrationEmail(context.Background(), RegistrationEmailJob{
 		Email: "user@example.com", Code: "123456",
-	}); err != nil {
+	})
+	if err != nil {
 		t.Fatalf("EnqueueRegistrationEmail() error = %v", err)
 	}
 	processed, err := queue.processOne(context.Background())
@@ -60,6 +61,9 @@ func TestRedisEmailQueueDeliversAndAcknowledges(t *testing.T) {
 	}
 	if got := client.ZCard(context.Background(), queue.processingKey()).Val(); got != 0 {
 		t.Fatalf("processing tasks = %d, want 0", got)
+	}
+	if err := queue.WaitRegistrationEmail(context.Background(), deliveryID); err != nil {
+		t.Fatalf("WaitRegistrationEmail() error = %v", err)
 	}
 }
 
@@ -82,7 +86,8 @@ func TestRedisEmailQueueRefundsPermanentFailure(t *testing.T) {
 	client.Set(ctx, job.CooldownKey, "1", time.Minute)
 	client.Set(ctx, job.EmailLimitKey, "2", time.Hour)
 	client.Set(ctx, job.IPLimitKey, "3", time.Hour)
-	if err := queue.EnqueueRegistrationEmail(ctx, job); err != nil {
+	deliveryID, err := queue.EnqueueRegistrationEmail(ctx, job)
+	if err != nil {
 		t.Fatalf("enqueue: %v", err)
 	}
 	if processed, err := queue.processOne(ctx); err != nil || !processed {
@@ -96,5 +101,8 @@ func TestRedisEmailQueueRefundsPermanentFailure(t *testing.T) {
 	}
 	if got := client.Get(ctx, job.IPLimitKey).Val(); got != "2" {
 		t.Fatalf("IP limit = %q, want 2", got)
+	}
+	if err := queue.WaitRegistrationEmail(ctx, deliveryID); !errors.Is(err, ErrRegistrationEmailDeliveryFailed) {
+		t.Fatalf("WaitRegistrationEmail() error = %v, want ErrRegistrationEmailDeliveryFailed", err)
 	}
 }

@@ -266,6 +266,10 @@
     overflow: hidden;
   }
 
+  html.modal-scroll-lock.modal-scroll-lock--no-gutter {
+    scrollbar-gutter: auto;
+  }
+
   html.admin-route-fullscreen.modal-scroll-lock,
   html.resume-route-fullscreen.modal-scroll-lock {
     scrollbar-gutter: auto;

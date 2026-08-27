@@ -18,9 +18,10 @@ import (
 )
 
 var (
-	ErrCodeInvalid               = errors.New("verification code is invalid or expired")
-	ErrCodeAttemptsExceeded      = errors.New("verification code attempts exceeded")
-	ErrRegistrationTicketInvalid = errors.New("registration ticket is invalid or expired")
+	ErrCodeInvalid                     = errors.New("verification code is invalid or expired")
+	ErrCodeAttemptsExceeded            = errors.New("verification code attempts exceeded")
+	ErrRegistrationTicketInvalid       = errors.New("registration ticket is invalid or expired")
+	ErrRegistrationEmailDeliveryFailed = errors.New("registration email delivery failed")
 )
 
 type RateLimitError struct {
@@ -60,7 +61,8 @@ type RegistrationEmailJob struct {
 }
 
 type RegistrationEmailDispatcher interface {
-	EnqueueRegistrationEmail(ctx context.Context, job RegistrationEmailJob) error
+	EnqueueRegistrationEmail(ctx context.Context, job RegistrationEmailJob) (string, error)
+	WaitRegistrationEmail(ctx context.Context, deliveryID string) error
 }
 
 func NewEmailCodeService(client *redis.Client, dispatcher RegistrationEmailDispatcher, opts EmailCodeOptions) *EmailCodeService {
@@ -162,7 +164,7 @@ func (s *EmailCodeService) SendRegistrationCode(ctx context.Context, email, ip s
 	if s.dispatcher == nil {
 		return fmt.Errorf("registration email dispatcher is not configured")
 	}
-	if err := s.dispatcher.EnqueueRegistrationEmail(ctx, RegistrationEmailJob{
+	deliveryID, err := s.dispatcher.EnqueueRegistrationEmail(ctx, RegistrationEmailJob{
 		Email:         email,
 		Code:          code,
 		CodeHash:      codeHash,
@@ -171,12 +173,16 @@ func (s *EmailCodeService) SendRegistrationCode(ctx context.Context, email, ip s
 		CooldownKey:   cooldownKey,
 		EmailLimitKey: emailLimitKey,
 		IPLimitKey:    ipLimitKey,
-	}); err != nil {
+	})
+	if err != nil {
 		_ = refundRegistrationSend(ctx, s.redis, RegistrationEmailJob{
 			CodeHash: codeHash, CodeKey: codeKey, AttemptsKey: attemptsKey,
 			CooldownKey: cooldownKey, EmailLimitKey: emailLimitKey, IPLimitKey: ipLimitKey,
 		})
 		return fmt.Errorf("enqueue verification email: %w", err)
+	}
+	if err := s.dispatcher.WaitRegistrationEmail(ctx, deliveryID); err != nil {
+		return fmt.Errorf("deliver verification email: %w", err)
 	}
 	return nil
 }

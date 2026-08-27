@@ -36,6 +36,14 @@ type queuedRegistrationEmail struct {
 	Attempt int                  `json:"attempt"`
 }
 
+const (
+	registrationEmailPending     = "pending"
+	registrationEmailSent        = "sent"
+	registrationEmailFailed      = "failed"
+	registrationEmailStatusTTL   = 10 * time.Minute
+	registrationEmailWaitTimeout = time.Minute
+)
+
 type RedisEmailQueue struct {
 	redis  *redis.Client
 	mailer mailer.Mailer
@@ -77,20 +85,58 @@ func NewRedisEmailQueue(client *redis.Client, sender mailer.Mailer, opts EmailQu
 	return &RedisEmailQueue{redis: client, mailer: sender, opts: opts}
 }
 
-func (q *RedisEmailQueue) EnqueueRegistrationEmail(ctx context.Context, job RegistrationEmailJob) error {
+func (q *RedisEmailQueue) EnqueueRegistrationEmail(ctx context.Context, job RegistrationEmailJob) (string, error) {
 	id := uuid.NewString()
 	payload, err := q.seal(queuedRegistrationEmail{Job: job})
 	if err != nil {
-		return err
+		return "", err
 	}
 	pipe := q.redis.TxPipeline()
 	pipe.Set(ctx, q.taskKey(id), payload, 24*time.Hour)
+	pipe.Set(ctx, q.statusKey(id), registrationEmailPending, registrationEmailStatusTTL)
 	pipe.ZAdd(ctx, q.queueKey(), redis.Z{Score: float64(time.Now().UnixMilli()), Member: id})
 	_, err = pipe.Exec(ctx)
 	if err != nil {
-		return fmt.Errorf("persist email queue task: %w", err)
+		return "", fmt.Errorf("persist email queue task: %w", err)
 	}
-	return nil
+	return id, nil
+}
+
+func (q *RedisEmailQueue) WaitRegistrationEmail(ctx context.Context, deliveryID string) error {
+	waitCtx, cancel := context.WithTimeout(ctx, registrationEmailWaitTimeout)
+	defer cancel()
+
+	poll := q.opts.Poll
+	if poll <= 0 {
+		poll = 100 * time.Millisecond
+	}
+	ticker := time.NewTicker(poll)
+	defer ticker.Stop()
+
+	for {
+		status, err := q.redis.Get(waitCtx, q.statusKey(deliveryID)).Result()
+		if err != nil {
+			if errors.Is(err, redis.Nil) {
+				return fmt.Errorf("registration email delivery status expired")
+			}
+			return fmt.Errorf("read registration email delivery status: %w", err)
+		}
+		switch status {
+		case registrationEmailSent:
+			return nil
+		case registrationEmailFailed:
+			return ErrRegistrationEmailDeliveryFailed
+		case registrationEmailPending:
+		default:
+			return fmt.Errorf("unexpected registration email delivery status %q", status)
+		}
+
+		select {
+		case <-waitCtx.Done():
+			return fmt.Errorf("wait for registration email delivery: %w", waitCtx.Err())
+		case <-ticker.C:
+		}
+	}
 }
 
 func (q *RedisEmailQueue) Start(ctx context.Context) {
@@ -182,7 +228,7 @@ func (q *RedisEmailQueue) processOne(ctx context.Context) (bool, error) {
 	}
 	var task queuedRegistrationEmail
 	if err := q.open(sealed, &task); err != nil {
-		_ = q.ack(ctx, id)
+		_ = q.complete(ctx, id, registrationEmailFailed)
 		return true, fmt.Errorf("decrypt email queue task: %w", err)
 	}
 
@@ -190,7 +236,7 @@ func (q *RedisEmailQueue) processOne(ctx context.Context) (bool, error) {
 	err = q.mailer.SendRegistrationCode(sendCtx, task.Job.Email, task.Job.Code)
 	cancel()
 	if err == nil {
-		return true, q.ack(ctx, id)
+		return true, q.complete(ctx, id, registrationEmailSent)
 	}
 
 	task.Attempt++
@@ -198,8 +244,8 @@ func (q *RedisEmailQueue) processOne(ctx context.Context) (bool, error) {
 		if refundErr := refundRegistrationSend(ctx, q.redis, task.Job); refundErr != nil {
 			log.Printf("refund failed registration email send: %v", refundErr)
 		}
-		if ackErr := q.ack(ctx, id); ackErr != nil {
-			return true, ackErr
+		if completeErr := q.complete(ctx, id, registrationEmailFailed); completeErr != nil {
+			return true, completeErr
 		}
 		log.Printf("registration email permanently failed after %d attempts: %v", task.Attempt, err)
 		return true, nil
@@ -224,10 +270,11 @@ func (q *RedisEmailQueue) retry(ctx context.Context, id string, task queuedRegis
 	return err
 }
 
-func (q *RedisEmailQueue) ack(ctx context.Context, id string) error {
+func (q *RedisEmailQueue) complete(ctx context.Context, id, status string) error {
 	pipe := q.redis.TxPipeline()
 	pipe.ZRem(ctx, q.processingKey(), id)
 	pipe.Del(ctx, q.taskKey(id))
+	pipe.Set(ctx, q.statusKey(id), status, registrationEmailStatusTTL)
 	_, err := pipe.Exec(ctx)
 	return err
 }
@@ -305,4 +352,8 @@ func (q *RedisEmailQueue) taskKeyPrefix() string {
 
 func (q *RedisEmailQueue) taskKey(id string) string {
 	return q.taskKeyPrefix() + id
+}
+
+func (q *RedisEmailQueue) statusKey(id string) string {
+	return strings.TrimSuffix(q.opts.Prefix, ":") + ":mail:registration:status:" + id
 }

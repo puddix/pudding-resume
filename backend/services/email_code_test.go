@@ -12,18 +12,23 @@ import (
 )
 
 type recordingDispatcher struct {
-	mu    sync.Mutex
-	code  string
-	calls int
-	err   error
+	mu          sync.Mutex
+	code        string
+	calls       int
+	err         error
+	deliveryErr error
 }
 
-func (m *recordingDispatcher) EnqueueRegistrationEmail(_ context.Context, job RegistrationEmailJob) error {
+func (m *recordingDispatcher) EnqueueRegistrationEmail(_ context.Context, job RegistrationEmailJob) (string, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.code = job.Code
 	m.calls++
-	return m.err
+	return "delivery-1", m.err
+}
+
+func (m *recordingDispatcher) WaitRegistrationEmail(_ context.Context, _ string) error {
+	return m.deliveryErr
 }
 
 func (m *recordingDispatcher) lastCode() string {
@@ -97,6 +102,16 @@ func TestEmailCodeSendCooldown(t *testing.T) {
 	}
 	if rateLimit.RetryAfter <= 0 {
 		t.Fatalf("RetryAfter = %v, want positive duration", rateLimit.RetryAfter)
+	}
+}
+
+func TestEmailCodeReturnsPermanentDeliveryFailure(t *testing.T) {
+	service, sender := newTestEmailCodeService(t)
+	sender.deliveryErr = ErrRegistrationEmailDeliveryFailed
+
+	err := service.SendRegistrationCode(context.Background(), "user@example.com", "127.0.0.1")
+	if !errors.Is(err, ErrRegistrationEmailDeliveryFailed) {
+		t.Fatalf("SendRegistrationCode() error = %v, want ErrRegistrationEmailDeliveryFailed", err)
 	}
 }
 

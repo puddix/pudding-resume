@@ -17,6 +17,7 @@ interface Props {
 }
 
 type RegisterInputField = 'username' | 'email' | 'password' | 'confirmPassword' | 'code';
+type RegisterStep = 'details' | 'verification';
 
 export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
   const {
@@ -36,11 +37,14 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
   const [code, setCode] = useState('');
   const [codeSending, setCodeSending] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [verificationStep, setVerificationStep] = useState(false);
   const [registrationTicket, setRegistrationTicket] = useState('');
   const [ticketEmail, setTicketEmail] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterInputField, string>>>({});
   const [globalError, setGlobalError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [switchingView, setSwitchingView] = useState(false);
+  const [stepTransitionTarget, setStepTransitionTarget] = useState<RegisterStep | null>(null);
 
   const reset = useCallback(() => {
     setUsername('');
@@ -50,11 +54,14 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
     setCode('');
     setCodeSending(false);
     setCountdown(0);
+    setVerificationStep(false);
     setRegistrationTicket('');
     setTicketEmail('');
     setFieldErrors({});
     setGlobalError('');
     setLoading(false);
+    setSwitchingView(false);
+    setStepTransitionTarget(null);
   }, []);
 
   const handleClose = useCallback(() => {
@@ -64,7 +71,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const unlockScroll = lockModalScroll();
+    const unlockScroll = lockModalScroll({ preserveScrollbarGutter: false });
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') handleClose();
     };
@@ -74,6 +81,10 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [handleClose, open]);
+
+  useEffect(() => {
+    if (!open) reset();
+  }, [open, reset]);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -92,27 +103,28 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
     }
   }, []);
 
-  const handleSendCode = useCallback(async () => {
+  const handleSendCode = useCallback(async (): Promise<boolean> => {
     setFieldErrors({});
     setGlobalError('');
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
       showError(t('register.emailRequired'), 'email');
-      return;
+      return false;
     }
     if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedEmail)) {
       showError(t('register.invalidEmail'), 'email');
-      return;
+      return false;
     }
     if (registrationConfigStatus !== 'enabled') {
       showError(t('register.configUnavailable'));
-      return;
+      return false;
     }
     setCodeSending(true);
     try {
       const response = await sendRegistrationCode(trimmedEmail);
       setCountdown(Math.max(1, response.retry_after || 60));
       showToast(t('register.codeSent'), 'success');
+      return true;
     } catch (caught) {
       const emailAlreadyRegistered = caught instanceof ApiError && caught.status === 409;
       const message = emailAlreadyRegistered
@@ -122,6 +134,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
           : t('register.codeSendFailed');
       showError(message, emailAlreadyRegistered ? 'email' : undefined);
       showToast(message, 'error');
+      return false;
     } finally {
       setCodeSending(false);
     }
@@ -145,11 +158,20 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
     if (!password) return showError(t('register.passwordRequired'), 'password');
     if (password.length < 6) return showError(t('register.passwordLength'), 'password');
     if (password !== confirmPassword) return showError(t('register.passwordMismatch'), 'confirmPassword');
-    if (registrationEmailCodeEnabled && !/^\d{6}$/.test(code.trim())) {
-      return showError(t('register.codeRequired'), 'code');
-    }
     if (registrationConfigStatus === 'loading' || registrationConfigStatus === 'error') {
       return showError(t('register.configUnavailable'));
+    }
+    if (registrationEmailCodeEnabled && !verificationStep) {
+      if (countdown > 0) {
+        setStepTransitionTarget('verification');
+        return;
+      }
+      const codeSent = await handleSendCode();
+      if (codeSent) setStepTransitionTarget('verification');
+      return;
+    }
+    if (registrationEmailCodeEnabled && !/^\d{6}$/.test(code.trim())) {
+      return showError(t('register.codeRequired'), 'code');
     }
 
     setLoading(true);
@@ -177,24 +199,45 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
       setLoading(false);
     }
   }, [
-    code, confirmPassword, email, onClose, password, register, registrationConfigStatus,
-    registrationEmailCodeEnabled, registrationTicket, reset, showError, showToast, t,
+    code, confirmPassword, countdown, email, handleSendCode, onClose, password, register, registrationConfigStatus,
+    registrationEmailCodeEnabled, registrationTicket, reset, showError, showToast, t, verificationStep,
     ticketEmail, username, verifyRegistrationCode,
   ]);
+
+  const handleSwitchAnimationEnd = useCallback((event: React.AnimationEvent<HTMLDivElement>) => {
+    if (event.currentTarget !== event.target) return;
+    if (switchingView) {
+      onSwitchToLogin();
+      return;
+    }
+    if (stepTransitionTarget) {
+      setVerificationStep(stepTransitionTarget === 'verification');
+      setStepTransitionTarget(null);
+    }
+  }, [onSwitchToLogin, stepTransitionTarget, switchingView]);
 
   if (!open) return null;
 
   return createPortal(
     <div className="pudding-login-shell" role="dialog" aria-modal="true" aria-label={t('register.title')}>
       <section className="pudding-login-panel pudding-register-panel">
-        <div className="pudding-login-form-wrap pudding-register-form-wrap">
+        <div
+          className={`pudding-login-form-wrap pudding-register-form-wrap pudding-auth-view ${switchingView || stepTransitionTarget ? 'is-sliding-out-left' : ''}`}
+          onAnimationEnd={handleSwitchAnimationEnd}
+        >
           <AuthThemeToggle />
           <header className="pudding-login-header pudding-login-header--centered pudding-register-header">
             <img className="pudding-login-logo" src={logo} alt="Pudding Resume" />
-            <p>{t('register.welcomeDescription')}</p>
+            <p>
+              {verificationStep
+                ? t('register.verificationDescription', { email: email.trim() })
+                : t('register.welcomeDescription')}
+            </p>
           </header>
 
           <form onSubmit={handleSubmit} noValidate>
+            {!verificationStep && (
+              <>
             <div className="pudding-register-grid">
               <div className="pudding-register-field">
                 <label className="pudding-login-label" htmlFor="register-username">{t('register.username')}</label>
@@ -232,6 +275,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
                       setEmail(event.target.value);
                       setCode('');
                       setCountdown(0);
+                      setVerificationStep(false);
                       setRegistrationTicket('');
                       setTicketEmail('');
                       setFieldErrors((current) => ({ ...current, email: undefined }));
@@ -247,49 +291,6 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
                 </div>
               </div>
             </div>
-
-            {registrationEmailCodeEnabled && (
-              <div className="pudding-register-field pudding-register-code-field">
-                <label className="pudding-login-label" htmlFor="register-code">{t('register.code')}</label>
-                <div className="pudding-register-code-row">
-                  <div className={`pudding-login-input pudding-register-input ${fieldErrors.code ? 'is-error' : ''}`}>
-                    <ShieldCheck aria-hidden="true" />
-                    <input
-                      id="register-code"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={code}
-                      onChange={(event) => {
-                        setCode(event.target.value.replace(/\D/g, '').slice(0, 6));
-                        setRegistrationTicket('');
-                        setTicketEmail('');
-                        setFieldErrors((current) => ({ ...current, code: undefined }));
-                      }}
-                      placeholder={t('register.codePlaceholder')}
-                      autoComplete="one-time-code"
-                      aria-invalid={Boolean(fieldErrors.code)}
-                      aria-describedby="register-code-error"
-                    />
-                  </div>
-                  <button
-                    className="pudding-register-code-button"
-                    type="button"
-                    onClick={handleSendCode}
-                    disabled={codeSending || countdown > 0}
-                  >
-                    {codeSending
-                      ? t('register.codeSending')
-                      : countdown > 0
-                        ? t('register.codeCountdown', { seconds: countdown })
-                        : t('register.sendCode')}
-                    </button>
-                </div>
-                <div id="register-code-error" className="pudding-field-error">
-                  {fieldErrors.code || '\u00a0'}
-                </div>
-              </div>
-            )}
 
             <div className="pudding-register-grid">
               <div className="pudding-register-field">
@@ -338,6 +339,51 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
                 </div>
               </div>
             </div>
+              </>
+            )}
+
+            {registrationEmailCodeEnabled && verificationStep && (
+              <div className="pudding-register-field pudding-register-code-field">
+                <label className="pudding-login-label" htmlFor="register-code">{t('register.code')}</label>
+                <div className="pudding-register-code-row">
+                  <div className={`pudding-login-input pudding-register-input ${fieldErrors.code ? 'is-error' : ''}`}>
+                    <ShieldCheck aria-hidden="true" />
+                    <input
+                      id="register-code"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={code}
+                      onChange={(event) => {
+                        setCode(event.target.value.replace(/\D/g, '').slice(0, 6));
+                        setRegistrationTicket('');
+                        setTicketEmail('');
+                        setFieldErrors((current) => ({ ...current, code: undefined }));
+                      }}
+                      placeholder={t('register.codePlaceholder')}
+                      autoComplete="one-time-code"
+                      aria-invalid={Boolean(fieldErrors.code)}
+                      aria-describedby="register-code-error"
+                    />
+                  </div>
+                  <button
+                    className="pudding-register-code-button"
+                    type="button"
+                    onClick={handleSendCode}
+                    disabled={codeSending || countdown > 0}
+                  >
+                    {codeSending
+                      ? t('register.codeSending')
+                      : countdown > 0
+                        ? t('register.codeCountdown', { seconds: countdown })
+                        : t('register.sendCode')}
+                  </button>
+                </div>
+                <div id="register-code-error" className="pudding-field-error">
+                  {fieldErrors.code || '\u00a0'}
+                </div>
+              </div>
+            )}
 
             {registrationConfigStatus === 'loading' && (
               <div className="pudding-register-notice">{t('register.configLoading')}</div>
@@ -353,18 +399,41 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
             <button
               className="pudding-login-submit pudding-login-submit--login"
               type="submit"
-              disabled={loading || registrationConfigStatus === 'loading' || registrationConfigStatus === 'error'}
+              disabled={loading || codeSending || Boolean(stepTransitionTarget) || registrationConfigStatus === 'loading' || registrationConfigStatus === 'error'}
             >
-              <span>{loading ? t('register.loading') : t('register.submit')}</span>
+              <span>
+                {codeSending
+                  ? t('register.codeSending')
+                  : loading
+                    ? t('register.loading')
+                    : verificationStep
+                      ? t('register.verifySubmit')
+                      : t('register.submit')}
+              </span>
               {loading && <Loader2 className="pudding-login-spinner" />}
             </button>
           </form>
 
           <p className="pudding-login-register">
-            {t('register.hasAccount')}{' '}
-            <button type="button" onClick={() => { reset(); onSwitchToLogin(); }}>
-              {t('register.login')}
-            </button>
+            {verificationStep ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setStepTransitionTarget('details');
+                  setFieldErrors({});
+                  setGlobalError('');
+                }}
+              >
+                {t('register.backToDetails')}
+              </button>
+            ) : (
+              <>
+                {t('register.hasAccount')}{' '}
+                <button type="button" onClick={() => setSwitchingView(true)} disabled={switchingView}>
+                  {t('register.login')}
+                </button>
+              </>
+            )}
           </p>
         </div>
       </section>

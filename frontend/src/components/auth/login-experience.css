@@ -3,6 +3,8 @@
   inset: 0;
   z-index: 9997;
   display: flex;
+  width: 100vw;
+  height: 100dvh;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -34,6 +36,16 @@
   border: 1px solid rgb(225 231 240);
   border-radius: 16px;
   box-shadow: 0 12px 36px rgb(30 50 80 / 8%);
+}
+
+.pudding-auth-view {
+  animation: pudding-auth-slide-in-from-right 260ms cubic-bezier(.22, 1, .36, 1) both;
+  will-change: transform, opacity;
+}
+
+.pudding-auth-view.is-sliding-out-left {
+  pointer-events: none;
+  animation-name: pudding-auth-slide-out-left;
 }
 
 .pudding-auth-theme-toggle {
@@ -97,7 +109,7 @@
 
 .pudding-login-header p {
   margin: 0 0 34px;
-  color: #8290a5;
+  color: rgb(54 54 54);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.6;
@@ -106,7 +118,7 @@
 .pudding-login-label {
   display: block;
   margin: 0 0 8px;
-  color: #253047;
+  color: rgb(54 54 54);
   font-size: 13px;
   font-weight: 650;
 }
@@ -252,13 +264,12 @@
   background: #5b3bff;
   border-radius: 999px;
   box-shadow: 0 13px 28px rgb(91 59 255 / 24%);
-  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  transition: box-shadow 180ms ease, background 180ms ease;
 }
 
 .pudding-login-submit:hover:not(:disabled) {
   background: #4e34de;
   box-shadow: 0 16px 32px rgb(91 59 255 / 30%);
-  transform: translateY(-2px);
 }
 
 .pudding-login-submit:disabled {
@@ -276,17 +287,16 @@
 }
 
 .pudding-login-submit--login {
-  color: #172033;
-  background: #fff;
-  border: 1px solid #e3e8ef;
+  color: #fff;
+  background: rgb(34 72 255);
+  border: 0;
   box-shadow: none;
 }
 
 .pudding-login-submit--login:hover:not(:disabled) {
   color: #fff;
   background: rgb(34 72 255);
-  border-color: rgb(34 72 255);
-  box-shadow: 0 14px 30px rgb(34 72 255 / 24%);
+  box-shadow: none;
 }
 
 .pudding-login-spinner {
@@ -486,16 +496,14 @@
 }
 
 .dark .pudding-login-submit--login {
-  color: var(--text-primary);
-  background: var(--bg-input);
-  border-color: var(--border-strong);
+  color: #17191d;
+  background: rgb(251 191 36);
 }
 
 .dark .pudding-login-submit--login:hover:not(:disabled) {
   color: #17191d;
   background: rgb(251 191 36);
-  border-color: rgb(251 191 36);
-  box-shadow: 0 14px 30px rgb(251 191 36 / 22%);
+  box-shadow: none;
 }
 
 .dark .pudding-login-register button {
@@ -533,6 +541,30 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes pudding-auth-slide-in-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(42px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pudding-auth-slide-out-left {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-42px);
+  }
+}
+
 @media (max-width: 900px) {
   .pudding-login-shell {
     display: block;
@@ -550,7 +582,7 @@
     min-height: 100%;
     overflow-y: auto;
     align-items: flex-start;
-    padding: 76px 24px 36px;
+    padding: 36px 24px;
     background: rgb(247 249 254);
     box-shadow: none;
     scrollbar-width: none;
@@ -563,15 +595,8 @@
   }
 
   .pudding-login-form-wrap {
-    padding: 32px 28px;
-  }
-
-  .pudding-login-panel--centered-mobile .pudding-login-form-wrap {
     margin-block: auto;
-  }
-
-  .pudding-register-panel {
-    padding-top: 76px;
+    padding: 32px 28px;
   }
 }
 
@@ -592,15 +617,6 @@
     display: block;
   }
 
-  .pudding-register-code-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pudding-register-code-button {
-    width: 100%;
-    margin-top: -5px;
-    margin-bottom: 14px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
