@@ -458,7 +458,7 @@ export function PersonalInfoPreview() {
           </div>
         )}
         {objectiveFields.length > 0 && (
-          <div className="left-sidebar-two-column-sidebar-block">
+          <div className="left-sidebar-two-column-sidebar-block left-sidebar-two-column-objective-block">
             <h2 className="left-sidebar-two-column-sidebar-title">{objectiveTitle}</h2>
             <div className="left-sidebar-two-column-contact-list">
               {objectiveFields.map(renderLeftSidebarTwoColumnField)}

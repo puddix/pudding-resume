@@ -53,6 +53,15 @@ describe('leftSidebarTwoColumnLayout', () => {
   it('keeps an explicit user choice instead of the theme default', () => {
     expect(resolvePhotoLayout(leftSidebarTwoColumnLayout.id, 'right', true)).toBe('right');
   });
+
+  it('keeps objective, skills, and summary content within their title rules', () => {
+    expect(leftSidebarTwoColumnLayout.css).toContain(
+      '.left-sidebar-two-column-objective-block .left-sidebar-two-column-contact-list',
+    );
+    expect(leftSidebarTwoColumnLayout.css).toContain('[data-page-section="skills"] > [data-section="skills"]');
+    expect(leftSidebarTwoColumnLayout.css).toContain('[data-page-section="summary"] > [data-section="summary"]');
+    expect(leftSidebarTwoColumnLayout.css).toContain('margin-right: 8mm !important;');
+  });
 });
 
 describe.each([

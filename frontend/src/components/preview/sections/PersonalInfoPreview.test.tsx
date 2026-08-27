@@ -203,6 +203,8 @@ describe('PersonalInfoPreview', () => {
     expect(blocks).toHaveLength(2);
     expect(blocks[0]?.querySelector('.left-sidebar-two-column-sidebar-title')?.textContent).toBe('联系方式');
     expect(blocks[1]?.querySelector('.left-sidebar-two-column-sidebar-title')?.textContent).toBe('求职意向');
+    expect(blocks[0]?.classList.contains('left-sidebar-two-column-objective-block')).toBe(false);
+    expect(blocks[1]?.classList.contains('left-sidebar-two-column-objective-block')).toBe(true);
     expect(blocks[1]?.querySelectorAll('svg')).toHaveLength(2);
     expect(container.querySelector('.left-sidebar-two-column-role')).toBeNull();
     expect(container.querySelector('.left-sidebar-two-column-status')).toBeNull();
