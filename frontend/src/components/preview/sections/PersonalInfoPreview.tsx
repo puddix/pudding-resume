@@ -514,7 +514,7 @@ export function PersonalInfoPreview() {
   );
 
   return (
-    <ActiveSectionWrapper sectionKey="personal" className={`mb-6 personal-info-mode-${displayMode} ${isCenterline ? 'centerline-personal' : ''} ${isBlueprintIcons ? 'blueprint-icons-personal' : ''} ${isMonochromeRings ? 'monochrome-rings-personal' : ''} ${isTealRibbonWave ? 'teal-ribbon-wave-personal' : ''} ${isBlueBannerIcons ? 'blue-banner-icons-personal' : ''}`}>
+    <ActiveSectionWrapper sectionKey="personal" className={`mb-2 personal-info-mode-${displayMode} ${isCenterline ? 'centerline-personal' : ''} ${isBlueprintIcons ? 'blueprint-icons-personal' : ''} ${isMonochromeRings ? 'monochrome-rings-personal' : ''} ${isTealRibbonWave ? 'teal-ribbon-wave-personal' : ''} ${isBlueBannerIcons ? 'blue-banner-icons-personal' : ''}`}>
       <div
         className={`flex items-start gap-4 ${isPhotoLeft ? 'flex-row-reverse' : ''}`}
       >

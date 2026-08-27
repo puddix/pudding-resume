@@ -153,6 +153,16 @@ describe('PersonalInfoPreview', () => {
     expect(container.querySelector('[data-page-section="personal"] svg')).not.toBeNull();
   });
 
+  it('uses a compact Tailwind bottom margin on the personal section', () => {
+    mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'cyanblu' };
+
+    const { container } = render(<PersonalInfoPreview />);
+    const personalSection = container.querySelector('[data-page-section="personal"]');
+
+    expect(personalSection?.classList.contains('mb-2')).toBe(true);
+    expect(personalSection?.classList.contains('mb-6')).toBe(false);
+  });
+
   it('renders job target and status icons in the azure sidebar objective block', () => {
     const data = createEmptyResumeData();
     mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'azure-sidebar' };
