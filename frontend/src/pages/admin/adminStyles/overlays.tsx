@@ -2,17 +2,26 @@ import { X } from 'lucide-react';
 import type { MouseEvent,ReactNode,TouchEvent as ReactTouchEvent } from 'react';
 import { useCallback,useEffect,useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { lockModalScroll } from '../../../utils/modalScrollLock';
 import { AdminIconButton } from './primitives';
 import { cn } from './tokens';
 
-export function AdminModal({ open, onClose, children, className }: { open: boolean; onClose: () => void; children: ReactNode; className?: string }) {
-  // Lock body scroll when modal is open
+const ADMIN_DRAWER_GUTTER_BACKGROUND =
+  'var(--admin-drawer-surface)';
+
+function useAdminOverlayScrollLock(
+  open: boolean,
+  preserveScrollbarGutter = false,
+  gutterBackground?: string,
+) {
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [open]);
+    return lockModalScroll({ preserveScrollbarGutter, gutterBackground });
+  }, [gutterBackground, open, preserveScrollbarGutter]);
+}
+
+export function AdminModal({ open, onClose, children, className }: { open: boolean; onClose: () => void; children: ReactNode; className?: string }) {
+  useAdminOverlayScrollLock(open);
 
   // Esc to close
   useEffect(() => {
@@ -95,12 +104,7 @@ export function AdminFormModal({
   children: ReactNode;
   className?: string;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [open]);
+  useAdminOverlayScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -165,12 +169,7 @@ export function AdminFormDrawer({
   children: ReactNode;
   className?: string;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, [open]);
+  useAdminOverlayScrollLock(open, true, ADMIN_DRAWER_GUTTER_BACKGROUND);
 
   useEffect(() => {
     if (!open) return;
@@ -287,12 +286,7 @@ export function AdminBottomSheet({
   const currentY = useRef(0);
   const dragging = useRef(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [open]);
+  useAdminOverlayScrollLock(open);
 
   useEffect(() => {
     if (!open) return;

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, Download, Eye, EyeOff, Globe, Shield, X } from 'lucide-react';
 import { updateShareSettings, type ShareSettings } from '../../api/share';
+import { lockModalScroll } from '../../utils/modalScrollLock';
 import { useToast } from '../common/Toast';
 
 interface ShareSettingsModalProps {
@@ -108,8 +109,7 @@ export function ShareSettingsModal({ open, resumeId, shareState, onClose, onSave
   useEffect(() => {
     if (!open) return;
     const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockModalScroll();
     requestAnimationFrame(() => closeButtonRef.current?.focus());
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -132,7 +132,7 @@ export function ShareSettingsModal({ open, resumeId, shareState, onClose, onSave
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlockScroll();
       previousFocus?.focus();
     };
   }, [open]);

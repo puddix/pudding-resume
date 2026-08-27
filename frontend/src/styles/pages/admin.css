@@ -1,4 +1,12 @@
 /* Admin surfaces reuse the product theme and settings-page layout rhythm. */
+:root {
+  --admin-drawer-surface: #fff;
+}
+
+:root.dark {
+  --admin-drawer-surface: #0f172a;
+}
+
 @keyframes adminDropdownIn {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }

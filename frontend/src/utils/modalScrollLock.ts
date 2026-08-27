@@ -8,7 +8,7 @@ interface ModalScrollLockOptions {
 
 export function lockModalScroll({
   gutterBackground = DEFAULT_GUTTER_BACKGROUND,
-  preserveScrollbarGutter = true,
+  preserveScrollbarGutter = false,
 }: ModalScrollLockOptions = {}) {
   const root = document.documentElement;
   const body = document.body;
@@ -25,19 +25,20 @@ export function lockModalScroll({
     root.classList.contains('resume-route-fullscreen') ||
     body.classList.contains('admin-route-fullscreen') ||
     body.classList.contains('resume-route-fullscreen');
-  const hasStableScrollbarGutter =
-    typeof CSS !== 'undefined' && CSS.supports('scrollbar-gutter: stable');
-  // Keep the stable gutter so the background layout does not move. The root
-  // background paints the reserved scrollbar area in the modal overlay color.
+  const canPreserveScrollbarGutter = preserveScrollbarGutter &&
+    typeof CSS !== 'undefined' &&
+    CSS.supports('scrollbar-gutter: stable');
+  // Measure before locking. A classic scrollbar or `scrollbar-gutter: stable`
+  // occupies this part of the viewport, and fixed overlays cannot paint it.
   const viewportScrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
-  const scrollbarWidth = !preserveScrollbarGutter || documentScrollAlreadyLocked || hasStableScrollbarGutter
+  const scrollbarWidth = canPreserveScrollbarGutter || documentScrollAlreadyLocked
     ? 0
     : viewportScrollbarWidth;
 
   root.style.setProperty('--modal-scrollbar-width', `${scrollbarWidth}px`);
   root.style.setProperty('--modal-scroll-gutter-background', gutterBackground);
   root.classList.add('modal-scroll-lock');
-  if (!preserveScrollbarGutter) {
+  if (!canPreserveScrollbarGutter) {
     root.classList.add('modal-scroll-lock--no-gutter');
   }
   body.style.overflow = 'hidden';

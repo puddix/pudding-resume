@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
+import { lockModalScroll } from '../../utils/modalScrollLock';
 
 export type ExitChoice = 'save' | 'discard' | 'cancel';
 
@@ -52,6 +53,11 @@ export function ExitConfirmProvider({ children }: { children: React.ReactNode })
     },
     [state],
   );
+
+  useEffect(() => {
+    if (!state) return;
+    return lockModalScroll();
+  }, [state]);
 
   return (
     <ExitConfirmContext.Provider value={{ exitConfirm }}>

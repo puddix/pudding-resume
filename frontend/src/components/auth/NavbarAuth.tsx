@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getLocaleFromPath } from '../../utils/localePath';
 import { normalizeLanguage } from '../../utils/localSettings';
 import { buildAuthPath } from '../../utils/authNavigation';
+import { lockModalScroll } from '../../utils/modalScrollLock';
 import { useToast } from '../common/Toast';
 import { NotificationCenter } from '../common/NotificationCenter';
 import {
@@ -111,14 +112,10 @@ function ControlCenterMenu({
       if (event.key === 'Escape') requestClose();
     };
     document.addEventListener('keydown', handleKey);
-    const previousOverflow = document.body.style.overflow;
-    const previousRootOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
+    const unlockScroll = lockModalScroll();
     return () => {
       document.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = previousOverflow;
-      document.documentElement.style.overflow = previousRootOverflow;
+      unlockScroll();
     };
   }, [open, requestClose]);
 

@@ -1,0 +1,40 @@
+import { cleanup, render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import '../../utils/i18n';
+import { CreateResumeModal } from './CreateResumeModal';
+
+vi.mock('../common/Toast', () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  document.documentElement.classList.remove('modal-scroll-lock');
+  document.documentElement.classList.remove('modal-scroll-lock--no-gutter');
+  document.documentElement.style.removeProperty('--modal-scrollbar-width');
+  document.documentElement.style.removeProperty('--modal-scroll-gutter-background');
+  document.body.style.overflow = '';
+  document.body.style.paddingRight = '';
+});
+
+describe('CreateResumeModal', () => {
+  it('keeps the stable root gutter so opening the modal does not shift the resume list', () => {
+    vi.stubGlobal('CSS', { supports: () => true });
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(992);
+
+    render(
+      <MemoryRouter>
+        <CreateResumeModal open onClose={vi.fn()} />
+      </MemoryRouter>,
+    );
+
+    expect(document.documentElement.classList.contains('modal-scroll-lock')).toBe(true);
+    expect(document.documentElement.classList.contains('modal-scroll-lock--no-gutter')).toBe(false);
+    expect(document.body.style.paddingRight).toBe('');
+    expect(document.documentElement.style.getPropertyValue('--modal-scroll-gutter-background')).toContain('rgb(2 6 23) 35%');
+  });
+});

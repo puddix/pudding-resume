@@ -54,7 +54,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!state) return;
-    return lockModalScroll();
+    return lockModalScroll({
+      preserveScrollbarGutter: true,
+      gutterBackground: 'color-mix(in srgb, var(--bg-page) 70%, black 30%)',
+    });
   }, [state]);
 
   return (

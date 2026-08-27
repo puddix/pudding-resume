@@ -46,6 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   document.documentElement.classList.remove('modal-scroll-lock');
+  document.documentElement.classList.remove('modal-scroll-lock--no-gutter');
   document.documentElement.classList.remove('admin-route-fullscreen');
   document.body.style.overflow = '';
   document.body.style.overscrollBehavior = '';
@@ -149,7 +150,7 @@ describe('ConfirmProvider', () => {
     expect(document.body.style.paddingRight).toBe('17px');
   });
 
-  it('keeps the stable gutter without moving the background layout', () => {
+  it('keeps the stable gutter and matches the confirmation backdrop without shifting the page', () => {
     vi.stubGlobal('CSS', { supports: () => true });
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000);
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(983);
@@ -162,11 +163,14 @@ describe('ConfirmProvider', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '打开' }));
 
+    expect(document.documentElement.classList.contains('modal-scroll-lock')).toBe(true);
+    expect(document.documentElement.classList.contains('modal-scroll-lock--no-gutter')).toBe(false);
     expect(document.documentElement.style.getPropertyValue('--modal-scrollbar-width')).toBe('0px');
+    expect(document.documentElement.style.getPropertyValue('--modal-scroll-gutter-background')).toContain('black 30%');
     expect(document.body.style.paddingRight).toBe('');
-    expect(document.documentElement.style.getPropertyValue('--modal-scroll-gutter-background')).toContain('color-mix');
 
     fireEvent.click(document.querySelector('[data-confirm-modal]')!);
-    expect(document.documentElement.style.getPropertyValue('--modal-scroll-gutter-background')).toBe('');
+    expect(document.documentElement.classList.contains('modal-scroll-lock--no-gutter')).toBe(false);
+    expect(document.body.style.paddingRight).toBe('');
   });
 });

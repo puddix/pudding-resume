@@ -36,7 +36,10 @@ export function EditProfileModal({
 
   useEffect(() => {
     if (!open) return;
-    return lockModalScroll();
+    return lockModalScroll({
+      preserveScrollbarGutter: true,
+      gutterBackground: 'color-mix(in srgb, var(--bg-page) 60%, black 40%)',
+    });
   }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {

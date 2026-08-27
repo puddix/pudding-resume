@@ -29,7 +29,7 @@ export function DeactivateAccountModal({
 
   useEffect(() => {
     if (!open) return;
-    return lockModalScroll();
+    return lockModalScroll({ preserveScrollbarGutter: true });
   }, [open]);
 
   if (!open) return null;
