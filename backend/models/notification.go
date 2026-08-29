@@ -17,3 +17,15 @@ type Notification struct {
 }
 
 func (Notification) TableName() string { return "notification" }
+
+// NotificationRead stores per-user read receipts for site notifications.
+// The composite primary key makes marking a notification as read idempotent.
+type NotificationRead struct {
+	UserID         UUID         `json:"user_id" gorm:"type:uuid;primaryKey;comment:关联的用户ID"`
+	NotificationID UUID         `json:"notification_id" gorm:"type:uuid;primaryKey;comment:关联的通知ID"`
+	ReadAt         time.Time    `json:"read_at" gorm:"not null;autoCreateTime;comment:首次阅读时间"`
+	User           User         `json:"-" gorm:"foreignKey:UserID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+	Notification   Notification `json:"-" gorm:"foreignKey:NotificationID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+}
+
+func (NotificationRead) TableName() string { return "notification_read" }

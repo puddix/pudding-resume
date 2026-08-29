@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"pudding-resume-backend/config"
@@ -57,6 +58,24 @@ func TestNewRouterRegistersHealthRoute(t *testing.T) {
 	}
 	if got := response.Body.String(); got != `{"status":"ok"}` {
 		t.Fatalf("GET /api/health body = %q", got)
+	}
+}
+
+func TestNotificationReadRouteRequiresAuthentication(t *testing.T) {
+	cfg := config.Load()
+	router := NewRouter(cfg, t.TempDir())
+
+	request := httptest.NewRequest(
+		http.MethodPut,
+		"/api/notifications/read",
+		strings.NewReader(`{"notification_ids":["11111111-1111-4111-8111-111111111111"]}`),
+	)
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+
+	if response.Code != http.StatusUnauthorized {
+		t.Fatalf("PUT /api/notifications/read status = %d, want %d", response.Code, http.StatusUnauthorized)
 	}
 }
 

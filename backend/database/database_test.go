@@ -169,3 +169,24 @@ func TestPostgresMigrationDataTypes(t *testing.T) {
 		}
 	}
 }
+
+func TestNotificationReadUsesCompositePrimaryKey(t *testing.T) {
+	db, err := gorm.Open(mysql.New(mysql.Config{
+		DSN:                       "resume:password@tcp(localhost:3306)/pudding_resume?parseTime=true",
+		SkipInitializeWithVersion: true,
+	}), &gorm.Config{DisableAutomaticPing: true, DryRun: true})
+	if err != nil {
+		t.Fatalf("open dry-run database: %v", err)
+	}
+
+	statement := &gorm.Statement{DB: db}
+	if err := statement.Parse(&models.NotificationRead{}); err != nil {
+		t.Fatalf("parse NotificationRead schema: %v", err)
+	}
+	for _, fieldName := range []string{"UserID", "NotificationID"} {
+		field := statement.Schema.LookUpField(fieldName)
+		if field == nil || !field.PrimaryKey {
+			t.Fatalf("%s is not part of the notification read primary key", fieldName)
+		}
+	}
+}

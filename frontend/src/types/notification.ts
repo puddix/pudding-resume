@@ -11,6 +11,7 @@ export interface SiteNotification {
   expires_at?: string | null;
   created_at: string;
   updated_at: string;
+  is_read?: boolean;
 }
 
 export interface NotificationInput {

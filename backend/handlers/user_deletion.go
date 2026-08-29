@@ -69,6 +69,7 @@ func permanentlyDeleteUser(tx *gorm.DB, userID string) error {
 	deleteByUserID := []any{
 		&models.ResumeShare{},
 		&models.AIUsageLog{},
+		&models.NotificationRead{},
 		&models.UserDailyStats{},
 		&models.UserStats{},
 		&models.UserQuota{},

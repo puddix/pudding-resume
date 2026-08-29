@@ -308,7 +308,12 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 
 		// Theme and template routes (public, no auth required)
 		api.GET("/themes", handlers.GetThemeLibraries)
-		api.GET("/notifications", handlers.ListPublishedNotifications)
+		api.GET("/notifications", middleware.AuthOptional(cfg), handlers.ListPublishedNotifications)
+		notificationReads := api.Group("/notifications")
+		notificationReads.Use(middleware.AuthRequired(cfg))
+		{
+			notificationReads.PUT("/read", handlers.MarkNotificationsRead)
+		}
 		api.GET("/template-categories", handlers.GetTemplateCategories)
 		templates := api.Group("/templates")
 		{

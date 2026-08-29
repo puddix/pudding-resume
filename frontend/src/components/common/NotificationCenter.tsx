@@ -2,7 +2,8 @@ import { Bell, BellRing, Check, Inbox, Megaphone, Wrench, X } from 'lucide-react
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { fetchPublishedNotifications } from '../../api/notifications';
+import { fetchPublishedNotifications, markNotificationsRead } from '../../api/notifications';
+import { useAuth } from '../../context/AuthContext';
 import type { NotificationCategory, SiteNotification } from '../../types/notification';
 import { getNotificationPanelPosition } from './notificationPosition';
 
@@ -15,6 +16,20 @@ function readStoredIds(): Set<string> {
   } catch {
     return new Set();
   }
+}
+
+function writeStoredIds(ids: Set<string>) {
+  try {
+    localStorage.setItem(READ_STORAGE_KEY, JSON.stringify([...ids]));
+  } catch {
+    // Server read receipts still work when browser storage is unavailable.
+  }
+}
+
+function removeStoredIds(ids: string[]) {
+  const storedIds = readStoredIds();
+  ids.forEach((id) => storedIds.delete(id));
+  writeStoredIds(storedIds);
 }
 
 const categoryStyles: Record<NotificationCategory, string> = {
@@ -31,8 +46,8 @@ const categoryIcons = {
 
 export function NotificationCenter() {
   const { t, i18n } = useTranslation('auth');
+  const { isLoggedIn } = useAuth();
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [notifications, setNotifications] = useState<SiteNotification[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(readStoredIds);
   const [panelPosition, setPanelPosition] = useState({ left: 12, top: 68 });
@@ -50,20 +65,44 @@ export function NotificationCenter() {
     }));
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setNotifications(await fetchPublishedNotifications());
-    } catch {
-      setNotifications([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
+    let active = true;
+
+    async function load() {
+      try {
+        const entries = await fetchPublishedNotifications();
+        if (!active) return;
+
+        const storedIds = readStoredIds();
+        if (!isLoggedIn) {
+          setNotifications(entries);
+          setReadIds(storedIds);
+          return;
+        }
+
+        const serverReadIds = new Set(entries.filter((entry) => entry.is_read).map((entry) => entry.id));
+        const mergedReadIds = new Set([...serverReadIds, ...storedIds]);
+        const localIDsToSync = entries
+          .filter((entry) => storedIds.has(entry.id) && !serverReadIds.has(entry.id))
+          .map((entry) => entry.id);
+
+        setNotifications(entries);
+        setReadIds(mergedReadIds);
+        if (localIDsToSync.length > 0) {
+          void markNotificationsRead(localIDsToSync)
+            .then((syncedIDs) => removeStoredIds(syncedIDs))
+            .catch(() => undefined);
+        }
+      } catch {
+        if (active) setNotifications([]);
+      }
+    }
+
     void load();
-  }, [load]);
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (!open) return;
@@ -97,9 +136,19 @@ export function NotificationCenter() {
     };
   }, [open, updatePanelPosition]);
 
-  const persistReadIds = (next: Set<string>) => {
+  const updateReadIds = (next: Set<string>, newlyReadIDs: string[]) => {
     setReadIds(next);
-    localStorage.setItem(READ_STORAGE_KEY, JSON.stringify([...next]));
+    if (!isLoggedIn) {
+      writeStoredIds(next);
+      return;
+    }
+
+    const pendingIDs = readStoredIds();
+    newlyReadIDs.forEach((id) => pendingIDs.add(id));
+    writeStoredIds(pendingIDs);
+    void markNotificationsRead(newlyReadIDs)
+      .then((syncedIDs) => removeStoredIds(syncedIDs))
+      .catch(() => undefined);
   };
 
   const unreadCount = useMemo(
@@ -109,10 +158,14 @@ export function NotificationCenter() {
 
   const markRead = (id: string) => {
     if (readIds.has(id)) return;
-    persistReadIds(new Set([...readIds, id]));
+    updateReadIds(new Set([...readIds, id]), [id]);
   };
 
-  const markAllRead = () => persistReadIds(new Set([...readIds, ...notifications.map((item) => item.id)]));
+  const markAllRead = () => {
+    const unreadIDs = notifications.filter((item) => !readIds.has(item.id)).map((item) => item.id);
+    if (unreadIDs.length === 0) return;
+    updateReadIds(new Set([...readIds, ...unreadIDs]), unreadIDs);
+  };
   const locale = i18n.resolvedLanguage || i18n.language || 'zh-CN';
 
   return (
@@ -122,13 +175,14 @@ export function NotificationCenter() {
         type="button"
         aria-label={t('notifications.title')}
         aria-haspopup="dialog"
-          aria-expanded={open}
-          onClick={() => {
-            setOpen((current) => !current);
-          if (!open) {
-            updatePanelPosition();
-            void load();
+        aria-expanded={open}
+        onClick={() => {
+          if (open) {
+            setOpen(false);
+            return;
           }
+          updatePanelPosition();
+          setOpen(true);
         }}
         className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] dark:!text-white"
       >
@@ -170,11 +224,7 @@ export function NotificationCenter() {
           </div>
 
           <div className="min-h-[240px] overflow-y-auto">
-            {loading ? (
-              <div className="space-y-4 p-5" aria-label={t('notifications.loading')}>
-                {[0, 1, 2].map((item) => <div key={item} className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-white/5" />)}
-              </div>
-            ) : notifications.length === 0 ? (
+            {notifications.length === 0 ? (
               <div className="flex min-h-[300px] flex-col items-center justify-center px-8 text-center">
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]"><Inbox className="h-6 w-6" /></div>
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('notifications.empty')}</h3>

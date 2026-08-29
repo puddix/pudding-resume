@@ -7,9 +7,12 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"pudding-resume-backend/database"
+	"pudding-resume-backend/middleware"
 	"pudding-resume-backend/models"
 )
 
@@ -22,17 +25,123 @@ type notificationInput struct {
 	ExpiresAt   *time.Time `json:"expires_at"`
 }
 
+type notificationReadInput struct {
+	NotificationIDs []string `json:"notification_ids"`
+}
+
+type publishedNotificationResponse struct {
+	models.Notification
+	IsRead bool `json:"is_read"`
+}
+
+func visibleNotifications(db *gorm.DB, now time.Time) *gorm.DB {
+	return db.Where(
+		"status = ? AND published_at IS NOT NULL AND published_at <= ? AND (expires_at IS NULL OR expires_at > ?)",
+		"published", now, now,
+	)
+}
+
 // ListPublishedNotifications returns only announcements visible at the current time.
 func ListPublishedNotifications(c *gin.Context) {
 	now := time.Now()
 	var entries []models.Notification
-	err := database.DB.Where("status = ? AND published_at IS NOT NULL AND published_at <= ? AND (expires_at IS NULL OR expires_at > ?)", "published", now, now).
+	err := visibleNotifications(database.DB, now).
 		Order("published_at DESC, created_at DESC").Limit(50).Find(&entries).Error
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "获取通知失败"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"notifications": entries})
+
+	readIDs := make(map[models.UUID]struct{})
+	if userID := middleware.GetUserID(c); userID != "" && len(entries) > 0 {
+		notificationIDs := make([]models.UUID, 0, len(entries))
+		for _, entry := range entries {
+			notificationIDs = append(notificationIDs, entry.ID)
+		}
+		var reads []models.NotificationRead
+		if err := database.DB.Select("notification_id").
+			Where("user_id = ? AND notification_id IN ?", userID, notificationIDs).
+			Find(&reads).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "获取通知已读状态失败"})
+			return
+		}
+		for _, read := range reads {
+			readIDs[read.NotificationID] = struct{}{}
+		}
+	}
+
+	responses := make([]publishedNotificationResponse, 0, len(entries))
+	for _, entry := range entries {
+		_, isRead := readIDs[entry.ID]
+		responses = append(responses, publishedNotificationResponse{Notification: entry, IsRead: isRead})
+	}
+	c.JSON(http.StatusOK, gin.H{"notifications": responses})
+}
+
+// MarkNotificationsRead records read receipts for one or more currently visible
+// notifications. Duplicate calls are safe and preserve the original read time.
+func MarkNotificationsRead(c *gin.Context) {
+	var input notificationReadInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "通知已读请求格式错误"})
+		return
+	}
+
+	notificationIDs, err := normalizeNotificationIDs(input.NotificationIDs)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
+		return
+	}
+
+	now := time.Now()
+	var visibleIDs []models.UUID
+	if err := visibleNotifications(database.DB.Model(&models.Notification{}), now).
+		Where("id IN ?", notificationIDs).Pluck("id", &visibleIDs).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "读取通知失败"})
+		return
+	}
+
+	reads := make([]models.NotificationRead, 0, len(visibleIDs))
+	for _, notificationID := range visibleIDs {
+		reads = append(reads, models.NotificationRead{
+			UserID:         models.UUID(middleware.GetUserID(c)),
+			NotificationID: notificationID,
+			ReadAt:         now,
+		})
+	}
+	if len(reads) > 0 {
+		if err := database.DB.Clauses(clause.OnConflict{DoNothing: true}).Create(&reads).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "保存通知已读状态失败"})
+			return
+		}
+	}
+
+	c.JSON(http.StatusOK, gin.H{"read_notification_ids": visibleIDs})
+}
+
+func normalizeNotificationIDs(values []string) ([]models.UUID, error) {
+	if len(values) == 0 {
+		return nil, errors.New("请至少选择一条通知")
+	}
+	if len(values) > 50 {
+		return nil, errors.New("一次最多标记 50 条通知")
+	}
+
+	seen := make(map[models.UUID]struct{}, len(values))
+	ids := make([]models.UUID, 0, len(values))
+	for _, value := range values {
+		value = strings.TrimSpace(value)
+		if _, err := uuid.Parse(value); err != nil {
+			return nil, errors.New("通知 ID 格式错误")
+		}
+		id := models.UUID(value)
+		if _, exists := seen[id]; exists {
+			continue
+		}
+		seen[id] = struct{}{}
+		ids = append(ids, id)
+	}
+	return ids, nil
 }
 
 func ListAdminNotifications(c *gin.Context) {
