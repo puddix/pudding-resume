@@ -10,10 +10,11 @@ WorkEntry
 import { AddEntryButton,EntryCardHeader } from '../EditorCommon';
 import { LongTextFieldEntry } from '../LongTextFieldEntry';
 import { StyledDateInput,StyledInput } from '../StyledInputs';
+import { WorkExperienceSortList } from './WorkExperienceSortList';
 
 
 // Work Experience Editor
-export function WorkExperienceEditor() {
+export function WorkExperienceEditor({ sorting = false }: { sorting?: boolean }) {
   const { t } = useTranslation(['editor', 'resume']);
   const { data, dispatch } = useResume();
   const { activeEditorKey, requestOpenEditor } = useLongTextEditor();
@@ -94,6 +95,8 @@ export function WorkExperienceEditor() {
       onCancel: () => handleDrawerCancel(openWorkId),
     });
   }, [floatingEditor, drawerStates, handleDrawerTextChange, handleDrawerSave, handleDrawerSaveOnly, handleDrawerCancel]);
+
+  if (sorting) return <WorkExperienceSortList entries={data.workExperience} onMove={(activeId, overId) => dispatch({ type: 'MOVE_WORK_EXPERIENCE', payload: { activeId, overId } })} />;
 
   return (
     <div className="space-y-3">

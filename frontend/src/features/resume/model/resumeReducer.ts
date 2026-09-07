@@ -34,6 +34,21 @@ export function resumeReducer(state: ResumeData, action: ResumeAction): ResumeDa
     case 'ADD_WORK_EXPERIENCE':
       return { ...state, workExperience: [...(state.workExperience ?? []), action.payload] };
 
+    case 'MOVE_EDUCATION':
+    case 'MOVE_HONOR':
+    case 'MOVE_PROJECT':
+    case 'MOVE_WORK_EXPERIENCE': {
+      const field = action.type === 'MOVE_EDUCATION' ? 'education' : action.type === 'MOVE_PROJECT' ? 'projects' : action.type === 'MOVE_HONOR' ? 'honors' : 'workExperience';
+      const entries = state[field];
+      const from = entries.findIndex((entry) => entry.id === action.payload.activeId);
+      const to = entries.findIndex((entry) => entry.id === action.payload.overId);
+      if (from < 0 || to < 0 || from === to) return state;
+      const reordered = [...entries];
+      const [entry] = reordered.splice(from, 1);
+      reordered.splice(to, 0, entry);
+      return { ...state, [field]: reordered };
+    }
+
     case 'UPDATE_WORK_EXPERIENCE':
       return {
         ...state,

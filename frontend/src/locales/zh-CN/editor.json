@@ -1,4 +1,43 @@
 {
+  "honorSort": { "start": "调整荣誉奖项顺序", "untitled": "未填写奖项名称" },
+
+"entrySort": {
+    "menuLabel": "调整顺序",
+    "done": "完成",
+    "hint": "拖动左侧手柄调整顺序，松手后同步预览。",
+    "noDates": "未填写时间",
+    "drag": "拖动第 {{index}} 条经历：{{name}}",
+    "keyboard": "按空格键开始拖动，使用上下方向键调整顺序，再按空格键放下，按 Escape 取消。",
+    "pickedUp": "已选中 {{name}}，第 {{index}} 条，共 {{count}} 条。",
+    "target": "移动到第 {{index}} 个位置。",
+    "dropped": "已放到第 {{index}} 个位置。",
+    "cancelled": "已取消拖动。"
+  },
+  "educationSort": {
+    "start": "调整教育经历顺序",
+    "untitled": "未填写学校",
+    "noSubtitle": "未填写专业或学历"
+  },
+  "projectSort": {
+    "start": "调整项目经历顺序",
+    "untitled": "未填写项目名称",
+    "noSubtitle": "未填写项目角色"
+  },
+
+  "workSort": {
+    "start": "调整工作经历顺序",
+    "done": "完成",
+    "hint": "拖动左侧手柄调整顺序，松手后同步预览。",
+    "untitled": "未填写公司",
+    "noPosition": "未填写职位",
+    "noDates": "未填写时间",
+    "drag": "拖动第 {{index}} 条经历：{{name}}",
+    "keyboard": "按空格键开始拖动，使用上下方向键调整顺序，再按空格键放下，按 Escape 取消。",
+    "pickedUp": "已选中 {{name}}，第 {{index}} 条，共 {{count}} 条。",
+    "target": "移动到第 {{index}} 个位置。",
+    "dropped": "已放到第 {{index}} 个位置。",
+    "cancelled": "已取消拖动。"
+  },
   "title": "编辑器",
   "save": "保存",
   "saveSuccess": "保存成功",

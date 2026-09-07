@@ -346,18 +346,22 @@ export function getSystemModuleDefaultTitles(): Record<SectionKey, string> {
 export type ResumeAction =
   | { type: 'SET_PERSONAL_INFO'; payload: Partial<PersonalInfo> }
   | { type: 'ADD_EDUCATION'; payload: EducationEntry }
+  | { type: 'MOVE_EDUCATION'; payload: { activeId: string; overId: string } }
   | { type: 'UPDATE_EDUCATION'; payload: EducationEntry }
   | { type: 'DELETE_EDUCATION'; payload: string }
   | { type: 'SET_SKILLS'; payload: string }
   | { type: 'ADD_WORK_EXPERIENCE'; payload: WorkEntry }
+  | { type: 'MOVE_WORK_EXPERIENCE'; payload: { activeId: string; overId: string } }
   | { type: 'UPDATE_WORK_EXPERIENCE'; payload: WorkEntry }
   | { type: 'DELETE_WORK_EXPERIENCE'; payload: string }
   | { type: 'SET_WORK_DESCRIPTION'; payload: { workId: string; description: string } }
   | { type: 'ADD_PROJECT'; payload: ProjectEntry }
+  | { type: 'MOVE_PROJECT'; payload: { activeId: string; overId: string } }
   | { type: 'UPDATE_PROJECT'; payload: ProjectEntry }
   | { type: 'DELETE_PROJECT'; payload: string }
   | { type: 'SET_PROJECT_DESCRIPTION'; payload: { projectId: string; description: string } }
   | { type: 'ADD_HONOR'; payload: HonorEntry }
+  | { type: 'MOVE_HONOR'; payload: { activeId: string; overId: string } }
   | { type: 'UPDATE_HONOR'; payload: HonorEntry }
   | { type: 'DELETE_HONOR'; payload: string }
   | { type: 'SET_SUMMARY'; payload: string }

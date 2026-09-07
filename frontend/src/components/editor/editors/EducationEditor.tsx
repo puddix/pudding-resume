@@ -1,4 +1,5 @@
-﻿import { useCallback,useEffect,useRef,useState } from 'react';
+import { EntrySortList } from './EntrySortList';
+import { useCallback,useEffect,useRef,useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFloatingEditor } from '../../../context/FloatingEditorContext';
 import { useLongTextEditor } from '../../../context/LongTextEditorContext';
@@ -20,7 +21,7 @@ import { StyledComboInput,StyledDateInput,StyledInput } from '../StyledInputs';
 
 
 // Education Editor
-export function EducationEditor() {
+export function EducationEditor({ sorting = false }: { sorting?: boolean }) {
   const { t } = useTranslation(['editor', 'resume']);
   const { data, dispatch } = useResume();
   const { activeEditorKey, requestOpenEditor } = useLongTextEditor();
@@ -242,6 +243,11 @@ export function EducationEditor() {
     [tryAutoFill, updateEducation],
   );
 
+  if (sorting) return <EntrySortList label={t('educationSort.start')} entries={data.education.map((entry) => ({
+    ...entry,
+    title: entry.school || t('educationSort.untitled'),
+    subtitle: [entry.major, entry.degree].filter(Boolean).join(' · ') || t('educationSort.noSubtitle'),
+  }))} onMove={(activeId, overId) => dispatch({ type: 'MOVE_EDUCATION', payload: { activeId, overId } })} />;
   return (
     <div className="space-y-3">
       {data.education.map((edu, index) => {

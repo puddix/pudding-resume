@@ -6,10 +6,11 @@ HonorEntry
 } from '../../../types/resume';
 import { AddEntryButton,EntryCardHeader } from '../EditorCommon';
 import { StyledDateInput,StyledInput } from '../StyledInputs';
+import { EntrySortList } from './EntrySortList';
 
 
 // Honor Editor
-export function HonorEditor() {
+export function HonorEditor({ sorting = false }: { sorting?: boolean }) {
   const { t } = useTranslation(['editor', 'resume']);
   const { data, dispatch } = useResume();
 
@@ -30,6 +31,14 @@ export function HonorEditor() {
   const deleteHonor = (id: string) => {
     dispatch({ type: 'DELETE_HONOR', payload: id });
   };
+
+  if (sorting) return <EntrySortList label={t('honorSort.start')} entries={data.honors.map((entry) => ({
+    id: entry.id,
+    title: entry.name || t('honorSort.untitled'),
+    subtitle: '',
+    startDate: entry.date,
+    endDate: '',
+  }))} onMove={(activeId, overId) => dispatch({ type: 'MOVE_HONOR', payload: { activeId, overId } })} />;
 
   return (
     <div className="space-y-3">

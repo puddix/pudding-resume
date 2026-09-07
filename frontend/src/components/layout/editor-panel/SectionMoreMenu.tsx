@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
-import { Eye, EyeOff, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDownUp, Eye, EyeOff, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { SectionKey } from '../../../types/resume';
 import { useDismissibleLayer } from '../../../hooks/useDismissibleLayer';
 
@@ -11,6 +11,7 @@ export interface SectionMoreMenuProps {
   isCustom: boolean;
   isPersonal: boolean;
   onEdit: () => void;
+  onSort?: () => void | Promise<void>;
   onToggleHidden: (key: SectionKey) => void;
   onDelete?: () => void;
   hasCustomTitle?: boolean;
@@ -25,6 +26,7 @@ export function SectionMoreMenu({
   isCustom,
   isPersonal,
   onEdit,
+  onSort,
   onToggleHidden,
   onDelete,
   hasCustomTitle = false,
@@ -66,7 +68,7 @@ export function SectionMoreMenu({
     const renameItem = isPersonal ? 0 : 1;
     const resetItem = hasCustomTitle ? 1 : 0;
     const dividerCount = (hasCustomTitle ? 1 : 0) + (isCustom && onDelete ? 1 : 0);
-    const itemCount = renameItem + resetItem + 1 + (isCustom && onDelete ? 1 : 0);
+    const itemCount = (onSort ? 1 : 0) + renameItem + resetItem + 1 + (isCustom && onDelete ? 1 : 0);
     const estimatedDividerHeight = dividerCount * 5;
     const estimatedHeight = itemCount * 36 + estimatedDividerHeight + 8;
     const belowTop = rect.bottom + gap;
@@ -75,7 +77,7 @@ export function SectionMoreMenu({
         ? belowTop
         : Math.max(viewportPadding, rect.top - gap - estimatedHeight);
     setPos({ top, right: window.innerWidth - rect.right });
-  }, [isPersonal, hasCustomTitle, isCustom, onDelete]);
+  }, [isPersonal, hasCustomTitle, isCustom, onDelete, onSort]);
 
   useLayoutEffect(() => {
     if (open) updateMenuPosition();
@@ -110,6 +112,16 @@ export function SectionMoreMenu({
           className="field-more-menu-enter"
         >
           <div className="overflow-hidden rounded-[14px] border border-slate-200/70 bg-white/95 p-1.5 shadow-[0_10px_28px_rgba(15,23,42,0.10)] backdrop-blur-xl w-[148px] dark:bg-slate-950 dark:border-slate-800">
+            {onSort && (
+              <button
+                type="button"
+                onClick={(event) => { event.stopPropagation(); close(); void onSort(); }}
+                className="field-more-menu-item text-gray-700 hover:bg-[var(--theme-accent-soft)] hover:text-gray-900 rounded-[10px]"
+              >
+                <ArrowDownUp className="field-more-menu-icon text-current" />
+                <span className="field-more-menu-label">{t('entrySort.menuLabel')}</span>
+              </button>
+            )}
             {/* 重命名标签 */}
             {!isPersonal && (
               <button

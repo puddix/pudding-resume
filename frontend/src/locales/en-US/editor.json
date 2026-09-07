@@ -1,4 +1,43 @@
 {
+  "honorSort": { "start": "Reorder honors and awards", "untitled": "Untitled award" },
+
+"entrySort": {
+    "menuLabel": "Reorder entries",
+    "done": "Done",
+    "hint": "Drag a handle to reorder. Drop to update the preview.",
+    "noDates": "No dates specified",
+    "drag": "Drag experience {{index}}: {{name}}",
+    "keyboard": "Press Space to pick up, use the arrow keys to move, press Space to drop or Escape to cancel.",
+    "pickedUp": "Picked up {{name}}, position {{index}} of {{count}}.",
+    "target": "Moving to position {{index}}.",
+    "dropped": "Dropped at position {{index}}.",
+    "cancelled": "Drag cancelled."
+  },
+  "educationSort": {
+    "start": "Reorder education",
+    "untitled": "Untitled school",
+    "noSubtitle": "No major or degree specified"
+  },
+  "projectSort": {
+    "start": "Reorder projects",
+    "untitled": "Untitled project",
+    "noSubtitle": "No role specified"
+  },
+
+  "workSort": {
+    "start": "Reorder work experience",
+    "done": "Done",
+    "hint": "Drag a handle to reorder. Drop to update the preview.",
+    "untitled": "Untitled company",
+    "noPosition": "No position specified",
+    "noDates": "No dates specified",
+    "drag": "Drag experience {{index}}: {{name}}",
+    "keyboard": "Press Space to pick up, use the arrow keys to move, press Space to drop or Escape to cancel.",
+    "pickedUp": "Picked up {{name}}, position {{index}} of {{count}}.",
+    "target": "Moving to position {{index}}.",
+    "dropped": "Dropped at position {{index}}.",
+    "cancelled": "Drag cancelled."
+  },
   "title": "Editor",
   "save": "Save",
   "saveSuccess": "Saved successfully",

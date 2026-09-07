@@ -1,4 +1,5 @@
-﻿import { useCallback,useEffect,useState } from 'react';
+import { EntrySortList } from './EntrySortList';
+import { useCallback,useEffect,useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFloatingEditor } from '../../../context/FloatingEditorContext';
 import { useLongTextEditor } from '../../../context/LongTextEditorContext';
@@ -13,7 +14,7 @@ import { StyledDateInput,StyledInput } from '../StyledInputs';
 
 
 // Project Editor
-export function ProjectEditor() {
+export function ProjectEditor({ sorting = false }: { sorting?: boolean }) {
   const { t } = useTranslation(['editor', 'resume', 'common']);
   const { data, dispatch } = useResume();
   const { activeEditorKey, requestOpenEditor } = useLongTextEditor();
@@ -91,6 +92,11 @@ export function ProjectEditor() {
     });
   }, [floatingEditor, drawerStates, handleDrawerTextChange, handleDrawerSave, handleDrawerSaveOnly, handleDrawerCancel]);
 
+  if (sorting) return <EntrySortList label={t('projectSort.start')} entries={data.projects.map((entry) => ({
+    ...entry,
+    title: entry.name || t('projectSort.untitled'),
+    subtitle: entry.role || t('projectSort.noSubtitle'),
+  }))} onMove={(activeId, overId) => dispatch({ type: 'MOVE_PROJECT', payload: { activeId, overId } })} />;
   return (
     <div className="space-y-3">
       {data.projects.map((proj, i) => (

@@ -4,6 +4,47 @@ import { createCustomSectionId } from '../../../types/resume';
 import { resumeReducer } from './resumeReducer';
 
 describe('resumeReducer', () => {
+  it('moves honors with their dates without changing other sections or accepting stale targets', () => {
+    const initial = { ...createEmptyResumeData(), honors: [{ id: 'a', name: 'Award A', date: '2024-01' }, { id: 'b', name: 'Award B', date: '2025-02' }] };
+    const moved = resumeReducer(initial, { type: 'MOVE_HONOR', payload: { activeId: 'a', overId: 'b' } });
+    expect(moved.honors).toEqual([initial.honors[1], initial.honors[0]]);
+    expect(moved.education).toBe(initial.education);
+    expect(moved.projects).toBe(initial.projects);
+    expect(moved.workExperience).toBe(initial.workExperience);
+    expect(initial.honors.map((entry) => entry.id)).toEqual(['a', 'b']);
+    expect(resumeReducer(moved, { type: 'MOVE_HONOR', payload: { activeId: 'a', overId: 'missing' } })).toBe(moved);
+  });
+
+  it('reorders education and projects independently while preserving all entry content', () => {
+    const initial = {
+      ...createEmptyResumeData(),
+      education: ['a', 'b'].map((id) => ({ id, school: id, major: 'Design', degree: 'Bachelor', startDate: '2020-09', endDate: '2024-06', details: `Details ${id}` })),
+      projects: ['a', 'b'].map((id) => ({ id, name: id, role: 'Engineer', startDate: '2024-01', endDate: '2025-01', link: `https://example.com/${id}`, description: `Results ${id}` })),
+    };
+    const educationMoved = resumeReducer(initial, { type: 'MOVE_EDUCATION', payload: { activeId: 'a', overId: 'b' } });
+    expect(educationMoved.education).toEqual([initial.education[1], initial.education[0]]);
+    expect(educationMoved.projects).toBe(initial.projects);
+    const projectMoved = resumeReducer(educationMoved, { type: 'MOVE_PROJECT', payload: { activeId: 'b', overId: 'a' } });
+    expect(projectMoved.projects).toEqual([initial.projects[1], initial.projects[0]]);
+    expect(projectMoved.education).toBe(educationMoved.education);
+    expect(initial.education.map((entry) => entry.id)).toEqual(['a', 'b']);
+    expect(initial.projects.map((entry) => entry.id)).toEqual(['a', 'b']);
+    expect(resumeReducer(projectMoved, { type: 'MOVE_PROJECT', payload: { activeId: 'missing', overId: 'a' } })).toBe(projectMoved);
+    expect(resumeReducer(projectMoved, { type: 'MOVE_EDUCATION', payload: { activeId: 'a', overId: 'missing' } })).toBe(projectMoved);
+  });
+
+  it('ignores stale or unchanged work reorder targets without losing entries', () => {
+    const initial = createEmptyResumeData();
+    const state = { ...initial, workExperience: [{ id: 'work-1', company: 'A', position: '', location: '', startDate: '', endDate: '', description: 'Keep me' }] };
+    for (const payload of [
+      { activeId: 'work-1', overId: 'missing' },
+      { activeId: 'missing', overId: 'work-1' },
+      { activeId: 'work-1', overId: 'work-1' },
+    ]) {
+      expect(resumeReducer(state, { type: 'MOVE_WORK_EXPERIENCE', payload })).toBe(state);
+    }
+  });
+
   it('adds, updates and removes education entries without mutating prior state', () => {
     const initial = createEmptyResumeData();
     const education = {

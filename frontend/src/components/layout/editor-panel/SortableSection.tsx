@@ -15,6 +15,8 @@ import { SectionMoreMenu } from './SectionMoreMenu';
 export interface SortableSectionProps {
   sectionKey: SectionKey;
   title: string;
+  headerAction?: React.ReactNode;
+  onSort?: () => void | Promise<void>;
   children: React.ReactNode;
   isExpanded: boolean;
   onToggle: () => void;
@@ -49,7 +51,7 @@ export interface SortableSectionProps {
   onResetTitle?: () => void;
 }
 
-export function SortableSection({ sectionKey, title, children, isExpanded, onToggle, onBlockedDrag, isHidden, isCustom = false, isPersonal = false, isEditingTitle, editingTitleValue, onEditingTitleChange, onConfirmEditTitle, onCancelEditTitle, onEditTitle, onRenameConfirm, onToggleHidden, onDeleteSection, hasCustomTitle, onResetTitle }: SortableSectionProps) {
+export function SortableSection({ sectionKey, title, headerAction, onSort, children, isExpanded, onToggle, onBlockedDrag, isHidden, isCustom = false, isPersonal = false, isEditingTitle, editingTitleValue, onEditingTitleChange, onConfirmEditTitle, onCancelEditTitle, onEditTitle, onRenameConfirm, onToggleHidden, onDeleteSection, hasCustomTitle, onResetTitle }: SortableSectionProps) {
   const { t } = useTranslation('editor');
   const {
     attributes,
@@ -293,6 +295,7 @@ export function SortableSection({ sectionKey, title, children, isExpanded, onTog
 
           </div>
           <div className="flex items-center gap-1 ml-2">
+            {!isEditingTitle && headerAction}
             {/* 编辑标题模式：重命名浮层打开时不显示内联按钮 */}
             {isEditingTitle && !renamePanelOpen ? (
               <div className="flex items-center gap-0.5 mr-1">
@@ -333,6 +336,7 @@ export function SortableSection({ sectionKey, title, children, isExpanded, onTog
                     isCustom={isCustom}
                     isPersonal={isPersonal}
                     onEdit={openRenamePanel}
+                    onSort={onSort}
                     onToggleHidden={onToggleHidden}
                     onDelete={onDeleteSection}
                     hasCustomTitle={hasCustomTitle}
@@ -363,13 +367,14 @@ export function SortableSection({ sectionKey, title, children, isExpanded, onTog
         style={{
           display: 'grid',
           gridTemplateRows: isExpanded ? '1fr' : '0fr',
+          gridTemplateColumns: 'minmax(0, 1fr)',
           opacity: isExpanded ? 1 : 0,
           transitionTimingFunction: isDragging ? undefined : 'cubic-bezier(0.4, 0, 0.2, 1)',
           willChange: isDragging ? undefined : 'grid-template-rows, opacity',
         }}
       >
-        <div className="min-h-0">
-          <div className="px-4 pt-4 pb-6 space-y-3">
+        <div className="min-h-0 min-w-0">
+          <div className="min-w-0 px-4 pt-4 pb-6 space-y-3">
             {children}
           </div>
         </div>

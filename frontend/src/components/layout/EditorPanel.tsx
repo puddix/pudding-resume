@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLeft } from 'lucide-react';
+import { useLongTextEditor } from '../../context/LongTextEditorContext';
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { PersonalInfoEditor, EducationEditor, SkillsEditor, WorkExperienceEditor, ProjectEditor, HonorEditor, SummaryEditor } from '../editor/EditorComponents';
@@ -40,6 +41,8 @@ export function EditorPanel({ isMobile = false }: EditorPanelProps) {
   const { data, dispatch } = useResume();
   const { uiDispatch } = useAppUI();
   const { showToast } = useToast();
+  const { requestOpenEditor } = useLongTextEditor();
+  const [sortingSection, setSortingSection] = useState<SectionKey | null>(null);
   const { t } = useTranslation('editor');
   const [expandedSection, setExpandedSection] = useState<SectionKey | null>(() => getStoredExpandedSection());
   const [editingTitleKey, setEditingTitleKey] = useState<string | null>(null);
@@ -167,6 +170,21 @@ export function EditorPanel({ isMobile = false }: EditorPanelProps) {
                   key={key}
                   sectionKey={key}
                   title={title}
+                  onSort={['work', 'education', 'projects', 'honors'].includes(key) && sortingSection !== key && (key === 'work' ? data.workExperience : key === 'education' ? data.education : key === 'projects' ? data.projects : data.honors).length > 1 ? async () => {
+                    if (await requestOpenEditor(`${key}:sort`)) {
+                      setExpandedSection(key);
+                      setSortingSection(key);
+                    }
+                  } : undefined}
+                  headerAction={sortingSection === key ? (
+                    <button
+                      type="button"
+                      className="flex items-center gap-1 rounded-md p-1 text-xs text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]"
+                      onClick={(event) => { event.stopPropagation(); setSortingSection(null); }}
+                    >
+                      {t('entrySort.done')}
+                    </button>
+                  ) : undefined}
                   isExpanded={expandedSection === key}
                   onToggle={() => handleToggleSection(key)}
                   onBlockedDrag={handleBlockedDrag}
@@ -235,7 +253,7 @@ export function EditorPanel({ isMobile = false }: EditorPanelProps) {
                     setEditingTitleValue('');
                   }}
                 >
-                  {isCustom ? <Editor sectionKey={key} /> : <Editor />}
+                  {key === 'work' ? <WorkExperienceEditor sorting={sortingSection === key} /> : key === 'education' ? <EducationEditor sorting={sortingSection === key} /> : key === 'projects' ? <ProjectEditor sorting={sortingSection === key} /> : key === 'honors' ? <HonorEditor sorting={sortingSection === key} /> : isCustom ? <Editor sectionKey={key} /> : <Editor />}
                 </SortableSection>
               );
             })}
