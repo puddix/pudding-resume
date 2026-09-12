@@ -8,6 +8,7 @@ import { lockModalScroll } from '../../utils/modalScrollLock';
 import { ApiError } from '../../utils/api';
 import logo from '../../assets/logo.svg';
 import { AuthThemeToggle } from './AuthThemeToggle';
+import { useAuthContentTransition } from './useAuthContentTransition';
 import './login-experience.css';
 
 interface Props {
@@ -17,7 +18,6 @@ interface Props {
 }
 
 type RegisterInputField = 'username' | 'email' | 'password' | 'confirmPassword' | 'code';
-type RegisterStep = 'details' | 'verification';
 
 export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
   const {
@@ -43,8 +43,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterInputField, string>>>({});
   const [globalError, setGlobalError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [switchingView, setSwitchingView] = useState(false);
-  const [stepTransitionTarget, setStepTransitionTarget] = useState<RegisterStep | null>(null);
+  const { transition, resetTransition, exiting, contentProps } = useAuthContentTransition(open);
 
   const reset = useCallback(() => {
     setUsername('');
@@ -60,9 +59,8 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
     setFieldErrors({});
     setGlobalError('');
     setLoading(false);
-    setSwitchingView(false);
-    setStepTransitionTarget(null);
-  }, []);
+    resetTransition();
+  }, [resetTransition]);
 
   const handleClose = useCallback(() => {
     reset();
@@ -142,6 +140,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
 
   const handleSubmit = useCallback(async (event: React.FormEvent) => {
     event.preventDefault();
+    if (loading || codeSending || exiting) return;
     setFieldErrors({});
     setGlobalError('');
     const trimmedUsername = username.trim();
@@ -163,11 +162,11 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
     }
     if (registrationEmailCodeEnabled && !verificationStep) {
       if (countdown > 0) {
-        setStepTransitionTarget('verification');
+        transition(() => setVerificationStep(true));
         return;
       }
       const codeSent = await handleSendCode();
-      if (codeSent) setStepTransitionTarget('verification');
+      if (codeSent) transition(() => setVerificationStep(true));
       return;
     }
     if (registrationEmailCodeEnabled && !/^\d{6}$/.test(code.trim())) {
@@ -201,31 +200,18 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
   }, [
     code, confirmPassword, countdown, email, handleSendCode, onClose, password, register, registrationConfigStatus,
     registrationEmailCodeEnabled, registrationTicket, reset, showError, showToast, t, verificationStep,
-    ticketEmail, username, verifyRegistrationCode,
+    ticketEmail, username, verifyRegistrationCode, loading, codeSending, exiting, transition,
   ]);
-
-  const handleSwitchAnimationEnd = useCallback((event: React.AnimationEvent<HTMLDivElement>) => {
-    if (event.currentTarget !== event.target) return;
-    if (switchingView) {
-      onSwitchToLogin();
-      return;
-    }
-    if (stepTransitionTarget) {
-      setVerificationStep(stepTransitionTarget === 'verification');
-      setStepTransitionTarget(null);
-    }
-  }, [onSwitchToLogin, stepTransitionTarget, switchingView]);
 
   if (!open) return null;
 
   return createPortal(
     <div className="pudding-login-shell" role="dialog" aria-modal="true" aria-label={t('register.title')}>
       <section className="pudding-login-panel pudding-register-panel">
-        <div
-          className={`pudding-login-form-wrap pudding-register-form-wrap pudding-auth-view ${switchingView || stepTransitionTarget ? 'is-sliding-out-left' : ''}`}
-          onAnimationEnd={handleSwitchAnimationEnd}
-        >
+        <div className="pudding-login-form-wrap pudding-register-form-wrap pudding-auth-card">
           <AuthThemeToggle />
+          <div className="pudding-auth-viewport">
+          <div {...contentProps}>
           <header className="pudding-login-header pudding-login-header--centered pudding-register-header">
             <img className="pudding-login-logo" src={logo} alt="Pudding Resume" />
             <p>
@@ -370,7 +356,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
                     className="pudding-register-code-button"
                     type="button"
                     onClick={handleSendCode}
-                    disabled={codeSending || countdown > 0}
+                    disabled={loading || exiting || codeSending || countdown > 0}
                   >
                     {codeSending
                       ? t('register.codeSending')
@@ -399,7 +385,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
             <button
               className="pudding-login-submit pudding-login-submit--login"
               type="submit"
-              disabled={loading || codeSending || Boolean(stepTransitionTarget) || registrationConfigStatus === 'loading' || registrationConfigStatus === 'error'}
+              disabled={loading || codeSending || exiting || registrationConfigStatus === 'loading' || registrationConfigStatus === 'error'}
             >
               <span>
                 {codeSending
@@ -418,23 +404,26 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
             {verificationStep ? (
               <button
                 type="button"
-                onClick={() => {
-                  setStepTransitionTarget('details');
+                disabled={loading || codeSending || exiting}
+                onClick={() => transition(() => {
+                  setVerificationStep(false);
                   setFieldErrors({});
                   setGlobalError('');
-                }}
+                })}
               >
                 {t('register.backToDetails')}
               </button>
             ) : (
               <>
                 {t('register.hasAccount')}{' '}
-                <button type="button" onClick={() => setSwitchingView(true)} disabled={switchingView}>
+                <button type="button" onClick={() => transition(onSwitchToLogin)} disabled={loading || codeSending || exiting}>
                   {t('register.login')}
                 </button>
               </>
             )}
           </p>
+          </div>
+          </div>
         </div>
       </section>
     </div>,

@@ -25,6 +25,7 @@ vi.mock('../common/Toast', () => ({
 
 import { RegisterModal } from './RegisterModal';
 import { LoginModal } from './LoginModal';
+import { finishAuthTransition } from './authTransition.test-utils';
 import { ApiError } from '../../utils/api';
 
 function fillRegistrationDetails(email = 'user@example.com') {
@@ -82,12 +83,12 @@ describe('RegisterModal email verification', () => {
     const onSwitchToRegister = vi.fn();
     render(<LoginModal open onClose={vi.fn()} onSwitchToRegister={onSwitchToRegister} />);
 
-    const view = document.querySelector('.pudding-auth-view')!;
+    const view = document.querySelector('.pudding-auth-content')!;
     fireEvent.click(screen.getByRole('button', { name: '立即注册' }));
 
-    expect(view.classList.contains('is-sliding-out-left')).toBe(true);
+    expect(view.classList.contains('is-exiting')).toBe(true);
     expect(onSwitchToRegister).not.toHaveBeenCalled();
-    fireEvent.animationEnd(view);
+    finishAuthTransition();
     expect(onSwitchToRegister).toHaveBeenCalledOnce();
   });
 
@@ -95,12 +96,12 @@ describe('RegisterModal email verification', () => {
     const onSwitchToLogin = vi.fn();
     render(<RegisterModal open onClose={vi.fn()} onSwitchToLogin={onSwitchToLogin} />);
 
-    const view = document.querySelector('.pudding-auth-view')!;
+    const view = document.querySelector('.pudding-auth-content')!;
     fireEvent.click(screen.getByRole('button', { name: '立即登录' }));
 
-    expect(view.classList.contains('is-sliding-out-left')).toBe(true);
+    expect(view.classList.contains('is-exiting')).toBe(true);
     expect(onSwitchToLogin).not.toHaveBeenCalled();
-    fireEvent.animationEnd(view);
+    finishAuthTransition();
     expect(onSwitchToLogin).toHaveBeenCalledOnce();
   });
 
@@ -113,12 +114,12 @@ describe('RegisterModal email verification', () => {
 
     await waitFor(() => {
       expect(mocks.sendRegistrationCode).toHaveBeenCalledWith('user@example.com');
-      expect(document.querySelector('.pudding-auth-view')?.classList.contains('is-sliding-out-left')).toBe(true);
+      expect(document.querySelector('.pudding-auth-content')?.classList.contains('is-exiting')).toBe(true);
     });
     expect(document.querySelector('#register-username')).not.toBeNull();
     expect(document.querySelector('#register-code')).toBeNull();
 
-    fireEvent.animationEnd(document.querySelector('.pudding-auth-view')!);
+    finishAuthTransition();
 
     expect(document.querySelector('#register-username')).toBeNull();
     expect(document.querySelector('#register-email')).toBeNull();
@@ -131,9 +132,9 @@ describe('RegisterModal email verification', () => {
     expect(mocks.register).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: '返回修改注册信息' }));
-    expect(document.querySelector('.pudding-auth-view')?.classList.contains('is-sliding-out-left')).toBe(true);
+    expect(document.querySelector('.pudding-auth-content')?.classList.contains('is-exiting')).toBe(true);
     expect(document.querySelector('#register-code')).not.toBeNull();
-    fireEvent.animationEnd(document.querySelector('.pudding-auth-view')!);
+    finishAuthTransition();
     expect(document.querySelector('#register-email')).not.toBeNull();
     expect(document.querySelector('#register-code')).toBeNull();
     fireEvent.change(document.querySelector('#register-email')!, { target: { value: 'changed@example.com' } });
@@ -151,6 +152,7 @@ describe('RegisterModal email verification', () => {
 
     fireEvent.change(document.querySelector('#login-email')!, { target: { value: 'user@example.com' } });
     fireEvent.submit(document.querySelector('form')!);
+    finishAuthTransition();
 
     expect(document.querySelector('#login-email-error')?.textContent?.trim()).toBe('');
     expect(document.querySelector('#login-password-error')?.textContent?.trim()).toBe('');
@@ -167,9 +169,9 @@ describe('RegisterModal email verification', () => {
     fireEvent.click(screen.getByRole('button', { name: '注册' }));
 
     await waitFor(() => {
-      expect(document.querySelector('.pudding-auth-view')?.classList.contains('is-sliding-out-left')).toBe(true);
+      expect(document.querySelector('.pudding-auth-content')?.classList.contains('is-exiting')).toBe(true);
     });
-    fireEvent.animationEnd(document.querySelector('.pudding-auth-view')!);
+    finishAuthTransition();
     expect(document.querySelector('#register-code')).not.toBeNull();
     fireEvent.change(document.querySelector('#register-code')!, { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: '验证并注册' }));
@@ -231,7 +233,7 @@ describe('RegisterModal email verification', () => {
     });
     expect(document.querySelector('#register-email')).not.toBeNull();
     expect(document.querySelector('#register-code')).toBeNull();
-    expect(document.querySelector('.pudding-auth-view')?.classList.contains('is-sliding-out-left')).toBe(false);
+    expect(document.querySelector('.pudding-auth-content')?.classList.contains('is-exiting')).toBe(false);
     expect(screen.getByText('验证码邮件发送失败，请稍后重试')).not.toBeNull();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '注册' }).disabled).toBe(false);
   });

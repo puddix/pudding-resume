@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({ login: vi.fn(), showToast: vi.fn() }));
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ login: mocks.login }) }));
 vi.mock('../common/Toast', () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
 import { LoginModal } from './LoginModal';
+import { finishAuthTransition } from './authTransition.test-utils';
 
 function renderLogin() {
   return render(<LoginModal open onClose={vi.fn()} onSwitchToRegister={vi.fn()} />);
@@ -14,6 +15,11 @@ function renderLogin() {
 function next(email = 'user@example.com') {
   fireEvent.change(screen.getByLabelText('邮箱'), { target: { value: email } });
   fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+  if (document.querySelector('.pudding-auth-content.is-exiting')) {
+    expect(screen.queryByLabelText('密码')).toBeNull();
+    expect((screen.getByRole('button', { name: '下一步' }) as HTMLButtonElement).disabled).toBe(true);
+    finishAuthTransition();
+  }
 }
 
 describe('two-step login', () => {
@@ -38,10 +44,20 @@ describe('two-step login', () => {
     next();
     fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret123' } });
     fireEvent.click(screen.getByRole('button', { name: '上一步' }));
+    finishAuthTransition();
     expect((screen.getByLabelText('邮箱') as HTMLInputElement).value).toBe('user@example.com');
     expect(document.activeElement).toBe(screen.getByLabelText('邮箱'));
     next();
     expect((screen.getByLabelText('密码') as HTMLInputElement).value).toBe('');
+    const card = document.querySelector('.pudding-auth-card');
+    fireEvent.click(screen.getByRole('button', { name: '忘记密码？' }));
+    expect(screen.queryByText('重置密码')).toBeNull();
+    finishAuthTransition();
+    expect(document.querySelector('.pudding-auth-card')).toBe(card);
+    expect((screen.getByLabelText('邮箱') as HTMLInputElement).value).toBe('user@example.com');
+    fireEvent.click(screen.getByRole('button', { name: '返回登录' }));
+    finishAuthTransition();
+    expect(document.activeElement).toBe(screen.getByLabelText('密码'));
     view.rerender(<LoginModal open={false} onClose={vi.fn()} onSwitchToRegister={vi.fn()} />);
     view.rerender(<LoginModal open onClose={vi.fn()} onSwitchToRegister={vi.fn()} />);
     expect(screen.queryByLabelText('密码')).toBeNull();
@@ -61,6 +77,7 @@ describe('two-step login', () => {
     expect(mocks.login).toHaveBeenCalledWith({ email: 'user@example.com', password: 'secret123' });
     expect((screen.getByRole('button', { name: '登录' }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: '上一步' }));
+    finishAuthTransition();
     expect(screen.getByRole('alert').textContent?.trim()).toBe('');
   });
 });

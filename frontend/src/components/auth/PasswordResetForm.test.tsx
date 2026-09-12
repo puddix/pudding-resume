@@ -4,6 +4,7 @@ import '../../utils/i18n';
 const mocks = vi.hoisted(() => ({ post: vi.fn() }));
 vi.mock('../../utils/api', async (original) => ({ ...await original<object>(), api: { post: mocks.post } }));
 import { PasswordResetForm } from './PasswordResetForm';
+import { waitForAuthTransition } from './authTransition.test-utils';
 
 describe('password reset', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -13,13 +14,17 @@ describe('password reset', () => {
     const success = vi.fn();
     render(<PasswordResetForm email="user@example.com" onBack={vi.fn()} onSuccess={success} />);
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }));
-    await waitFor(() => expect(screen.getByLabelText('邮箱验证码')).toBeTruthy());
+    await waitForAuthTransition();
+    expect(screen.getByLabelText('邮箱验证码')).toBeTruthy();
     expect(mocks.post).toHaveBeenCalledWith('/api/auth/password-reset/code', { email: 'user@example.com' });
     expect((screen.getByRole('button', { name: '60 秒后重试' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('邮箱验证码'), { target: { value: '123456' } });
     expect(screen.queryByLabelText('新密码')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '下一步' }));
-    await waitFor(() => expect(screen.getByLabelText('新密码')).toBeTruthy());
+    await waitForAuthTransition();
+    expect(screen.getByLabelText('新密码')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '重新验证邮箱' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '返回登录' })).toBeNull();
     expect(mocks.post).toHaveBeenLastCalledWith('/api/auth/password-reset/verify', { email: 'user@example.com', code: '123456' });
     expect(screen.queryByLabelText('邮箱验证码')).toBeNull();
     fireEvent.change(screen.getByLabelText('新密码'), { target: { value: 'new-secret' } });
@@ -29,7 +34,8 @@ describe('password reset', () => {
     expect(mocks.post).toHaveBeenCalledTimes(2);
     fireEvent.change(screen.getByLabelText('确认新密码'), { target: { value: 'new-secret' } });
     fireEvent.submit(document.querySelector('form')!);
-    await waitFor(() => expect(success).toHaveBeenCalledWith('user@example.com'));
+    await waitForAuthTransition();
+    expect(success).toHaveBeenCalledWith('user@example.com');
     expect(mocks.post).toHaveBeenLastCalledWith('/api/auth/password-reset', { email: 'user@example.com', reset_ticket: 'reset-proof', new_password: 'new-secret' });
   });
   it('keeps the form retryable when delivery is unavailable', async () => {
@@ -44,7 +50,8 @@ describe('password reset', () => {
     mocks.post.mockResolvedValueOnce({ retry_after: 60 }).mockRejectedValueOnce(new Error('验证码错误或已过期'));
     render(<PasswordResetForm email="user@example.com" onBack={vi.fn()} onSuccess={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }));
-    await waitFor(() => expect(screen.getByLabelText('邮箱验证码')).toBeTruthy());
+    await waitForAuthTransition();
+    expect(screen.getByLabelText('邮箱验证码')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('邮箱验证码'), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: '下一步' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('验证码错误'));

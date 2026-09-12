@@ -38,14 +38,36 @@
   box-shadow: 0 12px 36px rgb(30 50 80 / 8%);
 }
 
-.pudding-auth-view {
-  animation: pudding-auth-slide-in-from-right 260ms cubic-bezier(.22, 1, .36, 1) both;
-  will-change: transform, opacity;
+/* Only the content moves; the card and theme switch stay in place. */
+.pudding-auth-card {
+  overflow: clip;
 }
 
-.pudding-auth-view.is-sliding-out-left {
+/* Clip against a stationary viewport, not the layer that is being translated.
+ * Keep a little room for input/button focus outlines inside the card padding.
+ */
+.pudding-auth-viewport {
+  display: flow-root;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  isolation: isolate;
+}
+
+.pudding-auth-content {
+  /* Preserve the same composited layer when the animation class is removed.
+   * Repeatedly promoting/demoting the rounded controls can leave stale pixels.
+   */
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.pudding-auth-content.is-exiting {
   pointer-events: none;
-  animation-name: pudding-auth-slide-out-left;
+  animation: pudding-auth-slide-out-left 220ms cubic-bezier(.4, 0, 1, 1) both;
+}
+
+.pudding-auth-content.is-entering {
+  animation: pudding-auth-slide-in-from-right 260ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .pudding-auth-theme-toggle {
@@ -609,24 +631,24 @@
 @keyframes pudding-auth-slide-in-from-right {
   from {
     opacity: 0;
-    transform: translateX(42px);
+    transform: translate3d(42px, 0, 0);
   }
 
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes pudding-auth-slide-out-left {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
     opacity: 0;
-    transform: translateX(-42px);
+    transform: translate3d(-42px, 0, 0);
   }
 }
 

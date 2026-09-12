@@ -8,6 +8,7 @@ import { lockModalScroll } from '../../utils/modalScrollLock';
 import logo from '../../assets/logo.svg';
 import { AuthThemeToggle } from './AuthThemeToggle';
 import { PasswordResetForm } from './PasswordResetForm';
+import { useAuthContentTransition } from './useAuthContentTransition';
 import './login-experience.css';
 
 interface Props {
@@ -28,14 +29,14 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
   const [globalError, setGlobalError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [switchingView, setSwitchingView] = useState(false);
+  const { transition, resetTransition, exiting, contentProps } = useAuthContentTransition(open);
   const [step, setStep] = useState<LoginField>('email');
   const [resettingPassword, setResettingPassword] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) (step === 'email' ? emailRef : passwordRef).current?.focus();
+    if (open) (step === 'email' ? emailRef : passwordRef).current?.focus({ preventScroll: true });
   }, [open, step, resettingPassword]);
 
   const reset = useCallback(() => {
@@ -45,10 +46,10 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
     setFieldErrors({});
     setGlobalError('');
     setLoading(false);
-    setSwitchingView(false);
+    resetTransition();
     setStep('email');
     setResettingPassword(false);
-  }, []);
+  }, [resetTransition]);
 
   const handleClose = useCallback(() => {
     reset();
@@ -74,7 +75,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
 
   const handleSubmit = useCallback(async (event: React.FormEvent) => {
     event.preventDefault();
-    if (loading || switchingView) return;
+    if (loading || exiting) return;
     setFieldErrors({});
     setGlobalError('');
     const trimmedEmail = email.trim();
@@ -89,7 +90,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
     }
     if (step === 'email') {
       setEmail(trimmedEmail);
-      setStep('password');
+      transition(() => setStep('password'));
       return;
     }
     if (!password) {
@@ -111,35 +112,28 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
       showToast(message, 'error');
       setLoading(false);
     }
-  }, [email, loading, login, onClose, password, reset, showToast, step, switchingView, t]);
+  }, [email, loading, login, onClose, password, reset, showToast, step, exiting, transition, t]);
 
-  const handleBack = () => {
+  const handleBack = () => transition(() => {
     setStep('email');
     setPassword('');
     setShowPassword(false);
     setFieldErrors({});
     setGlobalError('');
-  };
-
-  const handleSwitchAnimationEnd = useCallback((event: React.AnimationEvent<HTMLDivElement>) => {
-    if (!switchingView || event.currentTarget !== event.target) return;
-    onSwitchToRegister();
-  }, [onSwitchToRegister, switchingView]);
+  });
 
   if (!open) return null;
 
   return createPortal(
     <div className="pudding-login-shell" role="dialog" aria-modal="true" aria-label={t('login.title')}>
       <section className="pudding-login-panel pudding-login-panel--centered-mobile pudding-login-step-panel">
-        <div
-          className={`pudding-login-form-wrap pudding-auth-view ${switchingView ? 'is-sliding-out-left' : ''}`}
-          onAnimationEnd={handleSwitchAnimationEnd}
-        >
+        <div className="pudding-login-form-wrap pudding-auth-card">
           <AuthThemeToggle />
+          <div className="pudding-auth-viewport">
           {resettingPassword ? <PasswordResetForm email={email} onBack={() => setResettingPassword(false)} onSuccess={(resetEmail) => {
             setEmail(resetEmail); setPassword(''); setShowPassword(false); setFieldErrors({}); setGlobalError('');
             setResettingPassword(false); setStep('password'); showToast(t('reset.success'), 'success');
-          }} /> : <>
+          }} /> : <div {...contentProps}>
           <header className="pudding-login-header pudding-login-header--centered">
             <img className="pudding-login-logo" src={logo} alt="Pudding Resume" />
             <div className="pudding-login-step-heading" aria-live="polite">
@@ -150,7 +144,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
             </div>
           </header>
 
-          <form onSubmit={handleSubmit} noValidate aria-busy={loading}>
+          <form onSubmit={handleSubmit} noValidate aria-busy={loading || exiting}>
             <div className="pudding-login-field" hidden={step !== 'email'}>
               <label className="sr-only" htmlFor="login-email">{t('login.email')}</label>
               <div className={`pudding-login-input pudding-login-email-input ${fieldErrors.email ? 'is-error' : ''}`}>
@@ -169,7 +163,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
-                  readOnly={step !== 'email'}
+                  readOnly={step !== 'email' || exiting}
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby="login-email-error"
                 />
@@ -187,7 +181,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
                   id="login-password"
                   ref={passwordRef}
                   name="password"
-                  disabled={loading}
+                  disabled={loading || exiting}
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(event) => {
@@ -214,9 +208,9 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
             </div>}
 
             {step === 'password' && <div className="pudding-login-forgot-wrap">
-              <button className="pudding-login-forgot" type="button" disabled={loading} onClick={() => {
+              <button className="pudding-login-forgot" type="button" disabled={loading || exiting} onClick={() => transition(() => {
                 setPassword(''); setGlobalError(''); setResettingPassword(true);
-              }}>{t('login.forgotPassword')}</button>
+              })}>{t('login.forgotPassword')}</button>
             </div>}
 
             <div className={`pudding-login-error ${globalError ? 'is-visible' : ''}`} role="alert">
@@ -226,7 +220,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
             <button
               className="pudding-login-submit pudding-login-submit--login"
               type="submit"
-              disabled={loading || switchingView}
+              disabled={loading || exiting}
             >
               <span>{loading ? t('login.loading') : t(step === 'email' ? 'login.next' : 'login.submit')}</span>
               {loading && <Loader2 className="pudding-login-spinner" />}
@@ -235,18 +229,19 @@ export function LoginModal({ open, onClose, onSwitchToRegister }: Props) {
 
           {step === 'email' ? <p className="pudding-login-register">
             {t('login.noAccount')}{' '}
-            <button type="button" onClick={() => setSwitchingView(true)} disabled={switchingView}>
+            <button type="button" onClick={() => transition(onSwitchToRegister)} disabled={exiting}>
               {t('login.register')}
             </button>
           </p> : (
             <div className="pudding-login-back-wrap">
-              <button className="pudding-login-back" type="button" onClick={handleBack} disabled={loading}>
+              <button className="pudding-login-back" type="button" onClick={handleBack} disabled={loading || exiting}>
                 <ArrowLeft aria-hidden="true" />
                 {t('login.back')}
               </button>
             </div>
           )}
-          </>}
+          </div>}
+          </div>
         </div>
       </section>
     </div>,
