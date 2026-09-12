@@ -55,6 +55,15 @@ func (m *SMTPMailer) SendRegistrationCode(ctx context.Context, to, code string) 
 <p style="color:#9ca3af;font-size:12px;margin:24px 0 0">如果这不是您的操作，请忽略本邮件。</p>
 </div></body></html>`, html.EscapeString(code))
 	message := m.message(to, subject, body, htmlBody)
+	return m.send(ctx, to, message)
+}
+
+func (m *SMTPMailer) SendPasswordResetCode(ctx context.Context, to, code string) error {
+	body := fmt.Sprintf("您的布丁简历密码重置验证码是：%s\n\n请及时使用，请勿转发给他人。如果这不是您的操作，请忽略本邮件。", code)
+	return m.send(ctx, to, m.message(to, "布丁简历 密码重置验证码", body, "<p>"+html.EscapeString(body)+"</p>"))
+}
+
+func (m *SMTPMailer) send(ctx context.Context, to string, message []byte) error {
 
 	address := net.JoinHostPort(m.host, fmt.Sprintf("%d", m.port))
 	dialer := net.Dialer{Timeout: m.timeout}

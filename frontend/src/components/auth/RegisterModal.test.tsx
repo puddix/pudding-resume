@@ -146,13 +146,15 @@ describe('RegisterModal email verification', () => {
 
     expect(document.querySelector('#login-email-error')?.textContent?.trim()).not.toBe('');
     expect(document.querySelector('#login-email')?.getAttribute('aria-invalid')).toBe('true');
-    expect(document.querySelector('#login-password-error')?.textContent?.trim()).toBe('');
+    expect(document.querySelector('#login-password')).toBeNull();
     expect(document.querySelector('.pudding-login-error')?.classList.contains('is-visible')).toBe(false);
 
     fireEvent.change(document.querySelector('#login-email')!, { target: { value: 'user@example.com' } });
     fireEvent.submit(document.querySelector('form')!);
 
     expect(document.querySelector('#login-email-error')?.textContent?.trim()).toBe('');
+    expect(document.querySelector('#login-password-error')?.textContent?.trim()).toBe('');
+    fireEvent.submit(document.querySelector('form')!);
     expect(document.querySelector('#login-password-error')?.textContent?.trim()).not.toBe('');
     expect(document.querySelector('#login-password')?.getAttribute('aria-invalid')).toBe('true');
   });

@@ -233,7 +233,17 @@ func (q *RedisEmailQueue) processOne(ctx context.Context) (bool, error) {
 	}
 
 	sendCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	err = q.mailer.SendRegistrationCode(sendCtx, task.Job.Email, task.Job.Code)
+	if task.Job.Purpose == "password-reset" {
+		if sender, ok := q.mailer.(interface {
+			SendPasswordResetCode(context.Context, string, string) error
+		}); ok {
+			err = sender.SendPasswordResetCode(sendCtx, task.Job.Email, task.Job.Code)
+		} else {
+			err = fmt.Errorf("password reset mailer is not configured")
+		}
+	} else {
+		err = q.mailer.SendRegistrationCode(sendCtx, task.Job.Email, task.Job.Code)
+	}
 	cancel()
 	if err == nil {
 		return true, q.complete(ctx, id, registrationEmailSent)

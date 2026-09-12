@@ -12,9 +12,32 @@ import (
 )
 
 type queueTestMailer struct {
-	mu    sync.Mutex
-	calls int
-	err   error
+	resetCalls int
+	mu         sync.Mutex
+	calls      int
+	err        error
+}
+
+func (m *queueTestMailer) SendPasswordResetCode(_ context.Context, _, _ string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.resetCalls++
+	return m.err
+}
+
+func TestRedisEmailQueueUsesPasswordResetTemplate(t *testing.T) {
+	sender := &queueTestMailer{}
+	queue, _ := newTestEmailQueue(t, sender, 3)
+	_, err := queue.EnqueueRegistrationEmail(context.Background(), RegistrationEmailJob{Email: "user@example.com", Code: "123456", Purpose: "password-reset"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := queue.processOne(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if sender.resetCalls != 1 || sender.calls != 0 {
+		t.Fatal("wrong mail template used")
+	}
 }
 
 func (m *queueTestMailer) SendRegistrationCode(_ context.Context, _, _ string) error {

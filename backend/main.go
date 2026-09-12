@@ -51,6 +51,7 @@ func main() {
 	database.Init(cfg)
 
 	var emailCodes handlers.EmailCodeService
+	var passwordResetCodes handlers.EmailCodeService
 	var emailQueue *services.RedisEmailQueue
 	emailWorkerCtx, stopEmailWorkers := context.WithCancel(context.Background())
 	defer stopEmailWorkers()
@@ -88,6 +89,11 @@ func main() {
 			MaxIPPerHour:    cfg.EmailCodeMaxPerIPHour,
 			Prefix:          cfg.RedisKeyPrefix,
 		})
+		passwordResetCodes = services.NewEmailCodeService(client, emailQueue, services.EmailCodeOptions{
+			Purpose: "password-reset", Secret: cfg.EmailCodeSecret, TTL: emailCodeTTL,
+			TicketTTL: registrationTicketTTL, Cooldown: emailCodeCooldown, MaxAttempts: cfg.EmailCodeMaxAttempts,
+			MaxEmailPerHour: cfg.EmailCodeMaxPerEmailHour, MaxIPPerHour: cfg.EmailCodeMaxPerIPHour, Prefix: cfg.RedisKeyPrefix,
+		})
 	}
 
 	// Ensure upload directories exist
@@ -102,9 +108,10 @@ func main() {
 	}
 
 	r := NewRouter(cfg, avatarDir, AuthDependencies{
-		EmailCodes: emailCodes,
-		Logs:       logStore,
-		Logger:     baseLogger.With("source", "http"),
+		EmailCodes:         emailCodes,
+		PasswordResetCodes: passwordResetCodes,
+		Logs:               logStore,
+		Logger:             baseLogger.With("source", "http"),
 	})
 
 	// Start server with graceful shutdown
@@ -181,9 +188,10 @@ func parseLogLevel(value string) slog.Level {
 // NewRouter constructs the complete HTTP adapter without starting a server.
 // Keeping composition here lets tests exercise routing and middleware independently.
 type AuthDependencies struct {
-	EmailCodes handlers.EmailCodeService
-	Logs       *services.LogStore
-	Logger     *slog.Logger
+	PasswordResetCodes handlers.EmailCodeService
+	EmailCodes         handlers.EmailCodeService
+	Logs               *services.LogStore
+	Logger             *slog.Logger
 }
 
 func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDependencies) *gin.Engine {
@@ -245,6 +253,9 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			auth.POST("/register/code", handlers.SendRegistrationCode(cfg, authDependencies.EmailCodes))
 			auth.POST("/register/verify", handlers.VerifyRegistrationCode(cfg, authDependencies.EmailCodes))
 			auth.POST("/login", handlers.Login(cfg))
+			auth.POST("/password-reset/code", handlers.SendPasswordResetCode(cfg, authDependencies.PasswordResetCodes))
+			auth.POST("/password-reset/verify", handlers.VerifyPasswordResetCode(cfg, authDependencies.PasswordResetCodes))
+			auth.POST("/password-reset", handlers.ResetForgottenPassword(cfg, authDependencies.PasswordResetCodes))
 			auth.POST("/refresh", handlers.RefreshToken(cfg))
 			auth.POST("/logout", handlers.Logout(cfg))
 		}

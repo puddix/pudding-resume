@@ -174,7 +174,7 @@
 .pudding-login-input > svg {
   flex: 0 0 auto;
   width: 17px;
-  color: #9aa6b7;
+  color: #64676e;
 }
 
 .pudding-login-input input {
@@ -205,7 +205,8 @@
 }
 
 .pudding-login-input input::placeholder {
-  color: #b2bbc8;
+  color: #64676e;
+  opacity: 1;
 }
 
 .pudding-login-input input:-webkit-autofill,
@@ -224,7 +225,7 @@
   width: 30px;
   height: 30px;
   place-items: center;
-  color: #9aa6b7;
+  color: #64676e;
   border-radius: 50%;
 }
 
@@ -319,6 +320,70 @@
   color: rgb(27 58 210);
   text-decoration: none;
 }
+
+.pudding-login-step-panel {
+  overflow-y: auto;
+  align-items: flex-start;
+}
+
+.pudding-login-step-panel .pudding-login-form-wrap {
+  margin-block: auto;
+}
+
+.pudding-login-step-heading {
+  margin-bottom: 28px;
+}
+
+.pudding-login-step-heading h1 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.pudding-login-header .pudding-login-account-hint {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.pudding-login-back-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 17px;
+}
+
+.pudding-login-forgot-wrap { display: flex; justify-content: flex-end; margin: -6px 0 8px; }
+.pudding-login-forgot { min-height: 32px; padding: 4px 3px; color: rgb(34 72 255); font-size: 12px; border-radius: 4px; }
+.pudding-login-forgot:hover:not(:disabled) { text-decoration: underline; }
+.pudding-login-forgot:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+.pudding-login-forgot:disabled { opacity: .6; cursor: wait; }
+.dark .pudding-login-forgot { color: rgb(251 191 36); }
+
+.pudding-login-back {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: #64748b;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.pudding-login-back svg { width: 15px; height: 15px; }
+.pudding-login-back:hover:not(:disabled) { color: var(--theme-accent); }
+.pudding-login-back:disabled { opacity: .6; cursor: wait; }
+.pudding-login-back:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.dark .pudding-login-step-heading h1 { color: var(--text-primary); }
+.dark .pudding-login-header .pudding-login-account-hint,
+.dark .pudding-login-back { color: var(--text-secondary); }
 
 .pudding-register-panel {
   overflow-y: auto;
@@ -469,7 +534,7 @@
 
 .dark .pudding-login-input > svg,
 .dark .pudding-login-password-toggle {
-  color: #8b95a5;
+  color: #aeb6c2;
 }
 
 .dark .pudding-login-input input {
@@ -477,7 +542,7 @@
 }
 
 .dark .pudding-login-input input::placeholder {
-  color: #8b95a5;
+  color: #aeb6c2;
 }
 
 .dark .pudding-login-input input:-webkit-autofill,

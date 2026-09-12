@@ -240,7 +240,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
               <>
             <div className="pudding-register-grid">
               <div className="pudding-register-field">
-                <label className="pudding-login-label" htmlFor="register-username">{t('register.username')}</label>
+                <label className="sr-only" htmlFor="register-username">{t('register.username')}</label>
                 <div className={`pudding-login-input pudding-register-input ${fieldErrors.username ? 'is-error' : ''}`}>
                   <User aria-hidden="true" />
                   <input
@@ -264,7 +264,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
               </div>
 
               <div className="pudding-register-field">
-                <label className="pudding-login-label" htmlFor="register-email">{t('register.email')}</label>
+                <label className="sr-only" htmlFor="register-email">{t('register.email')}</label>
                 <div className={`pudding-login-input pudding-register-input ${fieldErrors.email ? 'is-error' : ''}`}>
                   <Mail aria-hidden="true" />
                   <input
@@ -294,7 +294,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
 
             <div className="pudding-register-grid">
               <div className="pudding-register-field">
-                <label className="pudding-login-label" htmlFor="register-password">{t('register.password')}</label>
+                <label className="sr-only" htmlFor="register-password">{t('register.password')}</label>
                 <div className={`pudding-login-input pudding-register-input ${fieldErrors.password ? 'is-error' : ''}`}>
                   <LockKeyhole aria-hidden="true" />
                   <input
@@ -317,7 +317,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
               </div>
 
               <div className="pudding-register-field">
-                <label className="pudding-login-label" htmlFor="register-confirm-password">{t('register.confirmPassword')}</label>
+                <label className="sr-only" htmlFor="register-confirm-password">{t('register.confirmPassword')}</label>
                 <div className={`pudding-login-input pudding-register-input ${fieldErrors.confirmPassword ? 'is-error' : ''}`}>
                   <LockKeyhole aria-hidden="true" />
                   <input
@@ -344,7 +344,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin }: Props) {
 
             {registrationEmailCodeEnabled && verificationStep && (
               <div className="pudding-register-field pudding-register-code-field">
-                <label className="pudding-login-label" htmlFor="register-code">{t('register.code')}</label>
+                <label className="sr-only" htmlFor="register-code">{t('register.code')}</label>
                 <div className="pudding-register-code-row">
                   <div className={`pudding-login-input pudding-register-input ${fieldErrors.code ? 'is-error' : ''}`}>
                     <ShieldCheck aria-hidden="true" />

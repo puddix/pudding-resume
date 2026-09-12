@@ -33,6 +33,7 @@ func (e *RateLimitError) Error() string {
 }
 
 type EmailCodeOptions struct {
+	Purpose         string
 	Secret          string
 	TTL             time.Duration
 	Cooldown        time.Duration
@@ -50,6 +51,7 @@ type EmailCodeService struct {
 }
 
 type RegistrationEmailJob struct {
+	Purpose       string `json:"purpose,omitempty"`
 	Email         string `json:"email"`
 	Code          string `json:"code"`
 	CodeHash      string `json:"code_hash"`
@@ -66,6 +68,9 @@ type RegistrationEmailDispatcher interface {
 }
 
 func NewEmailCodeService(client *redis.Client, dispatcher RegistrationEmailDispatcher, opts EmailCodeOptions) *EmailCodeService {
+	if opts.Purpose == "password-reset" {
+		opts.Prefix = strings.TrimSuffix(opts.Prefix, ":") + ":password-reset"
+	}
 	return &EmailCodeService{redis: client, dispatcher: dispatcher, opts: opts}
 }
 
@@ -165,6 +170,7 @@ func (s *EmailCodeService) SendRegistrationCode(ctx context.Context, email, ip s
 		return fmt.Errorf("registration email dispatcher is not configured")
 	}
 	deliveryID, err := s.dispatcher.EnqueueRegistrationEmail(ctx, RegistrationEmailJob{
+		Purpose:       s.opts.Purpose,
 		Email:         email,
 		Code:          code,
 		CodeHash:      codeHash,
