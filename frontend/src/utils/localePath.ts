@@ -11,20 +11,20 @@ export function isSupportedLocale(value: unknown): value is SupportedLanguage {
 
 export function getLocaleFromPath(pathname: string): SupportedLanguage | null {
   const firstSegment = pathname.split('/').filter(Boolean)[0];
-  return isSupportedLocale(firstSegment) ? firstSegment : null;
+  if (firstSegment === 'en') return 'en-US';
+  if (isSupportedLocale(firstSegment)) return firstSegment;
+  return PUBLIC_LOCALE_PATHS.has(pathname.replace(/\/$/, '')) ? DEFAULT_LOCALE : null;
 }
 
 export function stripLocalePrefix(pathname: string): string {
-  const locale = getLocaleFromPath(pathname);
-  if (!locale) return pathname || '/';
-
-  const stripped = pathname.slice(`/${locale}`.length);
-  return stripped || '/';
+  return pathname.replace(/^\/(?:zh-CN|en-US|en)(?=\/|$)/, '') || '/';
 }
 
 export function withLocalePrefix(pathname: string, locale: SupportedLanguage): string {
-  const cleanPath = stripLocalePrefix(pathname);
-  return cleanPath === '/' ? `/${locale}` : `/${locale}${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`;
+  const stripped = stripLocalePrefix(pathname);
+  const cleanPath = stripped.startsWith('/') ? stripped : `/${stripped}`;
+  if (locale === DEFAULT_LOCALE) return cleanPath;
+  return cleanPath === '/' ? '/en' : `/en${cleanPath}`;
 }
 
 export function replaceLocaleInPath(pathname: string, locale: SupportedLanguage): string {
@@ -41,10 +41,9 @@ export function replaceLocaleInUrl(
 }
 
 export function isPublicLocalePath(pathname: string): boolean {
-  if (!getLocaleFromPath(pathname)) return pathname === '/';
-  return PUBLIC_LOCALE_PATHS.has(stripLocalePrefix(pathname));
+  return PUBLIC_LOCALE_PATHS.has(stripLocalePrefix(pathname).replace(/\/$/, ''));
 }
 
 export function getDefaultLocalePath(locale: SupportedLanguage): string {
-  return `/${locale}`;
+  return withLocalePrefix('/', locale);
 }

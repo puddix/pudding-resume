@@ -1,4 +1,5 @@
 import type { SupportedLanguage } from './localSettings';
+import { withLocalePrefix } from './localePath';
 
 export type AuthMode = 'login' | 'register';
 
@@ -6,7 +7,7 @@ export function buildAuthPath(
   locale: SupportedLanguage,
   mode: AuthMode,
 ): string {
-  return `/${locale}/${mode}`;
+  return withLocalePrefix(`/${mode}`, locale);
 }
 
 export interface AuthRouteState {

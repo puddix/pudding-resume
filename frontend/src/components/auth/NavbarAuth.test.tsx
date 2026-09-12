@@ -39,7 +39,7 @@ function LocationProbe() {
 }
 
 function renderNavbar(
-  initialEntry = '/zh-CN',
+  initialEntry = '/',
   settingsShortcut?: { label: string; onClick: () => void },
 ) {
   return render(
@@ -78,11 +78,11 @@ describe('NavbarAuth', () => {
   });
 
   it('opens the localized login page when a logged-out user clicks the profile icon', () => {
-    renderNavbar('/zh-CN?from=home');
+    renderNavbar('/?from=home');
 
     fireEvent.click(screen.getByRole('button', { name: /\u767b\u5f55/ }));
 
-    expect(screen.getByTestId('location').textContent).toBe('/zh-CN/login');
+    expect(screen.getByTestId('location').textContent).toBe('/login');
   });
 
   it('opens the profile page when a logged-in user clicks the profile icon', () => {
@@ -96,12 +96,12 @@ describe('NavbarAuth', () => {
   });
 
   it('shows a hint and opens login without rendering the usage page when logged out', () => {
-    renderNavbar('/zh-CN');
+    renderNavbar('/');
 
     fireEvent.click(screen.getByRole('button', { name: /\u7528\u91cf\u4fe1\u606f/ }));
 
     expect(toastMocks.showToast).toHaveBeenCalledWith('\u672a\u767b\u5f55\uff0c\u8bf7\u5148\u767b\u5f55', 'info');
-    expect(screen.getByTestId('location').textContent).toBe('/zh-CN/login');
+    expect(screen.getByTestId('location').textContent).toBe('/login');
   });
 
   it('uses the same heavier visual weight and dark-mode color for navbar actions', () => {
@@ -173,16 +173,16 @@ describe('NavbarAuth', () => {
 
   it('finishes the sidebar exit animation before navigating to a selected page', () => {
     vi.useFakeTimers();
-    renderNavbar('/zh-CN');
+    renderNavbar('/');
 
     fireEvent.click(screen.getByRole('button', { name: '\u4e2d\u63a7\u53f0' }));
     fireEvent.click(screen.getByRole('menuitem', { name: '\u6211\u7684\u7b80\u5386' }));
 
     expect(document.querySelector('.mobile-control-center')?.classList.contains('is-closing')).toBe(true);
-    expect(screen.getByTestId('location').textContent).toBe('/zh-CN');
+    expect(screen.getByTestId('location').textContent).toBe('/');
 
     act(() => vi.advanceTimersByTime(499));
-    expect(screen.getByTestId('location').textContent).toBe('/zh-CN');
+    expect(screen.getByTestId('location').textContent).toBe('/');
 
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByTestId('location').textContent).toBe('/resumes');

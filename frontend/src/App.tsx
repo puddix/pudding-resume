@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 const MyResumePage = lazy(() => import('./pages/MyResumePage'));
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage'));
@@ -25,13 +25,12 @@ import { Live2D, type Live2DNearbyBehavior, type Live2DPosition } from './compon
 import {
   DEFAULT_SETTINGS,
   loadSettings,
-  normalizeLanguage,
   saveSettings,
   type LocalSettingsPayload,
 } from './utils/localSettings';
 import { applyThemeMode, readStoredThemeMode, rememberThemeMode, type ThemeMode } from './utils/themeMode';
 import i18n from './utils/i18n';
-import { DEFAULT_LOCALE, getDefaultLocalePath, isSupportedLocale } from './utils/localePath';
+import { DEFAULT_LOCALE, getDefaultLocalePath, getLocaleFromPath, replaceLocaleInUrl } from './utils/localePath';
 import { buildAuthPath, getAuthReturnPath, type AuthRouteState } from './utils/authNavigation';
 
 function Live2DWrapper() {
@@ -173,30 +172,25 @@ function RouteScrollReset() {
   return null;
 }
 
-function RootLocaleRedirect() {
-  const preferredLanguage = normalizeLanguage(loadSettings()?.language || i18n.language || DEFAULT_LOCALE);
-  return <Navigate to={getDefaultLocalePath(preferredLanguage)} replace />;
+function LegacyLocaleRedirect() {
+  const location = useLocation();
+  const locale = getLocaleFromPath(location.pathname) || DEFAULT_LOCALE;
+  return <Navigate to={replaceLocaleInUrl(location.pathname, location.search, location.hash, locale)} state={location.state} replace />;
 }
 
 function LocalePublicLayout() {
-  const { locale } = useParams<{ locale?: string }>();
   const location = useLocation();
+  const locale = getLocaleFromPath(location.pathname) || DEFAULT_LOCALE;
 
   useEffect(() => {
-    if (locale && isSupportedLocale(locale)) {
-      if (i18n.language !== locale) {
-        i18n.changeLanguage(locale);
-      }
-      saveSettings({ language: locale });
+    if (i18n.language !== locale) {
+      i18n.changeLanguage(locale);
     }
+    saveSettings({ language: locale });
   }, [locale]);
 
-  if (!isSupportedLocale(locale)) {
-    return <Navigate to={getDefaultLocalePath(DEFAULT_LOCALE)} replace />;
-  }
-
-  if (location.pathname === `/${locale}/`) {
-    return <Navigate to={`/${locale}${location.search}${location.hash}`} replace />;
+  if (location.pathname === '/en/') {
+    return <Navigate to={`/en${location.search}${location.hash}`} state={location.state} replace />;
   }
 
   return (
@@ -208,10 +202,9 @@ function LocalePublicLayout() {
 }
 
 function LocaleAuthModal({ mode }: { mode: 'login' | 'register' }) {
-  const { locale } = useParams<{ locale?: string }>();
   const location = useLocation();
   const navigate = useNavigate();
-  const lang = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  const lang = getLocaleFromPath(location.pathname) || DEFAULT_LOCALE;
   const routeState = location.state as AuthRouteState | null;
   const closePath = getAuthReturnPath(routeState, getDefaultLocalePath(lang));
 
@@ -249,12 +242,18 @@ function App() {
           <AuthProvider>
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
-                <Route path="/" element={<RootLocaleRedirect />} />
-                <Route path="/:locale" element={<LocalePublicLayout />}>
+                <Route path="/" element={<LocalePublicLayout />}>
                   <Route index element={null} />
                   <Route path="login" element={<LocaleAuthModal mode="login" />} />
                   <Route path="register" element={<LocaleAuthModal mode="register" />} />
                 </Route>
+                <Route path="/en" element={<LocalePublicLayout />}>
+                  <Route index element={null} />
+                  <Route path="login" element={<LocaleAuthModal mode="login" />} />
+                  <Route path="register" element={<LocaleAuthModal mode="register" />} />
+                </Route>
+                <Route path="/zh-CN/*" element={<LegacyLocaleRedirect />} />
+                <Route path="/en-US/*" element={<LegacyLocaleRedirect />} />
                 <Route path="/resumes" element={<MyResumePage />} />
                 <Route path="/templates" element={<TemplatesPage />} />
                 <Route path="/templates/:templateId/preview" element={<TemplatePreviewPage />} />
@@ -270,6 +269,7 @@ function App() {
                   <Route path="logs" element={<AdminLogsPage />} />
                   <Route path="notifications" element={<AdminNotificationsPage />} />
                 </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
             <RouteScrollReset />
