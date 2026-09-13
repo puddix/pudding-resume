@@ -171,7 +171,7 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .section-header {
-      margin: 0 0 3mm 0 !important;
+      margin: 0 0 11.3px 0 !important;
       padding: 0 !important;
       gap: 2mm !important;
       background: transparent !important;
@@ -191,7 +191,7 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-sidebar .section-header {
       margin-right: 8mm !important;
-      margin-bottom: 2.5mm !important;
+      margin-bottom: 9.4px !important;
       padding-bottom: 1.5mm !important;
       border-bottom: 1.5px solid var(--theme-border) !important;
       color: var(--theme-border) !important;
@@ -251,7 +251,7 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-sidebar [data-page-section] {
-      margin-bottom: 5mm !important;
+      margin-bottom: 18.9px !important;
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-sidebar [data-page-section="skills"] p,
@@ -264,7 +264,7 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-main [data-page-section] {
-      margin-bottom: 4.2mm !important;
+      margin-bottom: 15.9px !important;
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-main [data-section] {

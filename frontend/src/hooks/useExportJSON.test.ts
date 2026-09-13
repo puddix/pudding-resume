@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_THEME, isResumeEntryId, type ThemeSettings } from '../types/resume';
+import { DEFAULT_THEME, isResumeEntryId, normalizeThemeSettings, type ThemeSettings } from '../types/resume';
 import { createEmptyResumeData } from '../utils/resumeDraft';
 import { createExportThemeSettings, createOrderedResumeContent } from './useExportJSON';
 
@@ -97,6 +97,8 @@ describe('createExportThemeSettings', () => {
         fontFamily: 'misans',
         bodyFontSize: 18,
         sectionTitleFontSize: 20,
+        sectionTitleMarginTop: 8,
+        sectionTitleMarginBottom: 12,
         entryTitleFontSize: 16,
         lineSpacing: 1.6,
       },
@@ -108,6 +110,10 @@ describe('createExportThemeSettings', () => {
       sectionTitleFontSize: 20,
       entryTitleFontSize: 16,
       lineSpacing: 1.6,
+    });
+    expect(exported.pageLayout).toMatchObject({
+      sectionTitleMarginTop: 28,
+      sectionTitleMarginBottom: 22,
     });
     expect(exported.fontSize).toBeUndefined();
     expect(exported.lineSpacing).toBeUndefined();
@@ -132,7 +138,31 @@ describe('createExportThemeSettings', () => {
     expect(exported.pageLayout).toEqual({
       pageMargin: DEFAULT_THEME.pageMargin,
       entryTitleLayout: DEFAULT_THEME.entryTitleLayout,
+      sectionTitleMarginTop: 20,
+      sectionTitleMarginBottom: 10,
     });
+  });
+
+  it('exports the displayed cyanblu spacing and restores it on import', () => {
+    const theme: ThemeSettings = {
+      ...DEFAULT_THEME,
+      layoutId: 'cyanblu',
+      typography: {
+        ...DEFAULT_THEME.typography,
+        sectionTitleMarginTop: 4,
+        sectionTitleMarginBottom: -8,
+      },
+    };
+
+    const exported = createExportThemeSettings(theme);
+    expect(exported.pageLayout.sectionTitleMarginTop).toBe(24);
+    expect(exported.pageLayout.sectionTitleMarginBottom).toBe(6);
+    expect(exported.typography).not.toHaveProperty('sectionTitleMarginTop');
+    expect(exported.typography).not.toHaveProperty('sectionTitleMarginBottom');
+
+    const imported = normalizeThemeSettings(exported);
+    expect(imported.typography.sectionTitleMarginTop).toBe(4);
+    expect(imported.typography.sectionTitleMarginBottom).toBe(-8);
   });
 });
 

@@ -102,6 +102,8 @@ describe('typography compatibility', () => {
       fontFamily: 'system',
       fontSize: 18,
       sectionTitleFontSize: 20,
+      sectionTitleMarginTop: 0,
+      sectionTitleMarginBottom: 0,
       entryTitleFontSize: 16,
       lineSpacing: 1.8,
     });
@@ -110,6 +112,8 @@ describe('typography compatibility', () => {
       fontFamily: 'noto-sans-sc',
       bodyFontSize: 18,
       sectionTitleFontSize: 20,
+      sectionTitleMarginTop: 0,
+      sectionTitleMarginBottom: 0,
       entryTitleFontSize: 16,
       lineSpacing: 1.8,
     });
@@ -125,6 +129,15 @@ describe('typography compatibility', () => {
     expect(normalized.typography.bodyFontSize).toBe(20);
     expect(normalized.typography.lineSpacing).toBe(1.6);
     expect(normalized.typography.fontFamily).toBe(DEFAULT_THEME.typography.fontFamily);
+  });
+
+  it('preserves section title spacing when normalizing saved typography', () => {
+    const normalized = normalizeThemeSettings({
+      typography: { sectionTitleMarginTop: 8, sectionTitleMarginBottom: 12 },
+    });
+
+    expect(normalized.typography.sectionTitleMarginTop).toBe(8);
+    expect(normalized.typography.sectionTitleMarginBottom).toBe(12);
   });
 });
 

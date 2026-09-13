@@ -1,4 +1,5 @@
 import { deriveThemeColors, resolveThemeColor, type ThemeSettings } from '../types/resume';
+import { buildSectionTitleSpacingCSS } from '../config/sectionTitleSpacing';
 
 export async function waitForPaginationReady(container: HTMLElement): Promise<void> {
   for (let attempt = 0; attempt < 12; attempt += 1) {
@@ -24,6 +25,11 @@ export function buildExportThemeCSS(theme: ThemeSettings): string {
     .resume-paper .section-header-bar {
       background-color: ${colors.border} !important;
     }
+    ${buildSectionTitleSpacingCSS(
+      theme.layoutId,
+      theme.typography.sectionTitleMarginTop,
+      theme.typography.sectionTitleMarginBottom,
+    )}
   `;
 }
 

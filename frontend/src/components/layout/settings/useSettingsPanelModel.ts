@@ -159,6 +159,8 @@ export function useSettingsPanelModel() {
   const fontSizeRange = getRange('fontSize')!;
   const sectionTitleFontSizeRange = getRange('sectionTitleFontSize')!;
   const entryTitleFontSizeRange = getRange('entryTitleFontSize')!;
+  const sectionTitleMarginTopRange = getRange('sectionTitleMarginTop')!;
+  const sectionTitleMarginBottomRange = getRange('sectionTitleMarginBottom')!;
   const wmOpacityRange = getRange('opacity')!;
   const wmFontSizeRange = WATERMARK_RANGES.find(r => r.key === 'fontSize')!;
   const wmRotationRange = getRange('rotation')!;
@@ -170,7 +172,8 @@ export function useSettingsPanelModel() {
     handlePrimaryColorChange, handleApplyTheme, handleRandomTheme, handleResetStyle,
     presetColors, watermarkColors, densityOptions, optionLabel,
     pageMarginRange, lineSpacingRange, fontSizeRange, sectionTitleFontSizeRange,
-    entryTitleFontSizeRange, wmOpacityRange, wmFontSizeRange, wmRotationRange,
+    entryTitleFontSizeRange, sectionTitleMarginTopRange, sectionTitleMarginBottomRange,
+    wmOpacityRange, wmFontSizeRange, wmRotationRange,
   };
 }
 

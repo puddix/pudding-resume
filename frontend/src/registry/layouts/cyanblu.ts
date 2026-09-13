@@ -15,7 +15,7 @@ export const cyanbluLayout: LayoutDefinition = {
     /* ---- Section header: transparent background + themed round icon + divider ---- */
     .resume-paper .section-header {
       background-color: transparent !important;
-      padding: 4px 0 10px 0 !important;
+      padding: 4px 0 4px 0 !important;
       margin-bottom: 14px !important;
       border-bottom: 1.5px solid var(--theme-border) !important;
       font-size: var(--section-title-size) !important;
@@ -95,6 +95,7 @@ export const cyanbluLayout: LayoutDefinition = {
     .resume-paper [data-section] {
       margin-bottom: 8px !important;
     }
+
   `,
   defaultColor: '#1e3a5f',
   headerMode: 'icons',

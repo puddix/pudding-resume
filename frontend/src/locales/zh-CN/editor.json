@@ -600,6 +600,8 @@
       "misansCopyright": "ⓘ MiSans 字体版权归小米公司所有",
       "baseSize": "基础字号",
       "sectionTitleSize": "标题字号",
+      "sectionTitleMarginTop": "标题上边距",
+      "sectionTitleMarginBottom": "标题下边距",
       "entryTitleSize": "条目标题行",
       "options": {
         "systemDefault": "Noto Sans SC（默认）",

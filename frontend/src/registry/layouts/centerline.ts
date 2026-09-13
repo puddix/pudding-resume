@@ -73,7 +73,7 @@ export const centerlineLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="centerline"] .section-header {
-      margin: 0 0 2.8mm 0 !important;
+      margin: 0 0 10.6px 0 !important;
       padding: 0 0 1.4mm 0 !important;
       background: transparent !important;
       border-bottom: 1px solid var(--theme-border) !important;
@@ -89,7 +89,7 @@ export const centerlineLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="centerline"] [data-page-section] {
-      margin-bottom: 4mm !important;
+      margin-bottom: 15.1px !important;
       border-radius: 0 !important;
     }
 

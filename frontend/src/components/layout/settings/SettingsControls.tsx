@@ -137,7 +137,7 @@ export function SettingDropdown({
 
         {open && (
           <div
-            className={`absolute left-0 right-0 ${menuPositionClass} bg-white rounded-xl border border-gray-200 shadow-lg shadow-gray-200/50 py-1 z-20 duration-150`}
+            className={`absolute left-0 right-0 ${menuPositionClass} max-h-60 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-lg shadow-gray-200/50 py-1 z-20 duration-150`}
             style={{ animation: 'fade-in 0.15s ease-out, zoom-in-95 0.15s ease-out' }}
           >
             {items.map((v) => {

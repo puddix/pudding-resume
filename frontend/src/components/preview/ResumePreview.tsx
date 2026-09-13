@@ -1,6 +1,7 @@
 ﻿import React,{ useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getFontStack } from '../../config/fonts';
+import { buildSectionTitleSpacingCSS } from '../../config/sectionTitleSpacing';
 import { useAppUI,useResume } from '../../context/ResumeContext';
 import { getLayoutCSS,resolveLayout,resolvePhotoLayout,resolvePhotoStyle } from '../../registry/layouts';
 import {
@@ -438,7 +439,12 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
   `;
 
   // Scope CSS to the current layout to avoid cross-preview contamination.
-  const cssContent = scopeResumePaperCSS(`${colorStyle}${layoutCSS}${resumeContentCSS}${titleRowCSS}`, theme.layoutId, scopeClass);
+  const titleSpacingCSS = buildSectionTitleSpacingCSS(
+    theme.layoutId,
+    theme.typography.sectionTitleMarginTop,
+    theme.typography.sectionTitleMarginBottom,
+  );
+  const cssContent = scopeResumePaperCSS(`${colorStyle}${layoutCSS}${resumeContentCSS}${titleRowCSS}${titleSpacingCSS}`, theme.layoutId, scopeClass);
   const sidebarPositionClassName = sidebarOnRight ? ' sidebar-position-right' : '';
   const sidebarShellClassName = `left-sidebar-two-column-shell${sidebarPositionClassName}`;
   const sidebarPagedShellClassName = `left-sidebar-two-column-shell left-sidebar-two-column-paged-flow${sidebarPositionClassName}`;

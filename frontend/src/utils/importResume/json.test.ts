@@ -72,6 +72,19 @@ describe('importFromJSON personal information compatibility', () => {
     expect(result.settings?.personalHeader.photoLayout).toBe('left');
   });
 
+  it('restores absolute section title margins from exported page layout', async () => {
+    const result = await importFromJSON(jsonFile({
+      content: { personalInfo: { fullName: 'Pudding' } },
+      settings: {
+        appearance: { layoutId: 'cyanblu' },
+        pageLayout: { sectionTitleMarginTop: 24, sectionTitleMarginBottom: 6 },
+      },
+    }));
+
+    expect(result.settings?.typography.sectionTitleMarginTop).toBe(4);
+    expect(result.settings?.typography.sectionTitleMarginBottom).toBe(-8);
+  });
+
   it('drops retired certification and portfolio modules from legacy JSON', async () => {
     const result = await importFromJSON(jsonFile({
       content: {

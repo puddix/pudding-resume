@@ -600,6 +600,8 @@
       "misansCopyright": "ⓘ MiSans font copyright belongs to Xiaomi",
       "baseSize": "Base font size",
       "sectionTitleSize": "Section title size",
+      "sectionTitleMarginTop": "Space above section title",
+      "sectionTitleMarginBottom": "Space below section title",
       "entryTitleSize": "Entry title size",
       "options": {
         "systemDefault": "Noto Sans SC (Default)",

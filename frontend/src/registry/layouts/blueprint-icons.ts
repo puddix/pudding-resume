@@ -102,7 +102,7 @@ export const blueprintIconsLayout: LayoutDefinition = {
       display: flex !important;
       align-items: center !important;
       gap: 2mm !important;
-      margin: 0 0 2.6mm !important;
+      margin: 0 0 9.8px !important;
       padding: 0 !important;
       border: 0 !important;
       background: transparent !important;
@@ -143,7 +143,7 @@ export const blueprintIconsLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="blueprint-icons"] [data-page-section] {
-      margin-bottom: 4.2mm !important;
+      margin-bottom: 15.9px !important;
       border-radius: 0 !important;
     }
 

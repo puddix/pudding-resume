@@ -1,5 +1,6 @@
 import { DEFAULT_THEME_COLOR, THEME_DEFAULTS, WATERMARK_DEFAULTS, DEFAULT_LAYOUT_ID, DEFAULT_FONT_FAMILY, DEFAULT_ENTRY_TITLE_LAYOUT } from '../../config/defaults';
 import { normalizeFontFamilyId } from '../../config/fonts';
+import { getSectionTitleSpacingBase } from '../../config/sectionTitleSpacing';
 import i18n from '../../utils/i18n';
 import type { PersonalPhotoStyle } from './core';
 
@@ -67,6 +68,8 @@ export interface TypographySettings {
   fontFamily: string;
   bodyFontSize: number;
   sectionTitleFontSize: number;
+  sectionTitleMarginTop: number;
+  sectionTitleMarginBottom: number;
   entryTitleFontSize: number;
   lineSpacing: number;
 }
@@ -75,6 +78,8 @@ export const DEFAULT_TYPOGRAPHY: TypographySettings = {
   fontFamily: DEFAULT_FONT_FAMILY,
   bodyFontSize: THEME_DEFAULTS.font_size,
   sectionTitleFontSize: THEME_DEFAULTS.section_title_font_size,
+  sectionTitleMarginTop: THEME_DEFAULTS.section_title_margin_top,
+  sectionTitleMarginBottom: THEME_DEFAULTS.section_title_margin_bottom,
   entryTitleFontSize: THEME_DEFAULTS.entry_title_font_size,
   lineSpacing: THEME_DEFAULTS.line_spacing,
 };
@@ -181,13 +186,17 @@ export function normalizeThemeSettings(
   const rawPageLayout = asRecord(raw.pageLayout ?? raw.page_layout);
   const rawWatermark = asRecord(raw.watermark);
   const rawTypography = asRecord(raw.typography);
+  const layoutId = (rawAppearance.layoutId ?? rawAppearance.layout_id
+    ?? raw.layoutId ?? raw.layout_id ?? base.layoutId) as string;
+  const titleSpacingBase = getSectionTitleSpacingBase(layoutId);
+  const pageTitleMarginTop = rawPageLayout.sectionTitleMarginTop ?? rawPageLayout.section_title_margin_top;
+  const pageTitleMarginBottom = rawPageLayout.sectionTitleMarginBottom ?? rawPageLayout.section_title_margin_bottom;
   const hasAppearanceThemeColor = ['themeColor', 'theme_color'].some((key) => key in rawAppearance);
   const hasLegacyThemeColor = ['themeColor', 'theme_color', 'customColors', 'custom_colors', 'colorTheme', 'color_theme']
     .some((key) => key in raw);
 
   return {
-    layoutId: (rawAppearance.layoutId ?? rawAppearance.layout_id
-      ?? raw.layoutId ?? raw.layout_id ?? base.layoutId) as string,
+    layoutId,
     themeColor: hasAppearanceThemeColor
       ? resolveThemeColor(rawAppearance)
       : hasLegacyThemeColor ? resolveThemeColor(raw) : base.themeColor,
@@ -203,6 +212,16 @@ export function normalizeThemeSettings(
       sectionTitleFontSize: (rawTypography.sectionTitleFontSize ?? rawTypography.section_title_font_size
         ?? raw.sectionTitleFontSize ?? raw.section_title_font_size
         ?? base.typography.sectionTitleFontSize) as number,
+      sectionTitleMarginTop: typeof pageTitleMarginTop === 'number'
+        ? pageTitleMarginTop - titleSpacingBase.top
+        : (rawTypography.sectionTitleMarginTop ?? rawTypography.section_title_margin_top
+          ?? raw.sectionTitleMarginTop ?? raw.section_title_margin_top
+          ?? base.typography.sectionTitleMarginTop) as number,
+      sectionTitleMarginBottom: typeof pageTitleMarginBottom === 'number'
+        ? pageTitleMarginBottom - titleSpacingBase.bottom
+        : (rawTypography.sectionTitleMarginBottom ?? rawTypography.section_title_margin_bottom
+          ?? raw.sectionTitleMarginBottom ?? raw.section_title_margin_bottom
+          ?? base.typography.sectionTitleMarginBottom) as number,
       entryTitleFontSize: (rawTypography.entryTitleFontSize ?? rawTypography.entry_title_font_size
         ?? raw.entryTitleFontSize ?? raw.entry_title_font_size
         ?? base.typography.entryTitleFontSize) as number,

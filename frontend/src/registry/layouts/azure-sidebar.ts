@@ -169,7 +169,7 @@ export const azureSidebarLayout: LayoutDefinition = {
       display: flex !important;
       align-items: center !important;
       gap: 0 !important;
-      margin: 0 0 3mm !important;
+      margin: 0 0 11.3px !important;
       padding: 0 0 1.4mm !important;
       border: 0 !important;
       border-bottom: 1px solid var(--theme-border) !important;
@@ -186,7 +186,7 @@ export const azureSidebarLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="azure-sidebar"] [data-page-section] {
-      margin-bottom: 4.2mm !important;
+      margin-bottom: 15.9px !important;
       border-radius: 0 !important;
     }
 

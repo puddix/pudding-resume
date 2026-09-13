@@ -96,7 +96,7 @@ export const monochromeRingsLayout: LayoutDefinition = {
       display: flex !important;
       align-items: center !important;
       gap: 0 !important;
-      margin: 0 0 4mm !important;
+      margin: 0 0 15.1px !important;
       padding: 0 !important;
       border: 0 !important;
       border-radius: 0 !important;
@@ -125,7 +125,7 @@ export const monochromeRingsLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="monochrome-rings"] [data-page-section] {
-      margin-bottom: 5mm !important;
+      margin-bottom: 18.9px !important;
       border-radius: 0 !important;
     }
 

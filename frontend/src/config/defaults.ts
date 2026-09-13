@@ -69,6 +69,8 @@ export const THEME_DEFAULTS = {
   font_size: 16,
   section_title_font_size: 16,
   entry_title_font_size: 14,
+  section_title_margin_top: 0,
+  section_title_margin_bottom: 0,
 } as const;
 
 // ======================== 页面设置滑块范围 ========================
@@ -79,6 +81,8 @@ export const PAGE_RANGES = [
   { key: 'fontSize', min: 12, max: 24, step: 2, unit: 'px', default: 16, labelKey: 'document.font.baseSize' },
   { key: 'sectionTitleFontSize', min: 12, max: 24, step: 2, unit: 'px', default: 16, labelKey: 'document.font.sectionTitleSize' },
   { key: 'entryTitleFontSize', min: 14, max: 24, step: 2, unit: 'px', default: 14, labelKey: 'document.font.entryTitleSize' },
+  { key: 'sectionTitleMarginTop', min: 0, max: 32, step: 2, unit: 'px', default: 0, labelKey: 'document.font.sectionTitleMarginTop' },
+  { key: 'sectionTitleMarginBottom', min: 0, max: 32, step: 2, unit: 'px', default: 0, labelKey: 'document.font.sectionTitleMarginBottom' },
 ] as const satisfies readonly SliderRange[];
 
 // ======================== 水印设置滑块范围 ========================

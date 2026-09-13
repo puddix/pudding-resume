@@ -4,6 +4,7 @@ import { useResume, useAppUI } from '../context/ResumeContext';
 import { useToast } from '../components/common/Toast';
 import { isExportJsonWithSettingsEnabled } from '../context/AuthContext';
 import { normalizeFontFamilyId } from '../config/fonts';
+import { getSectionTitleSpacingBase } from '../config/sectionTitleSpacing';
 import {
   normalizePersonalInfo,
   normalizeResumeEntryIds,
@@ -96,26 +97,31 @@ export function createOrderedResumeContent(data: ResumeData): Record<string, unk
 
 export interface ExportThemeSettings {
   appearance: Pick<ThemeSettings, 'layoutId' | 'themeColor'>;
-  typography: ThemeSettings['typography'];
-  pageLayout: Pick<ThemeSettings, 'pageMargin' | 'entryTitleLayout'>;
+  typography: Omit<ThemeSettings['typography'], 'sectionTitleMarginTop' | 'sectionTitleMarginBottom'>;
+  pageLayout: Pick<ThemeSettings, 'pageMargin' | 'entryTitleLayout'>
+    & Pick<ThemeSettings['typography'], 'sectionTitleMarginTop' | 'sectionTitleMarginBottom'>;
   personalInfoLayout: ThemeSettings['personalHeader'];
   watermark: ThemeSettings['watermark'] | Pick<ThemeSettings['watermark'], 'enabled'>;
 }
 
 export function createExportThemeSettings(theme: ThemeSettings): ExportThemeSettings {
   const normalizedTheme = normalizeThemeSettings(theme);
+  const titleSpacingBase = getSectionTitleSpacingBase(normalizedTheme.layoutId);
+  const { sectionTitleMarginTop, sectionTitleMarginBottom, ...exportTypography } = normalizedTheme.typography;
   const settings = {
     appearance: {
       layoutId: normalizedTheme.layoutId,
       themeColor: resolveThemeColor(normalizedTheme),
     },
     typography: {
-      ...normalizedTheme.typography,
+      ...exportTypography,
       fontFamily: normalizeFontFamilyId(normalizedTheme.typography.fontFamily),
     },
     pageLayout: {
       pageMargin: normalizedTheme.pageMargin,
       entryTitleLayout: normalizedTheme.entryTitleLayout,
+      sectionTitleMarginTop: titleSpacingBase.top + sectionTitleMarginTop,
+      sectionTitleMarginBottom: titleSpacingBase.bottom + sectionTitleMarginBottom,
     },
     personalInfoLayout: { ...normalizedTheme.personalHeader },
     watermark: normalizedTheme.watermark.enabled

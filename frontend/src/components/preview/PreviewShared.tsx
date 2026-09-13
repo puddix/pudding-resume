@@ -26,18 +26,14 @@ export function SectionHeader({ title, sectionKey }: { title: string; sectionKey
 
   // Icon mode: round icon plus title text.
   if (layout.headerMode === 'icons' && sectionKey && layout.iconMap) {
-    const icon = layout.iconMap[sectionKey] || layout.iconMap.summary;
-    return (
-      <div className="section-header select-none" data-section-header={sectionKey} data-page-section-header={sectionKey}>
-        <span className="section-header-icon">
-          {icon}
-        </span>
-        <span>{title}</span>
-      </div>
-    );
+    return <div className="section-header select-none" data-section-header={sectionKey} data-page-section-header={sectionKey}>
+      <span className="section-header-icon">
+        {layout.iconMap[sectionKey] || layout.iconMap.summary}
+      </span>
+      <span>{title}</span>
+    </div>;
   }
 
-  // Bar mode: default left accent bar.
   return (
     <div className="section-header select-none" data-section-header={sectionKey} data-page-section-header={sectionKey}>
       <span className="section-header-bar" />
@@ -68,11 +64,14 @@ export function ActiveSectionWrapper({
   className?: string;
 }) {
   const handleClick = useSectionClick(sectionKey);
+  const { ui } = useAppUI();
+  const hasCustomTitleSpacing = ui.theme.typography.sectionTitleMarginTop !== 0;
 
   return (
     <div
       onClick={handleClick}
       className={`cursor-pointer rounded-md ${className}`}
+      data-title-spacing-custom={hasCustomTitleSpacing ? '' : undefined}
       data-page-section={sectionKey}
     >
       {children}

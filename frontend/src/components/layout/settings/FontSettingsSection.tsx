@@ -135,6 +135,7 @@ export function FontSettingsSection({ model }: { model: SettingsPanelModel }) {
               formatValue={(v) => v.toFixed(1)}
               onChange={(v) => updateTypography({ lineSpacing: v })}
             />
+
           </div>
         </div>
 

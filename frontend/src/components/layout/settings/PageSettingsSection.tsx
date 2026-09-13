@@ -1,10 +1,12 @@
 ﻿import { ThemeSettings } from '../../../types/resume';
 
+import { getSectionTitleSpacingBase, getSectionTitleSpacingOptions } from '../../../config/sectionTitleSpacing';
 import { SettingDropdown } from './SettingsControls';
 import type { SettingsPanelModel } from './useSettingsPanelModel';
 
 export function PageSettingsSection({ model }: { model: SettingsPanelModel }) {
-  const { t, theme, updateTheme, pageMarginRange } = model;
+  const { t, theme, updateTheme, updateTypography, pageMarginRange, sectionTitleMarginTopRange, sectionTitleMarginBottomRange } = model;
+  const titleSpacingBase = getSectionTitleSpacingBase(theme.layoutId);
   return (
     <>
         {/* Page Settings */}
@@ -41,6 +43,26 @@ export function PageSettingsSection({ model }: { model: SettingsPanelModel }) {
                 ))}
               </div>
             </div>
+
+            <div className="anheyu-glass-divider" role="separator" />
+
+            <SettingDropdown
+              label={t('document.font.sectionTitleMarginTop')}
+              value={titleSpacingBase.top + theme.typography.sectionTitleMarginTop}
+              range={sectionTitleMarginTopRange}
+              values={getSectionTitleSpacingOptions(titleSpacingBase.top)}
+              formatValue={(v) => `${Number(v.toFixed(1))}${sectionTitleMarginTopRange.unit}`}
+              onChange={(v) => updateTypography({ sectionTitleMarginTop: v - titleSpacingBase.top })}
+            />
+
+            <SettingDropdown
+              label={t('document.font.sectionTitleMarginBottom')}
+              value={titleSpacingBase.bottom + theme.typography.sectionTitleMarginBottom}
+              range={sectionTitleMarginBottomRange}
+              values={getSectionTitleSpacingOptions(titleSpacingBase.bottom)}
+              formatValue={(v) => `${Number(v.toFixed(1))}${sectionTitleMarginBottomRange.unit}`}
+              onChange={(v) => updateTypography({ sectionTitleMarginBottom: v - titleSpacingBase.bottom })}
+            />
           </div>
         </div>
 

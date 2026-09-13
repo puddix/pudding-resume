@@ -126,7 +126,7 @@ export const tealRibbonWaveLayout: LayoutDefinition = {
       display: flex !important;
       align-items: center !important;
       gap: 0 !important;
-      margin: 0 0 3.2mm !important;
+      margin: 0 0 12.1px !important;
       padding: 0 !important;
       border: 0 !important;
       background: transparent !important;
@@ -173,7 +173,7 @@ export const tealRibbonWaveLayout: LayoutDefinition = {
     }
 
     .resume-paper[data-layout="teal-ribbon-wave"] [data-page-section] {
-      margin-bottom: 4.5mm !important;
+      margin-bottom: 17px !important;
       border-radius: 0 !important;
     }
 
