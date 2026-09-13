@@ -16,6 +16,7 @@ type ResumeShare struct {
 	AccessLevel  string         `json:"access_level" gorm:"type:varchar(16);default:'view';not null;comment:view 可查看 / edit 可复制"`
 	CanExport    bool           `json:"can_export" gorm:"default:false;not null;comment:是否允许访问者导出文件"`
 	Desensitized bool           `json:"desensitized" gorm:"default:false;not null;comment:是否对分享访问者脱敏简历的个人信息"`
+	ExpiresAt    *time.Time     `json:"expires_at" gorm:"comment:分享到期时间，空表示永久有效"`
 	CreatedAt    time.Time      `json:"created_at" gorm:"comment:创建时间"`
 	UpdatedAt    time.Time      `json:"updated_at" gorm:"comment:最后更新时间"`
 	DeletedAt    gorm.DeletedAt `json:"-" gorm:"index;comment:软删除时间"`
@@ -23,4 +24,8 @@ type ResumeShare struct {
 
 func (ResumeShare) TableName() string {
 	return "resume_shares"
+}
+
+func (s ResumeShare) IsExpired(now time.Time) bool {
+	return s.ExpiresAt != nil && !now.Before(*s.ExpiresAt)
 }

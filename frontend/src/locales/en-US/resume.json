@@ -157,6 +157,20 @@
     "pngFailed": "PNG export failed. Please try again later."
   },
   "share": {
+    "expiration": {
+      "title": "Link expiration",
+      "heading": "When the link expires",
+      "description": "Visitor access ends at expiry. You can still edit.",
+      "forever": "No expiry",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "keep": "Keep current expiration",
+      "foreverHint": "The link stays active. Switch to Only me to stop sharing anytime.",
+      "expiresAt": "Expires on {{date}}",
+      "previewAt": "Starts when saved. Estimated expiry: {{date}}",
+      "expiredAt": "Expired on {{date}}. Visitors no longer have access.",
+      "renewHint": "Choose a new duration and save to reactivate the same link."
+    },
     "title": "Share",
     "enable": "Enable Sharing",
     "disable": "Disable Sharing",

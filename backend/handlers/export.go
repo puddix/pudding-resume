@@ -51,6 +51,9 @@ func validateExportPermission(userID string, resumeID string) (allowed bool, err
 	if !share.CanExport {
 		return false, "作者未开放导出权限"
 	}
+	if share.IsExpired(time.Now()) {
+		return false, "分享链接已过期，请联系作者延长有效期"
+	}
 	return true, ""
 }
 

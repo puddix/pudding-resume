@@ -9,6 +9,7 @@ export interface ShareSettings {
   access_level: 'view' | 'edit';
   can_export: boolean;
   desensitized: boolean;
+  expires_at?: string | null;
 }
 
 export interface SharedResumeResponse {
@@ -38,7 +39,7 @@ export async function getShareSettings(
 /** Create or update share settings for a resume (auth required) */
 export async function updateShareSettings(
   resumeId: string,
-  body: { permission?: string; access_level?: string; can_export?: boolean; desensitized?: boolean },
+  body: { permission?: string; access_level?: string; can_export?: boolean; desensitized?: boolean; expiration_days?: number },
 ): Promise<{ share: ShareSettings }> {
   return api.put(`/api/resumes/${resumeId}/share`, body);
 }

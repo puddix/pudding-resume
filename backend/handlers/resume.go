@@ -383,6 +383,10 @@ func CopyResume(c *gin.Context) {
 			c.JSON(http.StatusInternalServerError, gin.H{"message": "服务器内部错误"})
 			return
 		}
+		if share.IsExpired(time.Now()) {
+			c.JSON(http.StatusGone, gin.H{"message": "分享链接已过期，请联系作者延长有效期"})
+			return
+		}
 		isSharedCopy = true
 	}
 

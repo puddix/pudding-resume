@@ -157,6 +157,19 @@
     "pngFailed": "PNG 导出失败，请稍后重试"
   },
   "share": {
+    "expiration": {
+      "title": "分享有效期",
+      "heading": "链接何时失效",
+      "description": "到期后访客将无法访问，你仍可正常编辑",
+      "forever": "永久有效",
+      "days": "{{count}} 天",
+      "keep": "保持当前有效期",
+      "foreverHint": "链接持续有效，可随时改为「仅自己可见」停止分享。",
+      "expiresAt": "将于 {{date}} 到期",
+      "previewAt": "保存后开始计时，预计 {{date}} 到期",
+      "expiredAt": "已于 {{date}} 到期，访客无法访问",
+      "renewHint": "选择新的有效期并保存，即可恢复原链接访问。"
+    },
     "title": "分享",
     "enable": "开启分享",
     "disable": "关闭分享",

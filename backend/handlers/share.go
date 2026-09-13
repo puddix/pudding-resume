@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -75,10 +76,11 @@ func UpdateShareSettings(c *gin.Context) {
 
 	// Parse request body
 	var body struct {
-		Permission   *string `json:"permission"`   // "self_only" | "link_anyone"
-		AccessLevel  *string `json:"access_level"` // "view" | "edit"
-		CanExport    *bool   `json:"can_export"`   // whether visitors can export
-		Desensitized *bool   `json:"desensitized"` // whether visitors see redacted personal info
+		Permission     *string `json:"permission"`      // "self_only" | "link_anyone"
+		AccessLevel    *string `json:"access_level"`    // "view" | "edit"
+		CanExport      *bool   `json:"can_export"`      // whether visitors can export
+		Desensitized   *bool   `json:"desensitized"`    // whether visitors see redacted personal info
+		ExpirationDays *int    `json:"expiration_days"` // omitted: keep expiry; 0: permanent; 1/7/30: renew from now
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "请求数据格式错误"})
@@ -103,6 +105,19 @@ func UpdateShareSettings(c *gin.Context) {
 		}
 	}
 
+	var expiresAt *time.Time
+	if body.ExpirationDays != nil {
+		days := *body.ExpirationDays
+		if days != 0 && days != 1 && days != 7 && days != 30 {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "分享有效期必须为 0、1、7 或 30 天"})
+			return
+		}
+		if days > 0 {
+			deadline := time.Now().UTC().Add(time.Duration(days) * 24 * time.Hour)
+			expiresAt = &deadline
+		}
+	}
+
 	// Upsert share settings
 	var share models.ResumeShare
 	err := database.DB.Where("resume_id = ?", resumeID).First(&share).Error
@@ -117,6 +132,7 @@ func UpdateShareSettings(c *gin.Context) {
 			AccessLevel:  "view",
 			CanExport:    false,
 			Desensitized: false,
+			ExpiresAt:    expiresAt,
 		}
 		if body.Permission != nil {
 			share.Permission = *body.Permission
@@ -140,6 +156,9 @@ func UpdateShareSettings(c *gin.Context) {
 	} else {
 		// Update existing share record (token stays the same)
 		updates := map[string]any{}
+		if body.ExpirationDays != nil {
+			updates["expires_at"] = expiresAt
+		}
 		if body.Permission != nil {
 			updates["permission"] = *body.Permission
 		}
@@ -202,6 +221,10 @@ func AccessSharedResumeByResumeID(cfg *config.Config) gin.HandlerFunc {
 		}
 
 		isOwner := userID != "" && userID == string(share.UserID)
+		if !isOwner && share.IsExpired(time.Now()) {
+			c.JSON(http.StatusGone, gin.H{"message": "分享链接已过期，请联系作者延长有效期"})
+			return
+		}
 
 		// Check permission
 		if share.Permission == "self_only" {
