@@ -211,7 +211,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
               maxWidth: previewSize.width ? 'none' : `${100 / ui.zoom}%`,
             }}
           >
-            <ResumePreview viewportWidth={viewportWidth} zoom={ui.zoom} onPageCountChange={onPageCountChange} />
+            <ResumePreview viewportWidth={viewportWidth} zoom={ui.zoom} onPageCountChange={onPageCountChange} isActive={isActive} />
           </div>
         </div>
 

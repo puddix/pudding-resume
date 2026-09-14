@@ -161,6 +161,7 @@ interface ResumePreviewProps {
   zoom?: number;
   onPageCountChange?: (numPages: number) => void;
   disablePagination?: boolean;
+  isActive?: boolean;
 }
 
 const SECTION_ANIM_DURATION = 'duration-500';
@@ -203,7 +204,7 @@ function AnimatedSection({
   );
 }
 
-export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, disablePagination = false }: ResumePreviewProps) {
+export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, disablePagination = false, isActive = true }: ResumePreviewProps) {
   const { ui } = useAppUI();
   const { data } = useResume();
   const { theme } = ui;
@@ -257,7 +258,9 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
   // 2) Query DOM boundaries for entries and sections as valid break points.
   // 3) Pick the break closest to page capacity to avoid clipping text.
   useLayoutEffect(() => {
-    if (!needsMeasure || disablePagination) return;
+    // The mobile preview stays mounted while its tab is display:none. Measuring
+    // there reports zero height and would permanently mark pagination as ready.
+    if (!needsMeasure || disablePagination || !isActive) return;
 
     const raf = requestAnimationFrame(() => {
       const flowRoot = measureFlowRef.current;
@@ -283,7 +286,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
       setNeedsMeasure(false);
     });
     return () => cancelAnimationFrame(raf);
-  }, [disablePagination, isSidebarLayout, needsMeasure, pageContentHeight]);
+  }, [disablePagination, isActive, isSidebarLayout, needsMeasure, pageContentHeight]);
 
   // 妞ゅ灚鏆熼崣妯哄閺冨爼鈧氨鐓￠悥鍓佺矋娴犺绱欐笟婵婄 pageOffsets 閼板矂娼?numPages閿涘瞼鈥樻穱婵囩槨濞嗏剝绁撮柌蹇涘厴闁氨鐓￠敍灞藉祮娴ｅ潡銆夐弫棰佺瑝閸欐﹫绱?
   const numPages = pageOffsets.length > 1 ? pageOffsets.length - 1 : 0;
