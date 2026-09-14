@@ -44,8 +44,6 @@ export function PageSettingsSection({ model }: { model: SettingsPanelModel }) {
               </div>
             </div>
 
-            <div className="anheyu-glass-divider" role="separator" />
-
             <SettingDropdown
               label={t('document.font.sectionTitleMarginTop')}
               value={titleSpacingBase.top + theme.typography.sectionTitleMarginTop}
