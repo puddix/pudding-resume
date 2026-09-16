@@ -51,9 +51,15 @@ export function WorkExperiencePreview() {
             ) : (
               <div className="entry-title-row flex justify-between gap-2 mb-1">
                 <div className="min-w-0 flex-1">
-                  <span className="entity-title">{work.company || t('placeholder.companyName')}</span>
-                  <span className="text-gray-500 text-sm ml-2">{work.position}</span>
-                  {work.location && <span className="text-gray-400 text-sm ml-2">· {work.location}</span>}
+                  <span className="entity-title" data-entry-title-primary="true">
+                    {work.company || t('placeholder.companyName')}
+                  </span>
+                  {subtitle && (
+                    <span className="text-sm ml-2" data-entry-title-secondary="true">
+                      {work.position && <span className="text-gray-500">{work.position}</span>}
+                      {work.location && <span className="text-gray-400"> · {work.location}</span>}
+                    </span>
+                  )}
                 </div>
                 <span className="text-sm text-gray-500 shrink-0 whitespace-nowrap">
                   {timeStr}

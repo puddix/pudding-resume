@@ -63,8 +63,14 @@ export function ProjectPreview() {
             ) : (
               <div className="entry-title-row flex justify-between gap-2 mb-1">
                 <div className="min-w-0 flex-1">
-                  <span className="entity-title">{proj.name || t('field.projectName')}</span>
-                  <span className="text-gray-500 text-sm ml-2">{proj.role}</span>
+                  <span className="entity-title" data-entry-title-primary="true">
+                    {proj.name || t('field.projectName')}
+                  </span>
+                  {proj.role && (
+                    <span className="text-gray-500 text-sm ml-2" data-entry-title-secondary="true">
+                      {proj.role}
+                    </span>
+                  )}
                 </div>
                 {timeBlock}
               </div>

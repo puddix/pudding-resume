@@ -406,6 +406,18 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
       display: flex;
       align-items: baseline;
     }
+    .resume-paper [data-page-section] .entry-title-row [data-entry-title-primary="true"] {
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      flex-shrink: 1;
+    }
+    .resume-paper [data-page-section] .entry-title-row [data-entry-title-secondary="true"] {
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
+      flex-shrink: 0;
+    }
   `;
   const resumeContentCSS = `
     .resume-paper[data-layout] :is(p, li, span, div).text-gray-700,

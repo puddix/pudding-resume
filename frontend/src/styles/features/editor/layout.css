@@ -172,6 +172,20 @@
     align-items: baseline;
   }
 
+  .resume-paper .entry-title-row [data-entry-title-primary="true"] {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-shrink: 1;
+  }
+
+  .resume-paper .entry-title-row [data-entry-title-secondary="true"] {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    flex-shrink: 0;
+  }
+
   .section-header-bar {
     display: inline-block;
     width: 4px;

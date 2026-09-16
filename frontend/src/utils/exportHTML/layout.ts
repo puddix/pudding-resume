@@ -33,8 +33,8 @@ export function applyExportNoWrap(root: HTMLElement): void {
 /**
  * Computed styles contain used pixel heights. Inlining those heights freezes a
  * one-line preview row even when backend Chrome needs a little more room for
- * the same font. Let export title rows grow, and wrap compact-layout fields as
- * complete units instead of breaking words inside a fixed-height row.
+ * the same font. Let export title rows grow, allow the primary compact title
+ * to wrap, and keep the secondary field intact.
  */
 export function applyExportTitleRowLayout(root: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('.entry-title-row').forEach((row) => {
@@ -48,17 +48,26 @@ export function applyExportTitleRowLayout(root: HTMLElement): void {
       setImportantStyle(content, 'max-width', 'none');
       setImportantStyle(content, 'max-height', 'none');
       setImportantStyle(content, 'flex', '1 1 0%');
-      setImportantStyle(content, 'flex-wrap', 'wrap');
+      setImportantStyle(content, 'flex-wrap', 'nowrap');
       setImportantStyle(content, 'overflow', 'visible');
 
       content.querySelectorAll<HTMLElement>(':scope > span').forEach((field) => {
         setImportantStyle(field, 'width', 'auto');
         setImportantStyle(field, 'height', 'auto');
         setImportantStyle(field, 'max-width', 'none');
-        setImportantStyle(field, 'white-space', 'nowrap');
-        setImportantStyle(field, 'overflow-wrap', 'normal');
-        setImportantStyle(field, 'word-break', 'normal');
-        setImportantStyle(field, 'flex-shrink', '0');
+
+        if (field.dataset.entryTitlePrimary === 'true') {
+          setImportantStyle(field, 'min-width', '0');
+          setImportantStyle(field, 'white-space', 'normal');
+          setImportantStyle(field, 'overflow-wrap', 'anywhere');
+          setImportantStyle(field, 'word-break', 'normal');
+          setImportantStyle(field, 'flex-shrink', '1');
+        } else {
+          setImportantStyle(field, 'white-space', 'nowrap');
+          setImportantStyle(field, 'overflow-wrap', 'normal');
+          setImportantStyle(field, 'word-break', 'normal');
+          setImportantStyle(field, 'flex-shrink', '0');
+        }
       });
     });
   });

@@ -43,4 +43,11 @@ describe('ProjectPreview', () => {
     expect(screen.getByText('2022-03')).toBeTruthy();
     expect(screen.queryByText('2022-03 -')).toBeNull();
   });
+
+  it('marks compact title fields so the primary title may wrap before the role', () => {
+    render(<ProjectPreview />);
+
+    expect(screen.getByText('项目名称').getAttribute('data-entry-title-primary')).toBe('true');
+    expect(screen.getByText('担任角色').getAttribute('data-entry-title-secondary')).toBe('true');
+  });
 });

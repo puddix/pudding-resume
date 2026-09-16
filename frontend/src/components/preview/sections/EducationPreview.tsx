@@ -47,9 +47,15 @@ export function EducationPreview() {
             ) : (
               <div className="entry-title-row flex justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <span className="entity-title">{edu.school || t('placeholder.schoolName')}</span>
-                  <span className="text-gray-500 text-sm ml-2">{edu.major}</span>
-                  {edu.degree && <span className="text-gray-400 text-sm ml-2">· {edu.degree}</span>}
+                  <span className="entity-title" data-entry-title-primary="true">
+                    {edu.school || t('placeholder.schoolName')}
+                  </span>
+                  {subtitle && (
+                    <span className="text-sm ml-2" data-entry-title-secondary="true">
+                      {edu.major && <span className="text-gray-500">{edu.major}</span>}
+                      {edu.degree && <span className="text-gray-400"> · {edu.degree}</span>}
+                    </span>
+                  )}
                 </div>
                 <span className="text-sm text-gray-500 shrink-0 whitespace-nowrap">
                   {timeStr}
