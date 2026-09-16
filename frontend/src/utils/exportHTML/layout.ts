@@ -42,7 +42,21 @@ export function applyExportTitleRowLayout(root: HTMLElement): void {
     setImportantStyle(row, 'max-height', 'none');
     setImportantStyle(row, 'overflow', 'visible');
 
-    row.querySelectorAll<HTMLElement>(':scope > .min-w-0').forEach((content) => {
+    // Grid fields must reflow within their existing columns, not retain the
+    // preview's used width/height after computed styles are inlined.
+    row.querySelectorAll<HTMLElement>(':scope > [data-entry-title-wrap="true"]').forEach((field) => {
+      setImportantStyle(field, 'width', 'auto');
+      setImportantStyle(field, 'height', 'auto');
+      setImportantStyle(field, 'min-width', '0');
+      setImportantStyle(field, 'max-height', 'none');
+      setImportantStyle(field, 'white-space', 'normal');
+      setImportantStyle(field, 'overflow-wrap', 'anywhere');
+      setImportantStyle(field, 'word-break', 'normal');
+      setImportantStyle(field, 'overflow', 'visible');
+      setImportantStyle(field, 'text-overflow', 'clip');
+    });
+
+    row.querySelectorAll<HTMLElement>(':scope > div.min-w-0').forEach((content) => {
       setImportantStyle(content, 'width', 'auto');
       setImportantStyle(content, 'height', 'auto');
       setImportantStyle(content, 'max-width', 'none');

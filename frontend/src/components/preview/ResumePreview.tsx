@@ -402,7 +402,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     .resume-paper [data-page-section] .entry-title-row :where(div, span) {
       line-height: inherit !important;
     }
-    .resume-paper [data-page-section] .entry-title-row > .min-w-0 {
+    .resume-paper [data-page-section] .entry-title-row > div.min-w-0 {
       display: flex;
       align-items: baseline;
     }

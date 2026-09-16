@@ -167,7 +167,7 @@
     line-height: inherit;
   }
 
-  .resume-paper .entry-title-row > .min-w-0 {
+  .resume-paper .entry-title-row > div.min-w-0 {
     display: flex;
     align-items: baseline;
   }

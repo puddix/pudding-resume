@@ -32,8 +32,12 @@ export function EducationPreview() {
           <div key={edu.id} className="mb-3" data-section="education" data-entry-index={i} data-page-entry>
             {entryTitleLayout === 'three-column' ? (
               <div className="entry-title-row grid grid-cols-3 gap-2">
-                <span className="entity-title truncate">{edu.school || t('placeholder.schoolName')}</span>
-                <span className="text-gray-500 text-sm text-center truncate">{subtitle}</span>
+                <span className="entity-title min-w-0 whitespace-normal [overflow-wrap:anywhere]" data-entry-title-wrap="true">
+                  {edu.school || t('placeholder.schoolName')}
+                </span>
+                <span className="text-gray-500 text-sm text-center min-w-0 whitespace-normal [overflow-wrap:anywhere]" data-entry-title-wrap="true">
+                  {subtitle}
+                </span>
                 <span className="text-sm text-gray-500 text-right whitespace-nowrap">{timeStr}</span>
               </div>
             ) : entryTitleLayout === 'stacked' ? (

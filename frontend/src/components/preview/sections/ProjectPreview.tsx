@@ -43,8 +43,12 @@ export function ProjectPreview() {
           <div key={proj.id} className="mb-4" data-section="projects" data-entry-index={i} data-page-entry>
             {entryTitleLayout === 'three-column' ? (
               <div className="entry-title-row grid grid-cols-3 gap-2 mb-1">
-                <span className="entity-title truncate">{proj.name || t('field.projectName')}</span>
-                <span className="text-gray-500 text-sm text-center truncate">{proj.role}</span>
+                <span className="entity-title min-w-0 whitespace-normal [overflow-wrap:anywhere]" data-entry-title-wrap="true">
+                  {proj.name || t('field.projectName')}
+                </span>
+                <span className="text-gray-500 text-sm text-center min-w-0 whitespace-normal [overflow-wrap:anywhere]" data-entry-title-wrap="true">
+                  {proj.role}
+                </span>
                 <div className="text-sm text-gray-500 text-right whitespace-nowrap">
                   <div>{timeStr}</div>
                   {proj.link && (
