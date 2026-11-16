@@ -141,7 +141,7 @@ export default function LogsPage() {
   ];
 
   return (
-    <AdminPage className="-mt-3 sm:-mt-4">
+    <AdminPage>
       <AdminPageHeader
         title={t('logs.title')}
         description={t('logs.subtitle')}
@@ -157,7 +157,7 @@ export default function LogsPage() {
         <div
           role="tablist"
           aria-label={t('logs.tabs.label')}
-          className="inline-flex w-full shrink-0 rounded-2xl border border-gray-100 bg-white p-2 shadow-[0_8px_30px_rgba(15,23,42,0.035)] dark:border-white/[0.08] dark:bg-white/[0.045] sm:w-auto"
+          className="inline-flex w-full shrink-0 gap-1.5 rounded-2xl border border-gray-100 bg-white p-2 shadow-[0_8px_30px_rgba(15,23,42,0.035)] dark:border-white/[0.08] dark:bg-white/[0.045] sm:w-auto"
         >
           {modes.map(({ value, icon: Icon }) => (
             <button
