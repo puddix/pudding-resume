@@ -188,9 +188,10 @@ export function NotificationCenter() {
       >
         <Bell className="h-5 w-5" strokeWidth={3.2} />
         {unreadCount > 0 && (
-          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-[var(--bg-header)]">
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </span>
+          <span
+            aria-hidden="true"
+            className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[var(--bg-header)]"
+          />
         )}
       </button>
 

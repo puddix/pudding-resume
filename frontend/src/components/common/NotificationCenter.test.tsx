@@ -84,6 +84,17 @@ describe('NotificationCenter positioning', () => {
     expect(screen.queryByLabelText('正在加载通知')).toBeNull();
   });
 
+  it('shows unread notifications as a dot without a number', async () => {
+    vi.mocked(fetchPublishedNotifications).mockResolvedValue([notification]);
+    render(<NotificationCenter />);
+
+    const trigger = screen.getByRole('button', { name: '通知' });
+    await waitFor(() => {
+      expect(trigger.querySelector('span')).not.toBeNull();
+    });
+    expect(trigger.querySelector('span')?.textContent).toBe('');
+  });
+
   it('uses the server read state for a logged-in user', async () => {
     authState.isLoggedIn = true;
     vi.mocked(fetchPublishedNotifications).mockResolvedValue([{ ...notification, is_read: true }]);
