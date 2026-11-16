@@ -58,10 +58,12 @@ export function ActiveSectionWrapper({
   sectionKey,
   children,
   className = '',
+  style,
 }: {
   sectionKey: SectionKey;
   children: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const handleClick = useSectionClick(sectionKey);
   const { ui } = useAppUI();
@@ -71,6 +73,7 @@ export function ActiveSectionWrapper({
     <div
       onClick={handleClick}
       className={`cursor-pointer rounded-md ${className}`}
+      style={style}
       data-title-spacing-custom={hasCustomTitleSpacing ? '' : undefined}
       data-page-section={sectionKey}
     >

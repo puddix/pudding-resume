@@ -180,10 +180,12 @@ function scopeResumePaperCSS(css: string, layoutId: string, scopeClass?: string 
 function AnimatedSection({
   sectionKey,
   hidden,
+  allowOverflow = false,
   children,
 }: {
   sectionKey: SectionKey;
   hidden: boolean;
+  allowOverflow?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -191,13 +193,16 @@ function AnimatedSection({
       className={`transition-all ${SECTION_ANIM_DURATION} ease-in-out`}
       data-animated-section={sectionKey}
       data-section-hidden={hidden ? 'true' : 'false'}
+      data-section-overflow={allowOverflow && !hidden ? 'visible' : undefined}
       style={{
         display: 'grid',
         gridTemplateRows: hidden ? '0fr' : '1fr',
         opacity: hidden ? 0 : 1,
+        position: allowOverflow ? 'relative' : undefined,
+        zIndex: allowOverflow && !hidden ? 2 : undefined,
       }}
     >
-      <div className="min-h-0 overflow-hidden">
+      <div className={`min-h-0 ${allowOverflow && !hidden ? 'overflow-visible' : 'overflow-hidden'}`}>
         {children}
       </div>
     </div>
@@ -312,7 +317,12 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     animated: boolean,
   ) => sections.map((s) => (
     animated ? (
-      <AnimatedSection key={s.key} sectionKey={s.key} hidden={hiddenSections.includes(s.key)}>
+      <AnimatedSection
+        key={s.key}
+        sectionKey={s.key}
+        hidden={hiddenSections.includes(s.key)}
+        allowOverflow={s.key === 'personal' && !!layout.personalHeaderCompaction}
+      >
         {s.component}
       </AnimatedSection>
     ) : (
@@ -420,6 +430,25 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     }
   `;
   const resumeContentCSS = `
+    .resume-paper[data-layout] [data-page-section="personal"].personal-header-compact {
+      position: relative !important;
+      z-index: 2 !important;
+      margin-bottom: calc(var(--personal-section-gap, 0.5rem) - var(--personal-header-compaction, 0px)) !important;
+    }
+
+    .resume-paper[data-layout] [data-page-section="personal"].personal-header-compact .personal-photo {
+      position: relative;
+      z-index: 2;
+    }
+
+    .resume-paper[data-layout] [data-page-section="personal"].personal-header-compaction-overlap-section-header .personal-photo {
+      background: #ffffff;
+    }
+
+    .resume-paper[data-layout] [data-page-section="personal"].personal-header-compaction-raise-photo .personal-photo {
+      transform: translateY(calc(-1 * var(--personal-header-compaction, 0px)));
+    }
+
     .resume-paper[data-layout] :is(p, li, span, div).text-gray-700,
     .resume-paper[data-layout] :is(p, li, span, div).text-gray-600,
     .resume-paper[data-layout] :is(p, li, span, div).text-gray-500,

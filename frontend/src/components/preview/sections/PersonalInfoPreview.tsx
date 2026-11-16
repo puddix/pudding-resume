@@ -1,5 +1,6 @@
-import React,{ useEffect,useState } from 'react';
+import React,{ useEffect,useLayoutEffect,useRef,useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getSectionTitleSpacingBase } from '../../../config/sectionTitleSpacing';
 import { useAppUI,useResume } from '../../../context/ResumeContext';
 import { resolveLayout,resolvePhotoLayout,resolvePhotoStyle } from '../../../registry/layouts';
 import {
@@ -69,6 +70,37 @@ Zap,
 } from '../../icons';
 import { ActiveSectionWrapper,resolvePersonalPhotoStyle } from '../PreviewShared';
 
+const PERSONAL_SECTION_DEFAULT_GAP = 8;
+const PERSONAL_PHOTO_PAGE_EDGE_GAP = 8;
+const PERSONAL_TEXT_TO_SECTION_GAP = 12;
+const OPEN_HEADER_TEXT_GAP = 4;
+const OPEN_HEADER_MIN_PHOTO_OVERLAP = 12;
+const OPEN_HEADER_MAX_PHOTO_OVERLAP = 32;
+
+export function calculatePersonalHeaderCompaction(
+  photoHeight: number,
+  infoHeight: number,
+  maxOffset = Number.POSITIVE_INFINITY,
+): number {
+  const unusedPortraitHeight = photoHeight - infoHeight;
+  const offset = unusedPortraitHeight + PERSONAL_SECTION_DEFAULT_GAP - PERSONAL_TEXT_TO_SECTION_GAP;
+  return Math.max(0, Math.min(offset, maxOffset));
+}
+
+export function calculateOpenHeaderCompaction(
+  photoHeight: number,
+  infoHeight: number,
+  maxOffset = Number.POSITIVE_INFINITY,
+): number {
+  const whitespaceOffset = calculatePersonalHeaderCompaction(photoHeight, infoHeight);
+  const containerHeight = Math.max(photoHeight, infoHeight);
+  const minimumOverlapOffset = containerHeight
+    + PERSONAL_SECTION_DEFAULT_GAP
+    - photoHeight
+    + OPEN_HEADER_MIN_PHOTO_OVERLAP;
+  return Math.max(0, Math.min(Math.max(whitespaceOffset, minimumOverlapOffset), maxOffset));
+}
+
 export function PersonalInfoPreview() {
   const { t, i18n } = useTranslation('resume');
   const { data } = useResume();
@@ -117,14 +149,106 @@ export function PersonalInfoPreview() {
     ui.theme.personalHeader.photoStyle,
     ui.theme.personalHeader.photoStyleCustomized,
   ));
+  const isPhotoLeft = photoLayout === 'left';
 
   const hasPhoto = !!personalInfo.photoUrl;
   // 浠呭湪鏈夌収鐗囨垨缂栬緫妯″紡涓嬫樉绀虹収鐗囧尯鍩燂紱姝ｅ紡灞曠ず鏃舵棤鐓х墖鍒欎笉鏄剧ず
   const showPhotoArea = !isHidden('photo') && hasPhoto && !photoError;
+  const photoRef = useRef<HTMLDivElement>(null);
+  const infoRef = useRef<HTMLDivElement>(null);
+  const headerRowRef = useRef<HTMLDivElement>(null);
+  const [personalHeaderCompaction, setPersonalHeaderCompaction] = useState(0);
+  const configuredCompactionMode = layout.personalHeaderCompaction;
+  // An open header keeps its title on the left. If the portrait is moved to
+  // that side, raise it instead of covering the title text.
+  const compactionMode = configuredCompactionMode === 'overlap-section-header' && isPhotoLeft
+    ? 'raise-photo'
+    : configuredCompactionMode;
+  const selectedSectionTitleMarginTop = Math.max(
+    0,
+    getSectionTitleSpacingBase(layout.id).top + ui.theme.typography.sectionTitleMarginTop,
+  );
+  const personalSectionGap = PERSONAL_SECTION_DEFAULT_GAP + selectedSectionTitleMarginTop;
+  const compactionEnabled = !!compactionMode && showPhotoArea;
+
+  useLayoutEffect(() => {
+    if (!compactionEnabled) {
+      setPersonalHeaderCompaction(0);
+      return;
+    }
+
+    const measure = () => {
+      const photo = photoRef.current;
+      const info = infoRef.current;
+      const headerRow = headerRowRef.current;
+      if (!photo || !info || !headerRow) return;
+      if (photo.offsetHeight === 0 || headerRow.offsetHeight === 0) {
+        setPersonalHeaderCompaction(0);
+        return;
+      }
+
+      const photoRect = photo.getBoundingClientRect();
+      const paper = photo.closest<HTMLElement>('.resume-paper');
+      const paperRect = paper?.getBoundingClientRect();
+      const observedPaperScale = paperRect && paper?.offsetWidth
+        ? paperRect.width / paper.offsetWidth
+        : 1;
+      const paperScale = Number.isFinite(observedPaperScale) && observedPaperScale > 0
+        ? observedPaperScale
+        : 1;
+      let maxOffset = Number.POSITIVE_INFINITY;
+
+      if (compactionMode === 'raise-photo') {
+        const currentOffset = Number.parseFloat(
+          getComputedStyle(photo).getPropertyValue('--personal-header-compaction'),
+        ) || 0;
+        maxOffset = paperRect
+          ? Math.max(
+              0,
+              (photoRect.top - paperRect.top) / paperScale
+                + currentOffset
+                - PERSONAL_PHOTO_PAGE_EDGE_GAP,
+            )
+          : Number.POSITIVE_INFINITY;
+      } else {
+        const headerRowRect = headerRow.getBoundingClientRect();
+        const lastInfoElement = info.lastElementChild as HTMLElement | null;
+        const maxOffsetBeforeTextCollision = lastInfoElement
+          ? headerRow.offsetHeight
+            + PERSONAL_SECTION_DEFAULT_GAP
+            - (lastInfoElement.getBoundingClientRect().bottom - headerRowRect.top) / paperScale
+            - OPEN_HEADER_TEXT_GAP
+          : Number.POSITIVE_INFINITY;
+        const maxOffsetBeforeExcessiveOverlap = headerRow.offsetHeight
+          + PERSONAL_SECTION_DEFAULT_GAP
+          - photo.offsetHeight
+          + OPEN_HEADER_MAX_PHOTO_OVERLAP;
+        maxOffset = Math.max(
+          0,
+          Math.min(maxOffsetBeforeTextCollision, maxOffsetBeforeExcessiveOverlap),
+        );
+      }
+
+      const nextOffset = compactionMode === 'overlap-section-header'
+        ? calculateOpenHeaderCompaction(photo.offsetHeight, info.offsetHeight, maxOffset)
+        : calculatePersonalHeaderCompaction(photo.offsetHeight, info.offsetHeight, maxOffset);
+      setPersonalHeaderCompaction((current) => (
+        Math.abs(current - nextOffset) < 0.5 ? current : nextOffset
+      ));
+    };
+
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    if (photoRef.current) observer.observe(photoRef.current);
+    if (infoRef.current) observer.observe(infoRef.current);
+    return () => observer.disconnect();
+  }, [compactionEnabled, compactionMode, photoStyle.height]);
 
   // 澶村儚鍖哄煙
   const photoEl = (
     <div
+      ref={photoRef}
       className="personal-photo overflow-hidden shrink-0"
       style={{ width: photoStyle.width, height: photoStyle.height, borderRadius: photoStyle.borderRadius }}
     >
@@ -140,7 +264,6 @@ export function PersonalInfoPreview() {
   );
 
   // 淇℃伅鍖哄煙
-  const isPhotoLeft = photoLayout === 'left';
   const customFields = personalInfo.customFields;
   const customFieldById = new Map(customFields.map((field) => [field.id, field]));
   const configuredFieldOrder = personalInfo.fieldConfig.order || DEFAULT_PERSONAL_FIELD_ORDER;
@@ -494,7 +617,7 @@ export function PersonalInfoPreview() {
   ].filter(Boolean).join(' ');
 
   const infoEl = (
-    <div className={personalInfoClassName}>
+    <div ref={infoRef} className={personalInfoClassName}>
       {showFullName && (
         <h1 className={nameClassName}>
           {personalInfo.fullName}
@@ -513,9 +636,24 @@ export function PersonalInfoPreview() {
     </div>
   );
 
+  const compactionClassName = compactionEnabled
+    ? `personal-header-compact personal-header-compaction-${compactionMode}`
+    : '';
+  const compactionStyle = compactionEnabled
+    ? ({
+        '--personal-header-compaction': `${personalHeaderCompaction}px`,
+        '--personal-section-gap': `${personalSectionGap}px`,
+      } as React.CSSProperties)
+    : undefined;
+
   return (
-    <ActiveSectionWrapper sectionKey="personal" className={`mb-2 personal-info-mode-${displayMode} ${isCenterline ? 'centerline-personal' : ''} ${isBlueprintIcons ? 'blueprint-icons-personal' : ''} ${isMonochromeRings ? 'monochrome-rings-personal' : ''} ${isTealRibbonWave ? 'teal-ribbon-wave-personal' : ''} ${isBlueBannerIcons ? 'blue-banner-icons-personal' : ''}`}>
+    <ActiveSectionWrapper
+      sectionKey="personal"
+      className={`mb-2 personal-info-mode-${displayMode} ${compactionClassName} ${isPhotoLeft ? 'personal-photo-left' : 'personal-photo-right'} ${isCenterline ? 'centerline-personal' : ''} ${isBlueprintIcons ? 'blueprint-icons-personal' : ''} ${isMonochromeRings ? 'monochrome-rings-personal' : ''} ${isTealRibbonWave ? 'teal-ribbon-wave-personal' : ''} ${isBlueBannerIcons ? 'blue-banner-icons-personal' : ''}`}
+      style={compactionStyle}
+    >
       <div
+        ref={headerRowRef}
         className={`flex items-start gap-4 ${isPhotoLeft ? 'flex-row-reverse' : ''}`}
       >
         {infoEl}

@@ -14,8 +14,9 @@ export const skyveilLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#3B82F6',
+  personalHeaderCompaction: 'raise-photo',
   headerMode: 'bar',
   signature: { layout: 'single-column', headerDecoration: 'solid-bar', sectionStyle: 'filled-title' },
-  previewVersion: '2',
+  previewVersion: '3',
   personalInfoClass: 'skyveil-contact-icon',
 };

@@ -70,4 +70,52 @@ describe('section title spacing for registered layouts', () => {
     paper.remove();
     style.remove();
   });
+
+  it('preserves compact personal-header spacing when the global top margin changes', () => {
+    const paper = document.createElement('div');
+    paper.className = 'resume-paper';
+    paper.dataset.layout = 'ordrin';
+    const section = document.createElement('div');
+    section.className = 'personal-header-compact';
+    section.dataset.pageSection = 'personal';
+    section.dataset.titleSpacingCustom = '';
+    paper.append(section);
+    const style = document.createElement('style');
+    style.textContent = `
+      .resume-paper[data-layout] .personal-header-compact {
+        margin-bottom: calc(6px - 20px) !important;
+      }
+      ${buildSectionTitleSpacingCSS('ordrin', -2, 0)}
+    `;
+    document.head.append(style);
+    document.body.append(paper);
+
+    expect(getComputedStyle(section).marginBottom).toBe('calc(-14px)');
+
+    paper.remove();
+    style.remove();
+  });
+
+  it('keeps the ordrin title-to-underline gap fixed when the lower margin changes', () => {
+    const paper = document.createElement('div');
+    paper.className = 'resume-paper';
+    paper.dataset.layout = 'ordrin';
+    const section = document.createElement('div');
+    section.dataset.pageSection = 'education';
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    section.append(header);
+    paper.append(section);
+    const style = document.createElement('style');
+    style.textContent = layoutRegistry.ordrin.css
+      + buildSectionTitleSpacingCSS('ordrin', 0, -14);
+    document.head.append(style);
+    document.body.append(paper);
+
+    expect(getComputedStyle(header).paddingBottom).toBe('4px');
+    expect(getComputedStyle(header).marginBottom).toBe('0px');
+
+    paper.remove();
+    style.remove();
+  });
 });

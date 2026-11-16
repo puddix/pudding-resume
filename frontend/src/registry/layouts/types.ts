@@ -35,6 +35,12 @@ export interface LayoutDefinition {
   defaultPhotoLayout?: 'left' | 'right';
   /** Theme-specific portrait dimensions and shape used until the user customizes them. */
   defaultPhotoStyle?: PersonalPhotoStyle;
+  /**
+   * Compacts the gap below personal information when the portrait is taller
+   * than the text. Open section headers may sit underneath the portrait;
+   * filled headers move the portrait upward by the same amount instead.
+   */
+  personalHeaderCompaction?: 'overlap-section-header' | 'raise-photo';
   /** 标题渲染模式 */
   headerMode: HeaderMode;
   /** Compact visual fingerprint used in the settings panel. */

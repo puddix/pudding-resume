@@ -22,7 +22,7 @@ export const ordrinLayout: LayoutDefinition = {
     /* ---- Section header: transparent background + themed underline ---- */
     .resume-paper .section-header {
       background-color: transparent !important;
-      padding: 0 0 10px 0 !important;
+      padding: 0 0 4px 0 !important;
       margin-bottom: 14px !important;
       border-bottom: 1.5px solid var(--theme-border) !important;
       font-size: var(--section-title-size) !important;
@@ -86,8 +86,9 @@ export const ordrinLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#000000',
+  personalHeaderCompaction: 'overlap-section-header',
   headerMode: 'underline',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'underline' },
-  previewVersion: '1',
+  previewVersion: '3',
   personalInfoClass: 'ordrin-contact-icon',
 };

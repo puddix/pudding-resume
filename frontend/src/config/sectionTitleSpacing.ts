@@ -32,7 +32,7 @@ export function buildSectionTitleSpacingCSS(
   const base = getSectionTitleSpacingBase(layoutId);
   return `
     ${topAdjustment === 0 ? '' : `
-      .resume-paper[data-layout] [data-page-section][data-title-spacing-custom] {
+      .resume-paper[data-layout] [data-page-section][data-title-spacing-custom]:not(.personal-header-compact) {
         margin-bottom: ${Math.max(0, base.top + topAdjustment)}px !important;
       }
       .resume-paper[data-layout] [data-title-spacing-custom] > :last-child {

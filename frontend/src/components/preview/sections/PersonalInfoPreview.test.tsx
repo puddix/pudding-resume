@@ -2,7 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_THEME } from '../../../types/resume';
 import { createEmptyResumeData } from '../../../utils/resumeDraft';
-import { PersonalInfoPreview } from './PersonalInfoPreview';
+import {
+  calculateOpenHeaderCompaction,
+  calculatePersonalHeaderCompaction,
+  PersonalInfoPreview,
+} from './PersonalInfoPreview';
 
 const mockedResume = vi.hoisted(() => ({ data: null as unknown, theme: null as unknown }));
 
@@ -161,6 +165,116 @@ describe('PersonalInfoPreview', () => {
 
     expect(personalSection?.classList.contains('mb-2')).toBe(true);
     expect(personalSection?.classList.contains('mb-6')).toBe(false);
+  });
+
+  it('enables portrait/header compaction only for layouts that declare a strategy', () => {
+    const data = createEmptyResumeData();
+    mockedResume.data = {
+      ...data,
+      personalInfo: {
+        ...data.personalInfo,
+        photoUrl: '/images/avatar.jpg',
+      },
+    };
+
+    mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'skyveil' };
+    const { container, rerender } = render(<PersonalInfoPreview />);
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .toContain('personal-header-compaction-raise-photo');
+
+    mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'ordrin' };
+    rerender(<PersonalInfoPreview />);
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .toContain('personal-header-compaction-overlap-section-header');
+
+    mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'cyanblu' };
+    rerender(<PersonalInfoPreview />);
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .not.toContain('personal-header-compact');
+  });
+
+  it('keeps compaction active and adds the selected spacing after its safe base gap', () => {
+    const data = createEmptyResumeData();
+    mockedResume.data = {
+      ...data,
+      personalInfo: { ...data.personalInfo, photoUrl: '/images/avatar.jpg' },
+    };
+    mockedResume.theme = {
+      ...DEFAULT_THEME,
+      layoutId: 'skyveil',
+      typography: { ...DEFAULT_THEME.typography, sectionTitleMarginTop: -2 },
+    };
+
+    const { container } = render(<PersonalInfoPreview />);
+    const personalSection = container.querySelector<HTMLElement>('[data-page-section="personal"]');
+    expect(personalSection?.classList).toContain('personal-header-compact');
+    // Skyveil's displayed value is 18px (20px base plus the stored -2px adjustment).
+    expect(personalSection?.style.getPropertyValue('--personal-section-gap')).toBe('26px');
+  });
+
+  it('keeps 0px below personal text and every following top-margin step responsive', () => {
+    const data = createEmptyResumeData();
+    mockedResume.data = {
+      ...data,
+      personalInfo: { ...data.personalInfo, photoUrl: '/images/avatar.jpg' },
+    };
+    mockedResume.theme = {
+      ...DEFAULT_THEME,
+      layoutId: 'ordrin',
+      // Ordrin displays 20px as its default, so selecting 0px stores -20.
+      typography: { ...DEFAULT_THEME.typography, sectionTitleMarginTop: -20 },
+    };
+
+    const { container, rerender } = render(<PersonalInfoPreview />);
+    const personalSection = container.querySelector<HTMLElement>('[data-page-section="personal"]');
+
+    expect(personalSection?.style.getPropertyValue('--personal-section-gap')).toBe('8px');
+
+    mockedResume.theme = {
+      ...DEFAULT_THEME,
+      layoutId: 'ordrin',
+      // The next control step displays 2px.
+      typography: { ...DEFAULT_THEME.typography, sectionTitleMarginTop: -18 },
+    };
+    rerender(<PersonalInfoPreview />);
+
+    expect(personalSection?.style.getPropertyValue('--personal-section-gap')).toBe('10px');
+  });
+
+  it('raises a left-side portrait instead of covering an open header title', () => {
+    const data = createEmptyResumeData();
+    mockedResume.data = {
+      ...data,
+      personalInfo: { ...data.personalInfo, photoUrl: '/images/avatar.jpg' },
+    };
+    mockedResume.theme = {
+      ...DEFAULT_THEME,
+      layoutId: 'ordrin',
+      personalHeader: {
+        ...DEFAULT_THEME.personalHeader,
+        photoLayout: 'left',
+        photoLayoutCustomized: true,
+      },
+    };
+
+    const { container } = render(<PersonalInfoPreview />);
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .toContain('personal-header-compaction-raise-photo');
+  });
+
+  it('calculates compaction from the unused portrait height and caps overlap', () => {
+    expect(calculatePersonalHeaderCompaction(160, 124)).toBe(32);
+    expect(calculatePersonalHeaderCompaction(160, 124, 24)).toBe(24);
+    expect(calculatePersonalHeaderCompaction(120, 124)).toBe(0);
+  });
+
+  it('guarantees portrait overlap when the open header has enough safe space', () => {
+    const photoHeight = 133;
+    const infoHeight = 128;
+    const offset = calculateOpenHeaderCompaction(photoHeight, infoHeight, 40);
+    const headerTop = Math.max(photoHeight, infoHeight) + 8 - offset;
+
+    expect(photoHeight - headerTop).toBe(12);
   });
 
   it('renders job target and status icons in the azure sidebar objective block', () => {
