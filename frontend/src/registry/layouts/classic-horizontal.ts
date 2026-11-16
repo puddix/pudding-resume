@@ -149,8 +149,9 @@ export const classicHorizontalLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#000000',
+  personalHeaderCompaction: 'overlap-section-header',
   headerMode: 'underline',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'minimal' },
-  previewVersion: '1',
+  previewVersion: '2',
   personalInfoClass: 'text-[#333333]',
 };

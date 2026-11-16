@@ -190,6 +190,16 @@ describe('PersonalInfoPreview', () => {
     mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'cyanblu' };
     rerender(<PersonalInfoPreview />);
     expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .toContain('personal-header-compaction-overlap-section-header');
+
+    mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'classic-horizontal' };
+    rerender(<PersonalInfoPreview />);
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .toContain('personal-header-compaction-overlap-section-header');
+
+    mockedResume.theme = { ...DEFAULT_THEME, layoutId: 'centerline' };
+    rerender(<PersonalInfoPreview />);
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
       .not.toContain('personal-header-compact');
   });
 

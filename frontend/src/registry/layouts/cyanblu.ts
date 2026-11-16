@@ -98,9 +98,10 @@ export const cyanbluLayout: LayoutDefinition = {
 
   `,
   defaultColor: '#1e3a5f',
+  personalHeaderCompaction: 'overlap-section-header',
   headerMode: 'icons',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'icon-line' },
-  previewVersion: '1',
+  previewVersion: '2',
   iconMap: ICONS,
   personalInfoClass: 'cyanblu-contact-icon',
 };
