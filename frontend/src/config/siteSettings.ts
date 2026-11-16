@@ -14,7 +14,7 @@ export const socialLinks: SocialLink[] = [
   {
     platform: 'github',
     name: 'GitHub',
-    url: 'https://github.com/mikulc/pudding-resume',
+    url: 'https://github.com/puddix/pudding-resume',
   },
   {
     platform: 'email',
