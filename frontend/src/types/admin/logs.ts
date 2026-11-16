@@ -8,6 +8,7 @@ export interface AdminLogEntry {
   source: AdminLogSource;
   message: string;
   attributes?: Record<string, unknown>;
+  raw?: string;
 }
 
 export interface AdminLogResponse {

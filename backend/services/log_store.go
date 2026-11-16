@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
@@ -19,6 +20,7 @@ type LogEntry struct {
 	Source     string         `json:"source"`
 	Message    string         `json:"message"`
 	Attributes map[string]any `json:"attributes,omitempty"`
+	Raw        string         `json:"raw"`
 }
 
 type LogFilter struct {
@@ -97,10 +99,12 @@ func (s *LogStore) addAt(timestamp time.Time, source, level, message string, att
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.total++
-	s.entries[s.next] = LogEntry{
+	entry := LogEntry{
 		ID: s.total, Timestamp: timestamp.UTC(), Level: level, Source: source,
 		Message: message, Attributes: attributes,
 	}
+	entry.Raw = formatLogLine(entry)
+	s.entries[s.next] = entry
 	s.next = (s.next + 1) % s.capacity
 	if s.count < s.capacity {
 		s.count++
@@ -114,8 +118,8 @@ func (s *LogStore) Snapshot(filter LogFilter) LogSnapshot {
 	if limit < 1 {
 		limit = 200
 	}
-	if limit > 500 {
-		limit = 500
+	if limit > 2000 {
+		limit = 2000
 	}
 	level := strings.ToLower(strings.TrimSpace(filter.Level))
 	source := strings.ToLower(strings.TrimSpace(filter.Source))
@@ -148,7 +152,7 @@ func (s *LogStore) Snapshot(filter LogFilter) LogSnapshot {
 }
 
 func entryMatches(entry LogEntry, query string) bool {
-	if strings.Contains(strings.ToLower(entry.Message), query) {
+	if strings.Contains(strings.ToLower(entry.Raw), query) {
 		return true
 	}
 	for key, value := range entry.Attributes {
@@ -157,6 +161,60 @@ func entryMatches(entry LogEntry, query string) bool {
 		}
 	}
 	return false
+}
+
+// PlainText returns every buffered entry matching the supplied filters as
+// newline-delimited text. Unlike Snapshot, it is intentionally not limited so
+// an admin download contains the complete process-local buffer.
+func (s *LogStore) PlainText(filter LogFilter) string {
+	level := strings.ToLower(strings.TrimSpace(filter.Level))
+	source := strings.ToLower(strings.TrimSpace(filter.Source))
+	query := strings.ToLower(strings.TrimSpace(filter.Query))
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	var output strings.Builder
+	start := (s.next - s.count + s.capacity) % s.capacity
+	for i := 0; i < s.count; i++ {
+		entry := s.entries[(start+i)%s.capacity]
+		if level != "" && entry.Level != level || source != "" && entry.Source != source {
+			continue
+		}
+		if query != "" && !entryMatches(entry, query) {
+			continue
+		}
+		if output.Len() > 0 {
+			output.WriteByte('\n')
+		}
+		output.WriteString(entry.Raw)
+	}
+	if output.Len() > 0 {
+		output.WriteByte('\n')
+	}
+	return output.String()
+}
+
+// formatLogLine mirrors the backend's JSON log output so the UI can display a
+// complete record as one untouched line instead of splitting it into columns.
+func formatLogLine(entry LogEntry) string {
+	payload := make(map[string]any, len(entry.Attributes)+4)
+	payload["time"] = entry.Timestamp.UTC().Format(time.RFC3339Nano)
+	payload["level"] = strings.ToUpper(entry.Level)
+	payload["source"] = entry.Source
+	payload["msg"] = entry.Message
+	for key, value := range entry.Attributes {
+		if _, reserved := payload[key]; reserved {
+			payload["attr."+key] = value
+			continue
+		}
+		payload[key] = value
+	}
+	encoded, err := json.Marshal(payload)
+	if err == nil {
+		return string(encoded)
+	}
+	return fmt.Sprintf("%s [%s] [%s] %s", entry.Timestamp.UTC().Format(time.RFC3339Nano), strings.ToUpper(entry.Level), entry.Source, entry.Message)
 }
 
 type storeLogHandler struct {

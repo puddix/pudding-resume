@@ -1,4 +1,4 @@
-import { api } from '../utils/api';
+import { api, getAuthToken, handleUnauthorized } from '../utils/api';
 import type {
   DashboardData,
   AdminUserListResponse,
@@ -45,6 +45,43 @@ export function fetchAdminLogs(params: {
   if (params.query) sp.set('query', params.query);
   const qs = sp.toString();
   return api.get(`/api/admin/logs${qs ? `?${qs}` : ''}`);
+}
+
+export async function downloadAdminLogs(params: {
+  level?: string; source?: string; query?: string;
+}): Promise<Blob> {
+  const sp = new URLSearchParams();
+  if (params.level) sp.set('level', params.level);
+  if (params.source) sp.set('source', params.source);
+  if (params.query) sp.set('query', params.query);
+  const qs = sp.toString();
+  const token = getAuthToken();
+  const apiBase = import.meta.env.VITE_API_BASE || '';
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase}/api/admin/logs/download${qs ? `?${qs}` : ''}`, {
+      credentials: 'include',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    throw new Error();
+  }
+
+  if (response.status === 401) {
+    handleUnauthorized();
+    throw new Error();
+  }
+  if (!response.ok) {
+    let message = '';
+    try {
+      const body = await response.json() as { message?: string };
+      message = body.message ?? '';
+    } catch {
+      // Fall back to the localized UI message below.
+    }
+    throw new Error(message);
+  }
+  return response.blob();
 }
 
 // --- Users ---

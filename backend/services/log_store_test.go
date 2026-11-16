@@ -3,6 +3,7 @@ package services
 import (
 	"fmt"
 	"log/slog"
+	"strings"
 	"testing"
 )
 
@@ -42,6 +43,28 @@ func TestLogStoreSlogHandlerPreservesAttrsAndRedactsSecrets(t *testing.T) {
 	}
 	if entries[0].Attributes["api_key"] != "[REDACTED]" {
 		t.Fatalf("secret was not redacted: %+v", entries[0].Attributes)
+	}
+	if !strings.Contains(entries[0].Raw, `"api_key":"[REDACTED]"`) || !strings.Contains(entries[0].Raw, `"msg":"send failed"`) {
+		t.Fatalf("raw line does not contain the complete redacted record: %s", entries[0].Raw)
+	}
+}
+
+func TestLogStorePlainTextExportsCompleteFilteredBuffer(t *testing.T) {
+	store := NewLogStore(10)
+	for i := 0; i < 7; i++ {
+		level := "info"
+		if i%2 == 0 {
+			level = "warn"
+		}
+		store.Add("app", level, fmt.Sprintf("message-%d", i), nil)
+	}
+
+	exported := store.PlainText(LogFilter{Level: "warn"})
+	if strings.Count(strings.TrimSpace(exported), "\n") != 3 {
+		t.Fatalf("exported lines = %q, want 4 warn entries", exported)
+	}
+	if strings.Contains(exported, "message-1") || !strings.Contains(exported, "message-6") {
+		t.Fatalf("unexpected filtered export: %s", exported)
 	}
 }
 

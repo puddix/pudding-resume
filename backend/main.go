@@ -339,6 +339,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			// Dashboard
 			admin.GET("/dashboard", handlers.GetDashboard)
 			admin.GET("/logs", handlers.GetAdminLogs(authDependencies.Logs))
+			admin.GET("/logs/download", handlers.DownloadAdminLogs(authDependencies.Logs))
 			admin.GET("/notifications", handlers.ListAdminNotifications)
 			admin.POST("/notifications", handlers.CreateAdminNotification)
 			admin.PUT("/notifications/:id", handlers.UpdateAdminNotification)
