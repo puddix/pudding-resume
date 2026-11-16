@@ -285,13 +285,18 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
         return;
       }
 
-      const { breakPoints, internalBreakPoints, protectedRanges } = collectPaginationBoundaries(flowRoot, totalHeight, pageContentHeight);
+      const { breakPoints, internalBreakPoints, protectedRanges } = collectPaginationBoundaries(
+        flowRoot,
+        totalHeight,
+        pageContentHeight,
+        zoom,
+      );
       const newPageOffsets = computeProtectedPageBreaks(breakPoints, protectedRanges, totalHeight, pageContentHeight, internalBreakPoints);
       setPageOffsets(newPageOffsets);
       setNeedsMeasure(false);
     });
     return () => cancelAnimationFrame(raf);
-  }, [disablePagination, isActive, isSidebarLayout, needsMeasure, pageContentHeight]);
+  }, [disablePagination, isActive, isSidebarLayout, needsMeasure, pageContentHeight, zoom]);
 
   // 妞ゅ灚鏆熼崣妯哄閺冨爼鈧氨鐓￠悥鍓佺矋娴犺绱欐笟婵婄 pageOffsets 閼板矂娼?numPages閿涘瞼鈥樻穱婵囩槨濞嗏剝绁撮柌蹇涘厴闁氨鐓￠敍灞藉祮娴ｅ潡銆夐弫棰佺瑝閸欐﹫绱?
   const numPages = pageOffsets.length > 1 ? pageOffsets.length - 1 : 0;

@@ -40,10 +40,20 @@ function uniqueSortedNumbers(values: number[], totalHeight: number): number[] {
   return [...new Set(values.map((value) => Math.round(clampPageOffset(value, totalHeight))))].sort((a, b) => a - b);
 }
 
-function getElementRange(element: HTMLElement, rootTop: number, totalHeight: number): PageProtectedRange | null {
+function normalizeMeasurementScale(value: number): number {
+  return Number.isFinite(value) && value > 0 ? value : 1;
+}
+
+function getElementRange(
+  element: HTMLElement,
+  rootTop: number,
+  totalHeight: number,
+  measurementScale: number,
+): PageProtectedRange | null {
   const rect = element.getBoundingClientRect();
-  const start = clampPageOffset(rect.top - rootTop, totalHeight);
-  const end = clampPageOffset(rect.bottom - rootTop, totalHeight);
+  const scale = normalizeMeasurementScale(measurementScale);
+  const start = clampPageOffset((rect.top - rootTop) / scale, totalHeight);
+  const end = clampPageOffset((rect.bottom - rootTop) / scale, totalHeight);
   if (end - start <= PAGE_BREAK_EPSILON) return null;
   return { start, end, priority: ATOM_PROTECTION_PRIORITY };
 }
@@ -52,8 +62,10 @@ function collectTextLineBreakPoints(
   element: HTMLElement,
   rootTop: number,
   totalHeight: number,
+  measurementScale: number,
   minLinesBeforeBreak = 2,
 ): number[] {
+  const scale = normalizeMeasurementScale(measurementScale);
   const lineBottoms: number[] = [];
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode();
@@ -63,7 +75,7 @@ function collectTextLineBreakPoints(
       const range = document.createRange();
       range.selectNodeContents(node);
       Array.from(range.getClientRects()).forEach((rect) => {
-        lineBottoms.push(clampPageOffset(rect.bottom - rootTop, totalHeight));
+        lineBottoms.push(clampPageOffset((rect.bottom - rootTop) / scale, totalHeight));
       });
       range.detach();
     }
@@ -178,8 +190,16 @@ export function computeProtectedPageBreaks(
   return pageOffsets;
 }
 
-export function collectPaginationBoundaries(flowRoot: HTMLElement, totalHeight: number, pageContentHeight: number) {
+export function collectPaginationBoundaries(
+  flowRoot: HTMLElement,
+  totalHeight: number,
+  pageContentHeight: number,
+  measurementScale = 1,
+) {
   const rootTop = flowRoot.getBoundingClientRect().top;
+  // DOMRect coordinates include the preview's CSS transform while scrollHeight
+  // and page dimensions remain unscaled, so keep every boundary in layout pixels.
+  const scale = normalizeMeasurementScale(measurementScale);
   const breakPoints = new Set<number>([0, totalHeight]);
   const internalBreakPoints = new Set<number>();
   const protectedRanges: PageProtectedRange[] = [];
@@ -215,15 +235,15 @@ export function collectPaginationBoundaries(flowRoot: HTMLElement, totalHeight: 
   };
 
   flowRoot.querySelectorAll<HTMLElement>('[data-page-section]').forEach((section) => {
-    const sectionRange = getElementRange(section, rootTop, totalHeight);
+    const sectionRange = getElementRange(section, rootTop, totalHeight, scale);
     addRangeBoundaries(sectionRange);
 
     const header = section.querySelector<HTMLElement>('[data-page-section-header]');
     const firstAtom = section.querySelector<HTMLElement>('[data-page-atom]');
     const firstEntry = section.querySelector<HTMLElement>('[data-page-entry]');
     const firstContent = firstAtom ?? firstEntry;
-    const headerRange = header ? getElementRange(header, rootTop, totalHeight) : null;
-    const firstContentRange = firstContent ? getElementRange(firstContent, rootTop, totalHeight) : null;
+    const headerRange = header ? getElementRange(header, rootTop, totalHeight, scale) : null;
+    const firstContentRange = firstContent ? getElementRange(firstContent, rootTop, totalHeight, scale) : null;
     if (headerRange && firstContentRange) {
       addRange(
         { start: headerRange.start, end: firstContentRange.end, priority: SECTION_INTRO_PRIORITY },
@@ -236,11 +256,11 @@ export function collectPaginationBoundaries(flowRoot: HTMLElement, totalHeight: 
   });
 
   flowRoot.querySelectorAll<HTMLElement>('[data-page-entry]').forEach((entry) => {
-    const entryRange = getElementRange(entry, rootTop, totalHeight);
+    const entryRange = getElementRange(entry, rootTop, totalHeight, scale);
     addRangeBoundaries(entryRange);
 
     const firstAtom = entry.querySelector<HTMLElement>('[data-page-atom]');
-    const firstAtomRange = firstAtom ? getElementRange(firstAtom, rootTop, totalHeight) : null;
+    const firstAtomRange = firstAtom ? getElementRange(firstAtom, rootTop, totalHeight, scale) : null;
     if (entryRange && firstAtomRange) {
       addRange(
         { start: entryRange.start, end: firstAtomRange.end, priority: ENTRY_INTRO_PRIORITY },
@@ -253,17 +273,17 @@ export function collectPaginationBoundaries(flowRoot: HTMLElement, totalHeight: 
   });
 
   flowRoot.querySelectorAll<HTMLElement>('[data-page-atom]').forEach((atom) => {
-    const atomRange = getElementRange(atom, rootTop, totalHeight);
+    const atomRange = getElementRange(atom, rootTop, totalHeight, scale);
     const splittable = isSplittableTextAtom(atom);
     addRange(atomRange, ATOM_PROTECTION_PRIORITY, splittable);
 
     if (splittable || (atomRange && atomRange.end - atomRange.start > pageContentHeight + PAGE_BREAK_EPSILON)) {
-      collectTextLineBreakPoints(atom, rootTop, totalHeight).forEach(addInternalBreakPoint);
+      collectTextLineBreakPoints(atom, rootTop, totalHeight, scale).forEach(addInternalBreakPoint);
     }
   });
 
   flowRoot.querySelectorAll<HTMLElement>('[data-page-keep-with-next]').forEach((element) => {
-    const currentRange = getElementRange(element, rootTop, totalHeight);
+    const currentRange = getElementRange(element, rootTop, totalHeight, scale);
     if (!currentRange) return;
     let next = element.nextElementSibling as HTMLElement | null;
     while (next && !next.matches('[data-page-atom], [data-page-entry]')) {
@@ -274,7 +294,7 @@ export function collectPaginationBoundaries(flowRoot: HTMLElement, totalHeight: 
       }
       next = next.nextElementSibling as HTMLElement | null;
     }
-    const nextRange = next ? getElementRange(next, rootTop, totalHeight) : null;
+    const nextRange = next ? getElementRange(next, rootTop, totalHeight, scale) : null;
     if (nextRange) {
       addRange(
         { start: currentRange.start, end: nextRange.end, priority: ENTRY_INTRO_PRIORITY },
