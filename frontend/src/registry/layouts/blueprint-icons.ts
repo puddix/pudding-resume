@@ -98,6 +98,22 @@ export const blueprintIconsLayout: LayoutDefinition = {
       justify-content: flex-end !important;
     }
 
+    .resume-paper[data-layout="blueprint-icons"][data-floating-photo="true"] [data-page-section="personal"],
+    .resume-paper[data-layout="blueprint-icons"][data-floating-photo="true"] [data-page-section="personal"] > div {
+      min-height: 0 !important;
+    }
+
+    .resume-paper[data-layout="blueprint-icons"][data-floating-photo="true"] [data-page-section="personal"] .flex-1 {
+      padding-right: 0 !important;
+      padding-left: 0 !important;
+    }
+
+    .resume-paper[data-layout="blueprint-icons"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: none !important;
+      background: var(--theme-bg) !important;
+    }
+
     .resume-paper[data-layout="blueprint-icons"] .section-header {
       display: flex !important;
       align-items: center !important;
@@ -192,6 +208,7 @@ export const blueprintIconsLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#3B82F6',
+  supportsFloatingPhoto: true,
   headerMode: 'icons',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'icon-line' },
   previewVersion: '3',

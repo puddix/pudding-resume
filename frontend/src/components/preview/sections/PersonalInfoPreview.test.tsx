@@ -89,7 +89,19 @@ describe('PersonalInfoPreview', () => {
     expect(dragStart.defaultPrevented).toBe(true);
   });
 
-  it('removes a supported floating portrait from the personal-info flow', () => {
+  it.each([
+    'skyveil',
+    'cyanblu',
+    'ordrin',
+    'left-sidebar-two-column',
+    'centerline',
+    'classic-horizontal',
+    'blueprint-icons',
+    'monochrome-rings',
+    'teal-ribbon-wave',
+    'blue-banner-icons',
+    'azure-sidebar',
+  ])('removes a floating portrait from the %s personal-info flow', (layoutId) => {
     const data = createEmptyResumeData();
     mockedResume.data = {
       ...data,
@@ -100,11 +112,11 @@ describe('PersonalInfoPreview', () => {
     };
     mockedResume.theme = {
       ...DEFAULT_THEME,
-      layoutId: 'ordrin',
+      layoutId,
       personalHeader: {
         ...DEFAULT_THEME.personalHeader,
         photoPlacement: 'floating',
-        photoPosition: { x: 620, y: 60, pageIndex: 0, layoutId: 'ordrin' },
+        photoPosition: { x: 620, y: 60, pageIndex: 0, layoutId },
       },
     };
 
@@ -113,6 +125,8 @@ describe('PersonalInfoPreview', () => {
     expect(container.querySelector('.personal-photo')).toBeNull();
     expect(container.querySelector('[data-page-section="personal"]')?.classList)
       .not.toContain('personal-header-compact');
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .toContain('personal-photo-floating');
   });
 
   it('renders values separated by pipes in none mode', () => {

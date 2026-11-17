@@ -12,6 +12,7 @@ WatermarkSettings
 } from '../../types/resume';
 import { renderMarkdownContent } from '../../utils/markdown';
 import { FloatingPersonalPhoto } from './FloatingPersonalPhoto';
+import { isActiveFloatingPhoto } from './photoPosition';
 import { useCardPreviewScope } from './ResumeCardPreviewProvider';
 import {
 A4_HEIGHT_MM,
@@ -221,6 +222,12 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
   const [pageOffsets, setPageOffsets] = useState<number[]>([0]);
   const measureFlowRef = useRef<HTMLDivElement>(null);
   const layout = resolveLayout(theme.layoutId);
+  const hasFloatingPhoto = isActiveFloatingPhoto(
+    layout.id,
+    !!layout.supportsFloatingPhoto,
+    theme.personalHeader.photoPlacement,
+    theme.personalHeader.photoPosition,
+  );
   const isSidebarLayout = layout.contentMode === 'sidebar';
   const supportsMovableSidebar = theme.layoutId === 'azure-sidebar' || theme.layoutId === 'left-sidebar-two-column';
   const effectivePhotoLayout = resolvePhotoLayout(
@@ -525,6 +532,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     <div
       className={resumePaperClassName}
       data-layout={theme.layoutId}
+      data-floating-photo={hasFloatingPhoto ? 'true' : undefined}
       style={{ ...paperStyle, position: 'relative' }}
     >
       <style key={`${scopeClass ?? 'global'}-${theme.layoutId}-measure`}>{cssContent}</style>
@@ -587,6 +595,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
                 className={resumePaperClassName}
                 data-layout={theme.layoutId}
                 data-page-index={pageIndex}
+                data-floating-photo={hasFloatingPhoto ? 'true' : undefined}
                 style={{
                   ...paperStyle,
                   height: `${A4_HEIGHT_MM}mm`,
@@ -630,6 +639,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     <div
       className={resumePaperClassName}
       data-layout={theme.layoutId}
+      data-floating-photo={hasFloatingPhoto ? 'true' : undefined}
       data-pagination-state={needsMeasure && !disablePagination ? 'measuring' : 'ready'}
       style={{ ...paperStyle, position: 'relative', overflow: 'hidden' }}
     >

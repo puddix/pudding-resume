@@ -87,6 +87,11 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
       box-shadow: none !important;
     }
 
+    .resume-paper[data-layout="left-sidebar-two-column"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-name {
       margin: 0 0 11mm !important;
       color: var(--theme-border) !important;
@@ -280,6 +285,7 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
   `,
   defaultColor: '#248f83',
   defaultPhotoLayout: 'left',
+  supportsFloatingPhoto: true,
   headerMode: 'bar',
   signature: { layout: 'double-column', headerDecoration: 'side-block', sectionStyle: 'filled-title' },
   previewVersion: '2',

@@ -72,6 +72,19 @@ export const centerlineLayout: LayoutDefinition = {
       justify-self: start !important;
     }
 
+    .resume-paper[data-layout="centerline"][data-floating-photo="true"] .centerline-personal > div {
+      min-height: 0 !important;
+    }
+
+    .resume-paper[data-layout="centerline"][data-floating-photo="true"] .centerline-personal-info {
+      padding: 0 !important;
+    }
+
+    .resume-paper[data-layout="centerline"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
     .resume-paper[data-layout="centerline"] .section-header {
       margin: 0 0 10.6px 0 !important;
       padding: 0 0 1.4mm 0 !important;
@@ -133,6 +146,7 @@ export const centerlineLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#000000',
+  supportsFloatingPhoto: true,
   headerMode: 'underline',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'underline' },
   previewVersion: '1',

@@ -88,6 +88,19 @@ export const classicHorizontalLayout: LayoutDefinition = {
       justify-self: start !important;
     }
 
+    .resume-paper[data-layout="classic-horizontal"][data-floating-photo="true"] [data-page-section="personal"] > div {
+      min-height: 0 !important;
+    }
+
+    .resume-paper[data-layout="classic-horizontal"][data-floating-photo="true"] [data-page-section="personal"] .flex-1 {
+      padding: 0 !important;
+    }
+
+    .resume-paper[data-layout="classic-horizontal"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
     .resume-paper[data-layout="classic-horizontal"] .section-header {
       margin: 0 0 9.4px 0 !important;
       padding: 0 0 0.8mm 0 !important;
@@ -150,6 +163,7 @@ export const classicHorizontalLayout: LayoutDefinition = {
   `,
   defaultColor: '#000000',
   personalHeaderCompaction: 'overlap-section-header',
+  supportsFloatingPhoto: true,
   headerMode: 'underline',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'minimal' },
   previewVersion: '2',

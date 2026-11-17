@@ -122,6 +122,21 @@ export const tealRibbonWaveLayout: LayoutDefinition = {
       background: #f8fafc !important;
     }
 
+    .resume-paper[data-layout="teal-ribbon-wave"][data-floating-photo="true"] [data-page-section="personal"],
+    .resume-paper[data-layout="teal-ribbon-wave"][data-floating-photo="true"] [data-page-section="personal"] > div {
+      min-height: 0 !important;
+    }
+
+    .resume-paper[data-layout="teal-ribbon-wave"][data-floating-photo="true"] [data-page-section="personal"] .flex-1 {
+      padding: 12mm 24mm 0 !important;
+    }
+
+    .resume-paper[data-layout="teal-ribbon-wave"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: 0 1mm 2mm rgba(15, 23, 42, 0.08) !important;
+      background: #f8fafc !important;
+    }
+
     .resume-paper[data-layout="teal-ribbon-wave"] .section-header {
       display: flex !important;
       align-items: center !important;
@@ -223,6 +238,7 @@ export const tealRibbonWaveLayout: LayoutDefinition = {
   `,
   defaultColor: '#248f83',
   defaultPhotoStyle: { width: 100, height: 100, borderRadius: 999 },
+  supportsFloatingPhoto: true,
   headerMode: 'bar',
   signature: { layout: 'single-column', headerDecoration: 'wave', sectionStyle: 'filled-title' },
   previewVersion: '3',

@@ -619,6 +619,7 @@
       "noneMode": "None",
       "photoLayout": "Photo layout",
       "photoLayoutFixed": "This theme uses a fixed centered portrait",
+      "photoLayoutFloating": "Move the portrait directly on the canvas in floating mode",
       "photoRight": "Photo right",
       "photoLeft": "Photo left",
       "entryTitleLayout": "Entry title layout",

@@ -96,6 +96,12 @@ export const azureSidebarLayout: LayoutDefinition = {
       background: #f8fafc !important;
     }
 
+    .resume-paper[data-layout="azure-sidebar"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: none !important;
+      background: #f8fafc !important;
+    }
+
     .resume-paper[data-layout="azure-sidebar"] .azure-sidebar-name {
       margin: 0 0 11mm !important;
       color: #ffffff !important;
@@ -236,6 +242,7 @@ export const azureSidebarLayout: LayoutDefinition = {
   `,
   defaultColor: '#3B82F6',
   defaultPhotoLayout: 'left',
+  supportsFloatingPhoto: true,
   headerMode: 'underline',
   signature: { layout: 'double-column', headerDecoration: 'side-block', sectionStyle: 'underline' },
   previewVersion: '3',

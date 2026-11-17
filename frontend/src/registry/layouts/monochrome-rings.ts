@@ -92,6 +92,21 @@ export const monochromeRingsLayout: LayoutDefinition = {
       justify-self: start !important;
     }
 
+    .resume-paper[data-layout="monochrome-rings"][data-floating-photo="true"] [data-page-section="personal"],
+    .resume-paper[data-layout="monochrome-rings"][data-floating-photo="true"] [data-page-section="personal"] > div {
+      min-height: 0 !important;
+    }
+
+    .resume-paper[data-layout="monochrome-rings"][data-floating-photo="true"] [data-page-section="personal"] .flex-1 {
+      padding: 0 !important;
+    }
+
+    .resume-paper[data-layout="monochrome-rings"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: none !important;
+      background: var(--theme-bg) !important;
+    }
+
     .resume-paper[data-layout="monochrome-rings"] .section-header {
       display: flex !important;
       align-items: center !important;
@@ -174,6 +189,7 @@ export const monochromeRingsLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#000000',
+  supportsFloatingPhoto: true,
   headerMode: 'bar',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'filled-title' },
   previewVersion: '2',

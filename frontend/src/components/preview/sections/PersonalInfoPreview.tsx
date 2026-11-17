@@ -161,6 +161,8 @@ export function PersonalInfoPreview() {
     ui.theme.personalHeader.photoPlacement,
     ui.theme.personalHeader.photoPosition,
   );
+  const isFlowPhotoLeft = isPhotoLeft && !floatingPhotoActive;
+  const floatingPhotoClassName = floatingPhotoActive ? 'personal-photo-floating' : '';
   // 浠呭湪鏈夌収鐗囨垨缂栬緫妯″紡涓嬫樉绀虹収鐗囧尯鍩燂紱姝ｅ紡灞曠ず鏃舵棤鐓х墖鍒欎笉鏄剧ず
   const showPhotoArea = !isHidden('photo') && hasPhoto && !photoError && !floatingPhotoActive;
   const photoRef = useRef<HTMLDivElement>(null);
@@ -170,7 +172,7 @@ export function PersonalInfoPreview() {
   const configuredCompactionMode = layout.personalHeaderCompaction;
   // An open header keeps its title on the left. If the portrait is moved to
   // that side, raise it instead of covering the title text.
-  const compactionMode = configuredCompactionMode === 'overlap-section-header' && isPhotoLeft
+  const compactionMode = configuredCompactionMode === 'overlap-section-header' && isFlowPhotoLeft
     ? 'raise-photo'
     : configuredCompactionMode;
   const selectedSectionTitleMarginTop = Math.max(
@@ -553,7 +555,7 @@ export function PersonalInfoPreview() {
     const objectiveTitle = isZh ? '求职意向' : 'Objective';
 
     return (
-      <ActiveSectionWrapper sectionKey="personal" className="azure-sidebar-personal">
+      <ActiveSectionWrapper sectionKey="personal" className={`azure-sidebar-personal ${floatingPhotoClassName}`}>
         {showPhotoArea && <div className="azure-sidebar-photo">{photoEl}</div>}
         {showFullName && (
           <h1 className="azure-sidebar-name break-words">
@@ -593,7 +595,7 @@ export function PersonalInfoPreview() {
     const objectiveTitle = isZh ? '求职意向' : 'Objective';
 
     return (
-      <ActiveSectionWrapper sectionKey="personal" className="left-sidebar-two-column-personal">
+      <ActiveSectionWrapper sectionKey="personal" className={`left-sidebar-two-column-personal ${floatingPhotoClassName}`}>
         {showPhotoArea && <div className="left-sidebar-two-column-photo">{photoEl}</div>}
         {showFullName && (
           <h1 className="left-sidebar-two-column-name break-words">
@@ -624,7 +626,7 @@ export function PersonalInfoPreview() {
 
   const personalInfoClassName = [
     'flex-1 min-w-0',
-    isPhotoLeft ? 'text-right' : '',
+    isFlowPhotoLeft ? 'text-right' : '',
     isCenterline ? 'centerline-personal-info' : '',
     isBlueprintIcons ? 'blueprint-icons-personal-info' : '',
     isMonochromeRings ? 'monochrome-rings-personal-info' : '',
@@ -652,12 +654,12 @@ export function PersonalInfoPreview() {
         </h1>
       )}
       {topFields.length > 0 && (
-        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 mb-3 ${isNoneMode ? 'personal-contact-row-none' : ''} ${isPhotoLeft ? 'justify-end' : ''}`}>
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 mb-3 ${isNoneMode ? 'personal-contact-row-none' : ''} ${isFlowPhotoLeft ? 'justify-end' : ''}`}>
           {isNoneMode ? renderNoneModeFields(topFields) : topFields.map(renderContactField)}
         </div>
       )}
       {bottomFields.length > 0 && (
-        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 mb-2 ${isNoneMode ? 'personal-contact-row-none' : ''} ${isPhotoLeft ? 'justify-end' : ''}`}>
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 mb-2 ${isNoneMode ? 'personal-contact-row-none' : ''} ${isFlowPhotoLeft ? 'justify-end' : ''}`}>
           {isNoneMode ? renderNoneModeFields(bottomFields) : bottomFields.map(renderContactField)}
         </div>
       )}
@@ -677,12 +679,12 @@ export function PersonalInfoPreview() {
   return (
     <ActiveSectionWrapper
       sectionKey="personal"
-      className={`mb-2 personal-info-mode-${displayMode} ${compactionClassName} ${isPhotoLeft ? 'personal-photo-left' : 'personal-photo-right'} ${isCenterline ? 'centerline-personal' : ''} ${isBlueprintIcons ? 'blueprint-icons-personal' : ''} ${isMonochromeRings ? 'monochrome-rings-personal' : ''} ${isTealRibbonWave ? 'teal-ribbon-wave-personal' : ''} ${isBlueBannerIcons ? 'blue-banner-icons-personal' : ''}`}
+      className={`mb-2 personal-info-mode-${displayMode} ${compactionClassName} ${floatingPhotoClassName} ${isFlowPhotoLeft ? 'personal-photo-left' : 'personal-photo-right'} ${isCenterline ? 'centerline-personal' : ''} ${isBlueprintIcons ? 'blueprint-icons-personal' : ''} ${isMonochromeRings ? 'monochrome-rings-personal' : ''} ${isTealRibbonWave ? 'teal-ribbon-wave-personal' : ''} ${isBlueBannerIcons ? 'blue-banner-icons-personal' : ''}`}
       style={compactionStyle}
     >
       <div
         ref={headerRowRef}
-        className={`flex items-start gap-4 ${isPhotoLeft ? 'flex-row-reverse' : ''}`}
+        className={`flex items-start gap-4 ${isFlowPhotoLeft ? 'flex-row-reverse' : ''}`}
       >
         {infoEl}
         {showPhotoArea && photoEl}

@@ -150,6 +150,25 @@ export const blueBannerIconsLayout: LayoutDefinition = {
       justify-self: start !important;
     }
 
+    .resume-paper[data-layout="blue-banner-icons"][data-floating-photo="true"] {
+      --blue-banner-profile-height: 35mm;
+    }
+
+    .resume-paper[data-layout="blue-banner-icons"][data-floating-photo="true"] [data-page-section="personal"] .flex-1 {
+      padding-right: 10mm !important;
+      padding-left: 10mm !important;
+    }
+
+    .resume-paper[data-layout="blue-banner-icons"] [data-floating-personal-photo="true"] .personal-photo {
+      border: 0 !important;
+      box-shadow: none !important;
+      background: #f8fafc !important;
+    }
+
+    .resume-paper[data-layout="blue-banner-icons"] [data-floating-personal-photo="true"] .personal-photo img {
+      object-position: top center !important;
+    }
+
     .resume-paper[data-layout="blue-banner-icons"] .section-header {
       display: flex !important;
       align-items: center !important;
@@ -240,6 +259,7 @@ export const blueBannerIconsLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#1e3a5f',
+  supportsFloatingPhoto: true,
   headerMode: 'icons',
   signature: { layout: 'single-column', headerDecoration: 'solid-bar', sectionStyle: 'icon-line' },
   previewVersion: '8',

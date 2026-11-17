@@ -4,7 +4,13 @@ import { resolvePhotoLayout } from '../../../registry/layouts';
 
 export function LayoutSettingsSection({ model }: { model: SettingsPanelModel }) {
   const { t, theme, uiDispatch } = model;
-  const photoLayoutDisabled = theme.layoutId === 'teal-ribbon-wave';
+  const floatingPhotoActive = theme.personalHeader.photoPlacement === 'floating'
+    && theme.personalHeader.photoPosition?.layoutId === theme.layoutId
+    && theme.personalHeader.photoPosition.pageIndex === 0;
+  const photoLayoutDisabled = theme.layoutId === 'teal-ribbon-wave' || floatingPhotoActive;
+  const photoLayoutDisabledTitle = floatingPhotoActive
+    ? t('document.layout.photoLayoutFloating')
+    : t('document.layout.photoLayoutFixed');
   const effectivePhotoLayout = resolvePhotoLayout(
     theme.layoutId,
     theme.personalHeader.photoLayout,
@@ -54,7 +60,7 @@ export function LayoutSettingsSection({ model }: { model: SettingsPanelModel }) 
             </div>
 
             {/* 头像布局 */}
-            <div title={photoLayoutDisabled ? t('document.layout.photoLayoutFixed') : undefined}>
+            <div title={photoLayoutDisabled ? photoLayoutDisabledTitle : undefined}>
               <span className="text-xs text-gray-500 font-medium mb-1.5 block">{t('document.layout.photoLayout')}</span>
               <div className={`flex rounded-lg border border-gray-200 bg-gray-50 p-0.5 ${photoLayoutDisabled ? 'cursor-not-allowed opacity-50' : ''}`}>
                 <button
