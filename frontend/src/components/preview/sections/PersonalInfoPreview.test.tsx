@@ -291,27 +291,6 @@ describe('PersonalInfoPreview', () => {
     expect(personalSection?.style.getPropertyValue('--personal-section-gap')).toBe('10px');
   });
 
-  it('raises a left-side portrait instead of covering an open header title', () => {
-    const data = createEmptyResumeData();
-    mockedResume.data = {
-      ...data,
-      personalInfo: { ...data.personalInfo, photoUrl: '/images/avatar.jpg' },
-    };
-    mockedResume.theme = {
-      ...DEFAULT_THEME,
-      layoutId: 'ordrin',
-      personalHeader: {
-        ...DEFAULT_THEME.personalHeader,
-        photoLayout: 'left',
-        photoLayoutCustomized: true,
-      },
-    };
-
-    const { container } = render(<PersonalInfoPreview />);
-    expect(container.querySelector('[data-page-section="personal"]')?.classList)
-      .toContain('personal-header-compaction-raise-photo');
-  });
-
   it('calculates compaction from the unused portrait height and caps overlap', () => {
     expect(calculatePersonalHeaderCompaction(160, 124)).toBe(32);
     expect(calculatePersonalHeaderCompaction(160, 124, 24)).toBe(24);

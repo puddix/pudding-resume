@@ -61,8 +61,6 @@ export async function importFromJSON(file: File, onProgress?: ImportProgressCall
       : {};
     const hasLegacyHeaderSettings = [
       'displayMode',
-      'photoLayout',
-      'photoLayoutCustomized',
       'photoStyle',
       'photoStyleCustomized',
       'photoPlacement',

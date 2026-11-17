@@ -65,8 +65,6 @@ export interface PersonalPhotoPosition {
 
 export interface PersonalHeaderSettings {
   fieldDisplayMode: PersonalFieldDisplayMode;
-  photoLayout?: 'left' | 'right';
-  photoLayoutCustomized: boolean;
   photoStyle?: PersonalPhotoStyle;
   photoStyleCustomized: boolean;
   photoPlacement?: PersonalPhotoPlacement;
@@ -75,7 +73,6 @@ export interface PersonalHeaderSettings {
 
 export const DEFAULT_PERSONAL_HEADER: PersonalHeaderSettings = {
   fieldDisplayMode: 'icon',
-  photoLayoutCustomized: false,
   photoStyleCustomized: false,
 };
 
@@ -137,11 +134,6 @@ export function normalizePersonalHeaderSettings(
   const fieldDisplayMode = rawDisplayMode === 'text' || rawDisplayMode === 'none' || rawDisplayMode === 'icon'
     ? rawDisplayMode
     : base.fieldDisplayMode;
-  const rawPhotoLayout = raw.photoLayout ?? raw.photo_layout
-    ?? legacy.photoLayout ?? legacy.photo_layout;
-  const photoLayout = rawPhotoLayout === 'left' || rawPhotoLayout === 'right'
-    ? rawPhotoLayout
-    : base.photoLayout;
   const rawPhotoStyle = raw.photoStyle ?? raw.photo_style
     ?? legacy.photoStyle ?? legacy.photo_style;
   const rawPhotoPlacement = raw.photoPlacement ?? raw.photo_placement
@@ -159,12 +151,6 @@ export function normalizePersonalHeaderSettings(
 
   return {
     fieldDisplayMode,
-    photoLayout,
-    photoLayoutCustomized: typeof (raw.photoLayoutCustomized ?? raw.photo_layout_customized
-      ?? legacy.photoLayoutCustomized ?? legacy.photo_layout_customized) === 'boolean'
-      ? (raw.photoLayoutCustomized ?? raw.photo_layout_customized
-        ?? legacy.photoLayoutCustomized ?? legacy.photo_layout_customized) as boolean
-      : base.photoLayoutCustomized,
     photoStyle: rawPhotoStyle && typeof rawPhotoStyle === 'object'
       ? rawPhotoStyle as PersonalPhotoStyle
       : base.photoStyle,

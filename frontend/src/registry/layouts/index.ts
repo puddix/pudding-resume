@@ -64,19 +64,8 @@ export function getLayoutDefaultPageMargin(layoutId: string): number | undefined
   return layoutRegistry[layoutId]?.defaultPageMargin;
 }
 
-export function getLayoutDefaultPhotoLayout(layoutId: string): 'left' | 'right' {
-  return layoutRegistry[layoutId]?.defaultPhotoLayout ?? 'right';
-}
-
-export function resolvePhotoLayout(
-  layoutId: string,
-  savedLayout?: 'left' | 'right',
-  customized = false,
-): 'left' | 'right' {
-  const themeDefault = layoutRegistry[layoutId]?.defaultPhotoLayout;
-  if (customized && savedLayout) return savedLayout;
-  if (themeDefault) return themeDefault;
-  return savedLayout ?? 'right';
+export function getLayoutFlowPhotoSide(layoutId: string): 'left' | 'right' {
+  return layoutRegistry[layoutId]?.flowPhotoSide ?? 'right';
 }
 
 export function getLayoutDefaultPhotoStyle(layoutId: string): PersonalPhotoStyle {

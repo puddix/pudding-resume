@@ -32,7 +32,8 @@ export interface LayoutDefinition {
   /** Optional default page margin in mm when creating or applying this layout. */
   defaultPageMargin?: number;
   /** Theme-specific portrait position used until the user explicitly chooses one. */
-  defaultPhotoLayout?: 'left' | 'right';
+  /** Initial in-flow portrait side before the user promotes it to a floating element. */
+  flowPhotoSide?: 'left' | 'right';
   /** Theme-specific portrait dimensions and shape used until the user customizes them. */
   defaultPhotoStyle?: PersonalPhotoStyle;
   /**

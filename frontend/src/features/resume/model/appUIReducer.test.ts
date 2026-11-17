@@ -97,8 +97,6 @@ describe('appUIReducer', () => {
         ...DEFAULT_THEME,
         personalHeader: {
           fieldDisplayMode: 'text',
-          photoLayout: 'right',
-          photoLayoutCustomized: true,
           photoStyle: { width: 80, height: 100, borderRadius: 8 },
           photoStyleCustomized: true,
         },
@@ -148,7 +146,8 @@ describe('appUIReducer', () => {
         personalHeader: {
           ...DEFAULT_THEME.personalHeader,
           fieldDisplayMode: 'text',
-          photoLayoutCustomized: true,
+          photoPlacement: 'floating',
+          photoPosition: { x: 120, y: 80, pageIndex: 0, layoutId: 'skyveil' },
         },
       },
     }, { type: 'RESET_STYLE' });

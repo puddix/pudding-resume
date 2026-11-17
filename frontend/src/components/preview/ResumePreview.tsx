@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getFontStack } from '../../config/fonts';
 import { buildSectionTitleSpacingCSS } from '../../config/sectionTitleSpacing';
 import { useAppUI,useResume } from '../../context/ResumeContext';
-import { getLayoutCSS,resolveLayout,resolvePhotoLayout,resolvePhotoStyle } from '../../registry/layouts';
+import { getLayoutCSS,resolveLayout,resolvePhotoStyle } from '../../registry/layouts';
 import {
 deriveThemeColors,
 resolveThemeColor,
@@ -229,13 +229,6 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     theme.personalHeader.photoPosition,
   );
   const isSidebarLayout = layout.contentMode === 'sidebar';
-  const supportsMovableSidebar = theme.layoutId === 'azure-sidebar' || theme.layoutId === 'left-sidebar-two-column';
-  const effectivePhotoLayout = resolvePhotoLayout(
-    theme.layoutId,
-    theme.personalHeader.photoLayout,
-    theme.personalHeader.photoLayoutCustomized,
-  );
-  const sidebarOnRight = supportsMovableSidebar && effectivePhotoLayout === 'right';
 
   // Use a measurement copy without hidden sections so hide/show changes do not
   // force remounting and break CSS transitions.
@@ -502,10 +495,9 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     theme.typography.sectionTitleMarginBottom,
   );
   const cssContent = scopeResumePaperCSS(`${colorStyle}${layoutCSS}${resumeContentCSS}${titleRowCSS}${titleSpacingCSS}`, theme.layoutId, scopeClass);
-  const sidebarPositionClassName = sidebarOnRight ? ' sidebar-position-right' : '';
-  const sidebarShellClassName = `left-sidebar-two-column-shell${sidebarPositionClassName}`;
-  const sidebarPagedShellClassName = `left-sidebar-two-column-shell left-sidebar-two-column-paged-flow${sidebarPositionClassName}`;
-  const resumePaperClassName = `resume-paper${sidebarPositionClassName}`;
+  const sidebarShellClassName = 'left-sidebar-two-column-shell';
+  const sidebarPagedShellClassName = 'left-sidebar-two-column-shell left-sidebar-two-column-paged-flow';
+  const resumePaperClassName = 'resume-paper';
 
   const isMultiPage = !disablePagination && numPages > 1;
   const pageWidth = A4_WIDTH_MM * MM_TO_PX;
@@ -520,7 +512,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
         ? {
             width: '52mm',
             color: getContrastingWatermarkColor(colors.border),
-            side: sidebarOnRight ? 'right' : 'left',
+            side: 'left',
           }
         : undefined}
     />

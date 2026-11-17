@@ -40,8 +40,6 @@ export function ResumeProvider({ children, resumeId }: { children: React.ReactNo
     const legacyPersonalInfo = content.personalInfo as unknown as Record<string, unknown>;
     const hasLegacyPersonalHeader = [
       'displayMode',
-      'photoLayout',
-      'photoLayoutCustomized',
       'photoStyle',
       'photoStyleCustomized',
       'photoPlacement',

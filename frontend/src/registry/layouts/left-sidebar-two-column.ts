@@ -13,10 +13,6 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
       background: linear-gradient(90deg, #eef3fb 0 52mm, #ffffff 52mm 100%) !important;
     }
 
-    .resume-paper[data-layout="left-sidebar-two-column"].sidebar-position-right {
-      background: linear-gradient(90deg, #ffffff 0 calc(100% - 52mm), #eef3fb calc(100% - 52mm) 100%) !important;
-    }
-
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell {
       display: grid !important;
       grid-template-columns: 52mm minmax(0, 1fr) !important;
@@ -25,10 +21,6 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
       border: 0 !important;
       border-radius: 0 !important;
       background: transparent !important;
-    }
-
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right {
-      grid-template-columns: minmax(0, 1fr) 52mm !important;
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-sidebar {
@@ -40,27 +32,11 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
       border-right: 1px solid #e8edf6 !important;
     }
 
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right > .left-sidebar-two-column-sidebar {
-      grid-column: 2 !important;
-      grid-row: 1 !important;
-      padding-right: 0 !important;
-      padding-left: 5mm !important;
-      border-right: 0 !important;
-      border-left: 1px solid #e8edf6 !important;
-    }
-
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-main {
       min-width: 0 !important;
       align-self: stretch !important;
       padding: var(--resume-page-margin) 11mm var(--resume-page-margin) 9mm !important;
       background: transparent !important;
-    }
-
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right > .left-sidebar-two-column-main {
-      grid-column: 1 !important;
-      grid-row: 1 !important;
-      padding-right: 9mm !important;
-      padding-left: 11mm !important;
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-paged-flow .left-sidebar-two-column-sidebar {
@@ -127,11 +103,6 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
       font-size: 0.95em !important;
       line-height: 1.2 !important;
       font-weight: 800 !important;
-    }
-
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right .left-sidebar-two-column-sidebar-title {
-      margin-right: 5mm !important;
-      margin-left: 0 !important;
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-contact-list {
@@ -203,11 +174,6 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
       font-size: 0.95em !important;
     }
 
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right .left-sidebar-two-column-sidebar .section-header {
-      margin-right: 5mm !important;
-      margin-left: 0 !important;
-    }
-
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-objective-block .left-sidebar-two-column-contact-list,
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-sidebar [data-page-section="skills"] > [data-section="skills"],
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-sidebar [data-page-section="summary"] > [data-section="summary"] {
@@ -215,12 +181,6 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
       margin-right: 8mm !important;
       overflow-wrap: anywhere !important;
       word-break: break-word !important;
-    }
-
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right .left-sidebar-two-column-objective-block .left-sidebar-two-column-contact-list,
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right .left-sidebar-two-column-sidebar [data-page-section="skills"] > [data-section="skills"],
-    .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-shell.sidebar-position-right .left-sidebar-two-column-sidebar [data-page-section="summary"] > [data-section="summary"] {
-      margin-right: 5mm !important;
     }
 
     .resume-paper[data-layout="left-sidebar-two-column"] .left-sidebar-two-column-sidebar .section-header-bar {
@@ -284,7 +244,7 @@ export const leftSidebarTwoColumnLayout: LayoutDefinition = {
     }
   `,
   defaultColor: '#248f83',
-  defaultPhotoLayout: 'left',
+  flowPhotoSide: 'left',
   supportsFloatingPhoto: true,
   headerMode: 'bar',
   signature: { layout: 'double-column', headerDecoration: 'side-block', sectionStyle: 'filled-title' },

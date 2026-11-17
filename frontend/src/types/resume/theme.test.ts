@@ -30,7 +30,7 @@ describe('theme color compatibility', () => {
 });
 
 describe('personal header settings compatibility', () => {
-  it('migrates presentation fields from legacy personalInfo', () => {
+  it('migrates supported presentation fields and drops retired photo layout', () => {
     const normalized = normalizeThemeSettings(undefined, {
       displayMode: 'text',
       photoLayout: 'right',
@@ -41,11 +41,11 @@ describe('personal header settings compatibility', () => {
 
     expect(normalized.personalHeader).toEqual({
       fieldDisplayMode: 'text',
-      photoLayout: 'right',
-      photoLayoutCustomized: true,
       photoStyle: { width: 88, height: 112, borderRadius: 12 },
       photoStyleCustomized: true,
     });
+    expect(normalized.personalHeader).not.toHaveProperty('photoLayout');
+    expect(normalized.personalHeader).not.toHaveProperty('photoLayoutCustomized');
   });
 
   it('prefers current settings over legacy content and fills missing defaults', () => {
@@ -60,8 +60,6 @@ describe('personal header settings compatibility', () => {
     expect(normalized.personalHeader).toEqual({
       ...DEFAULT_THEME.personalHeader,
       fieldDisplayMode: 'none',
-      photoLayout: 'left',
-      photoLayoutCustomized: true,
     });
   });
 
@@ -69,12 +67,10 @@ describe('personal header settings compatibility', () => {
     const normalized = normalizeThemeSettings({
       personalHeader: {
         fieldDisplayMode: 'badge',
-        photoLayout: 'center',
       },
     });
 
     expect(normalized.personalHeader.fieldDisplayMode).toBe('icon');
-    expect(normalized.personalHeader.photoLayout).toBeUndefined();
   });
 
   it('normalizes persisted floating portrait coordinates', () => {
@@ -188,7 +184,7 @@ describe('grouped document settings compatibility', () => {
     expect(normalized.pageMargin).toBe(20);
     expect(normalized.entryTitleLayout).toBe('stacked');
     expect(normalized.personalHeader.fieldDisplayMode).toBe('text');
-    expect(normalized.personalHeader.photoLayout).toBe('left');
+    expect(normalized.personalHeader).not.toHaveProperty('photoLayout');
   });
 
   it('prefers grouped fields over the previous flat format', () => {

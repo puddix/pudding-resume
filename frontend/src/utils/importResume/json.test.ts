@@ -22,7 +22,7 @@ describe('importFromJSON personal information compatibility', () => {
     ]);
   });
 
-  it('migrates legacy content fields while preserving legacy header settings', async () => {
+  it('migrates supported legacy header settings and drops retired photo layout', async () => {
     const result = await importFromJSON(jsonFile({
       content: {
         personalInfo: {
@@ -49,9 +49,9 @@ describe('importFromJSON personal information compatibility', () => {
     });
     expect(result.settings?.personalHeader).toMatchObject({
       fieldDisplayMode: 'text',
-      photoLayout: 'right',
-      photoLayoutCustomized: true,
     });
+    expect(result.settings?.personalHeader).not.toHaveProperty('photoLayout');
+    expect(result.settings?.personalHeader).not.toHaveProperty('photoLayoutCustomized');
     expect(result.resumeData.personalInfo).not.toHaveProperty('displayMode');
   });
 
@@ -69,7 +69,7 @@ describe('importFromJSON personal information compatibility', () => {
     }));
 
     expect(result.settings?.personalHeader.fieldDisplayMode).toBe('none');
-    expect(result.settings?.personalHeader.photoLayout).toBe('left');
+    expect(result.settings?.personalHeader).not.toHaveProperty('photoLayout');
   });
 
   it('restores absolute section title margins from exported page layout', async () => {

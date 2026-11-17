@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { azureSidebarLayout } from './azure-sidebar';
 import { leftSidebarTwoColumnLayout } from './left-sidebar-two-column';
-import { resolvePhotoLayout } from './index';
+import { getLayoutFlowPhotoSide } from './index';
 
 describe('azureSidebarLayout', () => {
   it('uses the first preset color as its default', () => {
@@ -9,8 +9,8 @@ describe('azureSidebarLayout', () => {
   });
 
   it('defaults the portrait and sidebar to the left', () => {
-    expect(azureSidebarLayout.defaultPhotoLayout).toBe('left');
-    expect(resolvePhotoLayout(azureSidebarLayout.id)).toBe('left');
+    expect(azureSidebarLayout.flowPhotoSide).toBe('left');
+    expect(getLayoutFlowPhotoSide(azureSidebarLayout.id)).toBe('left');
   });
 
   it('matches the light sidebar theme name size', () => {
@@ -46,12 +46,8 @@ describe('leftSidebarTwoColumnLayout', () => {
   });
 
   it('defaults the portrait and sidebar to the left', () => {
-    expect(leftSidebarTwoColumnLayout.defaultPhotoLayout).toBe('left');
-    expect(resolvePhotoLayout(leftSidebarTwoColumnLayout.id)).toBe('left');
-  });
-
-  it('keeps an explicit user choice instead of the theme default', () => {
-    expect(resolvePhotoLayout(leftSidebarTwoColumnLayout.id, 'right', true)).toBe('right');
+    expect(leftSidebarTwoColumnLayout.flowPhotoSide).toBe('left');
+    expect(getLayoutFlowPhotoSide(leftSidebarTwoColumnLayout.id)).toBe('left');
   });
 
   it('keeps objective, skills, and summary content within their title rules', () => {
@@ -75,11 +71,7 @@ describe.each([
     expect(layout.css).not.toContain('white-space: nowrap !important;');
   });
 
-  it('supports moving the sidebar to the right with the portrait layout setting', () => {
-    expect(layout.css).toContain('.sidebar-position-right');
-    expect(layout.css).toContain('grid-template-columns: minmax(0, 1fr) 52mm !important;');
-    expect(layout.css).toContain('grid-column: 2 !important;');
-    expect(layout.css).toContain('padding-left: 5mm !important;');
-    expect(layout.css).toContain('padding-right: 0 !important;');
+  it('does not include the retired right-sidebar variant', () => {
+    expect(layout.css).not.toContain('.sidebar-position-right');
   });
 });

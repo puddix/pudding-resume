@@ -62,8 +62,6 @@ describe('createExportThemeSettings', () => {
       personalHeader: {
         ...DEFAULT_THEME.personalHeader,
         fieldDisplayMode: 'text',
-        photoLayout: 'right',
-        photoLayoutCustomized: true,
         photoPlacement: 'floating',
         photoPosition: { x: 620, y: 64, pageIndex: 0, layoutId: 'skyveil' },
       },
@@ -72,11 +70,11 @@ describe('createExportThemeSettings', () => {
     expect(exported.personalInfoLayout).toEqual({
       ...DEFAULT_THEME.personalHeader,
       fieldDisplayMode: 'text',
-      photoLayout: 'right',
-      photoLayoutCustomized: true,
       photoPlacement: 'floating',
       photoPosition: { x: 620, y: 64, pageIndex: 0, layoutId: 'skyveil' },
     });
+    expect(exported.personalInfoLayout).not.toHaveProperty('photoLayout');
+    expect(exported.personalInfoLayout).not.toHaveProperty('photoLayoutCustomized');
   });
 
   it('exports only the current entry title layout field', () => {

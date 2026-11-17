@@ -2,7 +2,7 @@ import React,{ useEffect,useLayoutEffect,useRef,useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getSectionTitleSpacingBase } from '../../../config/sectionTitleSpacing';
 import { useAppUI,useResume } from '../../../context/ResumeContext';
-import { resolveLayout,resolvePhotoLayout,resolvePhotoStyle } from '../../../registry/layouts';
+import { getLayoutFlowPhotoSide,resolveLayout,resolvePhotoStyle } from '../../../registry/layouts';
 import {
 DEFAULT_PERSONAL_FIELD_ORDER,
 getPersonalFieldLabels,
@@ -142,17 +142,13 @@ export function PersonalInfoPreview() {
   const displayMode = ui.theme.personalHeader.fieldDisplayMode;
   const isTextMode = displayMode === 'text';
   const isNoneMode = displayMode === 'none';
-  const photoLayout = resolvePhotoLayout(
-    layout.id,
-    ui.theme.personalHeader.photoLayout,
-    ui.theme.personalHeader.photoLayoutCustomized,
-  );
+  const flowPhotoSide = getLayoutFlowPhotoSide(layout.id);
   const photoStyle = resolvePersonalPhotoStyle(resolvePhotoStyle(
     layout.id,
     ui.theme.personalHeader.photoStyle,
     ui.theme.personalHeader.photoStyleCustomized,
   ));
-  const isPhotoLeft = photoLayout === 'left';
+  const isPhotoLeft = flowPhotoSide === 'left';
 
   const hasPhoto = !!personalInfo.photoUrl;
   const floatingPhotoActive = isActiveFloatingPhoto(
