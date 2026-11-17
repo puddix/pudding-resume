@@ -68,6 +68,8 @@ User,
 Wrench,
 Zap,
 } from '../../icons';
+import { usePhotoInteraction } from '../PhotoInteractionContext';
+import { isActiveFloatingPhoto,photoPositionFromElement } from '../photoPosition';
 import { ActiveSectionWrapper,resolvePersonalPhotoStyle } from '../PreviewShared';
 
 const PERSONAL_SECTION_DEFAULT_GAP = 8;
@@ -104,9 +106,10 @@ export function calculateOpenHeaderCompaction(
 export function PersonalInfoPreview() {
   const { t, i18n } = useTranslation('resume');
   const { data } = useResume();
-  const { ui } = useAppUI();
+  const { ui, uiDispatch } = useAppUI();
   const { personalInfo } = data;
   const layout = resolveLayout(ui.theme.layoutId);
+  const photoInteraction = usePhotoInteraction();
   const defaultFieldLabels = getPersonalFieldLabels();
 
   // 浠庢敞鍐岃〃璇诲彇鑱旂郴鏂瑰紡鍥炬爣 class
@@ -152,8 +155,14 @@ export function PersonalInfoPreview() {
   const isPhotoLeft = photoLayout === 'left';
 
   const hasPhoto = !!personalInfo.photoUrl;
+  const floatingPhotoActive = isActiveFloatingPhoto(
+    layout.id,
+    !!layout.supportsFloatingPhoto,
+    ui.theme.personalHeader.photoPlacement,
+    ui.theme.personalHeader.photoPosition,
+  );
   // 浠呭湪鏈夌収鐗囨垨缂栬緫妯″紡涓嬫樉绀虹収鐗囧尯鍩燂紱姝ｅ紡灞曠ず鏃舵棤鐓х墖鍒欎笉鏄剧ず
-  const showPhotoArea = !isHidden('photo') && hasPhoto && !photoError;
+  const showPhotoArea = !isHidden('photo') && hasPhoto && !photoError && !floatingPhotoActive;
   const photoRef = useRef<HTMLDivElement>(null);
   const infoRef = useRef<HTMLDivElement>(null);
   const headerRowRef = useRef<HTMLDivElement>(null);
@@ -170,6 +179,23 @@ export function PersonalInfoPreview() {
   );
   const personalSectionGap = PERSONAL_SECTION_DEFAULT_GAP + selectedSectionTitleMarginTop;
   const compactionEnabled = !!compactionMode && showPhotoArea;
+
+  const activateFloatingPhoto = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!photoInteraction.enabled || !layout.supportsFloatingPhoto) return;
+    const photo = photoRef.current;
+    const paper = photo?.closest<HTMLElement>('.resume-paper');
+    if (!photo || !paper) return;
+    event.preventDefault();
+    event.stopPropagation();
+    uiDispatch({
+      type: 'SET_PERSONAL_HEADER',
+      payload: {
+        photoPlacement: 'floating',
+        photoPosition: photoPositionFromElement(photo, paper, layout.id),
+      },
+    });
+    photoInteraction.select();
+  };
 
   useLayoutEffect(() => {
     if (!compactionEnabled) {
@@ -250,6 +276,8 @@ export function PersonalInfoPreview() {
     <div
       ref={photoRef}
       className="personal-photo overflow-hidden shrink-0"
+      data-photo-interactive={photoInteraction.enabled && layout.supportsFloatingPhoto ? 'true' : undefined}
+      onClick={photoInteraction.enabled && layout.supportsFloatingPhoto ? activateFloatingPhoto : undefined}
       style={{ width: photoStyle.width, height: photoStyle.height, borderRadius: photoStyle.borderRadius }}
     >
       <img

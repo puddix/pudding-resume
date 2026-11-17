@@ -64,6 +64,8 @@ describe('createExportThemeSettings', () => {
         fieldDisplayMode: 'text',
         photoLayout: 'right',
         photoLayoutCustomized: true,
+        photoPlacement: 'floating',
+        photoPosition: { x: 620, y: 64, pageIndex: 0, layoutId: 'skyveil' },
       },
     });
 
@@ -72,6 +74,8 @@ describe('createExportThemeSettings', () => {
       fieldDisplayMode: 'text',
       photoLayout: 'right',
       photoLayoutCustomized: true,
+      photoPlacement: 'floating',
+      photoPosition: { x: 620, y: 64, pageIndex: 0, layoutId: 'skyveil' },
     });
   });
 

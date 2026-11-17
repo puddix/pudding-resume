@@ -41,6 +41,8 @@ export interface LayoutDefinition {
    * filled headers move the portrait upward by the same amount instead.
    */
   personalHeaderCompaction?: 'overlap-section-header' | 'raise-photo';
+  /** Whether the editor may detach the portrait from flow and position it on the paper. */
+  supportsFloatingPhoto?: boolean;
   /** 标题渲染模式 */
   headerMode: HeaderMode;
   /** Compact visual fingerprint used in the settings panel. */

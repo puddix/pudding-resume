@@ -89,6 +89,32 @@ describe('PersonalInfoPreview', () => {
     expect(dragStart.defaultPrevented).toBe(true);
   });
 
+  it('removes a supported floating portrait from the personal-info flow', () => {
+    const data = createEmptyResumeData();
+    mockedResume.data = {
+      ...data,
+      personalInfo: {
+        ...data.personalInfo,
+        photoUrl: '/images/avatar.jpg',
+      },
+    };
+    mockedResume.theme = {
+      ...DEFAULT_THEME,
+      layoutId: 'ordrin',
+      personalHeader: {
+        ...DEFAULT_THEME.personalHeader,
+        photoPlacement: 'floating',
+        photoPosition: { x: 620, y: 60, pageIndex: 0, layoutId: 'ordrin' },
+      },
+    };
+
+    const { container } = render(<PersonalInfoPreview />);
+
+    expect(container.querySelector('.personal-photo')).toBeNull();
+    expect(container.querySelector('[data-page-section="personal"]')?.classList)
+      .not.toContain('personal-header-compact');
+  });
+
   it('renders values separated by pipes in none mode', () => {
     const data = createEmptyResumeData();
     setFieldDisplayMode('none');

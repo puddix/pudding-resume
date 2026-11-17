@@ -145,6 +145,7 @@ describe('PersonalInfoEditor photo settings', () => {
       payload: {
         photoStyle: { width: 100, height: 133, borderRadius: 6 },
         photoStyleCustomized: false,
+        photoPlacement: 'flow',
       },
     });
   });

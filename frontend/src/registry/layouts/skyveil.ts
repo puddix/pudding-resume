@@ -15,6 +15,7 @@ export const skyveilLayout: LayoutDefinition = {
   `,
   defaultColor: '#3B82F6',
   personalHeaderCompaction: 'raise-photo',
+  supportsFloatingPhoto: true,
   headerMode: 'bar',
   signature: { layout: 'single-column', headerDecoration: 'solid-bar', sectionStyle: 'filled-title' },
   previewVersion: '3',

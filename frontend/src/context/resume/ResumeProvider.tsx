@@ -44,6 +44,8 @@ export function ResumeProvider({ children, resumeId }: { children: React.ReactNo
       'photoLayoutCustomized',
       'photoStyle',
       'photoStyleCustomized',
+      'photoPlacement',
+      'photoPosition',
     ].some((key) => key in legacyPersonalInfo);
 
     rawDispatch({ type: 'LOAD_DATA', payload: content });

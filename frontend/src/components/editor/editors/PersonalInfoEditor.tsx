@@ -226,7 +226,11 @@ export function PersonalInfoEditor() {
     setSelectedPhotoRadius('custom');
     uiDispatch({
       type: 'SET_PERSONAL_HEADER',
-      payload: { photoStyle: defaultPhotoStyle, photoStyleCustomized: false },
+      payload: {
+        photoStyle: defaultPhotoStyle,
+        photoStyleCustomized: false,
+        photoPlacement: 'flow',
+      },
     });
   };
 
@@ -234,6 +238,8 @@ export function PersonalInfoEditor() {
     && photoStyle.width === defaultPhotoStyle.width
     && photoStyle.height === defaultPhotoStyle.height
     && photoStyle.borderRadius === defaultPhotoStyle.borderRadius;
+  const isPhotoSettingsDefault = isPhotoStyleDefault
+    && ui.theme.personalHeader.photoPlacement !== 'floating';
 
   const { fieldConfig } = personalInfo;
   const hiddenFields = fieldConfig.hidden;
@@ -470,7 +476,7 @@ export function PersonalInfoEditor() {
                       <button
                         type="button"
                         onClick={resetPhotoStyle}
-                        disabled={isPhotoStyleDefault}
+                        disabled={isPhotoSettingsDefault}
                         className="absolute right-11 top-3 flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 disabled:cursor-default disabled:text-gray-300 disabled:hover:bg-transparent dark:text-white/55 dark:hover:bg-white/[0.06] dark:hover:text-white/80 dark:disabled:text-white/25 dark:disabled:hover:bg-transparent"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />

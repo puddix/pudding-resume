@@ -65,6 +65,8 @@ export async function importFromJSON(file: File, onProgress?: ImportProgressCall
       'photoLayoutCustomized',
       'photoStyle',
       'photoStyleCustomized',
+      'photoPlacement',
+      'photoPosition',
     ].some((key) => key in legacyPersonalInfo);
     if (hasLegacyHeaderSettings) {
       settings = normalizeThemeSettings(undefined, legacyPersonalInfo);

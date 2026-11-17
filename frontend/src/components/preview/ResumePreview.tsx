@@ -11,6 +11,7 @@ SectionKey,
 WatermarkSettings
 } from '../../types/resume';
 import { renderMarkdownContent } from '../../utils/markdown';
+import { FloatingPersonalPhoto } from './FloatingPersonalPhoto';
 import { useCardPreviewScope } from './ResumeCardPreviewProvider';
 import {
 A4_HEIGHT_MM,
@@ -595,6 +596,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
                 }}
               >
                 {watermarkEl}
+                {pageIndex === 0 && <FloatingPersonalPhoto pageIndex={pageIndex} />}
                   <div className="resume-page-viewport" style={{
                   position: 'relative',
                   zIndex: 1,
@@ -633,6 +635,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     >
       <style key={`${scopeClass ?? 'global'}-${theme.layoutId}-single`}>{cssContent}</style>
       {watermarkEl}
+      <FloatingPersonalPhoto pageIndex={0} />
       <div
         data-page-flow-root
         className={isSidebarLayout ? sidebarShellClassName : undefined}

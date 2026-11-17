@@ -76,6 +76,40 @@ describe('personal header settings compatibility', () => {
     expect(normalized.personalHeader.fieldDisplayMode).toBe('icon');
     expect(normalized.personalHeader.photoLayout).toBeUndefined();
   });
+
+  it('normalizes persisted floating portrait coordinates', () => {
+    const normalized = normalizeThemeSettings({
+      personalHeader: {
+        photoPlacement: 'floating',
+        photoPosition: {
+          x: 612.6,
+          y: 48.4,
+          pageIndex: 0,
+          layoutId: 'ordrin',
+        },
+      },
+    });
+
+    expect(normalized.personalHeader.photoPlacement).toBe('floating');
+    expect(normalized.personalHeader.photoPosition).toEqual({
+      x: 613,
+      y: 48,
+      pageIndex: 0,
+      layoutId: 'ordrin',
+    });
+  });
+
+  it('drops malformed floating portrait coordinates', () => {
+    const normalized = normalizeThemeSettings({
+      personalHeader: {
+        photoPlacement: 'floating',
+        photoPosition: { x: 'nope', y: 20, pageIndex: 0, layoutId: 'ordrin' },
+      },
+    });
+
+    expect(normalized.personalHeader.photoPlacement).toBe('floating');
+    expect(normalized.personalHeader.photoPosition).toBeUndefined();
+  });
 });
 
 describe('entry title layout compatibility', () => {

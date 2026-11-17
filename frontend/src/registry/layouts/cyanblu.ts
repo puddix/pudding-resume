@@ -99,6 +99,7 @@ export const cyanbluLayout: LayoutDefinition = {
   `,
   defaultColor: '#1e3a5f',
   personalHeaderCompaction: 'overlap-section-header',
+  supportsFloatingPhoto: true,
   headerMode: 'icons',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'icon-line' },
   previewVersion: '2',

@@ -50,12 +50,27 @@ const LEGACY_THEME_COLORS: Record<string, string> = {
 
 export type PersonalFieldDisplayMode = 'icon' | 'text' | 'none';
 
+export type PersonalPhotoPlacement = 'flow' | 'floating';
+
+export interface PersonalPhotoPosition {
+  /** Unscaled CSS-pixel coordinate relative to the A4 paper. */
+  x: number;
+  /** Unscaled CSS-pixel coordinate relative to the A4 paper. */
+  y: number;
+  /** Reserved for cross-page placement; the MVP keeps the portrait on page 0. */
+  pageIndex: number;
+  /** Prevents coordinates from one layout being applied to another layout. */
+  layoutId: string;
+}
+
 export interface PersonalHeaderSettings {
   fieldDisplayMode: PersonalFieldDisplayMode;
   photoLayout?: 'left' | 'right';
   photoLayoutCustomized: boolean;
   photoStyle?: PersonalPhotoStyle;
   photoStyleCustomized: boolean;
+  photoPlacement?: PersonalPhotoPlacement;
+  photoPosition?: PersonalPhotoPosition;
 }
 
 export const DEFAULT_PERSONAL_HEADER: PersonalHeaderSettings = {
@@ -88,6 +103,27 @@ function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? value as Record<string, unknown> : {};
 }
 
+function normalizePersonalPhotoPosition(value: unknown): PersonalPhotoPosition | undefined {
+  const raw = asRecord(value);
+  const x = Number(raw.x);
+  const y = Number(raw.y);
+  const pageIndex = Number(raw.pageIndex ?? raw.page_index);
+  const layoutId = typeof (raw.layoutId ?? raw.layout_id) === 'string'
+    ? String(raw.layoutId ?? raw.layout_id).trim()
+    : '';
+
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(pageIndex) || !layoutId) {
+    return undefined;
+  }
+
+  return {
+    x: Math.max(0, Math.round(x)),
+    y: Math.max(0, Math.round(y)),
+    pageIndex: Math.max(0, Math.floor(pageIndex)),
+    layoutId,
+  };
+}
+
 /** 将新版设置或旧 personalInfo 中的展示字段归一化到个人页眉设置。 */
 export function normalizePersonalHeaderSettings(
   value?: unknown,
@@ -108,6 +144,18 @@ export function normalizePersonalHeaderSettings(
     : base.photoLayout;
   const rawPhotoStyle = raw.photoStyle ?? raw.photo_style
     ?? legacy.photoStyle ?? legacy.photo_style;
+  const rawPhotoPlacement = raw.photoPlacement ?? raw.photo_placement
+    ?? legacy.photoPlacement ?? legacy.photo_placement;
+  const photoPlacement = rawPhotoPlacement === 'flow' || rawPhotoPlacement === 'floating'
+    ? rawPhotoPlacement
+    : base.photoPlacement;
+  const hasRawPhotoPosition = 'photoPosition' in raw || 'photo_position' in raw
+    || 'photoPosition' in legacy || 'photo_position' in legacy;
+  const rawPhotoPosition = raw.photoPosition ?? raw.photo_position
+    ?? legacy.photoPosition ?? legacy.photo_position;
+  const photoPosition = normalizePersonalPhotoPosition(
+    hasRawPhotoPosition ? rawPhotoPosition : base.photoPosition,
+  );
 
   return {
     fieldDisplayMode,
@@ -125,6 +173,8 @@ export function normalizePersonalHeaderSettings(
       ? (raw.photoStyleCustomized ?? raw.photo_style_customized
         ?? legacy.photoStyleCustomized ?? legacy.photo_style_customized) as boolean
       : base.photoStyleCustomized,
+    ...(photoPlacement ? { photoPlacement } : {}),
+    ...(photoPosition ? { photoPosition } : {}),
   };
 }
 

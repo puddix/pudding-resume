@@ -1,9 +1,10 @@
-import React, { useEffect, useCallback, useRef } from 'react';
+import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText, Hand, Languages, Loader2, Maximize2, Minus, Plus, Redo2, SearchCheck, Sparkles, Undo2 } from 'lucide-react';
 import { ResumePreview } from '../preview/PreviewComponents';
 import { FloatingToolbar } from '../preview/FloatingToolbar';
 import { CanvasFloatingToolbar, type CanvasToolbarActions } from '../preview/CanvasFloatingToolbar';
+import { PhotoInteractionProvider } from '../preview/PhotoInteractionContext';
 import { useAppUI, useHistory } from '../../context/ResumeContext';
 import { useDiagnosisContext } from '../../context/DiagnosisContext';
 import { useTextSelection } from '../../hooks/useTextSelection';
@@ -37,6 +38,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
   const canvasViewportRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const previewContentRef = useRef<HTMLDivElement | null>(null);
+  const [photoSelected, setPhotoSelected] = useState(false);
   const bottomGap = isMobile ? 96 : 48;
   const previewGridSize = Math.max(12, Math.round(24 * ui.zoom));
 
@@ -135,7 +137,29 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
     handleMouseUp,
   });
 
+  const selectPhoto = useCallback(() => setPhotoSelected(true), []);
+  const deselectPhoto = useCallback(() => setPhotoSelected(false), []);
+
+  useEffect(() => {
+    if (canvasMoveActive) deselectPhoto();
+  }, [canvasMoveActive, deselectPhoto]);
+
+  useEffect(() => {
+    if (!photoSelected) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') deselectPhoto();
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [deselectPhoto, photoSelected]);
+
   return (
+    <PhotoInteractionProvider
+      enabled={!canvasMoveActive}
+      selected={photoSelected}
+      onSelect={selectPhoto}
+      onDeselect={deselectPhoto}
+    >
     <div className="theme-transition-target h-full flex flex-col bg-gray-100">
       {/* Preview Area */}
       <div
@@ -173,7 +197,13 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
           transition: 'background-size 0.15s ease-out',
           touchAction: canvasMoveActive ? 'none' : 'auto',
         }}
-        onPointerDown={handleCanvasPointerDown}
+        onPointerDown={(event) => {
+          const target = event.target;
+          if (!(target instanceof Element) || !target.closest('[data-photo-interactive="true"]')) {
+            deselectPhoto();
+          }
+          handleCanvasPointerDown(event);
+        }}
         onPointerMove={handleCanvasPointerMove}
         onPointerUp={stopCanvasPanning}
         onPointerCancel={stopCanvasPanning}
@@ -427,5 +457,6 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
       </div>
 
     </div>
+    </PhotoInteractionProvider>
   );
 }

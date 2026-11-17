@@ -87,6 +87,7 @@ export const ordrinLayout: LayoutDefinition = {
   `,
   defaultColor: '#000000',
   personalHeaderCompaction: 'overlap-section-header',
+  supportsFloatingPhoto: true,
   headerMode: 'underline',
   signature: { layout: 'single-column', headerDecoration: 'none', sectionStyle: 'underline' },
   previewVersion: '3',
