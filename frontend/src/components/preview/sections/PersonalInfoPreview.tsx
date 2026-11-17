@@ -161,6 +161,7 @@ export function PersonalInfoPreview() {
   const floatingPhotoClassName = floatingPhotoActive ? 'personal-photo-floating' : '';
   // 浠呭湪鏈夌収鐗囨垨缂栬緫妯″紡涓嬫樉绀虹収鐗囧尯鍩燂紱姝ｅ紡灞曠ず鏃舵棤鐓х墖鍒欎笉鏄剧ず
   const showPhotoArea = !isHidden('photo') && hasPhoto && !photoError && !floatingPhotoActive;
+  const preserveSidebarPhotoSpace = !isHidden('photo') && hasPhoto && !photoError && floatingPhotoActive;
   const photoRef = useRef<HTMLDivElement>(null);
   const infoRef = useRef<HTMLDivElement>(null);
   const headerRowRef = useRef<HTMLDivElement>(null);
@@ -194,6 +195,39 @@ export function PersonalInfoPreview() {
     });
     photoInteraction.select();
   };
+
+  // In the interactive preview, use the flow portrait only as a pre-paint
+  // positioning anchor. The first visible frame then uses the compact floating
+  // layout, so selecting the portrait cannot reflow later sections.
+  useLayoutEffect(() => {
+    if (
+      !photoInteraction.enabled
+      || !layout.supportsFloatingPhoto
+      || floatingPhotoActive
+      || !showPhotoArea
+    ) return;
+    const photo = photoRef.current;
+    const paper = photo?.closest<HTMLElement>('.resume-paper');
+    if (!photo || !paper) return;
+    if (
+      paper.closest('[aria-hidden="true"]')
+      || (paper.dataset.pageIndex !== undefined && paper.dataset.pageIndex !== '0')
+    ) return;
+    uiDispatch({
+      type: 'SET_PERSONAL_HEADER',
+      payload: {
+        photoPlacement: 'floating',
+        photoPosition: photoPositionFromElement(photo, paper, layout.id),
+      },
+    });
+  }, [
+    floatingPhotoActive,
+    layout.id,
+    layout.supportsFloatingPhoto,
+    photoInteraction.enabled,
+    showPhotoArea,
+    uiDispatch,
+  ]);
 
   useLayoutEffect(() => {
     if (!compactionEnabled) {
@@ -552,7 +586,15 @@ export function PersonalInfoPreview() {
 
     return (
       <ActiveSectionWrapper sectionKey="personal" className={`azure-sidebar-personal ${floatingPhotoClassName}`}>
-        {showPhotoArea && <div className="azure-sidebar-photo">{photoEl}</div>}
+        {(showPhotoArea || preserveSidebarPhotoSpace) && (
+          <div
+            className="azure-sidebar-photo"
+            data-floating-photo-slot={preserveSidebarPhotoSpace ? 'true' : undefined}
+            style={preserveSidebarPhotoSpace ? { height: photoStyle.height } : undefined}
+          >
+            {showPhotoArea && photoEl}
+          </div>
+        )}
         {showFullName && (
           <h1 className="azure-sidebar-name break-words">
             {personalInfo.fullName}
@@ -592,7 +634,15 @@ export function PersonalInfoPreview() {
 
     return (
       <ActiveSectionWrapper sectionKey="personal" className={`left-sidebar-two-column-personal ${floatingPhotoClassName}`}>
-        {showPhotoArea && <div className="left-sidebar-two-column-photo">{photoEl}</div>}
+        {(showPhotoArea || preserveSidebarPhotoSpace) && (
+          <div
+            className="left-sidebar-two-column-photo"
+            data-floating-photo-slot={preserveSidebarPhotoSpace ? 'true' : undefined}
+            style={preserveSidebarPhotoSpace ? { height: photoStyle.height } : undefined}
+          >
+            {showPhotoArea && photoEl}
+          </div>
+        )}
         {showFullName && (
           <h1 className="left-sidebar-two-column-name break-words">
             {personalInfo.fullName}

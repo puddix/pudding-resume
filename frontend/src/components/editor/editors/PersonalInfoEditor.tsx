@@ -229,7 +229,6 @@ export function PersonalInfoEditor() {
       payload: {
         photoStyle: defaultPhotoStyle,
         photoStyleCustomized: false,
-        photoPlacement: 'flow',
       },
     });
   };
@@ -238,8 +237,7 @@ export function PersonalInfoEditor() {
     && photoStyle.width === defaultPhotoStyle.width
     && photoStyle.height === defaultPhotoStyle.height
     && photoStyle.borderRadius === defaultPhotoStyle.borderRadius;
-  const isPhotoSettingsDefault = isPhotoStyleDefault
-    && ui.theme.personalHeader.photoPlacement !== 'floating';
+  const isPhotoSettingsDefault = isPhotoStyleDefault;
 
   const { fieldConfig } = personalInfo;
   const hiddenFields = fieldConfig.hidden;

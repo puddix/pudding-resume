@@ -2,13 +2,18 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_THEME } from '../../../types/resume';
 import { createEmptyResumeData } from '../../../utils/resumeDraft';
+import { PhotoInteractionProvider } from '../PhotoInteractionContext';
 import {
   calculateOpenHeaderCompaction,
   calculatePersonalHeaderCompaction,
   PersonalInfoPreview,
 } from './PersonalInfoPreview';
 
-const mockedResume = vi.hoisted(() => ({ data: null as unknown, theme: null as unknown }));
+const mockedResume = vi.hoisted(() => ({
+  data: null as unknown,
+  theme: null as unknown,
+  uiDispatch: vi.fn(),
+}));
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...await importOriginal<typeof import('react-i18next')>(),
@@ -25,7 +30,7 @@ vi.mock('../../../context/ResumeContext', () => ({
       theme: mockedResume.theme,
       isSecondaryEditorOpen: false,
     },
-    uiDispatch: vi.fn(),
+    uiDispatch: mockedResume.uiDispatch,
   }),
 }));
 
@@ -33,6 +38,7 @@ describe('PersonalInfoPreview', () => {
   beforeEach(() => {
     mockedResume.data = createEmptyResumeData();
     mockedResume.theme = DEFAULT_THEME;
+    mockedResume.uiDispatch.mockClear();
   });
 
   const setFieldDisplayMode = (fieldDisplayMode: 'icon' | 'text' | 'none') => {
@@ -89,6 +95,38 @@ describe('PersonalInfoPreview', () => {
     expect(dragStart.defaultPrevented).toBe(true);
   });
 
+  it('promotes an uploaded portrait before selection so clicking cannot reflow content', () => {
+    const data = createEmptyResumeData();
+    mockedResume.data = {
+      ...data,
+      personalInfo: {
+        ...data.personalInfo,
+        photoUrl: '/images/avatar.jpg',
+      },
+    };
+
+    render(
+      <PhotoInteractionProvider
+        enabled
+        selected={false}
+        onSelect={vi.fn()}
+        onDeselect={vi.fn()}
+      >
+        <div className="resume-paper">
+          <PersonalInfoPreview />
+        </div>
+      </PhotoInteractionProvider>,
+    );
+
+    expect(mockedResume.uiDispatch).toHaveBeenCalledWith({
+      type: 'SET_PERSONAL_HEADER',
+      payload: {
+        photoPlacement: 'floating',
+        photoPosition: { x: 0, y: 0, pageIndex: 0, layoutId: 'skyveil' },
+      },
+    });
+  });
+
   it.each([
     'skyveil',
     'cyanblu',
@@ -127,6 +165,38 @@ describe('PersonalInfoPreview', () => {
       .not.toContain('personal-header-compact');
     expect(container.querySelector('[data-page-section="personal"]')?.classList)
       .toContain('personal-photo-floating');
+  });
+
+  it.each([
+    ['left-sidebar-two-column', '.left-sidebar-two-column-photo'],
+    ['azure-sidebar', '.azure-sidebar-photo'],
+  ])('preserves the original portrait slot in the %s layout', (layoutId, slotSelector) => {
+    const data = createEmptyResumeData();
+    mockedResume.data = {
+      ...data,
+      personalInfo: {
+        ...data.personalInfo,
+        photoUrl: '/images/avatar.jpg',
+      },
+    };
+    mockedResume.theme = {
+      ...DEFAULT_THEME,
+      layoutId,
+      personalHeader: {
+        ...DEFAULT_THEME.personalHeader,
+        photoStyle: { width: 110, height: 147, borderRadius: 8 },
+        photoStyleCustomized: true,
+        photoPlacement: 'floating',
+        photoPosition: { x: 24, y: 60, pageIndex: 0, layoutId },
+      },
+    };
+
+    const { container } = render(<PersonalInfoPreview />);
+    const slot = container.querySelector<HTMLElement>(slotSelector);
+
+    expect(slot?.dataset.floatingPhotoSlot).toBe('true');
+    expect(slot?.style.height).toBe('147px');
+    expect(slot?.querySelector('.personal-photo')).toBeNull();
   });
 
   it('renders values separated by pipes in none mode', () => {
