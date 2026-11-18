@@ -35,6 +35,13 @@ export interface SnappedPhotoPosition {
   guides: PhotoAlignmentGuides;
 }
 
+export type PhotoResizeCorner = 'top-right' | 'bottom-left';
+
+export interface ResizedPhoto {
+  position: PersonalPhotoPosition;
+  size: PhotoSize;
+}
+
 interface SnapCandidate<T extends string> {
   value: number;
   guidePosition: number;
@@ -124,6 +131,70 @@ export function movePhotoPosition(
     photo,
     paper,
   );
+}
+
+/**
+ * Resizes a portrait from either visible selection handle while keeping the
+ * diagonally opposite corner fixed. Pointer movement is projected onto the
+ * portrait diagonal so horizontal and vertical movement both contribute to
+ * one aspect-ratio-preserving scale value.
+ */
+export function resizePhotoFromCorner(
+  startPosition: PersonalPhotoPosition,
+  startSize: PhotoSize,
+  clientDeltaX: number,
+  clientDeltaY: number,
+  scale: number,
+  paper: PaperSize,
+  corner: PhotoResizeCorner,
+  minSize: number,
+  maxSize: number,
+): ResizedPhoto {
+  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const deltaX = clientDeltaX / safeScale;
+  const deltaY = clientDeltaY / safeScale;
+  const width = Math.max(1, startSize.width);
+  const height = Math.max(1, startSize.height);
+  const widthDelta = corner === 'top-right' ? deltaX : -deltaX;
+  const heightDelta = corner === 'top-right' ? -deltaY : deltaY;
+  const diagonalSquared = width * width + height * height;
+  const requestedScale = 1 + (widthDelta * width + heightDelta * height) / diagonalSquared;
+  const minimumScale = Math.max(minSize / width, minSize / height);
+  const sizeLimitScale = Math.min(maxSize / width, maxSize / height);
+  const paperLimitScale = corner === 'top-right'
+    ? Math.min(
+        (paper.width - startPosition.x) / width,
+        (startPosition.y + height) / height,
+      )
+    : Math.min(
+        (startPosition.x + width) / width,
+        (paper.height - startPosition.y) / height,
+      );
+  const maximumScale = Math.max(minimumScale, Math.min(sizeLimitScale, paperLimitScale));
+  const nextScale = Math.min(maximumScale, Math.max(minimumScale, requestedScale));
+  const nextSize = {
+    width: Math.round(width * nextScale),
+    height: Math.round(height * nextScale),
+  };
+  const anchorX = corner === 'top-right'
+    ? startPosition.x
+    : startPosition.x + width;
+  const anchorY = corner === 'top-right'
+    ? startPosition.y + height
+    : startPosition.y;
+
+  return {
+    position: clampPhotoPosition(
+      {
+        ...startPosition,
+        x: corner === 'top-right' ? anchorX : anchorX - nextSize.width,
+        y: corner === 'top-right' ? anchorY - nextSize.height : anchorY,
+      },
+      nextSize,
+      paper,
+    ),
+    size: nextSize,
+  };
 }
 
 /**

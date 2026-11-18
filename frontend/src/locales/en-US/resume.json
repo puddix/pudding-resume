@@ -90,7 +90,8 @@
     "defaultContent": "Pudding Resume"
   },
   "photo": {
-    "alt": "Profile photo"
+    "alt": "Profile photo",
+    "resize": "Resize profile photo proportionally"
   },
   "import": {
     "button": "Import resume",

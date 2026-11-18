@@ -1,6 +1,7 @@
 import { useEffect,useRef,useState,type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { PHOTO_STYLE_LIMITS } from '../editor/photoStyle';
 import { useAppUI,useResume } from '../../context/ResumeContext';
 import { resolveLayout,resolvePhotoStyle } from '../../registry/layouts';
 import type { PersonalPhotoPosition } from '../../types/resume';
@@ -11,9 +12,12 @@ import {
   isActiveFloatingPhoto,
   movePhotoPosition,
   paperScale,
+  resizePhotoFromCorner,
   snapPhotoPosition,
   type PhotoAlignmentGuides,
+  type PhotoResizeCorner,
   type PhotoSnapBounds,
+  type ResizedPhoto,
   type SnappedPhotoPosition,
 } from './photoPosition';
 
@@ -34,6 +38,20 @@ interface DragStart {
   paper: HTMLElement;
 }
 
+interface ResizeStart {
+  pointerId: number;
+  clientX: number;
+  clientY: number;
+  position: PersonalPhotoPosition;
+  width: number;
+  height: number;
+  borderRadius: number;
+  scale: number;
+  paperWidth: number;
+  paperHeight: number;
+  corner: PhotoResizeCorner;
+}
+
 export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
   const { t } = useTranslation('resume');
   const { data } = useResume();
@@ -47,9 +65,11 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
     ui.theme.personalHeader.photoStyleCustomized,
   ));
   const [draftPosition, setDraftPosition] = useState<PersonalPhotoPosition | null>(null);
+  const [draftResize, setDraftResize] = useState<ResizedPhoto | null>(null);
   const [alignmentGuides, setAlignmentGuides] = useState<PhotoAlignmentGuides>({});
   const [photoError, setPhotoError] = useState(false);
   const dragStartRef = useRef<DragStart | null>(null);
+  const resizeStartRef = useRef<ResizeStart | null>(null);
 
   const isFloating = isActiveFloatingPhoto(
     layout.id,
@@ -58,7 +78,10 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
     position,
   );
   const isHidden = data.personalInfo.fieldConfig.hidden.includes('photo');
-  const visiblePosition = draftPosition ?? position;
+  const visiblePosition = draftResize?.position ?? draftPosition ?? position;
+  const visiblePhotoStyle = draftResize
+    ? { ...photoStyle, width: draftResize.size.width, height: draftResize.size.height }
+    : photoStyle;
 
   useEffect(() => {
     setPhotoError(false);
@@ -67,7 +90,9 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
   useEffect(() => {
     if (!interaction.enabled) {
       dragStartRef.current = null;
+      resizeStartRef.current = null;
       setDraftPosition(null);
+      setDraftResize(null);
       setAlignmentGuides({});
     }
   }, [interaction.enabled]);
@@ -174,7 +199,90 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
     }
   };
 
+  const resizeForPointer = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    start: ResizeStart,
+  ) => resizePhotoFromCorner(
+    start.position,
+    { width: start.width, height: start.height },
+    event.clientX - start.clientX,
+    event.clientY - start.clientY,
+    start.scale,
+    { width: start.paperWidth, height: start.paperHeight },
+    start.corner,
+    PHOTO_STYLE_LIMITS.minSize,
+    PHOTO_STYLE_LIMITS.maxSize,
+  );
+
+  const handleResizePointerDown = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    corner: PhotoResizeCorner,
+  ) => {
+    if (!interaction.enabled || !interaction.selected || event.button !== 0) return;
+    const paper = event.currentTarget.closest<HTMLElement>('.resume-paper');
+    if (!paper) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragStartRef.current = null;
+    resizeStartRef.current = {
+      pointerId: event.pointerId,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      position: visiblePosition,
+      width: visiblePhotoStyle.width,
+      height: visiblePhotoStyle.height,
+      borderRadius: visiblePhotoStyle.borderRadius,
+      scale: paperScale(paper),
+      paperWidth: paper.offsetWidth,
+      paperHeight: paper.offsetHeight,
+      corner,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleResizePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const start = resizeStartRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setDraftResize(resizeForPointer(event, start));
+  };
+
+  const finishResize = (event: ReactPointerEvent<HTMLButtonElement>, commit: boolean) => {
+    const start = resizeStartRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const pointerMoved = event.clientX !== start.clientX || event.clientY !== start.clientY;
+    const next = commit && pointerMoved ? resizeForPointer(event, start) : null;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Pointer capture can already be released by the browser.
+    }
+    resizeStartRef.current = null;
+    setDraftResize(null);
+    if (next) {
+      uiDispatch({
+        type: 'SET_PERSONAL_HEADER',
+        payload: {
+          photoPlacement: 'floating',
+          photoPosition: next.position,
+          photoStyle: {
+            width: next.size.width,
+            height: next.size.height,
+            borderRadius: start.borderRadius,
+          },
+          photoStyleCustomized: true,
+        },
+      });
+    }
+  };
+
   const isDragging = draftPosition !== null;
+  const isResizing = draftResize !== null || resizeStartRef.current !== null;
   const activeDrag = dragStartRef.current;
   const paperRect = activeDrag?.paper.getBoundingClientRect();
   const alignmentGuideLayer = isDragging && activeDrag && paperRect
@@ -239,18 +347,18 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
           position: 'absolute',
           left: visiblePosition.x,
           top: visiblePosition.y,
-          width: photoStyle.width,
-          height: photoStyle.height,
+          width: visiblePhotoStyle.width,
+          height: visiblePhotoStyle.height,
           zIndex: 3,
           cursor: interaction.enabled
-            ? isDragging ? 'grabbing' : interaction.selected ? 'grab' : 'pointer'
+            ? isResizing ? 'nesw-resize' : isDragging ? 'grabbing' : interaction.selected ? 'grab' : 'pointer'
             : undefined,
           touchAction: interaction.enabled ? 'none' : undefined,
         }}
       >
         <div
           className="personal-photo h-full w-full overflow-hidden"
-          style={{ borderRadius: photoStyle.borderRadius }}
+          style={{ borderRadius: visiblePhotoStyle.borderRadius }}
         >
           <img
             src={data.personalInfo.photoUrl}
@@ -266,8 +374,24 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
             data-export-exclude="floating-photo-selection"
             className="pointer-events-none absolute -inset-1 rounded-[10px] border-2 border-blue-500 shadow-[0_0_0_2px_rgba(255,255,255,0.9)]"
           >
-            <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-white bg-blue-500" />
-            <span className="absolute -bottom-1.5 -left-1.5 h-3 w-3 rounded-full border-2 border-white bg-blue-500" />
+            {(['top-right', 'bottom-left'] as const).map((corner) => (
+              <button
+                key={corner}
+                type="button"
+                data-photo-resize-handle={corner}
+                aria-label={t('photo.resize')}
+                title={t('photo.resize')}
+                className={`pointer-events-auto absolute h-3 w-3 touch-none rounded-full border-2 border-white bg-blue-500 p-0 shadow-sm ${
+                  corner === 'top-right' ? '-right-1.5 -top-1.5' : '-bottom-1.5 -left-1.5'
+                }`}
+                style={{ cursor: 'nesw-resize' }}
+                onClick={(event) => event.stopPropagation()}
+                onPointerDown={(event) => handleResizePointerDown(event, corner)}
+                onPointerMove={handleResizePointerMove}
+                onPointerUp={(event) => finishResize(event, true)}
+                onPointerCancel={(event) => finishResize(event, false)}
+              />
+            ))}
           </div>
         )}
       </div>

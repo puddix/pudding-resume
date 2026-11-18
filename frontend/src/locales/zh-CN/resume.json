@@ -90,7 +90,8 @@
     "defaultContent": "布丁简历"
   },
   "photo": {
-    "alt": "证件照"
+    "alt": "证件照",
+    "resize": "等比例缩放证件照"
   },
   "import": {
     "button": "导入简历",

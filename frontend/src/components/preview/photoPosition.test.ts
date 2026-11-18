@@ -3,6 +3,7 @@ import {
   clampPhotoPosition,
   isActiveFloatingPhoto,
   movePhotoPosition,
+  resizePhotoFromCorner,
   snapPhotoPosition,
 } from './photoPosition';
 
@@ -27,6 +28,65 @@ describe('floating portrait coordinates', () => {
       { width: 100, height: 133 },
       { width: 794, height: 1123 },
     )).toEqual({ ...position, x: 560, y: 120 });
+  });
+
+  it('resizes from the top-right handle without changing the aspect ratio or bottom-left anchor', () => {
+    const resized = resizePhotoFromCorner(
+      { ...position, x: 620, y: 60 },
+      { width: 90, height: 120 },
+      30,
+      -40,
+      1,
+      { width: 794, height: 1123 },
+      'top-right',
+      32,
+      240,
+    );
+
+    expect(resized).toEqual({
+      position: { ...position, x: 620, y: 20 },
+      size: { width: 120, height: 160 },
+    });
+    expect(resized.size.width / resized.size.height).toBe(3 / 4);
+    expect(resized.position.y + resized.size.height).toBe(180);
+  });
+
+  it('resizes from the bottom-left handle without changing the aspect ratio or top-right anchor', () => {
+    const resized = resizePhotoFromCorner(
+      { ...position, x: 620, y: 60 },
+      { width: 90, height: 120 },
+      -30,
+      40,
+      1,
+      { width: 794, height: 1123 },
+      'bottom-left',
+      32,
+      240,
+    );
+
+    expect(resized).toEqual({
+      position: { ...position, x: 590, y: 60 },
+      size: { width: 120, height: 160 },
+    });
+    expect(resized.size.width / resized.size.height).toBe(3 / 4);
+    expect(resized.position.x + resized.size.width).toBe(710);
+  });
+
+  it('honors size and paper bounds while resizing', () => {
+    expect(resizePhotoFromCorner(
+      { ...position, x: 700, y: 20 },
+      { width: 60, height: 80 },
+      400,
+      -400,
+      1,
+      { width: 794, height: 1123 },
+      'top-right',
+      32,
+      240,
+    )).toEqual({
+      position: { ...position, x: 700, y: 0 },
+      size: { width: 75, height: 100 },
+    });
   });
 
   it('snaps independently to page-margin edges and reports both guides at a corner', () => {
