@@ -56,4 +56,56 @@
   border-color: #e5e7eb !important;
 }
 
+/*
+ * Full-size resume canvases use a reversible visual filter in dark mode.
+ * The export ref starts one level below this wrapper, so PDF/PNG snapshots
+ * keep the original light document palette and remain print-ready.
+ */
+.dark .resume-dark-preview-filter {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* #e4e3df is transformed by the wrapper into the elevated dark paper tone. */
+.dark .resume-dark-preview-filter .resume-paper {
+  background-color: #e4e3df !important;
+  box-shadow: 0 16px 40px rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Keep user-provided media natural while the document palette is inverted. */
+.dark .resume-dark-preview-filter :is(img, video, canvas) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Resume cards use the same dark document treatment without affecting their footer. */
+.dark .resume-card-preview-scale {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.dark .resume-card-preview-scale .resume-paper {
+  background-color: #e4e3df !important;
+}
+
+.dark .resume-card-preview-scale :is(img, video, canvas) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* The old white-paper dimmer sits inside the filtered wrapper and is no longer needed. */
+.dark .resume-dark-preview-filter #preview-scaled-content::after {
+  display: none;
+}
+
+@media print {
+  .dark .resume-dark-preview-filter,
+  .dark .resume-dark-preview-filter :is(img, video, canvas),
+  .dark .resume-card-preview-scale,
+  .dark .resume-card-preview-scale :is(img, video, canvas) {
+    filter: none !important;
+  }
+
+  .dark .resume-dark-preview-filter .resume-paper {
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+}
+
 

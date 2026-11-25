@@ -449,7 +449,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
         >
           <div
             id="share-preview-scale-wrapper"
-            className="relative mx-auto"
+            className="resume-dark-preview-filter relative mx-auto"
             style={{
               transform: panOffsetX !== 0 || panOffsetY !== 0
                 ? `translate(${panOffsetX}px, ${panOffsetY}px)`

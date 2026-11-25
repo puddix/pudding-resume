@@ -120,7 +120,7 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
             }}
           >
             <div
-              className="relative mx-auto"
+              className="resume-dark-preview-filter relative mx-auto"
               style={{
                 width: previewSize.width ? `${previewSize.width * zoom}px` : 'max-content',
                 height: previewSize.height ? `${previewSize.height * zoom + 24}px` : 'auto',

@@ -212,7 +212,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
       >
         <div
           id="preview-scale-wrapper"
-          className="relative mx-auto"
+          className="resume-dark-preview-filter relative mx-auto"
           style={{
             transform: panOffsetX !== 0 || panOffsetY !== 0
               ? `translate(${panOffsetX}px, ${panOffsetY}px)`

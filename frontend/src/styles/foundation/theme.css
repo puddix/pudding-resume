@@ -97,7 +97,7 @@
     --accent-green: #238636;
     --accent-green-hover: #2ea043;
 
-    /* Paper (resume preview stays white) */
+    /* Paper source/export palette stays white; full-size dark previews apply a visual filter. */
     --paper-bg: #ffffff;
     --paper-text: #111827;
     --canvas-bg: #17191d;
