@@ -112,16 +112,6 @@ export function SectionMoreMenu({
           className="field-more-menu-enter"
         >
           <div className="overflow-hidden rounded-[14px] border border-slate-200/70 bg-white/95 p-1.5 shadow-[0_10px_28px_rgba(15,23,42,0.10)] backdrop-blur-xl w-[148px] dark:bg-slate-950 dark:border-slate-800">
-            {onSort && (
-              <button
-                type="button"
-                onClick={(event) => { event.stopPropagation(); close(); void onSort(); }}
-                className="field-more-menu-item text-gray-700 hover:bg-[var(--theme-accent-soft)] hover:text-gray-900 rounded-[10px]"
-              >
-                <ArrowDownUp className="field-more-menu-icon text-current" />
-                <span className="field-more-menu-label">{t('entrySort.menuLabel')}</span>
-              </button>
-            )}
             {/* 重命名标签 */}
             {!isPersonal && (
               <button
@@ -173,6 +163,17 @@ export function SectionMoreMenu({
                   <span className="field-more-menu-label">{t('deleteModule')}</span>
                 </button>
               </>
+            )}
+            {/* 条目排序入口固定放在菜单最后，避免与模块级操作混淆 */}
+            {onSort && (
+              <button
+                type="button"
+                onClick={(event) => { event.stopPropagation(); close(); void onSort(); }}
+                className="field-more-menu-item text-gray-700 hover:bg-[var(--theme-accent-soft)] hover:text-gray-900 rounded-[10px]"
+              >
+                <ArrowDownUp className="field-more-menu-icon text-current" />
+                <span className="field-more-menu-label">{t('entrySort.menuLabel')}</span>
+              </button>
             )}
           </div>
         </div>,
