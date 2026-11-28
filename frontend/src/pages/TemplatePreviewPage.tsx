@@ -75,9 +75,9 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
   return (
     <ResumeCardPreviewProvider content={entry.content} theme={theme} suppressWatermark>
       <FontPreloader fontFamilyId={theme.typography.fontFamily ?? 'noto-sans-sc'} />
-      <div className="flex h-screen min-h-0 flex-col bg-slate-50 dark:bg-gray-900">
-        <header className="relative z-10 h-[60px] flex-shrink-0 bg-white after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gray-200 after:content-[''] dark:bg-gray-800 dark:after:bg-transparent">
-          <div className="mx-auto flex h-full w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6">
+      <div className="relative flex h-screen min-h-0 flex-col bg-slate-50 dark:bg-gray-900">
+        <header className="app-floating-context-header flex-shrink-0 pointer-events-none">
+          <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
@@ -108,7 +108,7 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
         <main className="relative min-h-0 flex-1 overflow-hidden bg-gray-100 dark:bg-gray-900">
           <div
             ref={scrollContainerRef}
-            className="theme-transition-stable absolute inset-0 overflow-auto px-3 pb-0 pt-4 hide-scrollbar sm:px-8 sm:pt-6"
+            className="app-floating-canvas-scroll theme-transition-stable absolute inset-0 overflow-auto px-3 pb-0 hide-scrollbar sm:px-8"
             style={{
               backgroundColor: 'var(--canvas-bg)',
               backgroundImage: `

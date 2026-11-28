@@ -2,6 +2,28 @@
   padding: 16px 20px 0;
 }
 
+.app-floating-context-header {
+  position: absolute;
+  z-index: 30;
+  inset: 0 0 auto;
+  height: 86px;
+  padding: 16px 20px 12px;
+}
+
+.app-floating-context-header .app-floating-nav-shell {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.42));
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+}
+
+.dark .app-floating-context-header .app-floating-nav-shell {
+  background: linear-gradient(135deg, rgba(27, 28, 32, 0.7), rgba(27, 28, 32, 0.46));
+}
+
+.app-floating-canvas-scroll {
+  padding-top: 110px;
+}
+
 .app-floating-nav-shell {
   width: min(calc(100% - 2rem), 1120px);
   height: 58px;
@@ -45,6 +67,15 @@
 @media (max-width: 767px) {
   .app-floating-header {
     padding: 10px 8px 0;
+  }
+
+  .app-floating-context-header {
+    height: 72px;
+    padding: 10px 8px 8px;
+  }
+
+  .app-floating-canvas-scroll {
+    padding-top: 80px;
   }
 
   .app-floating-nav-shell {

@@ -389,20 +389,18 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
   const previewGridSize = Math.max(12, Math.round(24 * zoom));
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-gray-900 flex flex-col">
-      {/* Top bar */}
-      <header className="relative z-10 h-[60px] flex-shrink-0 bg-[#f7f9fe] transition-colors duration-300 dark:bg-[#17191d]">
-        <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+    <div className="relative flex h-screen min-h-0 flex-col bg-slate-50 dark:bg-gray-900">
+      <header className="app-floating-context-header flex-shrink-0 pointer-events-none">
+        <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4">
           <div className="-ml-1 flex min-w-0 items-center gap-3">
             <LogoIcon asBrand onClick={() => navigate('/')} />
-            <span className="text-sm text-gray-400 dark:text-gray-500 shrink-0">|</span>
-            <h1 className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate">
+            <span className="shrink-0 text-sm text-gray-400 dark:text-gray-500">|</span>
+            <h1 className="truncate text-sm font-medium text-gray-700 dark:text-gray-200">
               {data.resume.name}
             </h1>
-
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             <NavbarAuth />
           </div>
         </div>
@@ -426,8 +424,8 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
           ref={scrollContainerRef}
           id="share-preview-container"
           className={isMobile
-            ? 'theme-transition-stable absolute inset-0 overflow-auto px-3 pt-4 pb-0 hide-scrollbar'
-            : 'theme-transition-stable absolute inset-0 overflow-auto pt-6 pb-0 px-8 hide-scrollbar'}
+            ? 'app-floating-canvas-scroll theme-transition-stable absolute inset-0 overflow-auto px-3 pb-0 hide-scrollbar'
+            : 'app-floating-canvas-scroll theme-transition-stable absolute inset-0 overflow-auto pb-0 px-8 hide-scrollbar'}
           data-canvas-move-active={canvasMoveActive ? 'true' : undefined}
           data-canvas-panning={isCanvasPanning ? 'true' : undefined}
           style={{
