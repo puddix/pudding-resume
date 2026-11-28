@@ -42,7 +42,7 @@ export default function HomePage() {
 
   return (
     <div className="homepage-root min-h-screen [overflow-x:clip] bg-[var(--bg-page)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
-      <FloatingHeader homePath={getDefaultLocalePath(currentLocale)} />
+      <FloatingHeader homePath={getDefaultLocalePath(currentLocale)} variant="landing" />
 
       <main>
         <section id="hero-section" className="homepage-hero hero-shell relative isolate overflow-hidden">
