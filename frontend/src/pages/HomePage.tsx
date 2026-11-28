@@ -11,9 +11,7 @@ import {
   LayoutTemplate,
   Sparkles,
 } from 'lucide-react';
-import { NavbarAuth } from '../components/auth/NavbarAuth';
-import LogoIcon from '../components/common/LogoIcon';
-import { TopNavLinks } from '../components/common/TopNavLinks';
+import { FloatingHeader } from '../components/common/FloatingHeader';
 import Footer from '../components/home/Footer';
 import { DEFAULT_LOCALE, getLocaleFromPath, getDefaultLocalePath } from '../utils/localePath';
 
@@ -44,13 +42,7 @@ export default function HomePage() {
 
   return (
     <div className="homepage-root min-h-screen [overflow-x:clip] bg-[var(--bg-page)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
-      <header className="homepage-header fixed inset-x-0 top-0 z-50 pointer-events-none">
-        <div className="homepage-nav-shell pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4">
-          <LogoIcon asBrand onClick={() => navigate(getDefaultLocalePath(currentLocale))} />
-          <TopNavLinks />
-          <NavbarAuth />
-        </div>
-      </header>
+      <FloatingHeader homePath={getDefaultLocalePath(currentLocale)} />
 
       <main>
         <section id="hero-section" className="homepage-hero hero-shell relative isolate overflow-hidden">

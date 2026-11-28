@@ -2,9 +2,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bell, FileStack, LayoutDashboard, RefreshCw, ScrollText, Users } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { NavbarAuth } from '../../components/auth/NavbarAuth';
-import LogoIcon from '../../components/common/LogoIcon';
-import { TopNavLinks } from '../../components/common/TopNavLinks';
+import { FloatingHeader } from '../../components/common/FloatingHeader';
 import { useAuth } from '../../context/AuthContext';
 
 const navItems = [
@@ -39,15 +37,7 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-page min-h-screen bg-[var(--bg-page)] text-[#111827] transition-colors duration-200 dark:text-slate-50">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-gray-100 bg-[var(--bg-header)] backdrop-blur-xl dark:border-white/5">
-        <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
-          <LogoIcon asBrand onClick={() => navigate('/')} />
-          <div className="flex items-center gap-2">
-            <NavbarAuth />
-            <TopNavLinks />
-          </div>
-        </div>
-      </header>
+      <FloatingHeader />
 
       <main className="pb-24 pt-20 sm:pt-24">
         <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">

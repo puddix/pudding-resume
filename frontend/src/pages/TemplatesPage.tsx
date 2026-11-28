@@ -2,9 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Eye, Loader2 } from 'lucide-react';
-import { NavbarAuth } from '../components/auth/NavbarAuth';
-import LogoIcon from '../components/common/LogoIcon';
-import { TopNavLinks } from '../components/common/TopNavLinks';
+import { FloatingHeader } from '../components/common/FloatingHeader';
 import {
   LazyResumeCardPreview,
 } from '../components/preview/ResumeCardPreview';
@@ -69,15 +67,7 @@ export default function TemplatesPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-gray-900 flex flex-col theme-color-transition">
-      <header className="fixed top-0 inset-x-0 z-50 bg-[var(--bg-header)] backdrop-blur-xl theme-color-transition">
-        <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
-          <LogoIcon asBrand onClick={() => navigate('/')} />
-          <div className="flex items-center gap-2">
-            <NavbarAuth />
-            <TopNavLinks />
-          </div>
-        </div>
-      </header>
+      <FloatingHeader />
 
       <main className="flex-1 flex min-h-0 flex-col pt-20 sm:pt-24">
         {creatingLayoutId ? (

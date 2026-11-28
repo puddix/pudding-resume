@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, AlertCircle, HardDrive, Plus } from 'lucide-react';
-import { NavbarAuth } from '../components/auth/NavbarAuth';
-import LogoIcon from '../components/common/LogoIcon';
-import { TopNavLinks } from '../components/common/TopNavLinks';
+import { FloatingHeader } from '../components/common/FloatingHeader';
 import { useAuth, isLocalStorageEnabled } from '../context/AuthContext';
 import { ImportButton } from '../components/import/ImportButton';
 import { CreateResumeModal } from '../components/resume/CreateResumeModal';
@@ -62,16 +60,7 @@ export default function MyResumePage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-gray-900 flex flex-col theme-color-transition">
-      {/* ========== Header ========== */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-[var(--bg-header)] backdrop-blur-xl theme-color-transition">
-        <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
-          <LogoIcon asBrand onClick={() => navigate('/')} />
-          <div className="flex items-center gap-2">
-            <NavbarAuth settingsShortcut={{ label: t('list.settings'), onClick: openSettings }} />
-            <TopNavLinks />
-          </div>
-        </div>
-      </header>
+      <FloatingHeader settingsShortcut={{ label: t('list.settings'), onClick: openSettings }} />
 
       {/* ========== Main Content ========== */}
       <main className="flex-1 flex min-h-0 flex-col pt-20 sm:pt-24">

@@ -15,32 +15,6 @@
   --homepage-muted: #9198a1;
 }
 
-.homepage-header {
-  padding: 16px 20px 0;
-}
-
-.homepage-nav-shell {
-  width: min(calc(100% - 2rem), 1120px);
-  height: 58px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62));
-  box-shadow:
-    0 22px 54px -34px rgba(15, 23, 42, 0.34),
-    0 0 0 1px rgba(255, 255, 255, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px) saturate(1.45);
-}
-
-.dark .homepage-nav-shell {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
-  box-shadow:
-    0 22px 54px -34px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(255, 255, 255, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
 .homepage-hero {
   min-height: max(720px, 100svh);
   color: var(--homepage-ink);
@@ -619,31 +593,6 @@
 }
 
 @media (max-width: 767px) {
-  .homepage-header {
-    padding: 10px 8px 0;
-  }
-
-  .homepage-nav-shell {
-    width: calc(100% - 4px);
-    height: 54px;
-  }
-
-  .homepage-nav-shell > button:first-child {
-    max-width: 36vw;
-    gap: 6px;
-    font-size: 16px;
-  }
-
-  .homepage-nav-shell > button:first-child img {
-    width: 30px;
-    height: 30px;
-  }
-
-  .homepage-nav-shell > div:last-child {
-    transform: scale(0.9);
-    transform-origin: right center;
-  }
-
   .homepage-hero {
     min-height: auto;
     padding: 88px 18px 28px;

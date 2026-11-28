@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Settings,
@@ -10,9 +10,7 @@ import {
   Info,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { NavbarAuth } from '../components/auth/NavbarAuth';
-import LogoIcon from '../components/common/LogoIcon';
-import { TopNavLinks } from '../components/common/TopNavLinks';
+import { FloatingHeader } from '../components/common/FloatingHeader';
 import { SettingsContent } from '../components/settings/SettingsContent';
 import {
   getSettingsSectionFromHash,
@@ -39,7 +37,6 @@ const getStoredActiveSection = () => {
 
 export default function SettingsPage() {
   const { isLoggedIn, profile } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation('settings');
 
@@ -183,18 +180,7 @@ export default function SettingsPage() {
 
   return (
     <div className="settings-page min-h-screen bg-[var(--bg-page)]">
-      {/* ================================================================
-          Top Navbar — identical style to HomePage
-          ================================================================ */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-[var(--bg-header)] backdrop-blur-xl">
-        <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
-          <LogoIcon asBrand onClick={() => navigate('/')} />
-          <div className="flex items-center gap-2">
-            <NavbarAuth />
-            <TopNavLinks />
-          </div>
-        </div>
-      </header>
+      <FloatingHeader />
 
       {/* ================================================================
           Main Content

@@ -19,9 +19,7 @@ import {
   type AIUsageRecord,
   type AIUsageResponse,
 } from '../api/usage';
-import { NavbarAuth } from '../components/auth/NavbarAuth';
-import LogoIcon from '../components/common/LogoIcon';
-import { TopNavLinks } from '../components/common/TopNavLinks';
+import { FloatingHeader } from '../components/common/FloatingHeader';
 import { useToast } from '../components/common/Toast';
 import { useAuth } from '../context/AuthContext';
 
@@ -418,15 +416,7 @@ export default function AIUsagePage() {
   const trendRows = useMemo(() => buildTrendRows(month, data?.daily_trend ?? [], modelMeta), [data, modelMeta, month]);
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-gray-900">
-      <header className="fixed inset-x-0 top-0 z-50 bg-[var(--bg-header)] backdrop-blur-xl">
-        <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
-          <LogoIcon asBrand onClick={() => navigate('/')} />
-          <div className="flex items-center gap-2">
-            <NavbarAuth />
-            <TopNavLinks />
-          </div>
-        </div>
-      </header>
+      <FloatingHeader />
 
       <main className="pb-16 pt-20 sm:pt-24">
         <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
