@@ -47,23 +47,23 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="hero-shell relative min-h-[calc(100dvh-60px)] [overflow-x:clip] pb-14 pt-20 sm:pt-24 lg:pb-8 lg:pt-[60px]">
-        <div className="mx-auto grid min-h-[calc(100dvh-60px)] w-full max-w-[1360px] items-center gap-12 px-6 lg:w-[calc(100%-3rem)] lg:grid-cols-[44fr_56fr] lg:gap-10 xl:w-[calc(100%-5rem)] xl:gap-16">
-          <div className="relative z-10 max-w-[560px] text-left lg:-translate-y-4">
-            <h1 className="animate-fade-in-up text-balance text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-gray-950 transition-colors duration-300 dark:text-slate-50 sm:text-[clamp(3.25rem,4.5vw,4.25rem)]" style={{ animationDelay: '0.08s' }}>
+      <section className="homepage-hero hero-shell relative min-h-[100svh] [overflow-x:clip] pt-[60px]">
+        <div className="homepage-hero-layout mx-auto grid min-h-[calc(100svh-60px)] w-full max-w-[1360px] items-center gap-12 px-6 min-[1180px]:w-[calc(100%-3rem)] min-[1180px]:grid-cols-[44fr_56fr] min-[1180px]:gap-10 xl:w-[calc(100%-5rem)] xl:gap-16">
+          <div className="hero-copy relative z-10 max-w-[560px] text-left min-[1180px]:-translate-y-3">
+            <h1 className="homepage-hero-heading hero-heading animate-fade-in-up text-balance text-[clamp(2.6rem,4.5vw,4.25rem)] font-extrabold leading-[1.05] tracking-[-0.035em] text-gray-950 transition-colors duration-300 dark:text-slate-50" style={{ animationDelay: '0.08s' }}>
               <span className="block">{t('hero.heading1')}</span>
               <span className="block font-light text-gray-900 dark:text-slate-200">{t('hero.heading2')}</span>
             </h1>
 
-            <p className="mt-6 max-w-[540px] animate-fade-in-up text-[17px] leading-[1.7] text-slate-600 transition-colors duration-300 dark:text-slate-400 sm:text-[18px]" style={{ animationDelay: '0.18s' }}>
+            <p className="homepage-hero-subtitle mt-6 max-w-[540px] animate-fade-in-up text-[17px] leading-[1.7] text-slate-600 transition-colors duration-300 dark:text-slate-400 sm:text-[18px]" style={{ animationDelay: '0.18s' }}>
               {t('hero.subtitle')}
             </p>
 
-            <div className="mt-8 flex w-full animate-fade-in-up flex-col gap-3 sm:flex-row" style={{ animationDelay: '0.28s' }}>
+            <div className="homepage-hero-actions mt-8 flex w-full animate-fade-in-up flex-col gap-3 sm:flex-row" style={{ animationDelay: '0.28s' }}>
               <button
                 type="button"
                 onClick={handleStart}
-                className="group inline-flex h-14 min-w-0 items-center justify-center gap-2.5 rounded-2xl bg-[var(--theme-accent)] px-7 text-[15px] font-bold text-[var(--theme-accent-foreground)] shadow-[0_10px_24px_var(--theme-accent-soft)] transition-[box-shadow,filter,transform] duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_14px_28px_var(--theme-accent-soft)] active:translate-y-0 active:brightness-95"
+                className="homepage-hero-cta group inline-flex h-14 min-w-0 items-center justify-center gap-2.5 rounded-2xl bg-[var(--theme-accent)] px-7 text-[15px] font-bold text-[var(--theme-accent-foreground)] shadow-[0_10px_24px_var(--theme-accent-soft)] transition-[box-shadow,filter,transform] duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_14px_28px_var(--theme-accent-soft)] active:translate-y-0 active:brightness-95"
               >
                 <Sparkles className="h-5 w-5 shrink-0 opacity-75" />
                 <span className="truncate">{t('hero.ctaPrimary')}</span>
@@ -73,14 +73,14 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={openTemplates}
-                className="inline-flex h-14 min-w-0 items-center justify-center gap-2.5 rounded-2xl border border-gray-200 bg-white/80 px-7 text-[15px] font-bold text-gray-800 transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-blue-200 hover:bg-blue-50/70 active:translate-y-0 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/[0.09]"
+                className="homepage-hero-cta inline-flex h-14 min-w-0 items-center justify-center gap-2.5 rounded-2xl border border-gray-200 bg-white/80 px-7 text-[15px] font-bold text-gray-800 transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-blue-200 hover:bg-blue-50/70 active:translate-y-0 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/[0.09]"
               >
                 <LayoutTemplate className="h-5 w-5 shrink-0 text-gray-500 dark:text-slate-400" />
                 <span className="truncate">{t('hero.ctaSecondary')}</span>
               </button>
             </div>
 
-            <div className="mt-6 flex animate-fade-in-up flex-wrap items-center gap-x-5 gap-y-3 text-[13px] font-medium text-slate-500 transition-colors duration-300 dark:text-slate-400" style={{ animationDelay: '0.4s' }}>
+            <div className="homepage-hero-trust mt-6 flex animate-fade-in-up flex-wrap items-center gap-x-5 gap-y-3 text-[13px] font-medium text-slate-500 transition-colors duration-300 dark:text-slate-400" style={{ animationDelay: '0.4s' }}>
               <span className="inline-flex items-center gap-1.5">
                 <Shield className="h-4 w-4" />
                 {t('hero.trustBadge1')}
@@ -96,10 +96,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative hidden min-h-[620px] animate-fade-in-up lg:block" style={{ animationDelay: '0.16s' }}>
-            <div className="absolute left-1/2 top-1/2 h-[580px] w-[760px] origin-center -translate-x-1/2 -translate-y-1/2 scale-[0.56] sm:scale-[0.72] lg:scale-[0.86] xl:scale-100">
+          <div className="homepage-hero-visual-stage relative hidden animate-fade-in-up min-[1180px]:block" style={{ animationDelay: '0.16s' }}>
+            <div className="homepage-hero-visual-canvas absolute left-1/2 top-1/2 h-[580px] w-[760px] origin-center">
               <div
-                className="hero-product-card absolute left-[55px] top-[58px] z-10 h-[475px] w-[610px] overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_28px_70px_rgba(30,64,175,0.13)] will-change-[opacity,transform,filter] dark:border-white/10 dark:bg-[#111827]"
+                className="homepage-hero-product-card absolute left-[55px] top-[58px] z-10 h-[475px] w-[610px] overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_28px_70px_rgba(30,64,175,0.13)] will-change-[opacity,transform,filter] dark:border-white/10 dark:bg-[#111827]"
               >
                 <div className="flex h-16 items-center gap-1.5 rounded-t-[8px] bg-gray-50 px-5 dark:bg-white/[0.04]">
                   {['#ff5f57', '#ffbd2e', '#28c840'].map(color => (
