@@ -7,12 +7,37 @@
     background-color var(--theme-transition-duration) var(--theme-transition-ease);
 }
 
+.resume-library-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--page-content-column-gap);
+}
+
+.resume-theme-drawer-grid {
+  --resume-theme-card-width: 320px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(0, min(100%, var(--resume-theme-card-width))));
+  gap: 16px;
+}
+
 .new-resume-card,
 .resume-grid-card {
   --resume-grid-card-footer-height: 54px;
 }
 
 @media (min-width: 640px) {
+  .resume-library-grid {
+    grid-template-columns: repeat(var(--page-content-columns), minmax(0, var(--page-content-column-width)));
+  }
+
+  .resume-theme-drawer-grid {
+    --resume-theme-card-width: 280px;
+  }
+
+  .resume-theme-drawer-grid .resume-theme-card-footer {
+    padding: 9px 11px;
+  }
+
   .resume-grid-card {
     --resume-grid-card-footer-height: 48px;
   }

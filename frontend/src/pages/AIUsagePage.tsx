@@ -419,7 +419,7 @@ export default function AIUsagePage() {
       <FloatingHeader />
 
       <main className="pb-16 pt-20 sm:pt-24">
-        <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+        <div className="page-content">
           <UsagePageHeader
             t={t}
           />

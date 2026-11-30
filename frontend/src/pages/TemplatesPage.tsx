@@ -87,7 +87,7 @@ export default function TemplatesPage() {
         ) : (
           <div className="flex-1 flex flex-col min-h-0">
             <div className="flex-shrink-0">
-              <div className="mx-auto w-full max-w-[1360px] px-4 pb-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+              <div className="page-content pb-4">
                 <div className="mb-7 min-w-0 sm:mb-8">
                   <div className="flex items-center gap-2.5">
                     <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
@@ -120,7 +120,7 @@ export default function TemplatesPage() {
 
             <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
               <div
-                className="relative mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]"
+                className="page-content relative py-6"
                 data-global-toolbar-content
                 aria-busy={loading}
               >
@@ -130,7 +130,7 @@ export default function TemplatesPage() {
                     <p className="text-sm">{t('templatesPage.empty')}</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
+                  <div className="resume-library-grid">
                     {entries.map((entry) => {
                       const previewTheme = buildResumePreviewTheme(entry.defaultTheme);
 
@@ -160,7 +160,7 @@ export default function TemplatesPage() {
                               className="resume-grid-card-footer absolute inset-x-0 bottom-0 z-10 overflow-hidden border-t border-slate-100/80"
                               onMouseDown={(event) => event.stopPropagation()}
                             >
-                              <div className="pointer-events-none absolute inset-0 flex min-w-0 -translate-y-1 items-center justify-between gap-2 px-4 opacity-0 transition-all duration-200 sm:pointer-events-auto sm:translate-y-0 sm:opacity-100 sm:group-hover:pointer-events-none sm:group-hover:-translate-y-1 sm:group-hover:opacity-0 sm:group-focus-within:pointer-events-none sm:group-focus-within:-translate-y-1 sm:group-focus-within:opacity-0">
+                              <div className="pointer-events-none absolute inset-0 flex min-w-0 -translate-y-1 items-center justify-between gap-2 px-4 opacity-0 transition-all duration-200 sm:pointer-events-auto sm:translate-y-0 sm:px-3.5 sm:opacity-100 sm:group-hover:pointer-events-none sm:group-hover:-translate-y-1 sm:group-hover:opacity-0 sm:group-focus-within:pointer-events-none sm:group-focus-within:-translate-y-1 sm:group-focus-within:opacity-0">
                                 <h3 className="resume-card-title min-w-0 font-semibold text-slate-900 truncate text-sm">
                                   {entry.name}
                                 </h3>
@@ -168,7 +168,7 @@ export default function TemplatesPage() {
                                   {entry.categories[0] || t('templatesPage.categories.all')}
                                 </span>
                               </div>
-                              <div className="pointer-events-auto absolute inset-0 flex translate-y-0 items-center gap-2 p-2 opacity-100 transition-all duration-200 sm:pointer-events-none sm:translate-y-1 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
+                              <div className="pointer-events-auto absolute inset-0 flex translate-y-0 items-center gap-2 p-2 opacity-100 transition-all duration-200 sm:pointer-events-none sm:translate-y-1 sm:py-1 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
                                 <button
                                   type="button"
                                   onClick={() => navigate(`/templates/${encodeURIComponent(entry.id)}/preview${buildTemplateCategorySearch(activeCategory)}`)}

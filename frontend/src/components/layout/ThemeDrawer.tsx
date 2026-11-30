@@ -151,7 +151,7 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
             showCurrentBadge
             onSelect={handleSelect}
             applyingLayoutId={applyingLayoutId}
-            gridClassName="grid grid-cols-[repeat(auto-fill,320px)] gap-4"
+            gridClassName="resume-theme-drawer-grid"
             loadingClassName="h-full"
             emptyText={t('themePicker.emptyCategory')}
             cardClassName="rounded-[22px] border border-slate-200/60 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)]"

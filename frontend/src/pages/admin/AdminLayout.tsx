@@ -40,7 +40,7 @@ export default function AdminLayout() {
       <FloatingHeader />
 
       <main className="pb-24 pt-20 sm:pt-24">
-        <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+        <div className="page-content">
           <div className="mb-7 sm:mb-8">
             <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
               {t('layout.title')}

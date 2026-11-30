@@ -96,7 +96,7 @@ export default function MyResumePage() {
             <div className="flex-shrink-0">
               {/* Local Storage Hint Card 鈥?only for non-logged-in users without local storage */}
               {showHintCard && (
-                <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+                <div className="page-content">
                   <div className="rounded-xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50/60 px-4 py-2.5 flex items-center gap-3">
                     <HardDrive className="w-4 h-4 text-orange-400 flex-shrink-0" />
                     <span className="flex-1 text-xs text-gray-600 truncate">{t('list.localStorageHint')}</span>
@@ -109,7 +109,7 @@ export default function MyResumePage() {
                   </div>
                 </div>
               )}
-              <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+              <div className="page-content">
                 <div
                   className={`mb-7 flex w-full flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between ${showHintCard ? 'mt-4' : ''}`}
                 >
@@ -142,12 +142,12 @@ export default function MyResumePage() {
               className="-mt-1 flex-1 overflow-y-auto pt-1"
             >
               <div
-                className="mx-auto w-full max-w-[1360px] px-4 pb-6 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]"
+                className="page-content pb-6"
                 data-global-toolbar-content
                 aria-busy={loading}
               >
                 <div className={`transition-opacity duration-200 ${loading ? 'pointer-events-none opacity-50' : 'opacity-100'}`}>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(2,minmax(0,268px))] md:gap-6 lg:grid-cols-[repeat(3,minmax(0,268px))] xl:grid-cols-[repeat(4,minmax(0,268px))]">
+                <div className="resume-library-grid">
                   {resumes.map((resume) => (
                     <ResumeCard
                       key={resume.id}

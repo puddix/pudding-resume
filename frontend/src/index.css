@@ -1,6 +1,7 @@
 @import "./styles/foundation/tailwind.css";
 @import "./styles/components/ai-suggestion.css";
 @import "./styles/foundation/theme.css";
+@import "./styles/components/page-content.css";
 @import "./styles/features/editor/layout.css";
 @import "./styles/features/editor/save-status.css";
 @import "./styles/features/editor/rich-text-toolbar.css";

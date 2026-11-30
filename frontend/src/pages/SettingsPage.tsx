@@ -186,7 +186,7 @@ export default function SettingsPage() {
           Main Content
           ================================================================ */}
       <main ref={contentRef} className="pb-24 pt-20 sm:pt-24">
-        <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+        <div className="page-content">
           {/* ---- Page header ---- */}
           <div className="mb-7 sm:mb-8">
             <div className="min-w-0">
