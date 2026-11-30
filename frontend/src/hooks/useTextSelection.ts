@@ -120,12 +120,6 @@ export function useTextSelection(containerRef: React.RefObject<HTMLElement | nul
         return;
       }
 
-      // 教育经历不弹出工具栏
-      if (editableInfo.section === 'education') {
-        setShowToolbar(false);
-        return;
-      }
-
       const endInfo = findEditableAncestor(range.endContainer);
       if (
         !endInfo ||
