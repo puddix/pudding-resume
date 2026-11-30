@@ -13,11 +13,17 @@
   gap: var(--page-content-column-gap);
 }
 
-.resume-theme-drawer-grid {
+.resume-theme-drawer {
   --resume-theme-card-width: 320px;
+  --resume-theme-card-gap: 16px;
+  --resume-theme-drawer-padding: 20px;
+  width: 100%;
+}
+
+.resume-theme-drawer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(0, min(100%, var(--resume-theme-card-width))));
-  gap: 16px;
+  gap: var(--resume-theme-card-gap);
 }
 
 .new-resume-card,
@@ -30,8 +36,14 @@
     grid-template-columns: repeat(var(--page-content-columns), minmax(0, var(--page-content-column-width)));
   }
 
-  .resume-theme-drawer-grid {
+  .resume-theme-drawer {
+    --resume-theme-drawer-columns: 2;
     --resume-theme-card-width: 280px;
+    width: min(100%, calc(
+      var(--resume-theme-drawer-columns) * var(--resume-theme-card-width) +
+      (var(--resume-theme-drawer-columns) - 1) * var(--resume-theme-card-gap) +
+      2 * var(--resume-theme-drawer-padding)
+    ));
   }
 
   .resume-theme-drawer-grid .resume-theme-card-footer {
@@ -40,6 +52,12 @@
 
   .resume-grid-card {
     --resume-grid-card-footer-height: 48px;
+  }
+}
+
+@media (min-width: 912px) {
+  .resume-theme-drawer {
+    --resume-theme-drawer-columns: 3;
   }
 }
 

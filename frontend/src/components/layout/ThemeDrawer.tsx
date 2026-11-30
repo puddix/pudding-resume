@@ -32,8 +32,6 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
     if (open) setActiveCategory(ALL_THEME_CATEGORY);
   }, [open]);
 
-  const drawerWidth = 1060;
-
   // 控制滑入/滑出动画
   useEffect(() => {
     if (open) {
@@ -94,16 +92,14 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
 
       {/* 抽屉主体 */}
       <div
-        className="fixed top-0 bottom-0 right-0 z-[920] bg-white flex flex-col shadow-2xl dark:bg-[color:var(--bg-panel)]"
+        className="resume-theme-drawer fixed top-0 bottom-0 right-0 z-[920] bg-white flex flex-col shadow-2xl dark:bg-[color:var(--bg-panel)]"
         style={{
-          width: `${drawerWidth}px`,
-          maxWidth: '100vw',
           transform: isAnimating ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 300ms cubic-bezier(0.4, 0, 0.2, 1)',
         }}
       >
         {/* Header */}
-        <div className="flex-shrink-0 flex items-center gap-3 px-5 py-4">
+        <div className="flex-shrink-0 flex items-center gap-3 px-[var(--resume-theme-drawer-padding)] py-4">
           <button
             onClick={handleCancel}
             className="theme-drawer-back-button p-1.5 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors dark:text-[color:var(--text-secondary)]"
@@ -121,7 +117,7 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
         </div>
 
         {/* Visual style categories */}
-        <div className="flex-shrink-0 px-5 py-3">
+        <div className="flex-shrink-0 px-[var(--resume-theme-drawer-padding)] py-3">
           <div className="flex flex-wrap items-center gap-2 pb-1 sm:flex-nowrap sm:overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((category) => (
               <button
@@ -141,7 +137,7 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
         </div>
 
         {/* Theme Cards Grid */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-4 hide-scrollbar">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-[var(--resume-theme-drawer-padding)] py-4 hide-scrollbar">
           <ResumeThemeCards
             entries={filteredEntries}
             content={content}
