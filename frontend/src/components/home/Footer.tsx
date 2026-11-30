@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Github, Mail, Twitter } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LogoIcon from '../common/LogoIcon';
 import { DEFAULT_LOCALE, getLocaleFromPath, getDefaultLocalePath } from '../../utils/localePath';
 import { beian, socialLinks as configuredSocialLinks } from '../../config/siteSettings';
+import { useOutsideClick } from '../../hooks/useOutsideClick';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -16,10 +18,13 @@ interface FooterLink {
 }
 
 type SocialLink = {
+  platform: string;
   label: string;
   href: string;
   icon: React.ReactNode;
 };
+
+type QqCodeState = 'closed' | 'preview' | 'pinned';
 
 // ---------------------------------------------------------------------------
 // Footer
@@ -30,6 +35,27 @@ export default function Footer() {
   const navigate = useNavigate();
   const location = useLocation();
   const currentLocale = getLocaleFromPath(location.pathname) || DEFAULT_LOCALE;
+  const [qqCodeState, setQqCodeState] = useState<QqCodeState>('closed');
+  const qqCodeOpen = qqCodeState !== 'closed';
+  const qqCodeId = useId();
+  const qqControlRef = useRef<HTMLDivElement>(null);
+
+  useOutsideClick({
+    open: qqCodeOpen,
+    refs: [qqControlRef],
+    onOutsideClick: () => setQqCodeState('closed'),
+  });
+
+  useEffect(() => {
+    if (!qqCodeOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setQqCodeState('closed');
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [qqCodeOpen]);
 
   // -----------------------------------------------------------------------
   // i18n link groups
@@ -80,6 +106,7 @@ export default function Footer() {
     return configuredSocialLinks
       .filter(link => link.url)
       .map(link => ({
+        platform: link.platform,
         label: link.name,
         href: link.url,
         icon: ICON_MAP[link.platform] ?? null,
@@ -103,6 +130,7 @@ export default function Footer() {
   const isInternalRoute = (href: string) => href.startsWith('/') && !href.startsWith('/#');
   const isExternal = (href: string) => /^https?:\/\//.test(href) || /^mailto:/.test(href);
   const footerLinkClassName = 'footer-link';
+  const socialLinkClassName = 'footer-social-link inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]';
 
   // -----------------------------------------------------------------------
   // Render
@@ -212,17 +240,60 @@ export default function Footer() {
               {t('footer.socialTitle')}
             </p>
             <div className="flex items-center gap-3">
-              {socialLinks.map(social => (
+              {socialLinks.map(social => social.platform === 'qq' ? (
+                <div
+                  key={social.label}
+                  ref={qqControlRef}
+                  className="relative flex"
+                  onPointerEnter={event => {
+                    if (event.pointerType === 'mouse') {
+                      setQqCodeState(state => state === 'closed' ? 'preview' : state);
+                    }
+                  }}
+                  onPointerLeave={event => {
+                    if (event.pointerType === 'mouse') {
+                      setQqCodeState(state => state === 'preview' ? 'closed' : state);
+                    }
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label={t('footer.qqGroup')}
+                    aria-expanded={qqCodeOpen}
+                    aria-controls={qqCodeOpen ? qqCodeId : undefined}
+                    className={socialLinkClassName}
+                    onClick={() => setQqCodeState(state => state === 'pinned' ? 'closed' : 'pinned')}
+                  >
+                    {social.icon}
+                  </button>
+                  {qqCodeOpen && (
+                    <div
+                      id={qqCodeId}
+                      className="absolute bottom-full left-0 z-50 w-max pb-3 md:left-auto md:right-0"
+                    >
+                      <div className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-lg dark:border-white/10 dark:bg-slate-800">
+                        <p className="text-sm font-medium text-gray-700 dark:text-slate-200">
+                          {t('footer.qqQrHint')}
+                        </p>
+                        <QRCodeSVG
+                          value={social.href}
+                          size={144}
+                          level="M"
+                          marginSize={4}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
                 <a
                   key={social.label}
                   href={social.href}
                   target={isExternal(social.href) ? '_blank' : undefined}
                   rel={isExternal(social.href) ? 'noreferrer' : undefined}
                   aria-label={social.label}
-                   className="footer-social-link inline-flex h-9 w-9 items-center justify-center rounded-full
-                             border border-gray-200 bg-white text-gray-500
-                             dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400
-                             transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
+                  className={socialLinkClassName}
                 >
                   {social.icon}
                 </a>

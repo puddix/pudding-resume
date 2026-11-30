@@ -134,6 +134,8 @@
       "about": "关于本站"
     },
     "socialTitle": "关注我们",
+    "qqGroup": "QQ群",
+    "qqQrHint": "使用 QQ 扫码加群",
     "copyright": "© 2026 布丁简历. All rights reserved.",
     "icp": "{{icp}}",
     "securityRecord": "公安备案号：{{record}}"

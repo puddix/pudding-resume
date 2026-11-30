@@ -134,6 +134,8 @@
       "about": "About"
     },
     "socialTitle": "Follow us",
+    "qqGroup": "QQ group",
+    "qqQrHint": "Scan with QQ to join",
     "copyright": "© 2026 Pudding Resume. All rights reserved.",
     "icp": "{{icp}}",
     "securityRecord": "Public Security Record: {{record}}"
