@@ -6,7 +6,7 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SlidersHorizontal } from 'lucide-react';
+import { Settings, SlidersHorizontal } from 'lucide-react';
 import type { ActiveAiTask } from '../../context/AiTaskContext';
 
 export type CanvasToolbarDock = 'left' | 'bottom' | 'right';
@@ -560,7 +560,7 @@ export function CanvasFloatingToolbar({
             aria-label={t('previewToolbar.expand')}
             aria-expanded="false"
           >
-            <SlidersHorizontal className="h-5 w-5" />
+            <Settings className="h-5 w-5" />
           </button>
         ) : (
           <>

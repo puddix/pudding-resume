@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Eye, PencilLine, Settings2, Target } from 'lucide-react';
+import { ArrowLeft, Eye, PencilLine, Settings, Target } from 'lucide-react';
 import { EditorPanel } from './EditorPanel';
 import { PreviewPanel } from './PreviewPanel';
 import { RightPanel } from './RightPanel';
@@ -36,7 +36,7 @@ const RIGHT_PANEL_WIDTH = 301;
 
 const MOBILE_DOCK_ITEMS: Array<{ id: MobileDockMode; labelKey: string; icon: typeof PencilLine }> = [
   { id: 'edit', labelKey: 'mobileDock.edit', icon: PencilLine },
-  { id: 'settings', labelKey: 'mobileDock.settings', icon: Settings2 },
+  { id: 'settings', labelKey: 'mobileDock.settings', icon: Settings },
   { id: 'preview', labelKey: 'mobileDock.preview', icon: Eye },
 ];
 
