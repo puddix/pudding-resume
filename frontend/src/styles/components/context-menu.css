@@ -49,18 +49,15 @@
 }
 
 .global-context-menu {
-  --context-menu-accent: #163bf2;
-  --context-menu-accent-soft: rgba(22, 59, 242, 0.14);
   position: fixed;
   width: 158px;
-  padding: 8px;
-  color: #363636;
+  padding: 9px;
+  color: var(--text-primary);
   font-size: 14px;
   line-height: 20px;
-  background-color: rgba(255, 255, 255, 0.6);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid #e3e8f7;
+  background-color: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
   border-radius: 12px;
   opacity: 0;
   pointer-events: none;
@@ -91,7 +88,7 @@
 .global-context-menu-group-line {
   flex-direction: column;
   padding-top: 4px;
-  border-top: 2px dashed var(--context-menu-accent-soft);
+  border-top: 2px dashed var(--theme-accent-soft);
 }
 
 .global-context-menu-icon-button,
@@ -107,8 +104,8 @@
 
 .global-context-menu-icon-button:hover,
 .global-context-menu-item:hover {
-  color: #fff;
-  background-color: var(--context-menu-accent);
+  color: var(--theme-accent-foreground);
+  background-color: var(--theme-accent);
 }
 
 .global-context-menu-small .global-context-menu-icon-button {
@@ -161,11 +158,8 @@
 }
 
 .dark .global-context-menu {
-  --context-menu-accent: #dfa621;
-  --context-menu-accent-soft: rgba(223, 166, 33, 0.14);
-  color: #f7f7fa;
-  background-color: rgba(0, 0, 0, 0.6);
-  border-color: #3d3d3f;
+  background-color: rgba(27, 28, 32, 0.84);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
 @media (prefers-reduced-motion: reduce) {
