@@ -55,17 +55,6 @@
   background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
 }
 
-/* Keep a soft rim on dark surfaces. */
-.dark .app-floating-nav-shell::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: inherit;
-  filter: blur(1px);
-  pointer-events: none;
-}
-
 @media (min-width: 768px) and (max-width: 1023px) {
   .app-floating-nav-shell--content {
     width: calc(100% - 0.5rem);

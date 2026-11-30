@@ -27,16 +27,6 @@
   background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
 }
 
-.dark .editor-floating-glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: inherit;
-  filter: blur(1px);
-  pointer-events: none;
-}
-
 .editor-floating-glass[data-global-toolbar-collapsed-btn]:hover::after {
   background-color: rgba(255, 255, 255, 0.2);
 }
