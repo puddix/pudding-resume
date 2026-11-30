@@ -530,14 +530,13 @@ export function CanvasFloatingToolbar({
             onPointerDown={handleCollapsedPointerDown}
             onClick={handleCollapsedClick}
             className={[
-              'inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-white/45 text-[var(--theme-accent)]',
-              'shadow-[0_12px_28px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.68)] ring-1 ring-slate-900/5 backdrop-blur-2xl',
-              'transition-all duration-200 hover:bg-white/55',
+              'editor-floating-glass inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--theme-accent)]',
+              'transition-all duration-200',
               isCollapsedDragging && collapsedDragMovedRef.current
-                ? 'scale-110 shadow-[0_20px_48px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.68)] opacity-90'
+                ? 'scale-110 opacity-90'
                 : '',
             ].join(' ')}
-            style={{ WebkitBackdropFilter: 'blur(24px) saturate(1.35)', backdropFilter: 'blur(24px) saturate(1.35)', touchAction: 'none' }}
+            style={{ touchAction: 'none' }}
             data-global-toolbar-bottom-bar
             data-global-toolbar-collapsed-btn
             aria-label={t('previewToolbar.expand')}
@@ -548,7 +547,7 @@ export function CanvasFloatingToolbar({
         ) : (
         <div
           className={[
-            'anheyu-glass-popover canvas-floating-toolbar inline-flex items-center text-gray-700',
+            'editor-floating-glass canvas-floating-toolbar inline-flex items-center text-gray-700 dark:text-[color:var(--text-primary)]',
             isVertical ? 'flex-col rounded-[24px] p-1.5' : `${isCompactHorizontal ? 'px-1.5' : 'px-2'} rounded-full py-1.5`,
           ].join(' ')}
           data-global-toolbar-bottom-bar

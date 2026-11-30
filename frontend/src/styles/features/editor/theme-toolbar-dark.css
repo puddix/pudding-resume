@@ -8,9 +8,8 @@
   color: var(--theme-accent-foreground) !important;
 }
 
-.dark #preview-container [role="toolbar"]:not(.anheyu-glass-popover),
-.dark #preview-container .backdrop-blur-xl:not(.anheyu-glass-popover),
-.dark [data-global-toolbar-bottom-bar]:not(.anheyu-glass-popover) {
+.dark #preview-container [role="toolbar"]:not(.anheyu-glass-popover, .editor-floating-glass),
+.dark #preview-container .backdrop-blur-xl:not(.anheyu-glass-popover) {
   background-color: rgba(23, 25, 29, 0.78) !important;
   border-color: var(--border-soft) !important;
   box-shadow: 0 16px 40px rgba(23, 25, 29, 0.45) !important;
@@ -70,9 +69,4 @@
 .dark .canvas-floating-toolbar button:disabled {
   color: rgba(255, 255, 255, 0.66) !important;
   opacity: 0.45 !important;
-}
-
-/* 暗色模式折叠圆形按钮 - 更高不透明度保证可见性 */
-.dark [data-global-toolbar-collapsed-btn] {
-  background-color: rgba(23, 25, 29, 0.92) !important;
 }

@@ -1,0 +1,46 @@
+.editor-floating-glass {
+  --editor-floating-border-width: 1px;
+  position: relative;
+  z-index: 0;
+  border: var(--editor-floating-border-width) solid transparent;
+  box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.22);
+}
+
+.dark .editor-floating-glass {
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.56);
+}
+
+/* Paint the glass separately from the border that preserves the controls' layout. */
+.editor-floating-glass::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--editor-floating-border-width));
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62));
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+}
+
+.dark .editor-floating-glass::after {
+  background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
+}
+
+.dark .editor-floating-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: inherit;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.editor-floating-glass[data-global-toolbar-collapsed-btn]:hover::after {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.dark .editor-floating-glass[data-global-toolbar-collapsed-btn]::after {
+  background: rgba(23, 25, 29, 0.92);
+}

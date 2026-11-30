@@ -17,6 +17,7 @@
 @import "./styles/features/editor/long-text-dark.css";
 @import "./styles/features/editor/section-cards.css";
 @import "./styles/features/editor/theme-toolbar-dark.css";
+@import "./styles/features/editor/floating-controls.css";
 @import "./styles/features/resume-library/theme-cards-dark.css";
 @import "./styles/features/resume-library/preview-dark.css";
 @import "./styles/components/footer.css";

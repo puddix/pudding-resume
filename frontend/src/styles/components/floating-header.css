@@ -10,13 +10,13 @@
   padding: 16px 20px 12px;
 }
 
-.app-floating-context-header .app-floating-nav-shell {
+.app-floating-context-header .app-floating-nav-shell::after {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.42));
   -webkit-backdrop-filter: blur(24px) saturate(1.35);
   backdrop-filter: blur(24px) saturate(1.35);
 }
 
-.dark .app-floating-context-header .app-floating-nav-shell {
+.dark .app-floating-context-header .app-floating-nav-shell::after {
   background: linear-gradient(135deg, rgba(27, 28, 32, 0.7), rgba(27, 28, 32, 0.46));
 }
 
@@ -25,25 +25,45 @@
 }
 
 .app-floating-nav-shell {
+  --floating-nav-border-width: 1px;
+  z-index: 0;
   width: min(calc(100% - 2rem), 1120px);
   height: 58px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  border: var(--floating-nav-border-width) solid transparent;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62));
-  box-shadow:
-    0 22px 54px -34px rgba(15, 23, 42, 0.34),
-    0 0 0 1px rgba(255, 255, 255, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px) saturate(1.45);
+  box-shadow: 0 22px 54px -34px rgba(15, 23, 42, 0.34);
 }
 
 .dark .app-floating-nav-shell {
-  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 22px 54px -34px rgba(0, 0, 0, 0.78);
+}
+
+/* Paint the glass on a borderless layer to avoid a bright seam at the rounded ends. */
+.app-floating-nav-shell::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--floating-nav-border-width));
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62));
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  backdrop-filter: blur(20px) saturate(1.45);
+}
+
+.dark .app-floating-nav-shell::after {
   background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
-  box-shadow:
-    0 22px 54px -34px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(255, 255, 255, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Keep a soft rim on dark surfaces. */
+.dark .app-floating-nav-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: inherit;
+  filter: blur(1px);
+  pointer-events: none;
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

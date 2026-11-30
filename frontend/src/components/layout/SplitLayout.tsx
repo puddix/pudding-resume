@@ -181,8 +181,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                 aria-label={t('mobileDock.aria')}
               >
                 <div
-                  className="theme-transition-target pointer-events-auto inline-flex h-[60px] max-w-[380px] items-center gap-1.5 rounded-[30px] border border-white/60 bg-white/45 px-2.5 shadow-[0_12px_28px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.68)] ring-1 ring-slate-900/5 backdrop-blur-2xl"
-                  style={{ WebkitBackdropFilter: 'blur(24px) saturate(1.35)', backdropFilter: 'blur(24px) saturate(1.35)' }}
+                  className="editor-floating-glass theme-transition-target pointer-events-auto inline-flex h-[60px] max-w-[380px] items-center gap-1.5 rounded-[30px] px-2.5"
                   data-global-toolbar-bottom-bar
                 >
                   {MOBILE_DOCK_ITEMS.map((item) => {
