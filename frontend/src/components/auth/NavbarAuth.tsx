@@ -72,8 +72,10 @@ function ProfileAvatarButton({
 
 function ControlCenterMenu({
   settingsShortcut,
+  onOpenUsage,
 }: {
   settingsShortcut?: NavbarSettingsShortcut;
+  onOpenUsage: () => void;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -141,7 +143,8 @@ function ControlCenterMenu({
   const items = [
     { path: '/resumes', label: t('resume:list.myResumes'), icon: FileText },
     { path: '/templates', label: t('homepage:footer.product.templates'), icon: LayoutTemplate },
-    { path: '/settings', label: t('resume:list.settings'), icon: Settings },
+    { path: '/ai-usage', label: t('resume:aiUsage.title'), icon: BarChart3, onSelect: onOpenUsage },
+    { path: '/settings', label: t('resume:list.settings'), icon: Settings, onSelect: settingsShortcut?.onClick },
   ];
 
   const metricLocale = i18n.resolvedLanguage || i18n.language || 'zh-CN';
@@ -180,16 +183,6 @@ function ControlCenterMenu({
         : metricFallback,
     },
   ];
-
-  const openItem = (path: string) => {
-    requestClose(() => {
-      if (path === '/settings' && settingsShortcut) {
-        settingsShortcut.onClick();
-        return;
-      }
-      navigate(path);
-    });
-  };
 
   const toggleTheme = () => {
     const nextMode: ThemeMode = isDark ? 'light' : 'dark';
@@ -267,7 +260,7 @@ function ControlCenterMenu({
                 {t('auth:controlCenterPages', { defaultValue: '页面' })}
               </p>
               <div className="mobile-control-center__grid">
-                {items.map(({ path, label: itemLabel, icon: Icon }) => {
+                {items.map(({ path, label: itemLabel, icon: Icon, onSelect }) => {
                   const active = location.pathname.startsWith(path);
                   return (
                     <button
@@ -275,7 +268,7 @@ function ControlCenterMenu({
                       type="button"
                       role="menuitem"
                       aria-current={active ? 'page' : undefined}
-                      onClick={() => openItem(path)}
+                      onClick={() => requestClose(onSelect ?? (() => navigate(path)))}
                       className={`mobile-control-center__item ${active ? 'is-active' : ''}`}
                     >
                       <Icon aria-hidden="true" />
@@ -344,7 +337,7 @@ export function NavbarAuth({ settingsShortcut }: NavbarAuthProps) {
           backgroundColor: 'var(--theme-accent)',
           color: 'var(--theme-accent-foreground)',
         } : undefined}
-        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
+        className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] md:inline-flex ${
           isUsageActive ? '' : 'text-gray-600 dark:!text-white'
         }`}
       >
@@ -367,7 +360,7 @@ export function NavbarAuth({ settingsShortcut }: NavbarAuthProps) {
           <Shield className="h-5 w-5" strokeWidth={3.6} />
         </button>
       )}
-      <ControlCenterMenu settingsShortcut={settingsShortcut} />
+      <ControlCenterMenu settingsShortcut={settingsShortcut} onOpenUsage={openUsage} />
     </div>
   );
 }

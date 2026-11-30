@@ -104,6 +104,36 @@ describe('NavbarAuth', () => {
     expect(screen.getByTestId('location').textContent).toBe('/login');
   });
 
+  it('opens AI usage after the mobile menu closes and marks the active page', () => {
+    vi.useFakeTimers();
+    authState.isLoggedIn = true;
+    renderNavbar();
+
+    const trigger = screen.getByRole('button', { name: '中控台' });
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'AI 用量统计' }));
+    expect(screen.getByTestId('location').textContent).toBe('/');
+
+    act(() => vi.advanceTimersByTime(500));
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByTestId('location').textContent).toBe('/ai-usage');
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole('menuitem', { name: 'AI 用量统计' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('prompts for login when a logged-out user selects AI usage in the mobile menu', () => {
+    vi.useFakeTimers();
+    renderNavbar();
+
+    fireEvent.click(screen.getByRole('button', { name: '中控台' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'AI 用量统计' }));
+    act(() => vi.advanceTimersByTime(500));
+
+    expect(toastMocks.showToast).toHaveBeenCalledWith('未登录，请先登录', 'info');
+    expect(screen.getByTestId('location').textContent).toBe('/login');
+  });
+
   it('uses the same heavier visual weight and dark-mode color for navbar actions', () => {
     authState.isLoggedIn = true;
     authState.role = 'admin';
@@ -118,6 +148,8 @@ describe('NavbarAuth', () => {
       adminButton?.querySelector('svg'),
     ];
 
+    expect(usageButton?.classList.contains('hidden')).toBe(true);
+    expect(usageButton?.classList.contains('md:inline-flex')).toBe(true);
     expect(usageButton?.classList.contains('dark:!text-white')).toBe(true);
     expect(adminButton?.classList.contains('dark:!text-white')).toBe(true);
     actionIcons.forEach((icon) => {
