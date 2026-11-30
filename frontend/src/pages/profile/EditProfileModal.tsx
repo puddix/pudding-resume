@@ -120,7 +120,6 @@ export function EditProfileModal({
               onChange={(e) => setUsername(e.target.value)}
               className="settings-input w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[var(--theme-accent)] focus:outline-none focus:ring-0"
               placeholder={t('profile.usernamePlaceholder')}
-              autoFocus
               maxLength={10}
             />
             <p className="text-xs text-gray-400 mt-1">{t('profile.usernameHint')}</p>

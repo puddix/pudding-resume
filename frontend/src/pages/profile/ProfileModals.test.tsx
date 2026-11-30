@@ -1,4 +1,5 @@
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 import type { UserProfile } from '../../types/auth';
@@ -29,6 +30,17 @@ afterEach(() => {
 });
 
 describe('profile modals', () => {
+  it('lets the user focus the username field after opening the edit profile modal', async () => {
+    const user = userEvent.setup();
+    render(<EditProfileModal open onClose={vi.fn()} profile={profile} onProfileUpdate={vi.fn()} />);
+
+    const usernameInput = screen.getByDisplayValue(profile.username);
+    expect(document.activeElement).not.toBe(usernameInput);
+
+    await user.click(usernameInput);
+    expect(document.activeElement).toBe(usernameInput);
+  });
+
   it.each([
     ['edit profile', <EditProfileModal open onClose={vi.fn()} profile={profile} onProfileUpdate={vi.fn()} />],
     ['change password', <ChangePasswordModal open onClose={vi.fn()} />],
