@@ -184,7 +184,7 @@ export function NotificationCenter() {
           updatePanelPosition();
           setOpen(true);
         }}
-        className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] dark:!text-white"
+        className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors [@media_(hover:hover)_and_(pointer:fine)]:hover:!bg-[var(--theme-accent)] [@media_(hover:hover)_and_(pointer:fine)]:hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] dark:!text-white"
       >
         <Bell className="h-5 w-5" strokeWidth={3.2} />
         {unreadCount > 0 && (
