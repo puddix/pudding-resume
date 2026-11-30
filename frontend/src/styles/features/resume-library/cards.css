@@ -12,6 +12,12 @@
   --resume-grid-card-footer-height: 54px;
 }
 
+@media (min-width: 640px) {
+  .resume-grid-card {
+    --resume-grid-card-footer-height: 48px;
+  }
+}
+
 .new-resume-card {
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
   transform: translate3d(0, 0, 0);

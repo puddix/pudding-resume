@@ -147,7 +147,7 @@ export default function MyResumePage() {
                 aria-busy={loading}
               >
                 <div className={`transition-opacity duration-200 ${loading ? 'pointer-events-none opacity-50' : 'opacity-100'}`}>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(2,minmax(0,268px))] md:gap-6 lg:grid-cols-[repeat(3,minmax(0,268px))] xl:grid-cols-[repeat(4,minmax(0,268px))]">
                   {resumes.map((resume) => (
                     <ResumeCard
                       key={resume.id}
