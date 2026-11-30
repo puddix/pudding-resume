@@ -6,10 +6,7 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  GripVertical,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import type { ActiveAiTask } from '../../context/AiTaskContext';
 
 export type CanvasToolbarDock = 'left' | 'bottom' | 'right';
@@ -48,7 +45,6 @@ export interface ToolbarHelpers {
   dividerClass: string;
   isVertical: boolean;
   isCompactHorizontal: boolean;
-  onDragStart: (event: React.PointerEvent<HTMLButtonElement>) => void;
 }
 
 interface CanvasFloatingToolbarProps {
@@ -73,6 +69,13 @@ interface Point {
   y: number;
 }
 
+interface ToolbarDrag {
+  pointerId: number;
+  start: Point;
+  captureTarget: Element;
+  moved: boolean;
+}
+
 const EDITOR_STORAGE_KEY = 'resume_editor_canvas_toolbar_dock';
 const COLLAPSED_STORAGE_KEY = 'resume_editor_canvas_toolbar_mobile_collapsed';
 const COLLAPSED_BTN_SIDE_KEY = 'resume_editor_collapsed_btn_side';
@@ -82,7 +85,8 @@ const BOTTOM_GAP = 18;
 const MIN_SIDE_DOCK_WIDTH = 720;
 const MIN_SIDE_DOCK_HEIGHT = 380;
 const DOCKS: CanvasToolbarDock[] = ['left', 'bottom', 'right'];
-const COLLAPSED_DRAG_THRESHOLD = 5;
+const DRAG_THRESHOLD = 5;
+const DRAG_PREVIEW_SIZE: Size = { width: 44, height: 44 };
 const MOBILE_SAFE_TOP = 48;
 const MOBILE_SAFE_BOTTOM = 72;
 
@@ -173,7 +177,8 @@ export function CanvasFloatingToolbar({
 }: CanvasFloatingToolbarProps) {
   const { t } = useTranslation('editor');
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const dragOffsetRef = useRef<Point>({ x: 0, y: 0 });
+  const toolbarDragRef = useRef<ToolbarDrag | null>(null);
+  const suppressDragClickRef = useRef(false);
   const positionRef = useRef<Point>({ x: 0, y: 0 });
   const hasResolvedInitialPositionRef = useRef(false);
 
@@ -269,20 +274,23 @@ export function CanvasFloatingToolbar({
 
   // ── Update position when dock or size changes ──
   useLayoutEffect(() => {
-    if (isDragging || isCollapsedDragging || viewportSize.width <= 0 || toolbarSize.width <= 0) return;
+    const toolbar = toolbarRef.current;
+    if (!toolbar || isDragging || isCollapsedDragging || viewportSize.width <= 0) return;
+    const size = { width: toolbar.offsetWidth, height: toolbar.offsetHeight };
+    if (size.width <= 0) return;
 
     // collapsed button uses custom side + Y from localStorage
     if (mobile && mobileCollapsed && collapsedBtnY !== null) {
       const side = collapsedBtnSide;
-      const bw = toolbarSize.width;
-      const bh = toolbarSize.height;
+      const bw = size.width;
+      const bh = size.height;
       const maxY = Math.max(MOBILE_SAFE_TOP, viewportSize.height - bh - MOBILE_SAFE_BOTTOM);
       setToolbarPosition({
         x: side === 'left' ? EDGE_GAP : viewportSize.width - bw - EDGE_GAP,
         y: clamp(collapsedBtnY, MOBILE_SAFE_TOP, maxY),
       });
     } else {
-      setToolbarPosition(getAnchor(effectiveDock, viewportSize, toolbarSize));
+      setToolbarPosition(getAnchor(effectiveDock, viewportSize, size));
     }
 
     if (!hasResolvedInitialPositionRef.current) {
@@ -307,72 +315,11 @@ export function CanvasFloatingToolbar({
     document.body.style.userSelect = 'none';
     document.body.style.cursor = 'grabbing';
 
-    const moveToolbar = (event: PointerEvent) => {
-      event.preventDefault();
-      const viewport = viewportRef.current;
-      const toolbar = toolbarRef.current;
-      if (!viewport || !toolbar) return;
-
-      const viewportRect = viewport.getBoundingClientRect();
-      const nextViewportSize = {
-        width: viewport.clientWidth,
-        height: viewport.clientHeight,
-      };
-      const nextToolbarSize = {
-        width: toolbar.offsetWidth,
-        height: toolbar.offsetHeight,
-      };
-      const rawPosition = {
-        x: event.clientX - viewportRect.left - dragOffsetRef.current.x,
-        y: event.clientY - viewportRect.top - dragOffsetRef.current.y,
-      };
-      const nextPosition = clampPosition(rawPosition, nextViewportSize, nextToolbarSize);
-
-      setToolbarPosition(nextPosition);
-    };
-
-    const stopDragging = () => {
-      const viewport = viewportRef.current;
-      const toolbar = toolbarRef.current;
-      if (!viewport || !toolbar) {
-        setIsDragging(false);
-        return;
-      }
-
-      const nextViewportSize = {
-        width: viewport.clientWidth,
-        height: viewport.clientHeight,
-      };
-      const nextToolbarSize = {
-        width: toolbar.offsetWidth,
-        height: toolbar.offsetHeight,
-      };
-      const nearest = getNearestDock(
-        positionRef.current,
-        nextViewportSize,
-        nextToolbarSize,
-        mobile && !forceBottomOnMobile
-          ? ['left', 'right']
-          : getAvailableDocks(nextViewportSize),
-      );
-
-      setPreferredDock(nearest.dock);
-      window.localStorage.setItem(dockStorageKey, nearest.dock);
-      setIsDragging(false);
-    };
-
-    document.addEventListener('pointermove', moveToolbar);
-    document.addEventListener('pointerup', stopDragging);
-    document.addEventListener('pointercancel', stopDragging);
-
     return () => {
       document.body.style.userSelect = previousUserSelect;
       document.body.style.cursor = previousCursor;
-      document.removeEventListener('pointermove', moveToolbar);
-      document.removeEventListener('pointerup', stopDragging);
-      document.removeEventListener('pointercancel', stopDragging);
     };
-  }, [isDragging, mobile, forceBottomOnMobile, dockStorageKey, setToolbarPosition, viewportRef]);
+  }, [isDragging]);
 
   // ── collapsed button drag ──
   useEffect(() => {
@@ -385,7 +332,7 @@ export function CanvasFloatingToolbar({
       event.preventDefault();
       const dx = event.clientX - collapsedDragStartRef.current.x;
       const dy = event.clientY - collapsedDragStartRef.current.y;
-      if (Math.abs(dx) > COLLAPSED_DRAG_THRESHOLD || Math.abs(dy) > COLLAPSED_DRAG_THRESHOLD) {
+      if (Math.abs(dx) > DRAG_THRESHOLD || Math.abs(dy) > DRAG_THRESHOLD) {
         collapsedDragMovedRef.current = true;
       }
       if (!collapsedDragMovedRef.current) return;
@@ -455,28 +402,90 @@ export function CanvasFloatingToolbar({
     setMobileToolbarCollapsed(false);
   }, [setMobileToolbarCollapsed]);
 
-  const handleDragStart = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
-    const toolbar = toolbarRef.current;
-    if (!toolbar) return;
+  const handleToolbarPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!event.isPrimary || event.button !== 0 || toolbarDragRef.current) return;
+    if (!(target instanceof Element) || !event.currentTarget.contains(target)) return;
 
-    const rect = toolbar.getBoundingClientRect();
-    dragOffsetRef.current = {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+    // 先由按下的元素捕获指针，保留按钮原生的点击行为。
+    target.setPointerCapture(event.pointerId);
+    toolbarDragRef.current = {
+      pointerId: event.pointerId,
+      start: { x: event.clientX, y: event.clientY },
+      captureTarget: target,
+      moved: false,
     };
-
-    event.preventDefault();
+    suppressDragClickRef.current = false;
     event.stopPropagation();
-    setIsDragging(true);
-  }, []);
+  };
+
+  const getDragPosition = (event: React.PointerEvent<HTMLDivElement>) => {
+    const viewport = viewportRef.current;
+    if (!viewport) return null;
+
+    const rect = viewport.getBoundingClientRect();
+    const size = { width: viewport.clientWidth, height: viewport.clientHeight };
+    const position = clampPosition({
+      x: event.clientX - rect.left - DRAG_PREVIEW_SIZE.width / 2,
+      y: event.clientY - rect.top - DRAG_PREVIEW_SIZE.height / 2,
+    }, size, DRAG_PREVIEW_SIZE);
+    return { position, viewportSize: size };
+  };
+
+  const handleToolbarPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = toolbarDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    if (!drag.moved) {
+      const distance = Math.hypot(event.clientX - drag.start.x, event.clientY - drag.start.y);
+      if (distance < DRAG_THRESHOLD) return;
+
+      // 收起按钮时，将捕获转给始终可见的外壳。
+      drag.captureTarget = event.currentTarget;
+      drag.captureTarget.setPointerCapture(event.pointerId);
+      drag.moved = true;
+      suppressDragClickRef.current = true;
+      setIsDragging(true);
+    }
+
+    const next = getDragPosition(event);
+    if (next) setToolbarPosition(next.position);
+  };
+
+  const handleToolbarPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = toolbarDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    toolbarDragRef.current = null;
+    if (!drag.moved) return;
+
+    const next = getDragPosition(event);
+    if (next) {
+      const docks: CanvasToolbarDock[] = mobile && !forceBottomOnMobile
+        ? ['left', 'right']
+        : getAvailableDocks(next.viewportSize);
+      const { dock } = getNearestDock(next.position, next.viewportSize, DRAG_PREVIEW_SIZE, docks);
+      setPreferredDock(dock);
+      window.localStorage.setItem(dockStorageKey, dock);
+    }
+    setIsDragging(false);
+  };
+
+  const cancelToolbarDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = toolbarDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.type === 'lostpointercapture' && event.target !== drag.captureTarget) return;
+
+    toolbarDragRef.current = null;
+    setIsDragging(false);
+  };
 
   const buttonClass = useCallback(
     (active = false, withText = false, noActiveBg = false) =>
       [
         'inline-flex shrink-0 items-center justify-center gap-1 rounded-full text-sm font-medium transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]',
-        'disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-gray-600',
+        'disabled:pointer-events-none disabled:opacity-35',
         isVertical
           ? 'h-10 w-10'
           : isCompactHorizontal && withText
@@ -502,13 +511,22 @@ export function CanvasFloatingToolbar({
     dividerClass,
     isVertical,
     isCompactHorizontal,
-    onDragStart: handleDragStart,
   };
 
   return (
     <>
       <div
         ref={toolbarRef}
+        onPointerMove={handleToolbarPointerMove}
+        onPointerUp={handleToolbarPointerUp}
+        onPointerCancel={cancelToolbarDrag}
+        onLostPointerCapture={cancelToolbarDrag}
+        onClickCapture={(event) => {
+          if (!suppressDragClickRef.current || event.detail === 0) return;
+          suppressDragClickRef.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         className={[
           'no-print absolute left-0 top-0 z-30 select-none',
           (isDragging || isCollapsedDragging)
@@ -545,32 +563,31 @@ export function CanvasFloatingToolbar({
             <SlidersHorizontal className="h-5 w-5" />
           </button>
         ) : (
-        <div
-          className={[
-            'editor-floating-glass canvas-floating-toolbar inline-flex items-center text-gray-700 dark:text-[color:var(--text-primary)]',
-            isVertical ? 'flex-col rounded-[24px] p-1.5' : `${isCompactHorizontal ? 'px-1.5' : 'px-2'} rounded-full py-1.5`,
-          ].join(' ')}
-          data-global-toolbar-bottom-bar
-          role="toolbar"
-          aria-orientation={isVertical ? 'vertical' : 'horizontal'}
-        >
-          {/* 拖拽把手 —— 外壳固定提供 */}
-          <button
-            type="button"
-            onPointerDown={handleDragStart}
-            className={[
-              'inline-flex shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)]',
-              isVertical ? 'h-8 w-10 cursor-grab' : 'h-9 w-8 cursor-grab',
-            ].join(' ')}
-            style={{ touchAction: 'none' }}
-            aria-label={t('previewToolbar.drag')}
-          >
-            <GripVertical className="h-4 w-4" />
-          </button>
-
-          {/* 具体按钮由调用方通过 children 注入 */}
-          {children(helpers)}
-        </div>
+          <>
+            <div
+              onPointerDown={handleToolbarPointerDown}
+              className={[
+                'editor-floating-glass canvas-floating-toolbar touch-none cursor-grab items-center text-gray-700 dark:text-[color:var(--text-primary)]',
+                isDragging ? 'hidden' : 'inline-flex',
+                isVertical ? 'flex-col rounded-[24px] p-1.5' : `${isCompactHorizontal ? 'px-1.5' : 'px-2'} rounded-full py-1.5`,
+              ].join(' ')}
+              data-global-toolbar-bottom-bar
+              role="toolbar"
+              aria-orientation={isVertical ? 'vertical' : 'horizontal'}
+            >
+              {children(helpers)}
+            </div>
+            {isDragging && (
+              <div
+                className="editor-floating-glass inline-flex items-center justify-center rounded-full text-[var(--theme-accent)]"
+                style={DRAG_PREVIEW_SIZE}
+                data-global-toolbar-bottom-bar
+                aria-hidden="true"
+              >
+                <SlidersHorizontal className="h-5 w-5" />
+              </div>
+            )}
+          </>
         )}
       </div>
     </>
