@@ -79,6 +79,16 @@ func TestNotificationReadRouteRequiresAuthentication(t *testing.T) {
 	}
 }
 
+func TestPublishAllTemplateDraftsRouteRequiresAuthentication(t *testing.T) {
+	router := NewRouter(config.Load(), t.TempDir())
+	request := httptest.NewRequest(http.MethodPost, "/api/admin/templates/publish-all", nil)
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	if response.Code != http.StatusUnauthorized {
+		t.Fatalf("POST /api/admin/templates/publish-all status = %d, want %d", response.Code, http.StatusUnauthorized)
+	}
+}
+
 func TestPublicConfigReportsRegistrationEmailCodeFlag(t *testing.T) {
 	cfg := config.Load()
 	cfg.RegistrationEmailCodeEnabled = true

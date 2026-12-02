@@ -238,13 +238,25 @@
       "message": "Delete template ?{{name}}?? It will no longer appear in the template gallery.",
       "confirm": "Delete"
     },
+    "selection": {
+      "selectPage": "Select all on this page",
+      "selectTemplate": "Select template {{name}}",
+      "count": "{{count}} selected",
+      "clear": "Clear selection"
+    },
+    "publishAll": {
+      "action": "Publish All Drafts",
+      "title": "Publish All Resume Template Drafts",
+      "message": "Publish all drafts in the template library, including drafts on other pages and outside the current filters. They will appear in the template gallery.",
+      "confirm": "Publish All",
+      "published_one": "Published {{count}} template",
+      "published_other": "Published {{count}} templates",
+      "noDrafts": "There are no drafts to publish in the template library",
+      "failed": "Failed to publish drafts"
+    },
     "batchDelete": {
       "action": "Batch Delete",
       "title": "Delete Resume Templates",
-      "selectPage": "Select all on this page",
-      "selectTemplate": "Select template {{name}}",
-      "selected": "{{count}} selected",
-      "clear": "Clear selection",
       "message_one": "Delete the {{count}} selected template? This cannot be undone.",
       "message_other": "Delete the {{count}} selected templates? This cannot be undone.",
       "deleted_one": "Deleted {{count}} template",

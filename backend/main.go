@@ -361,6 +361,8 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			admin.POST("/templates", handlers.CreateAdminTemplate)
 			admin.POST("/templates/import", handlers.ImportAdminTemplates)
 			admin.POST("/templates/batch-delete", handlers.BatchDeleteAdminTemplates)
+			admin.POST("/templates/batch-publish", handlers.BatchPublishAdminTemplates)
+			admin.POST("/templates/publish-all", handlers.PublishAllAdminTemplateDrafts)
 			admin.PUT("/templates/:id", handlers.UpdateAdminTemplate)
 			admin.DELETE("/templates/:id", handlers.DeleteAdminTemplate)
 

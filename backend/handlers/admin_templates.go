@@ -33,6 +33,10 @@ type adminTemplateImportRequest struct {
 	Templates []adminTemplateInput `json:"templates" binding:"required"`
 }
 
+type adminTemplateSelection struct {
+	IDs []string `json:"ids" binding:"required,min=1,dive,uuid"`
+}
+
 func templatePreloads(query *gorm.DB) *gorm.DB {
 	return query.
 		Preload("DefaultTheme").
@@ -77,7 +81,7 @@ func ListAdminTemplates(c *gin.Context) {
 		return
 	}
 	var entries []models.TemplateLibrary
-	if err := templatePreloads(query).Order("sort_order ASC, updated_at DESC").
+	if err := templatePreloads(query).Order("sort_order ASC, updated_at DESC, id ASC").
 		Offset((page - 1) * size).Limit(size).Find(&entries).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "获取模板列表失败"})
 		return
@@ -231,9 +235,7 @@ func DeleteAdminTemplate(c *gin.Context) {
 }
 
 func BatchDeleteAdminTemplates(c *gin.Context) {
-	var request struct {
-		IDs []string `json:"ids" binding:"required,min=1,dive,uuid"`
-	}
+	var request adminTemplateSelection
 	if err := c.ShouldBindJSON(&request); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "请提供有效的模板 ID 列表"})
 		return
@@ -245,6 +247,33 @@ func BatchDeleteAdminTemplates(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"count": count})
+}
+
+// BatchPublishAdminTemplates publishes selected drafts and reports how many changed.
+func BatchPublishAdminTemplates(c *gin.Context) {
+	var request adminTemplateSelection
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "请提供有效的模板 ID 列表"})
+		return
+	}
+
+	templates := database.DB.Model(&models.TemplateLibrary{}).Where("id IN ?", cleanStringList(request.IDs))
+	publishAdminTemplateDrafts(c, templates)
+}
+
+// PublishAllAdminTemplateDrafts publishes drafts across the entire template library.
+func PublishAllAdminTemplateDrafts(c *gin.Context) {
+	publishAdminTemplateDrafts(c, database.DB.Model(&models.TemplateLibrary{}))
+}
+
+func publishAdminTemplateDrafts(c *gin.Context, templates *gorm.DB) {
+	result := templates.WithContext(c.Request.Context()).Where("status = ?", "draft").
+		Update("status", "published")
+	if result.Error != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "批量发布模板失败"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"count": result.RowsAffected})
 }
 
 func deleteAdminTemplates(c *gin.Context, ids []string) (int64, error) {

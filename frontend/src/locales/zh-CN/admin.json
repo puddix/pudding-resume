@@ -238,13 +238,24 @@
       "message": "确定删除模板“{{name}}”吗？删除后前台将不再展示。",
       "confirm": "删除"
     },
+    "selection": {
+      "selectPage": "全选本页",
+      "selectTemplate": "选择模板 {{name}}",
+      "count": "已选 {{count}} 个",
+      "clear": "清空选择"
+    },
+    "publishAll": {
+      "action": "一键发布全部草稿",
+      "title": "发布全部草稿",
+      "message": "将发布整个模板库中的草稿，包括其他页面和当前筛选结果以外的草稿。发布后将在前台展示。",
+      "confirm": "发布全部",
+      "published": "已发布 {{count}} 个模板",
+      "noDrafts": "模板库中没有待发布的草稿",
+      "failed": "发布草稿失败"
+    },
     "batchDelete": {
       "action": "批量删除",
       "title": "批量删除简历模板",
-      "selectPage": "全选本页",
-      "selectTemplate": "选择模板 {{name}}",
-      "selected": "已选 {{count}} 个",
-      "clear": "清空选择",
       "message": "确定删除选中的 {{count}} 个模板吗？删除后无法恢复。",
       "deleted": "已删除 {{count}} 个模板",
       "failed": "批量删除模板失败"

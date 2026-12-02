@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { batchDeleteAdminTemplates, fetchAdminTemplates, importAdminTemplates } from '../../api/admin';
+import {
+  batchDeleteAdminTemplates, fetchAdminTemplates, importAdminTemplates, publishAllAdminTemplateDrafts,
+} from '../../api/admin';
 import { ConfirmProvider } from '../../components/common/ConfirmModal';
 import { invalidateResumeTemplateLibraryCache } from '../../components/template/ResumeTemplateLibrary';
 import admin from '../../locales/zh-CN/admin.json';
@@ -17,6 +19,7 @@ vi.mock('../../api/admin', () => ({
   fetchAdminTemplates: vi.fn(),
   fetchAdminTemplateCategories: vi.fn().mockResolvedValue([]),
   importAdminTemplates: vi.fn(),
+  publishAllAdminTemplateDrafts: vi.fn(),
 }));
 vi.mock('../../api/templates', () => ({ getThemeLibraries: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../components/template/ResumeTemplateLibrary', () => ({
@@ -33,7 +36,7 @@ const fixtures: AdminTemplateItem[] = Array.from({ length: 11 }, (_, index) => (
   category_ids: [],
   content: {} as AdminTemplateItem['content'],
   default_theme_id: 'classic',
-  status: 'draft',
+  status: index === 0 ? 'published' : 'draft',
   sort_order: index,
   created_at: '',
   updated_at: '',
@@ -52,14 +55,19 @@ describe('AdminTemplatesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     let templates = [...fixtures];
-    vi.mocked(fetchAdminTemplates).mockImplementation(async ({ page = 1, size = 10, search }) => {
-      const matching = templates.filter((item) => !search || item.name.includes(search));
+    vi.mocked(fetchAdminTemplates).mockImplementation(async ({ page = 1, size = 10, search, status }) => {
+      const matching = templates.filter((item) => (!search || item.name.includes(search)) && (!status || item.status === status));
       return { templates: matching.slice((page - 1) * size, page * size), total: matching.length, page, size };
     });
     vi.mocked(batchDeleteAdminTemplates).mockImplementation(async (ids) => {
       const previousCount = templates.length;
       templates = templates.filter((item) => !ids.includes(item.id));
       return { count: previousCount - templates.length };
+    });
+    vi.mocked(publishAllAdminTemplateDrafts).mockImplementation(async () => {
+      const count = templates.filter((item) => item.status === 'draft').length;
+      templates = templates.map((item) => item.status === 'draft' ? { ...item, status: 'published' } : item);
+      return { count };
     });
     vi.mocked(importAdminTemplates).mockImplementation(async (templates) => ({
       message: '', count: templates.length,
@@ -139,6 +147,7 @@ describe('AdminTemplatesPage', () => {
     expect(batchDelete).toBeDisabled();
     await user.click(screen.getByRole('checkbox', { name: '选择模板 模板 1' }));
     expect(selectPage).toBePartiallyChecked();
+    expect(screen.queryByRole('button', { name: '批量发布' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '前往第 2 页' }));
     const selectSecondPage = await screen.findByRole('checkbox', { name: '全选本页' });
@@ -183,5 +192,48 @@ describe('AdminTemplatesPage', () => {
     await user.type(screen.getByPlaceholderText('搜索模板名称或分类...'), '11');
     expect(await screen.findByRole('checkbox', { name: '选择模板 模板 11' })).not.toBeChecked();
     expect(batchDelete).toBeDisabled();
+  });
+
+  it('keeps the deletion selection if publishing all drafts fails', async () => {
+    const user = await renderPage();
+    const publishAll = screen.getByRole('button', { name: '一键发布全部草稿' });
+    const checkbox = screen.getByRole('checkbox', { name: '选择模板 模板 1' });
+    await user.click(checkbox);
+
+    vi.mocked(publishAllAdminTemplateDrafts).mockRejectedValueOnce(new Error());
+    await user.click(publishAll);
+    expect(screen.getByRole('button', { name: '批量删除' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '发布全部' }));
+
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith('发布草稿失败', 'error'));
+    expect(checkbox).toBeChecked();
+    expect(publishAll).toBeEnabled();
+  });
+
+  it('publishes all drafts without a selection even when the current filters hide them', async () => {
+    const user = await renderPage();
+    await user.click(screen.getByRole('button', { name: '发布状态' }));
+    await user.click(screen.getByRole('option', { name: '已发布' }));
+    await user.type(screen.getByPlaceholderText('搜索模板名称或分类...'), '11');
+    expect(await screen.findByText('暂无简历模板')).toBeInTheDocument();
+
+    const publishAll = screen.getByRole('button', { name: '一键发布全部草稿' });
+    await user.click(publishAll);
+    const dialog = screen.getByText('发布全部草稿', { exact: true }).parentElement!;
+    expect(within(dialog).getByText(/其他页面和当前筛选结果以外的草稿/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: '取消' }));
+    expect(publishAllAdminTemplateDrafts).not.toHaveBeenCalled();
+
+    await user.click(publishAll);
+    await user.click(screen.getByRole('button', { name: '发布全部' }));
+    expect(publishAllAdminTemplateDrafts).toHaveBeenCalledOnce();
+    expect(publishAllAdminTemplateDrafts).toHaveBeenCalledWith();
+    expect(await screen.findByRole('checkbox', { name: '选择模板 模板 11' })).not.toBeChecked();
+    expect(showToast).toHaveBeenCalledWith('已发布 10 个模板', 'success');
+    expect(invalidateResumeTemplateLibraryCache).toHaveBeenCalledOnce();
+
+    await user.click(publishAll);
+    await user.click(screen.getByRole('button', { name: '发布全部' }));
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith('模板库中没有待发布的草稿', 'info'));
   });
 });
