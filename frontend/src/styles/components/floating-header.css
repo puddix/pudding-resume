@@ -31,11 +31,15 @@
   height: 58px;
   border: var(--floating-nav-border-width) solid transparent;
   border-radius: 999px;
-  box-shadow: 0 22px 54px -34px rgba(15, 23, 42, 0.34);
+  box-shadow:
+    0 1px 5px rgba(15, 23, 42, 0.08),
+    0 22px 54px -34px rgba(15, 23, 42, 0.34);
 }
 
 .dark .app-floating-nav-shell {
-  box-shadow: 0 22px 54px -34px rgba(0, 0, 0, 0.78);
+  box-shadow:
+    0 1px 5px rgba(0, 0, 0, 0.24),
+    0 22px 54px -34px rgba(0, 0, 0, 0.78);
 }
 
 /* Paint the glass on a borderless layer to avoid a bright seam at the rounded ends. */
