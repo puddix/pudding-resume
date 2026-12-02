@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileJson, FileText, Pencil, Plus, Search,
   Trash2, Upload, X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
-  createAdminTemplate, createAdminTemplateCategory, deleteAdminTemplate, fetchAdminTemplateCategories, fetchAdminTemplates,
-  importAdminTemplates, updateAdminTemplate,
+  batchDeleteAdminTemplates, createAdminTemplate, createAdminTemplateCategory, deleteAdminTemplate,
+  fetchAdminTemplateCategories, fetchAdminTemplates, importAdminTemplates, updateAdminTemplate,
 } from '../../api/admin';
 import { getThemeLibraries } from '../../api/templates';
 import { useConfirm } from '../../components/common/ConfirmModal';
@@ -26,6 +27,9 @@ import { normalizeImportedTemplate } from './templateImport';
 type TemplateForm = Omit<AdminTemplateInput, 'content'> & {
   content: string;
 };
+
+const pageSize = 10;
+const selectionCheckboxClass = 'h-4 w-4 shrink-0 cursor-pointer accent-[var(--theme-accent)] disabled:cursor-not-allowed';
 
 const emptyResume: ResumeData = {
   personalInfo: normalizePersonalInfo(),
@@ -65,6 +69,10 @@ export default function AdminTemplatesPage() {
   const { showToast } = useToast();
   const { confirm } = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
+  const importInFlight = useRef(false);
+  const fileDragDepth = useRef(0);
+  const [importing, setImporting] = useState(false);
+  const [draggingFiles, setDraggingFiles] = useState(false);
   const [templates, setTemplates] = useState<AdminTemplateItem[]>([]);
   const [themes, setThemes] = useState<ThemeLibraryEntry[]>([]);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
@@ -72,27 +80,41 @@ export default function AdminTemplatesPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [deleting, setDeleting] = useState(false);
+  const [reloadVersion, refreshTemplates] = useReducer((version: number) => version + 1, 0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<AdminTemplateItem | null | undefined>(undefined);
   const [form, setForm] = useState<TemplateForm>(() => newForm());
-  const pageSize = 10;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const pageSelectionCount = templates.filter((item) => selectedIds.has(item.id)).length;
+  const allPageSelected = templates.length > 0 && pageSelectionCount === templates.length;
 
-  const load = useCallback(async () => {
+  useEffect(() => {
+    let active = true;
     setLoading(true);
-    try {
-      const result = await fetchAdminTemplates({ page, size: pageSize, search: search || undefined, status: status || undefined });
-      setTemplates(result.templates ?? []);
-      setTotal(result.total);
-    } catch (error) {
-      showToast(getErrorMessage(error, t('templatesAdmin.toast.loadFailed')), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, search, status, showToast, t]);
+    fetchAdminTemplates({ page, size: pageSize, search: search || undefined, status: status || undefined })
+      .then((result) => {
+        if (!active) return;
+        setTotal(result.total);
+        const lastPage = Math.max(1, Math.ceil(result.total / pageSize));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setTemplates(result.templates ?? []);
+        setLoading(false);
+      })
+      .catch((error) => {
+        if (!active) return;
+        setTemplates([]);
+        setLoading(false);
+        showToast(getErrorMessage(error, t('templatesAdmin.toast.loadFailed')), 'error');
+      });
+    return () => { active = false; };
+  }, [page, search, status, reloadVersion, showToast, t]);
 
-  useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     getThemeLibraries().then((items) => {
       setThemes(items);
@@ -135,7 +157,7 @@ export default function AdminTemplatesPage() {
       showToast(t(editing ? 'templatesAdmin.toast.updated' : 'templatesAdmin.toast.created'), 'success');
       setEditing(undefined);
       invalidateResumeTemplateLibraryCache();
-      await load();
+      refreshTemplates();
     } catch (error) {
       showToast(getErrorMessage(error, t('templatesAdmin.toast.saveFailed')), 'error');
     } finally {
@@ -158,28 +180,65 @@ export default function AdminTemplatesPage() {
     }
   };
 
-  const remove = async (item: AdminTemplateItem) => {
-    const accepted = await confirm({
-      title: t('templatesAdmin.delete.title'),
-      message: t('templatesAdmin.delete.message', { name: item.name }),
-      confirmText: t('templatesAdmin.delete.confirm'), confirmVariant: 'danger',
+  const changeSearch = (value: string) => {
+    setSearch(value);
+    setPage(1);
+    setSelectedIds(new Set());
+  };
+
+  const updateSelection = (ids: string[], checked: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (checked) next.add(id);
+        else next.delete(id);
+      }
+      return next;
     });
-    if (!accepted) return;
+  };
+
+  const remove = async (item?: AdminTemplateItem) => {
+    if (deleting || (!item && selectedIds.size === 0)) return;
+    const ids = item ? [item.id] : [...selectedIds];
+    setDeleting(true);
     try {
-      await deleteAdminTemplate(item.id);
-      showToast(t('templatesAdmin.toast.deleted'), 'success');
+      const accepted = await confirm({
+        title: t(item ? 'templatesAdmin.delete.title' : 'templatesAdmin.batchDelete.title'),
+        message: item
+          ? t('templatesAdmin.delete.message', { name: item.name })
+          : t('templatesAdmin.batchDelete.message', { count: ids.length }),
+        confirmText: t('templatesAdmin.delete.confirm'), confirmVariant: 'danger',
+      });
+      if (!accepted) return;
+
+      if (item) {
+        await deleteAdminTemplate(item.id);
+        showToast(t('templatesAdmin.toast.deleted'), 'success');
+      } else {
+        const { count } = await batchDeleteAdminTemplates(ids);
+        showToast(t('templatesAdmin.batchDelete.deleted', { count }), 'success');
+      }
+      updateSelection(ids, false);
       invalidateResumeTemplateLibraryCache();
-      if (templates.length === 1 && page > 1) setPage((value) => value - 1);
-      else await load();
+      refreshTemplates();
     } catch (error) {
-      showToast(getErrorMessage(error, t('templatesAdmin.toast.deleteFailed')), 'error');
+      showToast(getErrorMessage(error, t(item ? 'templatesAdmin.toast.deleteFailed' : 'templatesAdmin.batchDelete.failed')), 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
-  const handleImport = async (files?: FileList | null) => {
-    if (!files?.length) return;
+  const handleImport = useCallback(async (files?: FileList | null) => {
+    if (!files?.length || importInFlight.current) return;
+    importInFlight.current = true;
+    setImporting(true);
     try {
-      const payloads = (await Promise.all(Array.from(files).map(async (file) => {
+      const selectedFiles = Array.from(files);
+      if (selectedFiles.some((file) => !/\.json$/i.test(file.name) && file.type !== 'application/json')) {
+        showToast(t('templatesAdmin.importJsonOnly'), 'error');
+        return;
+      }
+      const payloads = (await Promise.all(selectedFiles.map(async (file) => {
         const raw = JSON.parse(await file.text()) as unknown;
         const candidates = Array.isArray(raw)
           ? raw
@@ -199,34 +258,92 @@ export default function AdminTemplatesPage() {
       showToast(t('templatesAdmin.toast.imported', { count: result.count }), 'success');
       invalidateResumeTemplateLibraryCache();
       setPage(1);
-      await load();
+      refreshTemplates();
     } catch (error) {
       showToast(getErrorMessage(error, t('templatesAdmin.toast.invalidFile')), 'error');
     } finally {
       if (fileRef.current) fileRef.current.value = '';
+      importInFlight.current = false;
+      setImporting(false);
     }
-  };
+  }, [showToast, t, themes]);
+
+  const dropBlocked = editing !== undefined || deleting;
+  useEffect(() => {
+    const resetDrag = () => {
+      fileDragDepth.current = 0;
+      setDraggingFiles(false);
+    };
+    const dragEnter = (event: DragEvent) => {
+      if (!event.dataTransfer?.types.includes('Files')) return;
+      event.preventDefault();
+      fileDragDepth.current += 1;
+      setDraggingFiles(true);
+    };
+    const dragOver = (event: DragEvent) => {
+      if (!event.dataTransfer?.types.includes('Files')) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = dropBlocked || importInFlight.current ? 'none' : 'copy';
+    };
+    const dragLeave = () => {
+      if (fileDragDepth.current === 0) return;
+      fileDragDepth.current -= 1;
+      if (fileDragDepth.current === 0) setDraggingFiles(false);
+    };
+    const drop = (event: DragEvent) => {
+      const transfer = event.dataTransfer;
+      if (!transfer || (!transfer.files.length && !transfer.types.includes('Files'))) return;
+      event.preventDefault();
+      resetDrag();
+      if (!dropBlocked) void handleImport(transfer.files);
+    };
+
+    window.addEventListener('dragenter', dragEnter);
+    window.addEventListener('dragover', dragOver);
+    window.addEventListener('dragleave', dragLeave);
+    window.addEventListener('drop', drop);
+    window.addEventListener('dragend', resetDrag);
+    return () => {
+      window.removeEventListener('dragenter', dragEnter);
+      window.removeEventListener('dragover', dragOver);
+      window.removeEventListener('dragleave', dragLeave);
+      window.removeEventListener('drop', drop);
+      window.removeEventListener('dragend', resetDrag);
+    };
+  }, [dropBlocked, handleImport]);
 
   const themeNames = useMemo(() => new Map(themes.map((theme) => [theme.id, theme.name])), [themes]);
 
   return (
     <AdminPage>
+      {draggingFiles && !dropBlocked && !importing && createPortal(
+        <div className="pointer-events-none fixed inset-0 z-[1000] grid place-items-center bg-slate-950/25 p-4">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-[color:var(--theme-accent)] bg-[var(--bg-card)] px-8 py-8 text-center shadow-xl sm:px-14">
+            <Upload size={30} aria-hidden="true" className="text-[var(--theme-accent)]" />
+            <p role="status" className="text-base font-semibold text-[var(--text-primary)]">{t('templatesAdmin.importDrop')}</p>
+          </div>
+        </div>,
+        document.body,
+      )}
       <AdminPageHeader
         title={t('templatesAdmin.title')}
         description={t('templatesAdmin.subtitle')}
         meta={<AdminBadge tone="brand">{t('templatesAdmin.count', { count: total })}</AdminBadge>}
         actions={<>
           <input ref={fileRef} type="file" accept="application/json,.json" multiple className="hidden" onChange={(event) => void handleImport(event.target.files)} />
-          <AdminButton onClick={() => fileRef.current?.click()}><Upload size={16} />{t('templatesAdmin.import')}</AdminButton>
+          <AdminButton disabled={importing || dropBlocked} onClick={() => fileRef.current?.click()}>
+            <Upload size={16} aria-hidden="true" />
+            {t(importing ? 'templatesAdmin.importing' : 'templatesAdmin.import')}
+          </AdminButton>
           <AdminButton variant="primary" onClick={openCreate}><Plus size={16} />{t('templatesAdmin.create')}</AdminButton>
         </>}
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="relative min-w-0 flex-1 sm:max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <AdminInput value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={t('templatesAdmin.search')} className="w-full pl-9 pr-9" />
-          {search && <button type="button" onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><X size={15} /></button>}
+          <AdminInput value={search} onChange={(event) => changeSearch(event.target.value)} placeholder={t('templatesAdmin.search')} className="w-full pl-9 pr-9" />
+          {search && <button type="button" onClick={() => changeSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><X size={15} /></button>}
         </div>
         <AdminSelect
           value={status}
@@ -235,10 +352,29 @@ export default function AdminTemplatesPage() {
             { value: 'published', label: t('templatesAdmin.status.published') },
             { value: 'draft', label: t('templatesAdmin.status.draft') },
           ]}
-          onChange={(value) => { setStatus(value); setPage(1); }}
+          onChange={(value) => {
+            if (value === status) return;
+            setStatus(value);
+            setPage(1);
+            setSelectedIds(new Set());
+          }}
           ariaLabel={t('templatesAdmin.form.status')}
           className="w-full sm:w-[132px]"
         />
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:ml-auto">
+          <span role="status" className="text-sm text-slate-500 dark:text-slate-400">
+            {selectedIds.size > 0 && t('templatesAdmin.batchDelete.selected', { count: selectedIds.size })}
+          </span>
+          {selectedIds.size > 0 && (
+            <AdminButton variant="ghost" disabled={deleting} onClick={() => setSelectedIds(new Set())}>
+              {t('templatesAdmin.batchDelete.clear')}
+            </AdminButton>
+          )}
+          <AdminButton variant="danger" disabled={deleting || selectedIds.size === 0} onClick={() => void remove()}>
+            <Trash2 size={16} aria-hidden="true" />
+            {t('templatesAdmin.batchDelete.action')}
+          </AdminButton>
+        </div>
       </div>
 
       {loading ? (
@@ -249,12 +385,26 @@ export default function AdminTemplatesPage() {
         </AdminCard>
       ) : (
         <AdminCard className="overflow-hidden">
-          <div className="hidden grid-cols-[minmax(0,1.7fr)_minmax(140px,0.75fr)_108px_72px_76px] items-center gap-5 border-b border-gray-100 bg-[#F9FAFB] px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:border-white/[0.08] dark:bg-white/[0.025] md:grid">
-            <span>{t('templatesAdmin.table.template')}</span>
-            <span>{t('templatesAdmin.table.categories')}</span>
-            <span>{t('templatesAdmin.table.status')}</span>
-            <span>{t('templatesAdmin.table.sortOrder')}</span>
-            <span className="text-right">{t('templatesAdmin.table.actions')}</span>
+          <div className="grid-cols-[minmax(0,1.7fr)_minmax(140px,0.75fr)_108px_72px_76px] items-center gap-5 border-b border-gray-100 bg-[#F9FAFB] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:border-white/[0.08] dark:bg-white/[0.025] sm:px-5 md:grid">
+            <div className="flex items-center gap-3.5">
+              <label className="flex cursor-pointer items-center gap-3.5" title={t('templatesAdmin.batchDelete.selectPage')}>
+                <input
+                  type="checkbox"
+                  className={selectionCheckboxClass}
+                  aria-label={t('templatesAdmin.batchDelete.selectPage')}
+                  checked={allPageSelected}
+                  disabled={deleting}
+                  ref={(input) => { if (input) input.indeterminate = pageSelectionCount > 0 && !allPageSelected; }}
+                  onChange={(event) => updateSelection(templates.map((item) => item.id), event.target.checked)}
+                />
+                <span className="md:hidden">{t('templatesAdmin.batchDelete.selectPage')}</span>
+              </label>
+              <span className="hidden md:inline">{t('templatesAdmin.table.template')}</span>
+            </div>
+            <span className="hidden md:inline">{t('templatesAdmin.table.categories')}</span>
+            <span className="hidden md:inline">{t('templatesAdmin.table.status')}</span>
+            <span className="hidden md:inline">{t('templatesAdmin.table.sortOrder')}</span>
+            <span className="hidden text-right md:inline">{t('templatesAdmin.table.actions')}</span>
           </div>
           {templates.map((item) => (
             <div
@@ -262,6 +412,14 @@ export default function AdminTemplatesPage() {
               className="relative border-b border-gray-100 px-4 py-4 transition-colors last:border-b-0 hover:bg-[#FAFBFF] dark:border-white/[0.08] dark:hover:bg-white/[0.025] sm:px-5 md:grid md:grid-cols-[minmax(0,1.7fr)_minmax(140px,0.75fr)_108px_72px_76px] md:items-center md:gap-5 md:py-3.5"
             >
               <div className="flex min-w-0 items-center gap-3.5 pr-20 md:pr-0">
+                <input
+                  type="checkbox"
+                  className={selectionCheckboxClass}
+                  aria-label={t('templatesAdmin.batchDelete.selectTemplate', { name: item.name })}
+                  checked={selectedIds.has(item.id)}
+                  disabled={deleting}
+                  onChange={(event) => updateSelection([item.id], event.target.checked)}
+                />
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[color:var(--theme-accent)]/15 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
                   <FileText size={18} strokeWidth={1.8} />
                 </div>
@@ -299,7 +457,7 @@ export default function AdminTemplatesPage() {
                 <AdminIconButton className="h-8 w-8 rounded-lg" tone="brand" onClick={() => openEdit(item)} aria-label={t('templatesAdmin.edit')} title={t('templatesAdmin.edit')}>
                   <Pencil size={15} />
                 </AdminIconButton>
-                <AdminIconButton className="h-8 w-8 rounded-lg" tone="danger" onClick={() => void remove(item)} aria-label={t('templatesAdmin.delete.confirm')} title={t('templatesAdmin.delete.confirm')}>
+                <AdminIconButton className="h-8 w-8 rounded-lg disabled:opacity-50" tone="danger" disabled={deleting} onClick={() => void remove(item)} aria-label={t('templatesAdmin.delete.confirm')} title={t('templatesAdmin.delete.confirm')}>
                   <Trash2 size={15} />
                 </AdminIconButton>
               </div>

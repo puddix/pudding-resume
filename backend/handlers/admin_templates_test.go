@@ -2,7 +2,12 @@ package handlers
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 )
 
 func TestBuildTemplateNormalizesInput(t *testing.T) {
@@ -45,5 +50,24 @@ func TestBuildTemplateAcceptsLegacyDefaultThemeID(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatalf("buildTemplate() rejected legacy default_theme_id: %v", err)
+	}
+}
+
+func TestBatchDeleteAdminTemplatesRejectsEmptyAndInvalidSelections(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	for _, body := range []string{
+		`{}`,
+		`{"ids":[]}`,
+		`{"ids":["a6d52362-045d-4572-b4be-41eeef886b95","invalid"]}`,
+	} {
+		t.Run(body, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(response)
+			c.Request = httptest.NewRequest(http.MethodPost, "/api/admin/templates/batch-delete", strings.NewReader(body))
+			BatchDeleteAdminTemplates(c)
+			if response.Code != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400: %s", response.Code, response.Body)
+			}
+		})
 	}
 }

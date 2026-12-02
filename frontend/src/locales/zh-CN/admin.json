@@ -186,13 +186,16 @@
   },
   "templatesAdmin": {
     "title": "简历模板管理",
-    "subtitle": "导入、编辑、发布和维护简历内容模板",
+    "subtitle": "将 JSON 文件拖到此页面即可导入",
     "count": "{{count}} 个模板",
     "search": "搜索模板名称或分类...",
     "loading": "正在加载模板...",
     "empty": "暂无简历模板",
     "create": "新建模板",
     "import": "批量导入 JSON",
+    "importing": "正在导入...",
+    "importDrop": "松开即可导入 JSON 文件",
+    "importJsonOnly": "请导入 JSON 文件",
     "edit": "编辑模板",
     "table": {
       "template": "模板",
@@ -234,6 +237,17 @@
       "title": "删除简历模板",
       "message": "确定删除模板“{{name}}”吗？删除后前台将不再展示。",
       "confirm": "删除"
+    },
+    "batchDelete": {
+      "action": "批量删除",
+      "title": "批量删除简历模板",
+      "selectPage": "全选本页",
+      "selectTemplate": "选择模板 {{name}}",
+      "selected": "已选 {{count}} 个",
+      "clear": "清空选择",
+      "message": "确定删除选中的 {{count}} 个模板吗？删除后无法恢复。",
+      "deleted": "已删除 {{count}} 个模板",
+      "failed": "批量删除模板失败"
     },
     "toast": {
       "loadFailed": "模板加载失败",

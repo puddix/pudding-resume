@@ -218,16 +218,46 @@ func UpdateAdminTemplate(c *gin.Context) {
 }
 
 func DeleteAdminTemplate(c *gin.Context) {
-	result := database.DB.Delete(&models.TemplateLibrary{}, "id = ?", c.Param("id"))
-	if result.Error != nil {
+	count, err := deleteAdminTemplates(c, []string{c.Param("id")})
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "删除模板失败"})
 		return
 	}
-	if result.RowsAffected == 0 {
+	if count == 0 {
 		c.JSON(http.StatusNotFound, gin.H{"message": "模板不存在"})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "模板已删除"})
+}
+
+func BatchDeleteAdminTemplates(c *gin.Context) {
+	var request struct {
+		IDs []string `json:"ids" binding:"required,min=1,dive,uuid"`
+	}
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "请提供有效的模板 ID 列表"})
+		return
+	}
+
+	count, err := deleteAdminTemplates(c, cleanStringList(request.IDs))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "批量删除模板失败"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"count": count})
+}
+
+func deleteAdminTemplates(c *gin.Context, ids []string) (int64, error) {
+	var count int64
+	err := database.DB.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Delete(&models.TemplateCategoryRelation{}, "template_id IN ?", ids).Error; err != nil {
+			return err
+		}
+		result := tx.Delete(&models.TemplateLibrary{}, "id IN ?", ids)
+		count = result.RowsAffected
+		return result.Error
+	})
+	return count, err
 }
 
 func buildTemplate(input adminTemplateInput) (models.TemplateLibrary, error) {

@@ -186,13 +186,16 @@
   },
   "templatesAdmin": {
     "title": "Resume Template Management",
-    "subtitle": "Import, edit, publish, and maintain resume content templates",
+    "subtitle": "Drag JSON files onto this page to import them",
     "count": "{{count}} templates",
     "search": "Search by template name or category...",
     "loading": "Loading templates...",
     "empty": "No resume templates yet",
     "create": "New Template",
     "import": "Batch Import JSON",
+    "importing": "Importing...",
+    "importDrop": "Drop to import JSON files",
+    "importJsonOnly": "Please import JSON files",
     "edit": "Edit template",
     "table": {
       "template": "Template",
@@ -234,6 +237,19 @@
       "title": "Delete Resume Template",
       "message": "Delete template ?{{name}}?? It will no longer appear in the template gallery.",
       "confirm": "Delete"
+    },
+    "batchDelete": {
+      "action": "Batch Delete",
+      "title": "Delete Resume Templates",
+      "selectPage": "Select all on this page",
+      "selectTemplate": "Select template {{name}}",
+      "selected": "{{count}} selected",
+      "clear": "Clear selection",
+      "message_one": "Delete the {{count}} selected template? This cannot be undone.",
+      "message_other": "Delete the {{count}} selected templates? This cannot be undone.",
+      "deleted_one": "Deleted {{count}} template",
+      "deleted_other": "Deleted {{count}} templates",
+      "failed": "Failed to delete templates"
     },
     "toast": {
       "loadFailed": "Failed to load templates",

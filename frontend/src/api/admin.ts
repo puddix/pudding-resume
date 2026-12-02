@@ -145,6 +145,10 @@ export function deleteAdminTemplate(id: string): Promise<{ message: string }> {
   return api.del(`/api/admin/templates/${id}`);
 }
 
+export function batchDeleteAdminTemplates(ids: string[]): Promise<{ count: number }> {
+  return api.post('/api/admin/templates/batch-delete', { ids });
+}
+
 // --- Site notifications ---
 export function fetchAdminNotifications(): Promise<SiteNotification[]> {
   return api.get<{ notifications: SiteNotification[] }>('/api/admin/notifications')
