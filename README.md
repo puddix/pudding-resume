@@ -68,7 +68,6 @@ pudding-resume/
 │   │   │   ├── auth/            # 登录/注册/导航栏认证
 │   │   │   ├── common/          # Toast、Modal、ColorPicker 等
 │   │   │   ├── editor/          # 编辑器组件（字段卡片、AI 面板等）
-│   │   │   ├── effects/         # Live2D 特效
 │   │   │   ├── layout/          # 分栏布局、预览面板、主题抽屉
 │   │   │   ├── preview/         # 预览渲染、分页、诊断指示
 │   │   │   └── share/           # 分享视图、设置、二维码

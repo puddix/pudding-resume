@@ -14,12 +14,16 @@ export function loadSettings(): LocalSettingsPayload | null {
         supportedSettings[key] = parsed[key] as never;
       }
     }
-    return {
+    const settings: LocalSettingsPayload = {
       ...DEFAULT_SETTINGS,
       ...supportedSettings,
       theme_mode: normalizeThemeMode(supportedSettings.theme_mode),
       language: normalizeLanguage(supportedSettings.language),
     };
+    if (Object.keys(parsed).some((key) => /^live2d_/i.test(key))) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    }
+    return settings;
   } catch {
     return null;
   }

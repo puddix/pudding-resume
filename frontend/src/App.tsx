@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 const MyResumePage = lazy(() => import('./pages/MyResumePage'));
@@ -21,105 +21,11 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
 import { ConfirmProvider } from './components/common/ConfirmModal';
 import { GlobalContextMenu } from './components/common/GlobalContextMenu';
-import { Live2D, type Live2DNearbyBehavior, type Live2DPosition } from './components/effects/Live2D';
-import {
-  DEFAULT_SETTINGS,
-  loadSettings,
-  saveSettings,
-  type LocalSettingsPayload,
-} from './utils/localSettings';
+import { saveSettings, type LocalSettingsPayload } from './utils/localSettings';
 import { applyThemeMode, readStoredThemeMode, rememberThemeMode, type ThemeMode } from './utils/themeMode';
 import i18n from './utils/i18n';
 import { DEFAULT_LOCALE, getDefaultLocalePath, getLocaleFromPath, replaceLocaleInUrl } from './utils/localePath';
 import { buildAuthPath, getAuthReturnPath, type AuthRouteState } from './utils/authNavigation';
-
-function Live2DWrapper() {
-  const location = useLocation();
-  const [localSettings, setLocalSettings] = useState<LocalSettingsPayload>(() => (
-    loadSettings() ?? DEFAULT_SETTINGS
-  ));
-  const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia('(max-width: 768px)').matches,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)');
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  useEffect(() => {
-    const refreshLocalSettings = () => {
-      setLocalSettings(loadSettings() ?? DEFAULT_SETTINGS);
-    };
-
-    window.addEventListener('pudding:settings-changed', refreshLocalSettings);
-    window.addEventListener('storage', refreshLocalSettings);
-    return () => {
-      window.removeEventListener('pudding:settings-changed', refreshLocalSettings);
-      window.removeEventListener('storage', refreshLocalSettings);
-    };
-  }, []);
-
-  // Live2D layout is device-specific for both guests and signed-in users.
-  const live2dSettings = localSettings;
-
-  // 未登录默认开启；登录后按偏好设置决定
-  const enabled = live2dSettings?.live2d_enabled ?? false;
-  // 编辑器页面按 show_editor 偏好决定
-  const isEditor = location.pathname === '/resume' || location.pathname.startsWith('/resume/');
-  const showInEditor = live2dSettings?.live2d_show_editor ?? true;
-  const showOnMobile = live2dSettings?.live2d_mobile_show ?? false;
-  const shouldShow = enabled && (showOnMobile || !isMobile) && (!isEditor || showInEditor);
-
-  // 控制 widget DOM 的显示/隐藏（不删除 DOM，避免触发库内部 parentNode 错误）
-  useEffect(() => {
-    const el = document.getElementById('live2d-widget');
-    if (el) {
-      el.style.display = shouldShow ? '' : 'none';
-    }
-  }, [shouldShow]);
-
-  if (!shouldShow) return null;
-
-  // 从偏好设置读取参数，未登录使用默认值
-  const position = live2dSettings?.live2d_position || 'right';
-  const width = live2dSettings?.live2d_width || 140;
-  const height = live2dSettings?.live2d_height || 260;
-  const hOffset = live2dSettings?.live2d_h_offset ?? 20;
-  const vOffset = live2dSettings?.live2d_v_offset ?? -40;
-  const scale = live2dSettings?.live2d_scale || 1;
-  const opacity = live2dSettings?.live2d_opacity || 1;
-  const enablePointerEventsPassThrough = live2dSettings?.live2d_enable_pointer_events_pass_through ?? true;
-  const peekVisibleRatio = live2dSettings?.live2d_peek_visible_ratio ?? 0.72;
-  const nearbyRetractRatio = live2dSettings?.live2d_nearby_retract_ratio ?? 0.28;
-  const nearbyBehavior = live2dSettings?.live2d_nearby_behavior ?? 'retract';
-  const proximityThreshold = live2dSettings?.live2d_proximity_threshold ?? 120;
-  const restoreDelay = live2dSettings?.live2d_restore_delay ?? 400;
-  const transitionDuration = live2dSettings?.live2d_transition_duration ?? 320;
-  const pinned = live2dSettings?.live2d_pinned ?? false;
-
-  return (
-    <Live2D
-      position={position as Live2DPosition}
-      width={width}
-      height={height}
-      hOffset={hOffset}
-      vOffset={vOffset}
-      scale={scale}
-      opacity={opacity}
-      enablePointerEventsPassThrough={enablePointerEventsPassThrough}
-      peekVisibleRatio={peekVisibleRatio}
-      nearbyRetractRatio={nearbyRetractRatio}
-      nearbyBehavior={nearbyBehavior as Live2DNearbyBehavior}
-      proximityThreshold={proximityThreshold}
-      restoreDelay={restoreDelay}
-      transitionDuration={transitionDuration}
-      pinned={pinned}
-    />
-  );
-}
 
 function ThemeModeSync() {
   useEffect(() => {
@@ -274,7 +180,6 @@ function App() {
             </Suspense>
             <RouteScrollReset />
             <ThemeModeSync />
-            <Live2DWrapper />
             <GlobalContextMenu />
           </AuthProvider>
         </ConfirmProvider>

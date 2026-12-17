@@ -2,7 +2,6 @@ export const SETTINGS_SECTION_IDS = [
   'preferences',
   'storage',
   'ai-service',
-  'live2d',
   'shortcuts',
   'about',
 ] as const;

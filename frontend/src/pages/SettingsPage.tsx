@@ -5,7 +5,6 @@ import {
   Settings,
   HardDrive,
   Sparkles,
-  SmilePlus,
   Command,
   Info,
 } from 'lucide-react';
@@ -44,7 +43,6 @@ export default function SettingsPage() {
     { id: 'preferences', icon: <Settings className="w-4 h-4" />, label: t('nav.preferences') },
     { id: 'storage', icon: <HardDrive className="w-4 h-4" />, label: t('nav.localStorage') },
     { id: 'ai-service', icon: <Sparkles className="w-4 h-4" />, label: t('nav.aiService') },
-    { id: 'live2d', icon: <SmilePlus className="w-4 h-4" />, label: t('nav.live2d') },
     { id: 'shortcuts', icon: <Command className="w-4 h-4" />, label: t('nav.shortcuts') },
     { id: 'about', icon: <Info className="w-4 h-4" />, label: t('nav.about') },
   ], [t]);

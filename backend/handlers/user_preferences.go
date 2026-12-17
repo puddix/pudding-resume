@@ -23,22 +23,15 @@ func GetPreferences(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"auto_save_interval": pref.AutoSaveInterval,
-		"ai_polish_enabled":  pref.AiPolishEnabled,
-		"theme_mode":         normalizeThemeMode(pref.ThemeMode),
-		"language":           normalizeLanguage(pref.Language),
-		"ai_service_api_url": pref.AiServiceApiUrl,
-		"ai_service_model":   pref.AiServiceModel,
-		"live2d_enabled":     pref.Live2dEnabled,
-		"live2d_position":    pref.Live2dPosition,
-		"live2d_show_editor": pref.Live2dShowEditor,
-		"live2d_mobile_show": pref.Live2dMobileShow,
-		"live2d_enable_pointer_events_pass_through": pref.Live2dEnablePointerEventsPassThrough,
-		"live2d_nearby_behavior":                    pref.Live2dNearbyBehavior,
-		"live2d_pinned":                             pref.Live2dPinned,
-		"local_storage_enabled":                     pref.LocalStorageEnabled,
-		"local_storage_path":                        pref.LocalStoragePath,
-		"export_json_with_settings":                 pref.ExportJsonWithSettings,
+		"auto_save_interval":        pref.AutoSaveInterval,
+		"ai_polish_enabled":         pref.AiPolishEnabled,
+		"theme_mode":                normalizeThemeMode(pref.ThemeMode),
+		"language":                  normalizeLanguage(pref.Language),
+		"ai_service_api_url":        pref.AiServiceApiUrl,
+		"ai_service_model":          pref.AiServiceModel,
+		"local_storage_enabled":     pref.LocalStorageEnabled,
+		"local_storage_path":        pref.LocalStoragePath,
+		"export_json_with_settings": pref.ExportJsonWithSettings,
 	})
 }
 
@@ -106,41 +99,6 @@ func UpdatePreferences(c *gin.Context) {
 		updates["ai_service_model"] = *req.AiServiceModel
 	}
 
-	if req.Live2dEnabled != nil {
-		updates["live2d_enabled"] = *req.Live2dEnabled
-	}
-	if req.Live2dPosition != nil {
-		p := *req.Live2dPosition
-		validPositions := map[string]bool{"left": true, "right": true, "bottom": true, "right-bottom": true}
-		if !validPositions[p] {
-			respondError(c, http.StatusBadRequest, "看板娘位置仅支持 left、right、bottom 或 right-bottom")
-			return
-		}
-		updates["live2d_position"] = p
-	}
-	if req.Live2dShowEditor != nil {
-		updates["live2d_show_editor"] = *req.Live2dShowEditor
-	}
-
-	if req.Live2dMobileShow != nil {
-		updates["live2d_mobile_show"] = *req.Live2dMobileShow
-	}
-
-	if req.Live2dEnablePointerEventsPassThrough != nil {
-		updates["live2d_enable_pointer_events_pass_through"] = *req.Live2dEnablePointerEventsPassThrough
-	}
-	if req.Live2dNearbyBehavior != nil {
-		behavior := *req.Live2dNearbyBehavior
-		if behavior != "expand" && behavior != "retract" {
-			respondError(c, http.StatusBadRequest, "看板娘靠近行为仅支持 expand 或 retract")
-			return
-		}
-		updates["live2d_nearby_behavior"] = behavior
-	}
-	if req.Live2dPinned != nil {
-		updates["live2d_pinned"] = *req.Live2dPinned
-	}
-
 	// 本地存储偏好
 	if req.LocalStorageEnabled != nil {
 		updates["local_storage_enabled"] = *req.LocalStorageEnabled
@@ -168,21 +126,15 @@ func UpdatePreferences(c *gin.Context) {
 	var pref models.UserPreference
 	database.DB.Where("user_id = ?", userID).First(&pref)
 	c.JSON(http.StatusOK, gin.H{
-		"auto_save_interval": pref.AutoSaveInterval,
-		"ai_polish_enabled":  pref.AiPolishEnabled,
-		"theme_mode":         normalizeThemeMode(pref.ThemeMode),
-		"language":           normalizeLanguage(pref.Language),
-		"ai_service_api_url": pref.AiServiceApiUrl,
-		"ai_service_model":   pref.AiServiceModel,
-		"live2d_enabled":     pref.Live2dEnabled,
-		"live2d_position":    pref.Live2dPosition,
-		"live2d_show_editor": pref.Live2dShowEditor,
-		"live2d_mobile_show": pref.Live2dMobileShow,
-		"live2d_enable_pointer_events_pass_through": pref.Live2dEnablePointerEventsPassThrough,
-		"live2d_nearby_behavior":                    pref.Live2dNearbyBehavior,
-		"local_storage_enabled":                     pref.LocalStorageEnabled,
-		"local_storage_path":                        pref.LocalStoragePath,
-		"export_json_with_settings":                 pref.ExportJsonWithSettings,
+		"auto_save_interval":        pref.AutoSaveInterval,
+		"ai_polish_enabled":         pref.AiPolishEnabled,
+		"theme_mode":                normalizeThemeMode(pref.ThemeMode),
+		"language":                  normalizeLanguage(pref.Language),
+		"ai_service_api_url":        pref.AiServiceApiUrl,
+		"ai_service_model":          pref.AiServiceModel,
+		"local_storage_enabled":     pref.LocalStorageEnabled,
+		"local_storage_path":        pref.LocalStoragePath,
+		"export_json_with_settings": pref.ExportJsonWithSettings,
 	})
 }
 

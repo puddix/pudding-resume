@@ -3,7 +3,6 @@ import { useSettingsPreferences } from './useSettingsPreferences';
 import { PreferencesSection } from './sections/PreferencesSection';
 import { StorageSection } from './sections/StorageSection';
 import { AIServiceSection } from './sections/AIServiceSection';
-import { Live2DSection } from './sections/Live2DSection';
 import { ShortcutsSection } from './sections/ShortcutsSection';
 import { AboutSection } from './sections/AboutSection';
 
@@ -15,7 +14,6 @@ export function SettingsContent({ isLoggedIn, profile }: { isLoggedIn: boolean; 
       <PreferencesSection settings={settings} />
       <StorageSection settings={settings} />
       <AIServiceSection settings={settings} />
-      <Live2DSection settings={settings} />
       <ShortcutsSection settings={settings} />
       <AboutSection settings={settings} />
     </>

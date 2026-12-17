@@ -9,7 +9,6 @@
     "preferences": "Preferences",
     "localStorage": "Local Storage",
     "aiService": "AI Service",
-    "live2d": "Live2D Mascot",
     "shortcuts": "Shortcuts",
     "about": "About"
   },
@@ -87,40 +86,6 @@
       "modelNameRequired": "Configure the model name first."
     }
   },
-  "live2d": {
-    "desc": "Control how the Live2D character appears on the page",
-    "mobileShow": "Show on mobile",
-    "showEditor": "Show in editor",
-    "pointerPassThrough": "Click-through",
-    "peekVisibleRatio": "Peek ratio",
-    "nearbyRetractRatio": "Retract ratio",
-    "proximityThreshold": "Proximity distance",
-    "restoreDelay": "Restore delay",
-    "transitionDuration": "Animation duration",
-    "hOffset": "Horizontal offset",
-    "vOffset": "Vertical offset",
-    "width": "Canvas width",
-    "height": "Canvas height",
-    "scale": "Scale",
-    "opacity": "Opacity",
-    "reset": "Reset",
-    "resetSuccess": "Live2D settings reset",
-    "position": {
-      "label": "Position",
-      "left": "Left",
-      "right": "Right"
-    },
-    "nearbyBehavior": {
-      "label": "Nearby behavior",
-      "expand": "Expand nearby",
-      "retract": "Retract nearby"
-    },
-    "pinned": "Always visible",
-    "advanced": {
-      "title": "Advanced settings",
-      "desc": "Adjust click-through, nearby behavior and pin mode"
-    }
-  },
   "shortcuts": {
     "desc": "Reference for common keyboard shortcuts",
     "saveResume": "Save resume",
@@ -140,8 +105,6 @@
     "version": "App version",
     "versionDesc": "Currently installed version",
     "techStack": "Tech stack",
-    "techStackDesc": "Frontend uses React + Tailwind CSS; backend uses Go",
-    "live2dModel": "Live2D model",
-    "live2dModelDesc": "Powered by live2d-widget with a community-contributed model"
+    "techStackDesc": "Frontend uses React + Tailwind CSS; backend uses Go"
   }
 }

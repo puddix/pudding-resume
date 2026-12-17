@@ -55,14 +55,6 @@ export interface UserProfile {
   language?: string;               // UI language: "zh-CN" | "en-US"
   ai_service_api_url: string;     // user configured AI model API URL
   ai_service_model: string;       // user configured AI model name
-  // Live2D preferences
-  live2d_enabled: boolean;     // whether Live2D mascot is enabled
-  live2d_position: string;     // mascot position: "left" | "right" | "bottom" | "right-bottom"
-  live2d_show_editor: boolean; // whether to show in editor page
-  live2d_mobile_show: boolean; // whether to show on mobile devices
-  live2d_enable_pointer_events_pass_through: boolean; // whether the mascot ignores pointer events
-  live2d_nearby_behavior: string;           // "expand" shows more when nearby, "retract" shows less
-  live2d_pinned: boolean;                  // always fully visible, disable retract behavior
   // 本地存储偏好
   local_storage_path: string;    // display name of the selected local directory (空字符串表示未启用)
   // 导出偏好

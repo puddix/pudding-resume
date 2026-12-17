@@ -9,7 +9,6 @@
     "preferences": "偏好设置",
     "localStorage": "本地存储",
     "aiService": "AI 服务商",
-    "live2d": "Live2D 看板娘",
     "shortcuts": "快捷键",
     "about": "关于"
   },
@@ -87,40 +86,6 @@
       "modelNameRequired": "请先配置模型名称"
     }
   },
-  "live2d": {
-    "desc": "控制页面右下角 Live2D 角色的显示方式",
-    "mobileShow": "手机端显示",
-    "showEditor": "编辑页显示",
-    "pointerPassThrough": "点击穿透",
-    "peekVisibleRatio": "出来比例",
-    "nearbyRetractRatio": "探头比例",
-    "proximityThreshold": "靠近距离",
-    "restoreDelay": "恢复延迟",
-    "transitionDuration": "动画时长",
-    "hOffset": "水平偏移",
-    "vOffset": "垂直偏移",
-    "width": "画布宽度",
-    "height": "画布高度",
-    "scale": "缩放比例",
-    "opacity": "透明度",
-    "reset": "重置",
-    "resetSuccess": "看板娘设置已重置",
-    "position": {
-      "label": "显示位置",
-      "left": "左侧",
-      "right": "右侧"
-    },
-    "nearbyBehavior": {
-      "label": "靠近行为",
-      "expand": "靠近时出来",
-      "retract": "靠近时缩回"
-    },
-    "pinned": "常驻显示",
-    "advanced": {
-      "title": "高级设置",
-      "desc": "调整点击穿透、靠近行为和常驻模式"
-    }
-  },
   "shortcuts": {
     "desc": "常用键盘快捷键参考",
     "saveResume": "保存简历",
@@ -140,8 +105,6 @@
     "version": "应用版本",
     "versionDesc": "当前安装的版本号",
     "techStack": "技术栈",
-    "techStackDesc": "前端使用 React + Tailwind CSS，后端使用 Go",
-    "live2dModel": "Live2D 模型",
-    "live2dModelDesc": "由 live2d-widget 驱动，模型来自社区贡献"
+    "techStackDesc": "前端使用 React + Tailwind CSS，后端使用 Go"
   }
 }

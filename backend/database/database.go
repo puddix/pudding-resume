@@ -307,10 +307,17 @@ func migrateAIServiceConfigIntoUserPreference(db *gorm.DB) {
 	}
 }
 
-// dropUnusedLive2DPreferenceColumns keeps only settings that are exposed by
-// the product UI. Rendering constants remain browser-side defaults.
+// dropUnusedLive2DPreferenceColumns removes preference columns left behind
+// after the Live2D mascot feature was removed.
 func dropUnusedLive2DPreferenceColumns(db *gorm.DB) {
 	columns := []string{
+		"live2d_enabled",
+		"live2d_position",
+		"live2d_show_editor",
+		"live2d_mobile_show",
+		"live2d_enable_pointer_events_pass_through",
+		"live2d_nearby_behavior",
+		"live2d_pinned",
 		"live2d_h_offset",
 		"live2d_v_offset",
 		"live2d_width",

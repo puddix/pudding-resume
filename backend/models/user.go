@@ -36,14 +36,6 @@ type UserPreference struct {
 	AiServiceModel   string `json:"ai_service_model" gorm:"size:128;default:'';comment:AI 模型名称"`
 	ThemeMode        string `json:"theme_mode" gorm:"size:16;default:system;not null;comment:UI 主题模式：light / dark / system"`
 	Language         string `json:"language" gorm:"size:16;default:zh-CN;not null;comment:界面语言：zh-CN / en-US"`
-	// Live2D 看板娘偏好
-	Live2dEnabled                        bool   `json:"live2d_enabled" gorm:"default:false;not null;comment:是否启用 Live2D 看板娘"`
-	Live2dPosition                       string `json:"live2d_position" gorm:"size:16;default:right;not null;comment:看板娘位置（left / right / bottom / right-bottom）"`
-	Live2dShowEditor                     bool   `json:"live2d_show_editor" gorm:"default:true;not null;comment:是否在编辑器页面显示看板娘"`
-	Live2dMobileShow                     bool   `json:"live2d_mobile_show" gorm:"default:false;not null;comment:是否在手机端显示看板娘"`
-	Live2dEnablePointerEventsPassThrough bool   `json:"live2d_enable_pointer_events_pass_through" gorm:"default:true;not null;comment:是否启用看板娘点击穿透"`
-	Live2dNearbyBehavior                 string `json:"live2d_nearby_behavior" gorm:"size:16;default:retract;not null;comment:鼠标靠近时看板娘行为（expand / retract）"`
-	Live2dPinned                         bool   `json:"live2d_pinned" gorm:"default:false;not null;comment:看板娘常驻模式，关闭靠近缩回行为"`
 	// 本地存储偏好
 	LocalStorageEnabled bool   `json:"local_storage_enabled" gorm:"default:false;not null;comment:是否启用本地文件存储"`
 	LocalStoragePath    string `json:"local_storage_path" gorm:"size:256;default:'';comment:本地存储目录名称（仅用于展示）"`

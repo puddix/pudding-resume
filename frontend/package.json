@@ -23,7 +23,6 @@
     "date-fns": "^4.4.0",
     "i18next": "^26.3.2",
     "i18next-browser-languagedetector": "^8.2.1",
-    "live2d-widget": "^3.1.4",
     "lucide-react": "^0.468.0",
     "mammoth": "^1.12.0",
     "pdfjs-dist": "^6.0.227",

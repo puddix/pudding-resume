@@ -8,7 +8,6 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
-declare module 'live2d-widget';
 
 // File System Access API types (not yet in TS lib)
 interface FileSystemHandlePermissionDescriptor {

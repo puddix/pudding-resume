@@ -44,10 +44,6 @@
     height: auto !important;
   }
 
-  /* 打印时隐藏 Live2D 看板娘 */
-  #live2d-widget {
-    display: none !important;
-  }
 
   /* 打印修复：预览容器去掉溢出裁剪和内边距 */
   #preview-container {

@@ -1,8 +1,7 @@
 /**
  * Settings page constants and initial-state helpers.
  *
- * Extracted from SettingsContent.tsx. Contains pure data (Live2D position
- * options, AI provider presets) and a state-derivation function that has no
+ * Contains AI provider presets and a state-derivation function that has no
  * React dependency.
  */
 import {
@@ -12,15 +11,6 @@ import {
   type LocalSettingsPayload,
 } from '../../utils/localSettings';
 import type { UserProfile } from '../../types/auth';
-
-export const LIVE2D_POSITION_OPTIONS = [
-  { value: 'left' },
-  { value: 'right' },
-];
-
-export function formatLive2dNearbyBehavior(value: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
-  return value === 'expand' ? t('live2d.nearbyBehavior.expand') : t('live2d.nearbyBehavior.retract');
-}
 
 // ---- AI 接口地址预设选项 ----
 export interface ProviderOption {
@@ -61,24 +51,6 @@ export function getInitialSettings(profile: UserProfile | null, isLoggedIn: bool
     ai_service_api_url: profile.ai_service_api_url ?? '',
     ai_service_api_key: loadSettings()?.ai_service_api_key ?? '',
     ai_service_model: profile.ai_service_model ?? '',
-    live2d_enabled: profile.live2d_enabled ?? true,
-    live2d_position: profile.live2d_position ?? 'right',
-    live2d_h_offset: loadSettings()?.live2d_h_offset ?? 20,
-    live2d_v_offset: loadSettings()?.live2d_v_offset ?? -40,
-    live2d_width: loadSettings()?.live2d_width ?? 140,
-    live2d_height: loadSettings()?.live2d_height ?? 260,
-    live2d_scale: loadSettings()?.live2d_scale ?? 1,
-    live2d_opacity: loadSettings()?.live2d_opacity ?? 0.8,
-    live2d_show_editor: profile.live2d_show_editor ?? true,
-    live2d_mobile_show: profile.live2d_mobile_show ?? false,
-    live2d_enable_pointer_events_pass_through: profile.live2d_enable_pointer_events_pass_through ?? true,
-    live2d_peek_visible_ratio: loadSettings()?.live2d_peek_visible_ratio ?? 0.72,
-    live2d_nearby_retract_ratio: loadSettings()?.live2d_nearby_retract_ratio ?? 0.28,
-    live2d_nearby_behavior: profile.live2d_nearby_behavior ?? 'retract',
-    live2d_proximity_threshold: loadSettings()?.live2d_proximity_threshold ?? 120,
-    live2d_restore_delay: loadSettings()?.live2d_restore_delay ?? 400,
-    live2d_transition_duration: loadSettings()?.live2d_transition_duration ?? 320,
-    live2d_pinned: profile.live2d_pinned ?? false,
     local_storage_path: profile.local_storage_path || loadSettings()?.local_storage_path || '',
     export_json_with_settings: profile.export_json_with_settings ?? false,
   };

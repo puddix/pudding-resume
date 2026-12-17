@@ -10,7 +10,6 @@ import { applyThemeMode, saveThemeMode } from '../../utils/themeMode';
 import type { UserProfile } from '../../types/auth';
 import { getInitialSettings } from './settingsConstants';
 import { useAISettings } from './preferences/useAISettings';
-import { useLive2dSettings } from './preferences/useLive2dSettings';
 import { useLocalStorageSettings } from './preferences/useLocalStorageSettings';
 
 export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile | null) {
@@ -154,14 +153,11 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
   };
 
   const aiSettings = useAISettings({ initialSettings, autoSaveInterval, aiPolishEnabled, savePreferences, storageMode, profile, showToast, t });
-  const live2dSettings = useLive2dSettings({ initialSettings, profile, showToast, t });
   const localStorageSettings = useLocalStorageSettings({ initialSettings, profile, showToast, t });
   saveFailureHandlerRef.current = () => {
     aiSettings.resetAISettings();
-    live2dSettings.resetLive2dSettings();
   };
   const { modelDropdownRef, apiUrlRef, handleApiUrlChange, handleApiKeyChange, handleModelChange, handleFetchModels, handleSelectModel, aiServiceApiUrl, aiServiceApiKey, aiServiceModel, fetchingModels, availableModels, modelDropdownOpen, apiUrlDropdownOpen, setApiUrlDropdownOpen } = aiSettings;
-  const { saveLive2dPreferences, handleLive2dToggle, handleLive2dPositionChange, handleLive2dReset, live2dPosition, live2dShowEditor, setLive2dShowEditor, live2dEnabled, live2dMobileShow, setLive2dMobileShow, live2dPointerPassThrough, setLive2dPointerPassThrough, live2dNearbyBehavior, setLive2dNearbyBehavior, live2dPinned, setLive2dPinned, live2dMoreSettingsOpen, setLive2dMoreSettingsOpen } = live2dSettings;
   const { localStoragePath, setLocalStoragePath, selectingDir, fsApiAvailable, saveLocalStoragePreferences, handleSelectDirectory } = localStorageSettings;
 
   useOutsideClick({
@@ -216,10 +212,6 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
     handleModelChange,
     saveLocalStoragePreferences,
     handleSelectDirectory,
-    saveLive2dPreferences,
-    handleLive2dToggle,
-    handleLive2dPositionChange,
-    handleLive2dReset,
     handleFetchModels,
     handleSelectModel,
     intervalOptions,
@@ -231,20 +223,6 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
     aiServiceApiUrl,
     aiServiceApiKey,
     aiServiceModel,
-    live2dPosition,
-    live2dShowEditor,
-    setLive2dShowEditor,
-    live2dEnabled,
-    live2dMobileShow,
-    setLive2dMobileShow,
-    live2dPointerPassThrough,
-    setLive2dPointerPassThrough,
-    live2dNearbyBehavior,
-    setLive2dNearbyBehavior,
-    live2dPinned,
-    setLive2dPinned,
-    live2dMoreSettingsOpen,
-    setLive2dMoreSettingsOpen,
     localStoragePath,
     setLocalStoragePath,
     selectingDir,
