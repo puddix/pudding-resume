@@ -156,6 +156,10 @@ export default function TemplatePreviewPage() {
   const { templateId } = useParams<{ templateId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const backToList = () => {
+    if (location.state?.fromTemplateList) navigate(-1);
+    else navigate(`/templates${location.search}`, { replace: true });
+  };
   const { t } = useTranslation('resume');
   const { entry, loading } = useResumeTemplate(templateId);
   const { creatingLayoutId, createFromTemplate } = useCreateResumeFromTemplate();
@@ -188,7 +192,7 @@ export default function TemplatePreviewPage() {
         <p className="text-sm text-gray-500">{t('templatesPage.notFound')}</p>
         <button
           type="button"
-          onClick={() => navigate(`/templates${location.search}`, { replace: true })}
+          onClick={backToList}
           className="inline-flex h-9 items-center gap-1 rounded-xl bg-gray-900 px-4 text-sm font-semibold text-white hover:bg-gray-800"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -201,7 +205,7 @@ export default function TemplatePreviewPage() {
   return (
     <TemplatePreviewCanvas
       entry={entry}
-      onBack={() => navigate(`/templates${location.search}`)}
+      onBack={backToList}
       onUse={() => void createFromTemplate(entry)}
     />
   );

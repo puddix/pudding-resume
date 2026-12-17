@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, AlertCircle, HardDrive, Plus } from 'lucide-react';
 import { FloatingHeader } from '../components/common/FloatingHeader';
@@ -15,13 +15,23 @@ import { ResumeRenamePopover } from './my-resume/ResumeRenamePopover';
 import { TemplatePagination } from '../components/template/TemplatePagination';
 
 const RESUMES_PER_PAGE = 8;
+const pagePath = (page: number) => page === 1 ? '/resumes' : `/resumes/page/${page}`;
 
 export default function MyResumePage() {
   const navigate = useNavigate();
   const { isLoggedIn, sessionLoading } = useAuth();
   const { t } = useTranslation(['resume', 'common', 'homepage']);
   const showHintCard = !sessionLoading && !isLoggedIn && !isLocalStorageEnabled();
-  const [currentPage, setCurrentPage] = useState(1);
+  const { page } = useParams();
+  const { pathname, search, hash } = useLocation();
+  const legacyPage = new URLSearchParams(search).get('page');
+  const requestedPage = Number(page ?? legacyPage);
+  const currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const setCurrentPage = useCallback((page: number) => {
+    const next = new URLSearchParams(search);
+    next.delete('page');
+    navigate({ pathname: pagePath(page), search: next.toString(), hash }, { replace: true });
+  }, [navigate, search, hash]);
   const {
     resumes, loading, totalResumeCount, error, scrollContainerRef,
     refreshList, removeResumeFromList, addResumeToList,
@@ -45,17 +55,16 @@ export default function MyResumePage() {
   } = actions;
 
   useEffect(() => {
-    if (totalPages === 0 && currentPage !== 1) {
-      setCurrentPage(1);
-      return;
-    }
-    if (totalPages > 0 && currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
+    const target = sessionLoading || loading || error
+      ? currentPage
+      : Math.min(currentPage, Math.max(1, totalPages));
+    if (legacyPage !== null || pathname !== pagePath(target)) setCurrentPage(target);
+  }, [currentPage, totalPages, sessionLoading, loading, error, legacyPage, pathname, setCurrentPage]);
 
   const handlePageChange = (page: number) => {
     handleMenuClose();
     setCurrentPage(page);
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollContainerRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
   return (

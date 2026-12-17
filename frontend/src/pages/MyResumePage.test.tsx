@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ResumeData } from '../types/resume';
 import type { DisplayResume } from './my-resume/useResumeLibrary';
 
@@ -29,12 +29,11 @@ vi.mock('../components/common/LogoIcon', () => ({ default: () => null }));
 vi.mock('../components/common/TopNavLinks', () => ({ TopNavLinks: () => null }));
 vi.mock('../components/import/ImportButton', () => ({ ImportButton: () => null }));
 vi.mock('../components/resume/CreateResumeModal', () => ({ CreateResumeModal: () => null }));
-vi.mock('../components/template/TemplatePagination', () => ({ TemplatePagination: () => null }));
 vi.mock('./my-resume/useResumeLibrary', () => ({
   useResumeLibrary: () => mocks.libraryState,
 }));
 vi.mock('./my-resume/ResumeCard', () => ({
-  ResumeCard: ({ resume }: { resume: DisplayResume }) => <div>{resume.name}</div>,
+  ResumeCard: ({ resume }: { resume: DisplayResume }) => <Link to={`/resume/${resume.id}`}>{resume.name}</Link>,
 }));
 vi.mock('./my-resume/useResumeMenu', () => ({
   useResumeMenu: () => ({
@@ -81,7 +80,31 @@ const resume: DisplayResume = {
   _hasLocal: false,
 };
 
+function Editor() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>Back</button>;
+}
+
+function LocationDisplay() {
+  const { pathname, search } = useLocation();
+  return <output>{pathname}{search}</output>;
+}
+
+function routes(initialPath = '/resumes') {
+  return (
+    <MemoryRouter initialEntries={[initialPath]}>
+      <LocationDisplay />
+      <Routes>
+        <Route path="/resumes" element={<MyResumePage />} />
+        <Route path="/resumes/page/:page" element={<MyResumePage />} />
+        <Route path="/resume/:id" element={<Editor />} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
 describe('MyResumePage pagination loading', () => {
+  afterEach(cleanup);
   beforeEach(() => {
     mocks.libraryState.resumes = [resume];
     mocks.libraryState.loading = false;
@@ -89,12 +112,46 @@ describe('MyResumePage pagination loading', () => {
     mocks.libraryState.error = null;
   });
 
+  it('restores page two when navigating back from a resume while the list reloads', () => {
+    const view = render(routes());
+    fireEvent.click(screen.getByText('2'));
+    expect(screen.getByText('/resumes/page/2')).toBeTruthy();
+    fireEvent.click(screen.getByText(resume.name));
+
+    mocks.libraryState.loading = true;
+    mocks.libraryState.resumes = [];
+    mocks.libraryState.totalResumeCount = 0;
+    fireEvent.click(screen.getByText('Back'));
+    expect(screen.getByText('/resumes/page/2')).toBeTruthy();
+
+    mocks.libraryState.loading = false;
+    mocks.libraryState.resumes = [resume];
+    mocks.libraryState.totalResumeCount = 16;
+    view.rerender(routes());
+    expect(screen.getByText('2').getAttribute('aria-current')).toBe('page');
+  });
+
+  it.each(['/resumes?page=4', '/resumes/page/4'])('opens page four from %s and keeps page one short', (path) => {
+    mocks.libraryState.totalResumeCount = 32;
+    render(routes(path));
+    expect(screen.getByText('/resumes/page/4')).toBeTruthy();
+    expect(screen.getByText('4').getAttribute('aria-current')).toBe('page');
+    fireEvent.click(screen.getByText('1'));
+    expect(screen.getByText('/resumes')).toBeTruthy();
+  });
+
+  it('falls back to the last available page when the original page disappears', () => {
+    render(routes('/resumes/page/3'));
+    expect(screen.getByText('/resumes/page/2')).toBeTruthy();
+    expect(screen.getByText('2').getAttribute('aria-current')).toBe('page');
+  });
+
   it('keeps the page toolbar mounted while another resume page loads', () => {
-    const view = render(<MemoryRouter><MyResumePage /></MemoryRouter>);
+    const view = render(routes());
     expect(screen.getByText('list.allResumes')).toBeTruthy();
 
     mocks.libraryState.loading = true;
-    view.rerender(<MemoryRouter><MyResumePage /></MemoryRouter>);
+    view.rerender(routes());
 
     expect(screen.getByText('list.allResumes')).toBeTruthy();
     expect(document.querySelector('[data-global-toolbar-content]')?.getAttribute('aria-busy')).toBe('true');

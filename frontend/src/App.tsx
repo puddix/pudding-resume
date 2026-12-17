@@ -162,7 +162,9 @@ function App() {
                 <Route path="/zh-CN/*" element={<LegacyLocaleRedirect />} />
                 <Route path="/en-US/*" element={<LegacyLocaleRedirect />} />
                 <Route path="/resumes" element={<MyResumePage />} />
+                <Route path="/resumes/page/:page" element={<MyResumePage />} />
                 <Route path="/templates" element={<TemplatesPage />} />
+                <Route path="/templates/page/:page" element={<TemplatesPage />} />
                 <Route path="/templates/:templateId/preview" element={<TemplatePreviewPage />} />
                 <Route path="/resume/:resumeId?" element={<ResumePage />} />
                 <Route path="/profile" element={<ProfilePage />} />

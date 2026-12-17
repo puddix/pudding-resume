@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef } from 'react';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Eye, Loader2 } from 'lucide-react';
 import { FloatingHeader } from '../components/common/FloatingHeader';
@@ -20,13 +20,17 @@ import { TemplatePagination } from '../components/template/TemplatePagination';
 import { buildTemplateCategorySearch, readTemplateCategory } from './templateCategoryNavigation';
 
 const TEMPLATES_PER_PAGE = 8;
+const pagePath = (page: number) => page === 1 ? '/templates' : `/templates/page/${page}`;
 
 export default function TemplatesPage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const { pathname, search } = useLocation();
+  const { page } = useParams();
   const { t } = useTranslation('resume');
   const { creatingLayoutId, createFromTemplate } = useCreateResumeFromTemplate();
-  const [currentPage, setCurrentPage] = useState(1);
+  const requestedPage = Number(page);
+  const currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const requestedCategory = readTemplateCategory(searchParams);
   const serverCategory = requestedCategory === ALL_TEMPLATE_CATEGORY ? undefined : requestedCategory;
@@ -44,22 +48,22 @@ export default function TemplatesPage() {
   const totalPages = Math.ceil(total / TEMPLATES_PER_PAGE);
   const initialLoading = loading && entries.length === 0 && categoryEntries.length === 0;
   useEffect(() => {
-    if (!loading && requestedCategory !== ALL_TEMPLATE_CATEGORY && !categories.includes(requestedCategory)) {
-      setSearchParams({}, { replace: true });
+    if (loading || creatingLayoutId) return;
+    if (activeCategory !== requestedCategory) {
+      navigate('/templates', { replace: true });
+      return;
     }
-  }, [categories, loading, requestedCategory, setSearchParams]);
-  useEffect(() => {
-    if (totalPages > 0 && currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
+    const target = pagePath(Math.min(currentPage, Math.max(1, totalPages)));
+    if (pathname !== target) navigate({ pathname: target, search }, { replace: true });
+  }, [loading, creatingLayoutId, activeCategory, requestedCategory, currentPage, totalPages, pathname, search, navigate]);
 
   const handleCategoryChange = (category: string) => {
-    setSearchParams(buildTemplateCategorySearch(category), { replace: true });
-    setCurrentPage(1);
+    navigate(`/templates${buildTemplateCategorySearch(category)}`, { replace: true });
   };
 
   const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    navigate({ pathname: pagePath(page), search }, { replace: true });
+    scrollContainerRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -168,7 +172,9 @@ export default function TemplatesPage() {
                               <div className="pointer-events-auto absolute inset-0 flex translate-y-0 items-center gap-2 p-2 opacity-100 transition-all duration-200 sm:pointer-events-none sm:translate-y-1 sm:py-1 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
                                 <button
                                   type="button"
-                                  onClick={() => navigate(`/templates/${encodeURIComponent(entry.id)}/preview${buildTemplateCategorySearch(activeCategory)}`)}
+                                  onClick={() => navigate(`/templates/${encodeURIComponent(entry.id)}/preview${buildTemplateCategorySearch(activeCategory)}`, {
+                                    state: { fromTemplateList: true },
+                                  })}
                                   className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:!border-[var(--theme-accent)] hover:!bg-[var(--theme-accent-soft)] hover:!text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                   aria-label={t('templatesPage.previewAria', { name: entry.name })}
                                 >
