@@ -583,10 +583,10 @@ export default function AIUsagePage() {
 
   const hasData = (data?.total.request_count ?? 0) > 0;
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-gray-900">
+    <div className="app-layout bg-[var(--bg-page)] text-gray-900">
       <FloatingHeader />
 
-      <main className="pb-16 pt-20 sm:pt-24">
+      <main className="pb-16 pt-5 sm:pt-9">
         <div className="page-content">
           <UsagePageHeader
             t={t}

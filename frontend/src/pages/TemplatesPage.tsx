@@ -44,9 +44,6 @@ export default function TemplatesPage() {
   const totalPages = Math.ceil(total / TEMPLATES_PER_PAGE);
   const initialLoading = loading && entries.length === 0 && categoryEntries.length === 0;
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0 });
-  }, []);
-  useEffect(() => {
     if (!loading && requestedCategory !== ALL_TEMPLATE_CATEGORY && !categories.includes(requestedCategory)) {
       setSearchParams({}, { replace: true });
     }
@@ -66,10 +63,10 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-gray-900 flex flex-col theme-color-transition">
+    <div className="app-layout bg-[var(--bg-page)] text-gray-900 theme-color-transition">
       <FloatingHeader />
 
-      <main className="flex-1 flex min-h-0 flex-col pt-20 sm:pt-24">
+      <main ref={scrollContainerRef} className="flex flex-col pt-5 sm:pt-9">
         {creatingLayoutId ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-gray-400">
@@ -85,7 +82,7 @@ export default function TemplatesPage() {
             </div>
           </div>
         ) : (
-          <div className="flex-1 flex flex-col min-h-0">
+          <div className="flex flex-col flex-auto">
             <div className="flex-shrink-0">
               <div className="page-content pb-4">
                 <div className="mb-7 min-w-0 sm:mb-8">
@@ -118,7 +115,7 @@ export default function TemplatesPage() {
               </div>
             </div>
 
-            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
+            <div>
               <div
                 className="page-content relative py-6"
                 data-global-toolbar-content

@@ -21,8 +21,8 @@ export default function AboutPage() {
     : '这个人很懒，什么也没留下';
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
-      <header className="fixed inset-x-0 top-0 z-50 bg-[var(--bg-header)] transition-colors duration-300">
+    <div className="app-layout bg-[var(--bg-page)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
+      <header className="z-50 bg-[var(--bg-header)] transition-colors duration-300">
         <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
           <LogoIcon asBrand onClick={() => navigate(getDefaultLocalePath(currentLocale))} />
           <div className="flex items-center gap-2">
@@ -32,7 +32,7 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-screen w-full max-w-[1360px] items-center justify-center px-6 pt-[60px] lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
+      <main className="flex items-center justify-center px-6">
         <p className="text-center text-base text-gray-400 dark:text-slate-500">
           {message}
         </p>

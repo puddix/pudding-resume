@@ -49,7 +49,7 @@ export default function SettingsPage() {
 
   const [activeSection, setActiveSection] = useState<string | null>(() => getStoredActiveSection());
   const [mobileSection, setMobileSection] = useState<string | null>(() => getStoredActiveSection());
-  const contentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const manualScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ---- Scroll-spy ----
@@ -68,12 +68,13 @@ export default function SettingsPage() {
 
     if (sections.length === 0) return;
 
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-    const maxScrollTop = Math.max(0, scrollHeight - window.innerHeight);
+    const content = contentRef.current;
+    if (!content) return;
+    const { scrollTop, scrollHeight, clientHeight } = content;
+    const maxScrollTop = Math.max(0, scrollHeight - clientHeight);
     const lastSection = sections[sections.length - 1];
 
-    if (maxScrollTop - scrollTop <= 2) {
+    if (maxScrollTop > 0 && maxScrollTop - scrollTop <= 2) {
       setCurrentSection(lastSection.id);
       return;
     }
@@ -96,12 +97,13 @@ export default function SettingsPage() {
     const handleScroll = () => updateActiveSection();
     const frame = requestAnimationFrame(updateActiveSection);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const content = contentRef.current;
+    content?.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', handleScroll);
+      content?.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
       if (manualScrollTimer.current) clearTimeout(manualScrollTimer.current);
     };
@@ -131,8 +133,8 @@ export default function SettingsPage() {
     } else {
       // 在 paint 之前同步恢复滚动位置
       const savedY = sessionStorage.getItem(SCROLL_STORAGE_KEY);
-      if (savedY) {
-        window.scrollTo(0, parseInt(savedY, 10));
+      if (savedY && contentRef.current) {
+        contentRef.current.scrollTop = parseInt(savedY, 10);
       }
       updateActiveSection();
     }
@@ -146,21 +148,23 @@ export default function SettingsPage() {
   }, [location.hash, setCurrentSection, updateActiveSection]);
 
   // 滚动时持续保存位置，卸载时保存最终位置
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     const handleScroll = () => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        sessionStorage.setItem(SCROLL_STORAGE_KEY, String(window.scrollY));
+        sessionStorage.setItem(SCROLL_STORAGE_KEY, String(content.scrollTop));
       }, 100);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    content.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      sessionStorage.setItem(SCROLL_STORAGE_KEY, String(window.scrollY));
+      content.removeEventListener('scroll', handleScroll);
+      sessionStorage.setItem(SCROLL_STORAGE_KEY, String(content.scrollTop));
       if (timer) clearTimeout(timer);
     };
   }, []);
@@ -177,13 +181,13 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="settings-page min-h-screen bg-[var(--bg-page)]">
+    <div className="settings-page app-layout bg-[var(--bg-page)]">
       <FloatingHeader />
 
       {/* ================================================================
           Main Content
           ================================================================ */}
-      <main ref={contentRef} className="pb-24 pt-20 sm:pt-24">
+      <main ref={contentRef} className="pb-24 pt-5 sm:pt-9">
         <div className="page-content">
           {/* ---- Page header ---- */}
           <div className="mb-7 sm:mb-8">
@@ -222,7 +226,7 @@ export default function SettingsPage() {
               ================================================================ */}
           <div className="flex gap-8 lg:gap-10 items-start">
             {/* ---- Left: lightweight inline nav (desktop only) ---- */}
-            <nav className="hidden lg:block w-[180px] flex-shrink-0 sticky top-24">
+            <nav className="hidden lg:block w-[180px] flex-shrink-0 sticky top-9">
               <div className="space-y-1">
                 {NAV_SECTIONS.map((s) => {
                   const isActive = activeSection === s.id;

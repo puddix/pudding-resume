@@ -50,11 +50,11 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[#111827] transition-colors duration-200 dark:text-slate-50">
+    <div className="app-layout bg-[var(--bg-page)] text-[#111827] transition-colors duration-200 dark:text-slate-50">
       <FloatingHeader />
 
       {/* ========== Main Content ========== */}
-      <main className="pb-16 pt-20 sm:pt-24">
+      <main className="pb-16 pt-5 sm:pt-9">
         <div className="page-content" data-global-toolbar-content>
           <div className="mb-7 sm:mb-9">
             <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">

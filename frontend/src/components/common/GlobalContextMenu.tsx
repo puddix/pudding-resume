@@ -261,7 +261,8 @@ export function GlobalContextMenu() {
   };
 
   const goTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scrollTarget = document.querySelector('.app-layout > main') ?? window;
+    scrollTarget.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const ThemeIcon = isDark ? Sun : Moon;

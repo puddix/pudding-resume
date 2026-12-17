@@ -71,8 +71,9 @@ function RouteScrollReset() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.hash) return;
-    window.scrollTo({ left: 0, top: 0 });
+    if (location.hash || location.pathname === '/settings') return;
+    const scrollTarget = document.querySelector('.app-layout > main') ?? window;
+    scrollTarget.scrollTo({ left: 0, top: 0 });
   }, [location.pathname, location.hash]);
 
   return null;

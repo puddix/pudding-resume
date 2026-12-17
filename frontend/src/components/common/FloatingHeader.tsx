@@ -20,7 +20,7 @@ export function FloatingHeader({
   const navigate = useNavigate();
 
   return (
-    <header className="app-floating-header fixed inset-x-0 top-0 z-50 pointer-events-none">
+    <header className={`app-floating-header ${variant === 'landing' ? 'fixed inset-x-0 top-0' : ''} z-50 pointer-events-none`}>
       <div
         className={`app-floating-nav-shell ${variant === 'content' ? 'app-floating-nav-shell--content' : ''} pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4`}
       >

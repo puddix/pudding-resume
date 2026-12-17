@@ -36,10 +36,10 @@ export default function AdminLayout() {
   if (!isLoggedIn || role !== 'admin') return null;
 
   return (
-    <div className="admin-page min-h-screen bg-[var(--bg-page)] text-[#111827] transition-colors duration-200 dark:text-slate-50">
+    <div className="admin-page app-layout bg-[var(--bg-page)] text-[#111827] transition-colors duration-200 dark:text-slate-50">
       <FloatingHeader />
 
-      <main className="pb-24 pt-20 sm:pt-24">
+      <main className="pb-24 pt-5 sm:pt-9">
         <div className="page-content">
           <div className="mb-7 sm:mb-8">
             <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
@@ -68,7 +68,7 @@ export default function AdminLayout() {
           </nav>
 
           <div className="flex items-start gap-8 lg:gap-10">
-            <nav className="sticky top-24 hidden w-[180px] shrink-0 lg:block" aria-label={t('layout.title')}>
+            <nav className="sticky top-9 hidden w-[180px] shrink-0 lg:block" aria-label={t('layout.title')}>
               <div className="space-y-1">
                 {navItems.map(({ to, icon: Icon, key, end }) => (
                   <NavLink

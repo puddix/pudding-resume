@@ -59,11 +59,11 @@ export default function MyResumePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-gray-900 flex flex-col theme-color-transition">
+    <div className="app-layout bg-[var(--bg-page)] text-gray-900 theme-color-transition">
       <FloatingHeader settingsShortcut={{ label: t('list.settings'), onClick: openSettings }} />
 
       {/* ========== Main Content ========== */}
-      <main className="flex-1 flex min-h-0 flex-col pt-20 sm:pt-24">
+      <main ref={scrollContainerRef} className="flex flex-col pt-5 sm:pt-9">
         {initialLoading ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-gray-400">
@@ -91,7 +91,7 @@ export default function MyResumePage() {
             </div>
           </div>
         ) : (
-          <div className="flex-1 flex flex-col min-h-0">
+          <div className="flex flex-col flex-auto">
             {/* Top Toolbar: Title + Actions */}
             <div className="flex-shrink-0">
               {/* Local Storage Hint Card 鈥?only for non-logged-in users without local storage */}
@@ -137,10 +137,7 @@ export default function MyResumePage() {
             </div>
 
             {/* Resume Grid */}
-            <div
-              ref={scrollContainerRef}
-              className="-mt-1 flex-1 overflow-y-auto pt-1"
-            >
+            <div className="-mt-1 pt-1">
               <div
                 className="page-content pb-6"
                 data-global-toolbar-content

@@ -1,3 +1,36 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html:has(.app-layout) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.app-layout > header {
+  position: relative;
+  flex: none;
+}
+
+.app-layout > main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+html.modal-scroll-lock .app-layout > main {
+  overflow: hidden;
+}
+
+.settings-page.app-layout section[id] {
+  scroll-margin-top: 52px;
+}
+
 .app-floating-header {
   position: fixed;
   inset: 0 0 auto;
