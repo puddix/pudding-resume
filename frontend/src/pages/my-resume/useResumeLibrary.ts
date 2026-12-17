@@ -67,7 +67,6 @@ export function useResumeLibrary(
   const [totalResumeCount, setTotalResumeCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const requestSeqRef = useRef(0);
 
   const fetchResumes = useCallback(async () => {
@@ -137,7 +136,6 @@ export function useResumeLibrary(
     loading,
     totalResumeCount,
     error,
-    scrollContainerRef,
     refreshList,
     removeResumeFromList,
     addResumeToList,

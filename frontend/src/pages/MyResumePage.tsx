@@ -33,7 +33,7 @@ export default function MyResumePage() {
     navigate({ pathname: pagePath(page), search: next.toString(), hash }, { replace: true });
   }, [navigate, search, hash]);
   const {
-    resumes, loading, totalResumeCount, error, scrollContainerRef,
+    resumes, loading, totalResumeCount, error,
     refreshList, removeResumeFromList, addResumeToList,
   } = useResumeLibrary(isLoggedIn, sessionLoading, currentPage, RESUMES_PER_PAGE);
   const totalPages = Math.ceil(totalResumeCount / RESUMES_PER_PAGE);
@@ -64,7 +64,6 @@ export default function MyResumePage() {
   const handlePageChange = (page: number) => {
     handleMenuClose();
     setCurrentPage(page);
-    scrollContainerRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -72,7 +71,7 @@ export default function MyResumePage() {
       <FloatingHeader settingsShortcut={{ label: t('list.settings'), onClick: openSettings }} />
 
       {/* ========== Main Content ========== */}
-      <main ref={scrollContainerRef} className="flex flex-col pt-5 sm:pt-9">
+      <main className="flex flex-col pt-5 sm:pt-9">
         {initialLoading ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-gray-400">

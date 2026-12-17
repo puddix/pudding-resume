@@ -63,7 +63,6 @@ export default function TemplatesPage() {
 
   const handlePageChange = (page: number) => {
     navigate({ pathname: pagePath(page), search }, { replace: true });
-    scrollContainerRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
   return (

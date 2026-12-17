@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { RouteScrollReset } from './components/common/RouteScrollReset';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 const MyResumePage = lazy(() => import('./pages/MyResumePage'));
@@ -63,18 +64,6 @@ function ThemeModeSync() {
       window.removeEventListener('pudding:settings-changed', syncThemeModeFromSettings);
     };
   }, []);
-
-  return null;
-}
-
-function RouteScrollReset() {
-  const location = useLocation();
-
-  useEffect(() => {
-    if (location.hash || location.pathname === '/settings') return;
-    const scrollTarget = document.querySelector('.app-layout > main') ?? window;
-    scrollTarget.scrollTo({ left: 0, top: 0 });
-  }, [location.pathname, location.hash]);
 
   return null;
 }

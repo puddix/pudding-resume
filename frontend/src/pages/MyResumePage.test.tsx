@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => ({
     loading: false,
     totalResumeCount: 0,
     error: null as string | null,
-    scrollContainerRef: { current: null },
     refreshList: vi.fn(),
     removeResumeFromList: vi.fn(),
     addResumeToList: vi.fn(),
