@@ -29,7 +29,7 @@ func seedTemplateCategories() {
 	inserted := 0
 	for _, category := range builtInTemplateCategories() {
 		var existing models.TemplateCategory
-		err := DB.Where("name = ?", category.Name).First(&existing).Error
+		err := FindTemplateCategory(DB, category.Name, &existing)
 		if err == nil {
 			continue
 		}
@@ -37,7 +37,7 @@ func seedTemplateCategories() {
 			log.Printf("Warning: failed to check template category %s: %v", category.Name, err)
 			continue
 		}
-		if err := DB.Create(&category).Error; err != nil {
+		if err := CreateTemplateCategory(DB, &category); err != nil {
 			log.Printf("Warning: failed to seed template category %s: %v", category.Name, err)
 			continue
 		}

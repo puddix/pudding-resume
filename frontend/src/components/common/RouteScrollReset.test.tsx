@@ -8,7 +8,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(['/resumes', '/templates'])('keeps scroll position while paging through %s', (list) => {
+it.each(['/resumes', '/templates', '/templates/category/frontend'])('keeps scroll position while paging through %s', (list) => {
   const scrollTo = vi.fn();
   vi.stubGlobal('scrollTo', scrollTo);
   render(

@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   libraryState: {
     entries: [] as TemplateLibraryEntry[],
     total: 0,
-    categories: [] as Array<{ id: string; name: string; sortOrder: number }>,
+    categories: [] as Array<{ id: string; name: string; slug: string; aliases: string[]; sortOrder: number }>,
     loading: false,
   },
 }));
@@ -53,6 +53,8 @@ function routes(path = '/templates') {
       <Routes>
         <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/templates/page/:page" element={<TemplatesPage />} />
+        <Route path="/templates/category/:slug" element={<TemplatesPage />} />
+        <Route path="/templates/category/:slug/page/:page" element={<TemplatesPage />} />
         <Route path="/templates/:templateId/preview" element={<TemplatePreviewPage />} />
       </Routes>
     </MemoryRouter>
@@ -77,7 +79,7 @@ describe('TemplatesPage pagination loading', () => {
     window.scrollTo = vi.fn();
     mocks.libraryState.entries = [entry];
     mocks.libraryState.total = 16;
-    mocks.libraryState.categories = [{ id: 'campus', name: '校招', sortOrder: 1 }];
+    mocks.libraryState.categories = [{ id: 'campus', name: '校招', slug: 'campus', aliases: ['校园招聘'], sortOrder: 1 }];
     mocks.libraryState.loading = false;
   });
 
@@ -87,13 +89,26 @@ describe('TemplatesPage pagination loading', () => {
     render(routes());
     fireEvent.click(screen.getByRole('button', { name: '校招' }));
     fireEvent.click(screen.getByText('2'));
-    const expected = `/templates/page/2?category=${encodeURIComponent('校招')}`;
+    const expected = '/templates/category/campus/page/2';
+    screen.getByRole('main').scrollTop = 420;
     expect(screen.getByTestId('location').textContent).toBe(expected);
     fireEvent.click(screen.getByLabelText('templatesPage.previewAria'));
+    expect(screen.getByTestId('location').textContent).toBe('/templates/template-1/preview');
     fireEvent.click(screen.getByLabelText('resume:templatesPage.backToList'));
+    expect(screen.getByRole('main').scrollTop).toBe(420);
     expect(screen.getByTestId('location').textContent).toBe(expected);
     expect(screen.getByText('2').getAttribute('aria-current')).toBe('page');
     fireEvent.click(screen.getByRole('button', { name: 'templatesPage.categories.all' }));
+    expect(screen.getByTestId('location').textContent).toBe('/templates');
+  });
+
+  it.each(['校招', '校园招聘'])('redirects legacy name %s and preserves the page', (name) => {
+    render(routes(`/templates/page/2?category=${encodeURIComponent(name)}`));
+    expect(screen.getByTestId('location').textContent).toBe('/templates/category/campus/page/2');
+  });
+
+  it('falls back to all templates for unknown categories', () => {
+    render(routes('/templates/category/unknown'));
     expect(screen.getByTestId('location').textContent).toBe('/templates');
   });
 

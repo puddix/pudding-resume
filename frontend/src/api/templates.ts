@@ -26,6 +26,8 @@ interface ApiTemplateLibrary {
 }
 
 interface ApiTemplateCategory {
+  slug: string;
+  aliases?: { name: string }[];
   id: string;
   name: string;
   sort_order: number;
@@ -35,6 +37,7 @@ export interface TemplateLibraryQuery {
   page: number;
   size: number;
   category?: string;
+  categorySlug?: string;
 }
 
 export interface TemplateLibraryPage {
@@ -79,6 +82,7 @@ export async function getTemplateLibraries(query: TemplateLibraryQuery): Promise
     size: String(query.size),
   });
   if (query.category) params.set('category', query.category);
+  if (query.categorySlug) params.set('category_slug', query.categorySlug);
 
   const res = await api.get<{
     templates: ApiTemplateLibrary[];
@@ -105,6 +109,8 @@ export async function getTemplateCategories(): Promise<TemplateCategoryEntry[]> 
   const res = await api.get<{ categories: ApiTemplateCategory[] }>('/api/template-categories');
   return (res.categories || []).map((category) => ({
     id: category.id,
+    slug: category.slug,
+    aliases: category.aliases?.map(({ name }) => name),
     name: category.name,
     sortOrder: category.sort_order,
   }));

@@ -5,7 +5,7 @@ import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  batchDeleteAdminTemplates, fetchAdminTemplates, importAdminTemplates, publishAllAdminTemplateDrafts,
+  batchDeleteAdminTemplates, fetchAdminTemplates, importAdminTemplates, publishAllAdminTemplateDrafts, createAdminTemplateCategory,
 } from '../../api/admin';
 import { ConfirmProvider } from '../../components/common/ConfirmModal';
 import { invalidateResumeTemplateLibraryCache } from '../../components/template/ResumeTemplateLibrary';
@@ -18,6 +18,7 @@ vi.mock('../../api/admin', () => ({
   batchDeleteAdminTemplates: vi.fn(),
   fetchAdminTemplates: vi.fn(),
   fetchAdminTemplateCategories: vi.fn().mockResolvedValue([]),
+  createAdminTemplateCategory: vi.fn(),
   importAdminTemplates: vi.fn(),
   publishAllAdminTemplateDrafts: vi.fn(),
 }));
@@ -84,6 +85,25 @@ describe('AdminTemplatesPage', () => {
     await screen.findByRole('checkbox', { name: '选择模板 模板 1' });
     return user;
   }
+
+  it('saves a category with a custom slug and refreshes the library', async () => {
+    const input = { name: '设计', slug: 'design', status: 'disabled' as const, sort_order: 1 };
+    vi.mocked(createAdminTemplateCategory).mockResolvedValue({ category: { ...input, id: '1', created_at: '', updated_at: '' } });
+    const user = await renderPage();
+    await user.click(screen.getByRole('button', { name: '分类管理' }));
+    await user.click(screen.getByRole('button', { name: '新增分类' }));
+    await user.type(screen.getByLabelText('分类名称'), input.name);
+    const slug = screen.getByPlaceholderText('留空自动生成');
+    await user.type(slug, 'INVALID');
+    expect(screen.getByRole('button', { name: '保存' })).toBeDisabled();
+    await user.clear(slug);
+    await user.type(slug, input.slug);
+    await user.click(screen.getByLabelText('启用'));
+    await user.click(screen.getByRole('button', { name: '保存' }));
+    expect(await screen.findByText('design')).toBeInTheDocument();
+    expect(createAdminTemplateCategory).toHaveBeenCalledWith(input);
+    expect(invalidateResumeTemplateLibraryCache).toHaveBeenCalled();
+  });
 
   it('imports multiple files dropped onto the page in one request', async () => {
     await renderPage();

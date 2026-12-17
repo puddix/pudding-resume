@@ -154,6 +154,8 @@ function App() {
                 <Route path="/resumes/page/:page" element={<MyResumePage />} />
                 <Route path="/templates" element={<TemplatesPage />} />
                 <Route path="/templates/page/:page" element={<TemplatesPage />} />
+                <Route path="/templates/category/:slug" element={<TemplatesPage />} />
+                <Route path="/templates/category/:slug/page/:page" element={<TemplatesPage />} />
                 <Route path="/templates/:templateId/preview" element={<TemplatePreviewPage />} />
                 <Route path="/resume/:resumeId?" element={<ResumePage />} />
                 <Route path="/profile" element={<ProfilePage />} />

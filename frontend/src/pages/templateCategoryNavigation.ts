@@ -1,14 +1,8 @@
-import { ALL_TEMPLATE_CATEGORY } from '../components/template/ResumeTemplateLibrary';
-
-const TEMPLATE_CATEGORY_PARAM = 'category';
-
-export function readTemplateCategory(searchParams: URLSearchParams): string {
-  return searchParams.get(TEMPLATE_CATEGORY_PARAM) || ALL_TEMPLATE_CATEGORY;
+export function templateListPath(page: number, slug?: string) {
+  const base = slug ? `/templates/category/${encodeURIComponent(slug)}` : '/templates';
+  return page > 1 ? `${base}/page/${page}` : base;
 }
 
-export function buildTemplateCategorySearch(category: string): string {
-  if (category === ALL_TEMPLATE_CATEGORY) return '';
-
-  const searchParams = new URLSearchParams({ [TEMPLATE_CATEGORY_PARAM]: category });
-  return `?${searchParams.toString()}`;
+export function legacyCategorySlug(categories: { name: string; aliases?: string[]; slug: string }[], name: string) {
+  return categories.find((category) => category.name === name || category.aliases?.includes(name))?.slug;
 }

@@ -33,6 +33,7 @@ export interface AdminTemplateImportInput extends Omit<AdminTemplateInput, 'cate
 }
 
 export interface AdminCategory {
+  slug?: string;
   id: string;
   name: string;
   status: 'enabled' | 'disabled';
@@ -42,6 +43,7 @@ export interface AdminCategory {
 }
 
 export interface AdminCategoryInput {
+  slug?: string;
   name: string;
   status?: 'enabled' | 'disabled';
   sort_order?: number;

@@ -63,7 +63,7 @@ func Init(cfg *config.Config) {
 		&models.User{}, &models.UserPreference{},
 		&models.AIUsageLog{},
 		&models.Resume{}, &models.ResumeShare{},
-		&models.ThemeCategory{}, &models.TemplateCategory{},
+		&models.ThemeCategory{}, &models.TemplateCategory{}, &models.TemplateCategoryAlias{},
 		&models.ThemeLibrary{}, &models.TemplateLibrary{},
 		&models.ThemeCategoryRelation{}, &models.TemplateCategoryRelation{},
 		&models.UserQuota{}, &models.UserStats{}, &models.UserDailyStats{},
@@ -72,6 +72,9 @@ func Init(cfg *config.Config) {
 		log.Fatalf("Failed to auto-migrate database: %v", err)
 	}
 	migrateLibraryCategoryJSON(DB)
+	if err := backfillTemplateCategorySlugs(DB); err != nil {
+		log.Fatalf("Failed to backfill template category slugs: %v", err)
+	}
 
 	migrateActiveUserEmailUniqueIndex(DB)
 	migrateAIServiceConfigIntoUserPreference(DB)
@@ -489,7 +492,7 @@ func migrateLibraryCategoryJSON(db *gorm.DB) {
 					}
 				} else {
 					category = models.TemplateCategory{Name: name, Status: "enabled", SortOrder: order}
-					err = tx.Create(&category).Error
+					err = CreateTemplateCategory(tx, &category)
 				}
 			}
 			return category.ID, err

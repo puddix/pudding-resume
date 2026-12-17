@@ -22,6 +22,8 @@ export interface TemplateLibraryEntry {
 }
 
 export interface TemplateCategoryEntry {
+  slug: string;
+  aliases?: string[];
   id: string;
   name: string;
   sortOrder: number;

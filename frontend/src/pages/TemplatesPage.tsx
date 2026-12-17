@@ -17,52 +17,64 @@ import {
 } from '../components/template/ResumeTemplateLibrary';
 import { useCreateResumeFromTemplate } from '../components/template/useCreateResumeFromTemplate';
 import { TemplatePagination } from '../components/template/TemplatePagination';
-import { buildTemplateCategorySearch, readTemplateCategory } from './templateCategoryNavigation';
+import { legacyCategorySlug, templateListPath } from './templateCategoryNavigation';
 
 const TEMPLATES_PER_PAGE = 8;
-const pagePath = (page: number) => page === 1 ? '/templates' : `/templates/page/${page}`;
+let previewOrigin: { key: string; top: number } | undefined;
 
 export default function TemplatesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { pathname, search } = useLocation();
-  const { page } = useParams();
+  const { pathname, key } = useLocation();
+  const { page, slug } = useParams();
   const { t } = useTranslation('resume');
   const { creatingLayoutId, createFromTemplate } = useCreateResumeFromTemplate();
   const requestedPage = Number(page);
   const currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const requestedCategory = readTemplateCategory(searchParams);
-  const serverCategory = requestedCategory === ALL_TEMPLATE_CATEGORY ? undefined : requestedCategory;
-  const { entries, total, categories: categoryEntries, loading } = useResumeTemplateLibrary(
+  const legacyName = searchParams.get('category');
+  const { entries, total, categories: categoryEntries, loading, failed } = useResumeTemplateLibrary(
     !creatingLayoutId,
     currentPage,
     TEMPLATES_PER_PAGE,
-    serverCategory,
+    !slug && legacyName ? legacyName : undefined,
+    slug,
   );
 
   const categories = useMemo(() => deriveTemplateCategories(categoryEntries), [categoryEntries]);
-  const activeCategory = categories.includes(requestedCategory)
-    ? requestedCategory
-    : ALL_TEMPLATE_CATEGORY;
+  const selected = categoryEntries.find((category) => slug ? category.slug === slug : category.name === legacyName);
+  const activeCategory = selected?.name ?? ALL_TEMPLATE_CATEGORY;
   const totalPages = Math.ceil(total / TEMPLATES_PER_PAGE);
   const initialLoading = loading && entries.length === 0 && categoryEntries.length === 0;
   useEffect(() => {
-    if (loading || creatingLayoutId) return;
-    if (activeCategory !== requestedCategory) {
+    if (loading || failed || creatingLayoutId) return;
+    if (!slug && legacyName) {
+      if (selected && !selected.slug) return;
+      const targetSlug = legacyCategorySlug(categoryEntries, legacyName);
+      navigate(templateListPath(targetSlug ? currentPage : 1, targetSlug), { replace: true });
+      return;
+    }
+    if (slug && !selected) {
       navigate('/templates', { replace: true });
       return;
     }
-    const target = pagePath(Math.min(currentPage, Math.max(1, totalPages)));
-    if (pathname !== target) navigate({ pathname: target, search }, { replace: true });
-  }, [loading, creatingLayoutId, activeCategory, requestedCategory, currentPage, totalPages, pathname, search, navigate]);
+    const target = templateListPath(Math.min(currentPage, Math.max(1, totalPages)), slug);
+    if (pathname !== target || legacyName !== null) navigate(target, { replace: true });
+  }, [loading, failed, creatingLayoutId, slug, selected, legacyName, categoryEntries, currentPage, totalPages, pathname, navigate]);
+
+  useEffect(() => {
+    if (loading || failed || previewOrigin?.key !== key || !scrollContainerRef.current) return;
+    scrollContainerRef.current.scrollTop = previewOrigin.top;
+    previewOrigin = undefined;
+  }, [key, loading, failed]);
 
   const handleCategoryChange = (category: string) => {
-    navigate(`/templates${buildTemplateCategorySearch(category)}`, { replace: true });
+    const item = categoryEntries.find((entry) => entry.name === category);
+    navigate(item && !item.slug ? `/templates?category=${encodeURIComponent(category)}` : templateListPath(1, item?.slug), { replace: true });
   };
 
   const handlePageChange = (page: number) => {
-    navigate({ pathname: pagePath(page), search }, { replace: true });
+    navigate({ pathname: templateListPath(page, slug), search: !slug && legacyName ? `?category=${encodeURIComponent(legacyName)}` : '' }, { replace: true });
   };
 
   return (
@@ -102,6 +114,7 @@ export default function TemplatesPage() {
                   {categories.map((cat) => (
                     <button
                       key={cat}
+                      aria-pressed={activeCategory === cat}
                       type="button"
                       onClick={() => handleCategoryChange(cat)}
                       className={`inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-[15px] font-bold tracking-normal transition-colors ${activeCategory === cat
@@ -171,9 +184,12 @@ export default function TemplatesPage() {
                               <div className="pointer-events-auto absolute inset-0 flex translate-y-0 items-center gap-2 p-2 opacity-100 transition-all duration-200 sm:pointer-events-none sm:translate-y-1 sm:py-1 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:pointer-events-auto sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
                                 <button
                                   type="button"
-                                  onClick={() => navigate(`/templates/${encodeURIComponent(entry.id)}/preview${buildTemplateCategorySearch(activeCategory)}`, {
-                                    state: { fromTemplateList: true },
-                                  })}
+                                  onClick={() => {
+                                    previewOrigin = { key, top: scrollContainerRef.current?.scrollTop ?? 0 };
+                                    navigate(`/templates/${encodeURIComponent(entry.id)}/preview`, {
+                                      state: { fromTemplateList: true },
+                                    });
+                                  }}
                                   className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:!border-[var(--theme-accent)] hover:!bg-[var(--theme-accent-soft)] hover:!text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                   aria-label={t('templatesPage.previewAria', { name: entry.name })}
                                 >

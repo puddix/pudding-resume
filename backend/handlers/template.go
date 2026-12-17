@@ -13,29 +13,36 @@ import (
 )
 
 type templateListQuery struct {
-	Page     int
-	Size     int
-	Category string
+	Page         int
+	Size         int
+	Category     string
+	CategorySlug string
 }
 
 func parseTemplateListQuery(c *gin.Context) templateListQuery {
 	return templateListQuery{
-		Page:     queryInt(c, "page", 1, 1, 1000000),
-		Size:     queryInt(c, "size", 8, 1, 50),
-		Category: strings.TrimSpace(c.Query("category")),
+		Page:         queryInt(c, "page", 1, 1, 1000000),
+		Size:         queryInt(c, "size", 8, 1, 50),
+		Category:     strings.TrimSpace(c.Query("category")),
+		CategorySlug: strings.TrimSpace(c.Query("category_slug")),
 	}
 }
 
-func buildPublishedTemplateListQuery(db *gorm.DB, category string) *gorm.DB {
+func buildPublishedTemplateListQuery(db *gorm.DB, category, slug string) *gorm.DB {
 	query := db.Model(&models.TemplateLibrary{}).Where("template_library.status = ?", "published")
-	if category == "" {
+	if category == "" && slug == "" {
 		return query
 	}
 
 	categoryMatches := db.Model(&models.TemplateCategoryRelation{}).
 		Select("template_category_relation.template_id").
 		Joins("JOIN template_category ON template_category.id = template_category_relation.category_id").
-		Where("template_category.name = ? AND template_category.status = ?", category, "enabled")
+		Where("template_category.status = ?", "enabled")
+	if slug != "" {
+		categoryMatches = categoryMatches.Where("template_category.slug = ?", slug)
+	} else {
+		categoryMatches = categoryMatches.Where("template_category.name = ?", category)
+	}
 	return query.Where("template_library.id IN (?)", categoryMatches)
 }
 
@@ -77,7 +84,7 @@ func GetThemeLibraries(c *gin.Context) {
 // GET /api/templates
 func GetTemplateLibraries(c *gin.Context) {
 	request := parseTemplateListQuery(c)
-	query := buildPublishedTemplateListQuery(database.DB, request.Category)
+	query := buildPublishedTemplateListQuery(database.DB, request.Category, request.CategorySlug)
 
 	var total int64
 	if err := query.Session(&gorm.Session{}).Count(&total).Error; err != nil {
@@ -129,7 +136,7 @@ func GetTemplateLibrary(c *gin.Context) {
 // GET /api/template-categories
 func GetTemplateCategories(c *gin.Context) {
 	var entries []models.TemplateCategory
-	if err := database.DB.
+	if err := database.DB.Preload("Aliases").
 		Where("status = ?", "enabled").
 		Order("sort_order ASC, name ASC").
 		Find(&entries).Error; err != nil {

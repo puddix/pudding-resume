@@ -33,8 +33,8 @@ describe('ResumeTemplateLibrary', () => {
 
   it('returns database categories in their configured order', () => {
     expect(deriveTemplateCategories([
-      { id: 'frontend', name: '前端开发', sortOrder: 1 },
-      { id: 'campus', name: '校招', sortOrder: 2 },
+      { id: 'frontend', slug: 'frontend', name: '前端开发', sortOrder: 1 },
+      { id: 'campus', slug: 'campus', name: '校招', sortOrder: 2 },
     ])).toEqual([
       ALL_TEMPLATE_CATEGORY,
       '前端开发',

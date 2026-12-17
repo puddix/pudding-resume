@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { createPortal } from 'react-dom';
 import {
   FileJson, FileText, Pencil, Plus, Search, Send,
-  Trash2, Upload, X,
+  Tags, Trash2, Upload, X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -23,6 +23,7 @@ import {
   AdminPage, AdminPageHeader, AdminSelect,
 } from './adminStyles';
 import { normalizeImportedTemplate } from './templateImport';
+import { TemplateCategoryManager } from './TemplateCategoryManager';
 
 type TemplateForm = Omit<AdminTemplateInput, 'content'> & {
   content: string;
@@ -90,7 +91,8 @@ export default function AdminTemplatesPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const pageSelectionCount = templates.filter((item) => selectedIds.has(item.id)).length;
   const allPageSelected = templates.length > 0 && pageSelectionCount === templates.length;
-  const templateActionBlocked = editing !== undefined || templateActionPending;
+  const [managingCategories, setManagingCategories] = useState(false);
+  const templateActionBlocked = managingCategories || editing !== undefined || templateActionPending;
   const canPublishAll = !templateActionBlocked && !importing;
 
   useEffect(() => {
@@ -356,6 +358,9 @@ export default function AdminTemplatesPage() {
         description={t('templatesAdmin.subtitle')}
         meta={<AdminBadge tone="brand">{t('templatesAdmin.count', { count: total })}</AdminBadge>}
         actions={<>
+          <AdminButton disabled={importing || templateActionBlocked} onClick={() => setManagingCategories(true)}>
+            <Tags size={16} />{t('templatesAdmin.manager.title')}
+          </AdminButton>
           <input ref={fileRef} type="file" accept="application/json,.json" multiple className="hidden" onChange={(event) => void handleImport(event.target.files)} />
           <AdminButton disabled={importing || templateActionBlocked} onClick={() => fileRef.current?.click()}>
             <Upload size={16} aria-hidden="true" />
@@ -506,6 +511,12 @@ export default function AdminTemplatesPage() {
         pageLabel={(targetPage) => t('templatesAdmin.pagination.pageAria', { page: targetPage })}
       />
 
+      {managingCategories && <TemplateCategoryManager categories={categories} onClose={() => setManagingCategories(false)}
+        onChange={(next) => {
+          setCategories(next);
+          invalidateResumeTemplateLibraryCache();
+          refreshTemplates();
+        }} />}
       <AdminFormDrawer open={editing !== undefined} onClose={closeForm} closeOnBackdrop={false}>
         <AdminFormModalHeader title={t(editing ? 'templatesAdmin.form.editTitle' : 'templatesAdmin.form.createTitle')} onClose={closeForm} />
         <AdminFormModalBody><TemplateFields form={form} themes={themes} categories={categories} onCreateCategory={addCategory} onChange={setForm} t={t} /></AdminFormModalBody>

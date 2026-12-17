@@ -185,6 +185,13 @@
     }
   },
   "templatesAdmin": {
+    "manager": {
+      "title": "Manage categories", "name": "Category name", "edit": "Edit category", "remove": "Delete category",
+      "enabled": "Enabled", "disabled": "Disabled", "auto": "Leave blank to generate",
+      "invalid": "Use lowercase letters and numbers separated by single hyphens.",
+      "warning": "Links using the previous slug will stop working.", "confirm": "Delete “{{name}}”?",
+      "saved": "Categories updated", "failed": "Could not update categories"
+    },
     "title": "Resume Template Management",
     "subtitle": "Drag JSON files onto this page to import them",
     "count": "{{count}} templates",

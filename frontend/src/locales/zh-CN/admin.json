@@ -185,6 +185,13 @@
     }
   },
   "templatesAdmin": {
+    "manager": {
+      "title": "分类管理", "name": "分类名称", "edit": "编辑分类", "remove": "删除分类",
+      "enabled": "启用", "disabled": "停用", "auto": "留空自动生成",
+      "invalid": "仅支持小写字母、数字和单个连字符分隔的单词",
+      "warning": "修改后原 slug 链接将失效", "confirm": "确定删除分类“{{name}}”吗？",
+      "saved": "分类已更新", "failed": "分类操作失败"
+    },
     "title": "简历模板管理",
     "subtitle": "将 JSON 文件拖到此页面即可导入",
     "count": "{{count}} 个模板",

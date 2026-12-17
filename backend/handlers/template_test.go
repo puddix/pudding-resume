@@ -34,7 +34,11 @@ func TestPublishedTemplateListQueryUsesServerPaginationAndCategory(t *testing.T)
 	}
 
 	var entries []models.TemplateLibrary
-	result := buildPublishedTemplateListQuery(db, "校招").
+	bySlug := buildPublishedTemplateListQuery(db, "", "frontend").Find(&entries)
+	if !strings.Contains(bySlug.Statement.SQL.String(), "template_category.slug = ?") {
+		t.Fatal(bySlug.Statement.SQL.String())
+	}
+	result := buildPublishedTemplateListQuery(db, "校招", "").
 		Offset(8).
 		Limit(8).
 		Find(&entries)
@@ -51,5 +55,13 @@ func TestPublishedTemplateListQueryUsesServerPaginationAndCategory(t *testing.T)
 	vars := result.Statement.Vars
 	if len(vars) < 2 || vars[len(vars)-2] != 8 || vars[len(vars)-1] != 8 {
 		t.Fatalf("template list pagination variables = %#v, want limit 8 offset 8", vars)
+	}
+}
+
+func TestTemplateCategorySlugValidation(t *testing.T) {
+	for _, slug := range []string{"UPPER", "测试", "a--b", "-a", "a/", strings.Repeat("a", 97)} {
+		if _, err := normalizeTemplateCategoryInput(adminCategoryInput{Name: "分类", Slug: slug}); err == nil {
+			t.Errorf("accepted invalid slug %q", slug)
+		}
 	}
 }

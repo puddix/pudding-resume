@@ -388,19 +388,20 @@ func resolveImportedTemplateCategories(tx *gorm.DB, input adminTemplateInput) ([
 	}
 
 	categories := make([]models.TemplateCategory, 0, len(names))
+	seen := make(map[models.UUID]bool)
 	for _, name := range names {
 		if len([]rune(name)) > 64 {
 			return nil, errors.New("模板分类名称不能超过 64 个字符")
 		}
 
 		var category models.TemplateCategory
-		err := tx.Where("name = ?", name).First(&category).Error
+		err := database.FindTemplateCategory(tx, name, &category)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			maxSortOrder++
 			category = models.TemplateCategory{
 				Name: name, Status: "enabled", SortOrder: maxSortOrder,
 			}
-			if err := tx.Create(&category).Error; err != nil {
+			if err := database.CreateTemplateCategory(tx, &category); err != nil {
 				return nil, errors.New("创建模板分类「" + name + "」失败")
 			}
 		} else if err != nil {
@@ -408,7 +409,10 @@ func resolveImportedTemplateCategories(tx *gorm.DB, input adminTemplateInput) ([
 		} else if category.Status != "enabled" {
 			return nil, errors.New("模板分类「" + name + "」已停用")
 		}
-		categories = append(categories, category)
+		if !seen[category.ID] {
+			seen[category.ID] = true
+			categories = append(categories, category)
+		}
 	}
 	return categories, nil
 }

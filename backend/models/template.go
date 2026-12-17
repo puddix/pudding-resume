@@ -41,15 +41,24 @@ func (TemplateLibrary) TableName() string { return "template_library" }
 
 // TemplateCategory is a managed classification for resume content templates.
 type TemplateCategory struct {
-	ID        UUID      `json:"id" gorm:"type:uuid;primaryKey"`
-	Name      string    `json:"name" gorm:"size:64;not null;uniqueIndex"`
-	Status    string    `json:"status" gorm:"size:16;not null;default:'enabled';index"`
-	SortOrder int       `json:"sort_order" gorm:"not null;default:0"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID        UUID                    `json:"id" gorm:"type:uuid;primaryKey"`
+	Name      string                  `json:"name" gorm:"size:64;not null;uniqueIndex"`
+	Slug      string                  `json:"slug" gorm:"size:96;uniqueIndex"`
+	Aliases   []TemplateCategoryAlias `json:"aliases,omitempty" gorm:"foreignKey:CategoryID;constraint:OnDelete:CASCADE"`
+	Status    string                  `json:"status" gorm:"size:16;not null;default:'enabled';index"`
+	SortOrder int                     `json:"sort_order" gorm:"not null;default:0"`
+	CreatedAt time.Time               `json:"created_at"`
+	UpdatedAt time.Time               `json:"updated_at"`
 }
 
 func (TemplateCategory) TableName() string { return "template_category" }
+
+type TemplateCategoryAlias struct {
+	Name       string `json:"name" gorm:"size:64;primaryKey"`
+	CategoryID UUID   `json:"-" gorm:"type:uuid;not null;index"`
+}
+
+func (TemplateCategoryAlias) TableName() string { return "template_category_alias" }
 
 // ThemeCategory is a managed visual classification.
 // Structural layout properties remain represented by ThemeLibrary.LayoutID.

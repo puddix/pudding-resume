@@ -4,10 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"pudding-resume-backend/database"
 	"pudding-resume-backend/models"
@@ -15,9 +17,12 @@ import (
 
 type adminCategoryInput struct {
 	Name      string `json:"name"`
+	Slug      string `json:"slug"`
 	Status    string `json:"status"`
 	SortOrder int    `json:"sort_order"`
 }
+
+var templateSlugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type adminCategorySelection struct {
 	CategoryIDs []string `json:"category_ids"`
@@ -39,7 +44,15 @@ func normalizeCategoryInput(input adminCategoryInput) (adminCategoryInput, error
 }
 
 func normalizeTemplateCategoryInput(input adminCategoryInput) (adminCategoryInput, error) {
-	return normalizeCategoryInput(input)
+	input, err := normalizeCategoryInput(input)
+	if err != nil {
+		return input, err
+	}
+	input.Slug = strings.TrimSpace(input.Slug)
+	if input.Slug != "" && (len(input.Slug) > 96 || !templateSlugPattern.MatchString(input.Slug)) {
+		return input, errors.New("分类 slug 仅支持小写英文、数字和连字符，长度不能超过 96 个字符")
+	}
+	return input, nil
 }
 
 func ListAdminTemplateCategories(c *gin.Context) {
@@ -62,9 +75,18 @@ func CreateAdminTemplateCategory(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
 		return
 	}
-	entry := models.TemplateCategory{Name: input.Name, Status: input.Status, SortOrder: input.SortOrder}
-	if err := database.DB.Create(&entry).Error; err != nil {
-		c.JSON(http.StatusConflict, gin.H{"message": "分类名称已存在"})
+	entry := models.TemplateCategory{Name: input.Name, Slug: input.Slug, Status: input.Status, SortOrder: input.SortOrder}
+	var existing models.TemplateCategory
+	if err := database.FindTemplateCategory(database.DB, input.Name, &existing); !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "校验模板分类失败"})
+			return
+		}
+		c.JSON(http.StatusConflict, gin.H{"message": "分类名称或别名已存在"})
+		return
+	}
+	if err := database.CreateTemplateCategory(database.DB, &entry); err != nil {
+		c.JSON(http.StatusConflict, gin.H{"message": "分类名称或 slug 已存在"})
 		return
 	}
 	c.JSON(http.StatusCreated, gin.H{"category": entry})
@@ -72,10 +94,6 @@ func CreateAdminTemplateCategory(c *gin.Context) {
 
 func UpdateAdminTemplateCategory(c *gin.Context) {
 	var entry models.TemplateCategory
-	if err := database.DB.First(&entry, "id = ?", c.Param("id")).Error; errors.Is(err, gorm.ErrRecordNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{"message": "模板分类不存在"})
-		return
-	}
 	var input adminCategoryInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"message": "分类数据格式错误"})
@@ -86,13 +104,43 @@ func UpdateAdminTemplateCategory(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"message": err.Error()})
 		return
 	}
-	if err := database.DB.Model(&entry).Updates(map[string]any{
-		"name": input.Name, "status": input.Status, "sort_order": input.SortOrder,
-	}).Error; err != nil {
-		c.JSON(http.StatusConflict, gin.H{"message": "分类名称已存在"})
+	conflict := errors.New("分类名称或别名已存在")
+	err = database.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&entry, "id = ?", c.Param("id")).Error; err != nil {
+			return err
+		}
+		if input.Name != entry.Name {
+			var existing models.TemplateCategory
+			err := database.FindTemplateCategory(tx, input.Name, &existing)
+			if err == nil && existing.ID != entry.ID {
+				return conflict
+			}
+			if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+				return err
+			}
+			if err := tx.Where("category_id = ? AND name = ?", entry.ID, input.Name).Delete(&models.TemplateCategoryAlias{}).Error; err != nil {
+				return err
+			}
+			if err := tx.Create(&models.TemplateCategoryAlias{Name: entry.Name, CategoryID: entry.ID}).Error; err != nil {
+				return err
+			}
+		}
+		updates := map[string]any{"name": input.Name, "status": input.Status, "sort_order": input.SortOrder}
+		if input.Slug != "" {
+			updates["slug"] = input.Slug
+		}
+		return tx.Model(&entry).Updates(updates).Error
+	})
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"message": "模板分类不存在"})
+		} else if errors.Is(err, conflict) {
+			c.JSON(http.StatusConflict, gin.H{"message": conflict.Error()})
+		} else {
+			c.JSON(http.StatusConflict, gin.H{"message": "更新失败，请检查分类名称或 slug 是否重复"})
+		}
 		return
 	}
-	database.DB.First(&entry, "id = ?", entry.ID)
 	c.JSON(http.StatusOK, gin.H{"category": entry})
 }
 
