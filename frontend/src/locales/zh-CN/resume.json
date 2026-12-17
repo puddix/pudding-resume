@@ -360,7 +360,10 @@
     "monthlyTrendDesc": "按模型叠加展示当前月份每天的 Token 消耗。",
     "noTrendData": "暂无趋势数据",
     "recentCalls": "最近 AI 调用记录",
-    "recentCallsDesc": "每页展示 10 条最近调用记录，超过后可分页切换。",
+    "recentCallsDesc": "查看近期 AI 请求的 Token 用量和处理状态。",
+    "refresh": "刷新",
+    "pageSummary": "第 {{page}} 页 · {{start}}–{{end}} 条，共 {{total}} 条",
+    "pageSize": "每页",
     "noCallRecords": "暂无调用记录",
     "loadingFailed": "用量信息加载失败",
     "loadingUsage": "正在加载用量信息",
@@ -389,17 +392,23 @@
     "table": {
       "time": "时间",
       "feature": "功能",
+      "model": "模型名称",
       "providerModel": "厂商 / 模型",
       "promptTokens": "输入 Tokens",
       "completionTokens": "输出 Tokens",
+      "cacheHitTokens": "缓存命中",
+      "cacheMissTokens": "缓存未命中",
       "reasoningTokens": "推理 Tokens",
       "totalTokens": "总计 Tokens",
+      "cacheRate": "缓存率",
       "status": "状态"
     },
     "feature": {
       "service": "简历生成",
       "diagnose": "简历诊断",
-      "polish": "文本润色"
+      "polish": "文本润色",
+      "translate": "简历翻译",
+      "ats": "ATS检测"
     },
     "status": {
       "failed": "失败",

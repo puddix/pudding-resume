@@ -361,7 +361,10 @@
     "monthlyTrendDesc": "Daily token consumption stacked by model for the current month.",
     "noTrendData": "No trend data available",
     "recentCalls": "Recent AI Call History",
-    "recentCallsDesc": "Shows 10 recent call records per page, with pagination for additional records.",
+    "recentCallsDesc": "Review token usage and processing status for recent AI requests.",
+    "refresh": "Refresh",
+    "pageSummary": "Page {{page}} · {{start}}–{{end}} of {{total}}",
+    "pageSize": "Rows",
     "noCallRecords": "No call records yet",
     "loadingFailed": "Failed to load usage data",
     "loadingUsage": "Loading usage data...",
@@ -390,17 +393,22 @@
     "table": {
       "time": "Time",
       "feature": "Feature",
+      "model": "Model",
       "providerModel": "Provider / Model",
       "promptTokens": "Prompt Tokens",
       "completionTokens": "Completion Tokens",
+      "cacheHitTokens": "Cache Hits",
+      "cacheMissTokens": "Cache Misses",
       "reasoningTokens": "Reasoning Tokens",
       "totalTokens": "Total Tokens",
+      "cacheRate": "Cache Rate",
       "status": "Status"
     },
     "feature": {
       "service": "Resume Generation",
       "diagnose": "Resume Diagnosis",
       "polish": "Text Polish",
+      "translate": "Resume Translation",
       "ats": "ATS Check"
     },
     "status": {

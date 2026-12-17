@@ -8,8 +8,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Bot, CalendarDays, Loader2 } from 'lucide-react';
-import { AppPagination } from '../components/common/AppPagination';
+import { AlertCircle, Bot, CalendarDays, Loader2, RefreshCw } from 'lucide-react';
 import {
   fetchAIUsage,
   type AIUsageRecord,
@@ -27,7 +26,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
-const RECENT_PAGE_SIZE = 10;
+const RECENT_PAGE_SIZES = [10, 20, 50, 100];
 const HEATMAP_EMPTY_COLOR = '#f1f5f9';
 const HEATMAP_PALETTES: Record<HeatmapMetric, string[]> = {
   tokens: ['#f1f5f9', '#e9ddff', '#cdb5ff', '#a47af7', '#8350ed'],
@@ -46,8 +45,8 @@ function formatNumber(value: number | null | undefined): string {
 
 function formatShortTime(value: string): string {
   const date = new Date(value.replace(' ', 'T'));
-  if (Number.isNaN(date.getTime())) return value.slice(5, 16);
-  return `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  if (Number.isNaN(date.getTime())) return value.slice(0, 16);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
 function featureLabel(t: (key: string) => string, feature: string): string {
@@ -55,6 +54,8 @@ function featureLabel(t: (key: string) => string, feature: string): string {
     service: t('aiUsage.feature.service'),
     diagnose: t('aiUsage.feature.diagnose'),
     polish: t('aiUsage.feature.polish'),
+    translate: t('aiUsage.feature.translate'),
+    ats: t('aiUsage.feature.ats'),
   } as Record<string, string>)[feature] ?? feature;
 }
 
@@ -355,6 +356,9 @@ function UsageLogsTable({
   page,
   pageSize,
   onPageChange,
+  onPageSizeChange,
+  onRefresh,
+  loading,
   t,
 }: {
   records: AIUsageRecord[];
@@ -362,58 +366,73 @@ function UsageLogsTable({
   page: number;
   pageSize: number;
   onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+  onRefresh: () => void;
+  loading: boolean;
   t: (key: string, options?: Record<string, string | number>) => string;
 }) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const showPagination = total > pageSize;
-
-  if (records.length === 0) {
-    return (
-      <section className="rounded-2xl border border-gray-100 bg-white p-8">
-        <h2 className="text-base font-bold text-gray-900">{t('aiUsage.recentCalls')}</h2>
-        <div className="mt-4 flex min-h-[180px] items-center justify-center rounded-lg border border-dashed border-gray-200 text-sm text-gray-400">
-          {t('aiUsage.noCallRecords')}
-        </div>
-      </section>
-    );
-  }
+  const rangeStart = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const rangeEnd = Math.min(page * pageSize, total);
 
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white">
-      <div className="border-b border-gray-100 p-8">
-        <h2 className="text-base font-bold text-gray-900">{t('aiUsage.recentCalls')}</h2>
-        <p className="mt-1 text-sm text-[#6b7280]">{t('aiUsage.recentCallsDesc')}</p>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
+        <div>
+          <h2 className="text-lg font-bold text-gray-900">{t('aiUsage.recentCalls')}</h2>
+          <p className="mt-1 text-sm text-slate-500">{t('aiUsage.recentCallsDesc')}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={loading}
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          {t('aiUsage.refresh')}
+        </button>
       </div>
       <div className="hidden overflow-x-auto md:block">
-        <table className="min-w-full divide-y divide-gray-100 text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+        {records.length > 0 ? (
+          <table className="min-w-[1120px] w-full text-sm">
+          <thead className="text-left text-slate-500">
             <tr>
-              <th className="px-5 py-3 font-medium">{t('aiUsage.table.time')}</th>
-              <th className="px-5 py-3 font-medium">{t('aiUsage.table.feature')}</th>
-              <th className="px-5 py-3 font-medium">{t('aiUsage.table.providerModel')}</th>
-              <th className="px-5 py-3 text-right font-medium">{t('aiUsage.table.promptTokens')}</th>
-              <th className="px-5 py-3 text-right font-medium">{t('aiUsage.table.completionTokens')}</th>
-              <th className="px-5 py-3 text-right font-medium">{t('aiUsage.table.reasoningTokens')}</th>
-              <th className="px-5 py-3 text-right font-medium">{t('aiUsage.table.totalTokens')}</th>
-              <th className="px-5 py-3 font-medium">{t('aiUsage.table.status')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 font-medium">{t('aiUsage.table.time')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 font-medium">{t('aiUsage.table.feature')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 font-medium">{t('aiUsage.table.model')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.promptTokens')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.completionTokens')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.cacheHitTokens')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.cacheMissTokens')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.totalTokens')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.cacheRate')}</th>
+              <th className="border-b border-slate-200 px-3 py-4 font-medium">{t('aiUsage.table.status')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {records.map((record) => {
               const status = usageStatus(t, record);
               return (
-                <tr key={record.id} className="text-gray-700">
-                  <td className="whitespace-nowrap px-5 py-3 text-gray-500">{formatShortTime(record.created_at)}</td>
-                  <td className="px-5 py-3">{featureLabel(t, record.feature)}</td>
-                  <td className="max-w-[260px] px-5 py-3">
-                    <p className="font-medium text-gray-900">{providerLabel(record.provider)}</p>
-                    <p className="truncate text-xs text-gray-400">{record.model}</p>
+                <tr key={record.id} className="border-b border-slate-200 text-gray-700 last:border-0">
+                  <td className="whitespace-nowrap px-3 py-4 font-medium text-gray-800">{formatShortTime(record.created_at)}</td>
+                  <td className="px-3 py-4">
+                    <p className="font-medium text-gray-900">{featureLabel(t, record.feature)}</p>
                   </td>
-                  <td className="px-5 py-3 text-right tabular-nums">{formatNumber(record.prompt_tokens)}</td>
-                  <td className="px-5 py-3 text-right tabular-nums">{formatNumber(record.completion_tokens)}</td>
-                  <td className="px-5 py-3 text-right tabular-nums">{formatNumber(record.reasoning_tokens)}</td>
-                  <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatNumber(record.total_tokens)}</td>
-                  <td className="px-5 py-3">
+                  <td className="max-w-[240px] px-3 py-4">
+                    <p className="truncate font-medium text-gray-800">{record.model}</p>
+                    <p className="truncate text-xs text-slate-500">{providerLabel(record.provider)}</p>
+                  </td>
+                  <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.prompt_tokens)}</td>
+                  <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.completion_tokens)}</td>
+                  <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.cache_hit_tokens)}</td>
+                  <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.cache_miss_tokens)}</td>
+                  <td className="px-3 py-4 text-right font-semibold tabular-nums text-gray-900">{formatNumber(record.total_tokens)}</td>
+                  <td className="px-3 py-4 text-right tabular-nums text-slate-500">
+                    {record.cache_hit_tokens + record.cache_miss_tokens > 0
+                      ? `${((record.cache_hit_tokens / (record.cache_hit_tokens + record.cache_miss_tokens)) * 100).toFixed(1)}%`
+                      : '—'}
+                  </td>
+                  <td className="px-3 py-4">
                     <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${status.className}`}>{status.label}</span>
                   </td>
                 </tr>
@@ -421,9 +440,18 @@ function UsageLogsTable({
             })}
           </tbody>
         </table>
+        ) : (
+          <div className="flex min-h-[220px] items-center justify-center text-sm text-slate-400">
+            {t('aiUsage.noCallRecords')}
+          </div>
+        )}
       </div>
-      <div className="divide-y divide-gray-100 p-4 md:hidden">
-        {records.map((record) => {
+      <div className="divide-y divide-gray-100 md:hidden">
+        {records.length === 0 ? (
+          <div className="flex min-h-[220px] items-center justify-center text-sm text-slate-400">
+            {t('aiUsage.noCallRecords')}
+          </div>
+        ) : records.map((record) => {
           const status = usageStatus(t, record);
           return (
             <div key={record.id} className="py-4 first:pt-0 last:pb-0">
@@ -446,19 +474,47 @@ function UsageLogsTable({
           );
         })}
       </div>
-      {showPagination && (
-        <div className="border-t border-gray-100 px-4 py-4 text-sm text-gray-500 sm:px-8">
-          <AppPagination
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            previousLabel={t('aiUsage.pagination.previous')}
-            nextLabel={t('aiUsage.pagination.next')}
-            jumpLabel={t('aiUsage.pagination.label')}
-            pageLabel={(targetPage) => t('aiUsage.pagination.pageAria', { page: targetPage })}
-          />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5 text-sm text-slate-500">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <span>{t('aiUsage.pageSummary', { page, start: rangeStart, end: rangeEnd, total })}</span>
+          <div className="flex items-center gap-1.5">
+            <span className="mr-1">{t('aiUsage.pageSize')}</span>
+            {RECENT_PAGE_SIZES.map((size) => (
+              <button
+                key={size}
+                type="button"
+                aria-pressed={pageSize === size}
+                onClick={() => onPageSizeChange(size)}
+                className={`min-w-9 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                  pageSize === size
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
         </div>
-      )}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={page <= 1 || loading}
+            onClick={() => onPageChange(page - 1)}
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t('aiUsage.pagination.previous')}
+          </button>
+          <button
+            type="button"
+            disabled={page >= totalPages || loading}
+            onClick={() => onPageChange(page + 1)}
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t('aiUsage.pagination.next')}
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
@@ -490,6 +546,8 @@ export default function AIUsagePage() {
   const [error, setError] = useState('');
   const [month] = useState(currentMonth);
   const [recentPage, setRecentPage] = useState(1);
+  const [recentPageSize, setRecentPageSize] = useState(10);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (!profileLoading && !isLoggedIn) {
@@ -503,7 +561,7 @@ export default function AIUsagePage() {
     setLoading(true);
     setError('');
 
-    fetchAIUsage({ month, recentPage, recentPageSize: RECENT_PAGE_SIZE })
+    fetchAIUsage({ month, recentPage, recentPageSize })
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -521,7 +579,7 @@ export default function AIUsagePage() {
     return () => {
       cancelled = true;
     };
-  }, [isLoggedIn, month, recentPage, showToast, t]);
+  }, [isLoggedIn, month, recentPage, recentPageSize, refreshKey, showToast, t]);
 
   const hasData = (data?.total.request_count ?? 0) > 0;
   return (
@@ -536,9 +594,9 @@ export default function AIUsagePage() {
 
           <div className="space-y-5">
 
-          {loading && <LoadingSkeleton />}
+          {loading && !data && <LoadingSkeleton />}
 
-          {!loading && error && (
+          {error && (
             <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
               <div>
@@ -548,23 +606,29 @@ export default function AIUsagePage() {
             </div>
           )}
 
-          {!loading && data && !hasData && <EmptyState t={t} />}
+          {data && !hasData && <EmptyState t={t} />}
 
-          {!loading && data && hasData && (
+          {data && hasData && (
             <>
               <UsageHeatmap data={data} t={t} />
               <UsageLogsTable
                 records={data.recent}
                 total={data.recent_total}
                 page={recentPage}
-                pageSize={RECENT_PAGE_SIZE}
+                pageSize={recentPageSize}
                 onPageChange={setRecentPage}
+                onPageSizeChange={(size) => {
+                  setRecentPage(1);
+                  setRecentPageSize(size);
+                }}
+                onRefresh={() => setRefreshKey((key) => key + 1)}
+                loading={loading}
                 t={t}
               />
             </>
           )}
 
-          {!loading && isLoggedIn && !data && !error && (
+          {loading && !data && !error && (
             <div className="flex items-center justify-center py-20 text-gray-400">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               {t('aiUsage.loadingUsage')}
