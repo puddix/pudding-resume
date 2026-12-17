@@ -1,99 +1,45 @@
 .app-floating-header {
-  padding: 16px 20px 0;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  pointer-events: none;
+  padding: 0 20px;
+  background: var(--bg-header);
 }
 
 .app-floating-context-header {
-  position: absolute;
+  position: relative;
   z-index: 30;
-  inset: 0 0 auto;
-  height: 86px;
-  padding: 16px 20px 12px;
-}
-
-.app-floating-context-header .app-floating-nav-shell::after {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.42));
-  -webkit-backdrop-filter: blur(24px) saturate(1.35);
-  backdrop-filter: blur(24px) saturate(1.35);
-}
-
-.dark .app-floating-context-header .app-floating-nav-shell::after {
-  background: linear-gradient(135deg, rgba(27, 28, 32, 0.7), rgba(27, 28, 32, 0.46));
+  width: 100%;
+  padding: 0 20px;
+  background: var(--bg-header);
 }
 
 .app-floating-canvas-scroll {
-  padding-top: 110px;
+  padding-top: 16px;
 }
 
 .app-floating-nav-shell {
-  --floating-nav-border-width: 1px;
-  z-index: 0;
-  width: min(calc(100% - 2rem), 1120px);
-  height: 58px;
-  border: var(--floating-nav-border-width) solid transparent;
-  border-radius: 999px;
-  box-shadow:
-    0 1px 5px rgba(15, 23, 42, 0.08),
-    0 22px 54px -34px rgba(15, 23, 42, 0.34);
-}
-
-.dark .app-floating-nav-shell {
-  box-shadow:
-    0 1px 5px rgba(0, 0, 0, 0.24),
-    0 22px 54px -34px rgba(0, 0, 0, 0.78);
-}
-
-/* Paint the glass on a borderless layer to avoid a bright seam at the rounded ends. */
-.app-floating-nav-shell::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--floating-nav-border-width));
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62));
-  -webkit-backdrop-filter: blur(20px) saturate(1.45);
-  backdrop-filter: blur(20px) saturate(1.45);
-}
-
-.dark .app-floating-nav-shell::after {
-  background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
-}
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  .app-floating-nav-shell--content {
-    width: calc(100% - 0.5rem);
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .app-floating-nav-shell--content {
-    width: calc(100% - 3.5rem);
-  }
-}
-
-@media (min-width: 1280px) {
-  .app-floating-nav-shell--content {
-    width: min(calc(100% - 5.5rem), 1312px);
-  }
+  width: min(100%, 1360px);
+  height: 60px;
+  box-shadow: none;
 }
 
 @media (max-width: 767px) {
   .app-floating-header {
-    padding: 10px 8px 0;
+    padding: 0 8px;
   }
 
   .app-floating-context-header {
-    height: 72px;
-    padding: 10px 8px 8px;
+    padding: 0 8px;
   }
 
   .app-floating-canvas-scroll {
-    padding-top: 80px;
+    padding-top: 12px;
   }
 
   .app-floating-nav-shell {
-    width: calc(100% - 4px);
-    height: 54px;
+    width: 100%;
   }
 
   .app-floating-nav-shell > button:first-child {

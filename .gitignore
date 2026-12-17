@@ -4,6 +4,7 @@
 .idea
 *.log
 .agents
+.pnpm-store
 
 # frontend/
 frontend/node_modules
