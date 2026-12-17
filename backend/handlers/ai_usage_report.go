@@ -27,6 +27,9 @@ func GetAIUsage(c *gin.Context) {
 		return
 	}
 	todayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	heatmapStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	heatmapStart = heatmapStart.AddDate(0, 0, -((int(heatmapStart.Weekday())+6)%7)-52*7)
+	heatmapEnd := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).AddDate(0, 0, 1)
 
 	today := sumAIUsage(userID, &todayStart, nil, query)
 	month := sumAIUsage(userID, &query.MonthStart, &query.MonthEnd, query)
@@ -43,10 +46,26 @@ func GetAIUsage(c *gin.Context) {
 		Recent:      recent,
 		RecentTotal: recentTotal,
 		DailyTrend:  listDailyTrend(userID, query),
+		Heatmap:     listUsageHeatmap(userID, heatmapStart, heatmapEnd),
 		MonthLabel:  query.Month,
 	}
 
 	c.JSON(http.StatusOK, response)
+}
+
+func listUsageHeatmap(userID string, start, end time.Time) []aiUsageHeatmapDay {
+	var rows []aiUsageHeatmapDay
+	database.DB.Model(&models.AIUsageLog{}).
+		Where("user_id = ? AND created_at >= ? AND created_at < ?", userID, start, end).
+		Select(fmt.Sprintf(`
+			%s AS usage_date,
+			COUNT(*) AS request_count,
+			COALESCE(SUM(total_tokens), 0) AS total_tokens
+		`, dateOnlyExpression(database.DB.Dialector.Name(), "created_at"))).
+		Group("usage_date").
+		Order("usage_date ASC").
+		Scan(&rows)
+	return rows
 }
 
 func parseAIUsageQuery(c *gin.Context, now time.Time) (aiUsageQuery, error) {

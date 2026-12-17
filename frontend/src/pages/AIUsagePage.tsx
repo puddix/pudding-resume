@@ -1,21 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type FocusEvent,
+  type MouseEvent,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Bot, Loader2 } from 'lucide-react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { AlertCircle, Bot, CalendarDays, Loader2 } from 'lucide-react';
 import { AppPagination } from '../components/common/AppPagination';
 import {
   fetchAIUsage,
-  type AIUsageDailyTrend,
-  type AIUsageModelBreakdown,
   type AIUsageRecord,
   type AIUsageResponse,
 } from '../api/usage';
@@ -31,9 +27,13 @@ const PROVIDER_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
-const MODEL_COLORS = ['#3b82f6', '#22c55e', '#8b5cf6', '#f59e0b', '#06b6d4', '#ef4444', '#84cc16', '#64748b'];
-const CHART_GRID = 'rgba(148, 163, 184, 0.22)';
 const RECENT_PAGE_SIZE = 10;
+const HEATMAP_EMPTY_COLOR = '#f1f5f9';
+const HEATMAP_PALETTES: Record<HeatmapMetric, string[]> = {
+  tokens: ['#f1f5f9', '#e9ddff', '#cdb5ff', '#a47af7', '#8350ed'],
+  requests: ['#edf1fd', '#cbd6f8', '#9aaff0', '#6887e8', '#3662e3'],
+  cost: ['#e8f8f6', '#c8eee9', '#91ded6', '#53cbbd', '#14b8a6'],
+};
 
 function currentMonth(): string {
   const now = new Date();
@@ -72,58 +72,10 @@ function usageStatus(t: (key: string) => string, record: AIUsageRecord): { label
   return { label: t('aiUsage.status.unknown'), className: 'bg-amber-50 text-amber-700' };
 }
 
-function monthDays(month: string): string[] {
-  const [year, monthIndex] = month.split('-').map(Number);
-  if (!year || !monthIndex) return [];
-  const count = new Date(year, monthIndex, 0).getDate();
-  return Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
-}
-
-function buildModelMeta(models: AIUsageModelBreakdown[], trend: AIUsageDailyTrend[]) {
-  const names = Array.from(new Set([
-    ...models.map((item) => item.model),
-    ...trend.map((item) => item.model),
-  ].filter(Boolean)));
-  return names.map((model, index) => ({
-    model,
-    key: `model_${index}`,
-    color: MODEL_COLORS[index % MODEL_COLORS.length],
-  }));
-}
-
-function buildTrendRows(month: string, trend: AIUsageDailyTrend[], modelMeta: ReturnType<typeof buildModelMeta>) {
-  const byModel = new Map(modelMeta.map((item) => [item.model, item.key]));
-  const rows = monthDays(month).map((date) => {
-    const day = Number(date.slice(-2));
-    return {
-      date,
-      label: `${Number(month.slice(5))}-${day}`,
-      total_tokens: 0,
-    } as Record<string, string | number>;
-  });
-  const byDate = new Map(rows.map((row) => [row.date as string, row]));
-
-  trend.forEach((item) => {
-    const row = byDate.get(item.date);
-    const key = byModel.get(item.model);
-    if (!row || !key) return;
-    row.total_tokens = Number(row.total_tokens) + item.total_tokens;
-    row[key] = Number(row[key] ?? 0) + item.total_tokens;
-    row[`${key}_prompt`] = Number(row[`${key}_prompt`] ?? 0) + item.prompt_tokens;
-    row[`${key}_completion`] = Number(row[`${key}_completion`] ?? 0) + item.completion_tokens;
-    row[`${key}_reasoning`] = Number(row[`${key}_reasoning`] ?? 0) + item.reasoning_tokens;
-    row[`${key}_requests`] = Number(row[`${key}_requests`] ?? 0) + item.request_count;
-  });
-
-  return rows;
-}
-
-type TrendRow = ReturnType<typeof buildTrendRows>[number];
-
 function LoadingSkeleton() {
   return (
     <div className="space-y-5">
-      <div className="h-[460px] animate-pulse rounded-2xl bg-gray-100" />
+      <div className="h-[360px] animate-pulse rounded-2xl bg-gray-100" />
       <div className="h-80 animate-pulse rounded-2xl bg-gray-100" />
     </div>
   );
@@ -141,98 +93,258 @@ function EmptyState({ t }: { t: (key: string) => string }) {
   );
 }
 
-function UsageTrendTooltip({
-  active,
-  payload,
-  label,
-  models,
-  t,
-}: {
-  active?: boolean;
-  payload?: Array<{ payload?: TrendRow }>;
-  label?: string | number;
-  models: ReturnType<typeof buildModelMeta>;
-  t: (key: string) => string;
-}) {
-  if (!active || !payload?.length) return null;
-  const row = payload[0]?.payload;
-  if (!row) return null;
+type HeatmapMetric = 'tokens' | 'requests' | 'cost';
 
-  return (
-    <div className="min-w-[260px] rounded-lg border border-gray-200 bg-white p-3 text-xs shadow-lg">
-      <p className="mb-2 font-medium text-gray-900">{t('aiUsage.tooltip.date')} {label}</p>
-      <div className="space-y-2">
-        {models.map((model) => {
-          const total = Number(row[model.key] ?? 0);
-          if (total <= 0) return null;
-          return (
-            <div key={model.key} className="border-t border-gray-100 pt-2 first:border-t-0 first:pt-0">
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-gray-800">
-                  <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ backgroundColor: model.color }} />
-                  <span className="truncate">{model.model}</span>
-                </span>
-                <span className="font-semibold tabular-nums">{formatNumber(total)}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-gray-500">
-                <span>{t('aiUsage.tooltip.prompt')}：{formatNumber(Number(row[`${model.key}_prompt`] ?? 0))}</span>
-                <span>{t('aiUsage.tooltip.completion')}：{formatNumber(Number(row[`${model.key}_completion`] ?? 0))}</span>
-                <span>{t('aiUsage.tooltip.reasoning')}：{formatNumber(Number(row[`${model.key}_reasoning`] ?? 0))}</span>
-                <span>{t('aiUsage.tooltip.requests')}：{formatNumber(Number(row[`${model.key}_requests`] ?? 0))}</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+function buildHeatmapWeeks() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const thisMonday = new Date(today);
+  thisMonday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const start = new Date(thisMonday);
+  start.setDate(start.getDate() - 52 * 7);
+  return Array.from({ length: 53 }, (_, weekIndex) =>
+    Array.from({ length: 7 }, (_, dayIndex) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + weekIndex * 7 + dayIndex);
+      return date;
+    }),
   );
 }
 
-function TokenTrendSection({
-  modelMeta,
-  rows,
+function formatDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function UsageHeatmap({
+  data,
   t,
 }: {
-  modelMeta: ReturnType<typeof buildModelMeta>;
-  rows: ReturnType<typeof buildTrendRows>;
-  t: (key: string) => string;
+  data: AIUsageResponse;
+  t: (key: string, options?: Record<string, string | number>) => string;
 }) {
-  const hasTrend = rows.some((row) => Number(row.total_tokens) > 0);
+  const [metric, setMetric] = useState<HeatmapMetric>('tokens');
+  const heatmapColors = HEATMAP_PALETTES[metric];
+  const [hoveredDay, setHoveredDay] = useState<{
+    date: Date;
+    tokens: number;
+    requests: number;
+    left: number;
+    top: number;
+  } | null>(null);
+  const weeks = useMemo(buildHeatmapWeeks, []);
+  const values = useMemo(() => new Map(
+    (data.heatmap ?? []).map((day) => [
+      day.date,
+      { tokens: day.total_tokens, requests: day.request_count },
+    ]),
+  ), [data.heatmap]);
+  const getValue = (date: Date) => {
+    const value = values.get(formatDateKey(date));
+    if (metric === 'tokens') return value?.tokens ?? 0;
+    if (metric === 'requests') return value?.requests ?? 0;
+    return 0;
+  };
+  const max = metric === 'cost' ? 0 : Math.max(0, ...weeks.flat().map(getValue));
+  const activeDays = metric === 'cost' ? 0 : weeks.flat().filter((date) => getValue(date) > 0).length;
+  const peakDate = metric === 'cost'
+    ? null
+    : weeks.flat().reduce<Date | null>((peak, date) => (
+      getValue(date) > (peak ? getValue(peak) : 0) ? date : peak
+    ), null);
+  const peakValue = peakDate ? getValue(peakDate) : 0;
+  const unit = metric === 'tokens' ? 'Token' : t('aiUsage.heatmap.requestUnit');
+  const tabs: Array<{ id: HeatmapMetric; label: string }> = [
+    { id: 'tokens', label: t('aiUsage.heatmap.tokens') },
+    { id: 'requests', label: t('aiUsage.heatmap.requests') },
+    { id: 'cost', label: t('aiUsage.heatmap.cost') },
+  ];
+  const showDayTooltip = (
+    event: MouseEvent<HTMLDivElement> | FocusEvent<HTMLDivElement>,
+    date: Date,
+    tokens: number,
+    requests: number,
+  ) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const tooltipWidth = Math.min(336, window.innerWidth - 24);
+    const tooltipHeight = 150;
+    const placeRight = rect.right + tooltipWidth + 12 <= window.innerWidth;
+    const left = Math.min(
+      Math.max(12, placeRight ? rect.right + 12 : rect.left - tooltipWidth - 12),
+      window.innerWidth - tooltipWidth - 12,
+    );
+    const top = rect.top >= tooltipHeight + 24
+      ? rect.top - tooltipHeight - 12
+      : Math.max(12, Math.min(rect.bottom + 12, window.innerHeight - tooltipHeight - 12));
+    setHoveredDay({ date, tokens, requests, left, top });
+  };
+  const tooltipDate = hoveredDay?.date.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+  });
+
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white p-8">
-      <div className="border-b border-gray-100 pb-4">
+    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-lg font-bold text-gray-900">{t('aiUsage.monthlyTrend')}</h1>
-          <p className="mt-1 text-sm text-[#6b7280]">{t('aiUsage.monthlyTrendDesc')}</p>
+          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+            <CalendarDays className="h-5 w-5 text-violet-500" />
+            {t('aiUsage.heatmap.title')}
+          </h2>
+          <p className="mt-1 text-sm text-[#6b7280]">{t('aiUsage.heatmap.subtitle')}</p>
+        </div>
+        <div className="inline-flex rounded-xl bg-slate-100 p-1" role="tablist" aria-label={t('aiUsage.heatmap.metricLabel')}>
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={metric === tab.id}
+              onClick={() => setMetric(tab.id)}
+              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                metric === tab.id ? 'bg-white text-gray-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-3 text-xs text-[#6b7280]">
-        {modelMeta.map((model) => (
-          <span key={model.key} className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: model.color }} />
-            {model.model}
-          </span>
-        ))}
-      </div>
-      <div className="mt-5 h-[320px] sm:h-[420px]">
-        {!hasTrend ? (
-          <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-gray-200 text-sm text-gray-400">
-            {t('aiUsage.noTrendData')}
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={rows} margin={{ top: 12, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke={CHART_GRID} vertical={false} />
-              <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(value) => formatNumber(Number(value))} tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} width={72} />
-              <Tooltip content={<UsageTrendTooltip models={modelMeta} t={t} />} />
-              {modelMeta.map((model) => (
-                <Bar key={model.key} dataKey={model.key} name={model.model} stackId="tokens" fill={model.color} radius={[3, 3, 0, 0]} maxBarSize={28} />
+      <div className="mt-7 overflow-x-auto pb-1">
+        <div className="min-w-[760px]">
+          <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-2">
+            <div />
+            <div className="grid grid-cols-[repeat(53,minmax(0,1fr))] gap-[3px] text-xs text-slate-500">
+              {weeks.map((week, index) => {
+                const firstOfMonth = week.find((date) => date.getDate() === 1);
+                return (
+                  <span key={index} className="h-5 whitespace-nowrap">
+                    {firstOfMonth ? t('aiUsage.heatmap.monthShort').replace('{{month}}', String(firstOfMonth.getMonth() + 1)) : ''}
+                  </span>
+                );
+              })}
+            </div>
+            <div className="flex flex-col justify-between py-0.5 text-xs text-slate-500">
+              {[0, 2, 4, 6].map((day) => (
+                <span key={day} className="h-[22px] leading-[22px]">
+                  {t(`aiUsage.heatmap.weekday${day}`)}
+                </span>
               ))}
-            </BarChart>
-          </ResponsiveContainer>
-        )}
+            </div>
+            <div className="grid grid-cols-[repeat(53,minmax(0,1fr))] gap-[3px]">
+              {weeks.map((week, weekIndex) => (
+                <div key={weekIndex} className="grid grid-rows-7 gap-[3px]">
+                  {week.map((date) => {
+                    const value = getValue(date);
+                    const dayUsage = values.get(formatDateKey(date));
+                    const hasUsage = Boolean(dayUsage && (dayUsage.tokens > 0 || dayUsage.requests > 0));
+                    const isFuture = date > new Date();
+                    const level = metric === 'cost' || value === 0 || max === 0
+                      ? 0
+                      : Math.min(4, Math.ceil((value / max) * 4));
+                    const isInRange = date <= new Date();
+                    const title = !isInRange
+                      ? ''
+                      : metric === 'cost'
+                        ? `${formatDateKey(date)} · ${t('aiUsage.heatmap.costUnavailable')}`
+                        : `${formatDateKey(date)} · ${formatNumber(value)} ${unit}`;
+                    return (
+                      <div
+                        key={formatDateKey(date)}
+                        aria-label={hasUsage
+                          ? `${formatDateKey(date)} · ${formatNumber(dayUsage?.tokens)} Token · ${formatNumber(dayUsage?.requests)} ${t('aiUsage.heatmap.requestUnit')}`
+                          : title}
+                        tabIndex={hasUsage ? 0 : -1}
+                        onMouseEnter={(event) => {
+                          if (hasUsage) {
+                            showDayTooltip(event, date, dayUsage?.tokens ?? 0, dayUsage?.requests ?? 0);
+                          }
+                        }}
+                        onMouseLeave={() => setHoveredDay(null)}
+                        onFocus={(event) => {
+                          if (hasUsage) {
+                            showDayTooltip(event, date, dayUsage?.tokens ?? 0, dayUsage?.requests ?? 0);
+                          }
+                        }}
+                        onBlur={() => setHoveredDay(null)}
+                        className={`aspect-square min-w-0 rounded-[4px] outline-none transition-shadow ${
+                          hasUsage
+                            ? 'hover:ring-2 hover:ring-slate-500 hover:ring-offset-1 focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-1'
+                            : ''
+                        } ${isFuture ? 'opacity-0' : ''}`}
+                        style={{
+                          backgroundColor: value > 0 ? heatmapColors[level] : HEATMAP_EMPTY_COLOR,
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
+        <p>
+          {metric === 'cost'
+            ? t('aiUsage.heatmap.costUnavailable')
+            : t('aiUsage.heatmap.summary', {
+              activeDays,
+              peak: formatNumber(peakValue),
+              unit,
+              date: peakDate
+                ? t('aiUsage.heatmap.dateLabel', {
+                  month: peakDate.getMonth() + 1,
+                  day: peakDate.getDate(),
+                })
+                : t('aiUsage.heatmap.noPeak'),
+            })}
+        </p>
+        <div className="flex items-center gap-1.5 text-xs">
+          <span>{t('aiUsage.heatmap.less')}</span>
+          {heatmapColors.map((color, index) => (
+            <span key={color} className="h-3 w-3 rounded-[4px]" style={{ backgroundColor: color }} aria-label={String(index)} />
+          ))}
+          <span>{t('aiUsage.heatmap.more')}</span>
+        </div>
+      </div>
+      {hoveredDay && tooltipDate && createPortal(
+        <div
+          role="tooltip"
+          className="pointer-events-none fixed z-[100] w-[336px] max-w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white p-4 shadow-xl"
+          style={{ left: hoveredDay.left, top: hoveredDay.top }}
+        >
+          <p className="mb-3 text-sm text-slate-500">{tooltipDate}</p>
+          <div className="space-y-2.5 text-sm">
+            <div className="flex items-center justify-between gap-4">
+              <span className="inline-flex items-center gap-2 text-gray-800">
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-violet-500" />
+                {t('aiUsage.heatmap.tokens')}
+              </span>
+              <span className="font-semibold tabular-nums text-gray-900">{formatNumber(hoveredDay.tokens)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <span className="inline-flex items-center gap-2 text-slate-500">
+                <span className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: '#3662e3' }} />
+                {t('aiUsage.heatmap.requests')}
+              </span>
+              <span className="font-medium tabular-nums text-gray-700">{formatNumber(hoveredDay.requests)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <span className="inline-flex items-center gap-2 text-slate-500">
+                <span className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: '#14b8a6' }} />
+                {t('aiUsage.heatmap.cost')}
+              </span>
+              <span className="font-medium text-gray-700">{t('aiUsage.heatmap.costUnavailable')}</span>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </section>
   );
 }
@@ -412,8 +524,6 @@ export default function AIUsagePage() {
   }, [isLoggedIn, month, recentPage, showToast, t]);
 
   const hasData = (data?.total.request_count ?? 0) > 0;
-  const modelMeta = useMemo(() => buildModelMeta(data?.models ?? [], data?.daily_trend ?? []), [data]);
-  const trendRows = useMemo(() => buildTrendRows(month, data?.daily_trend ?? [], modelMeta), [data, modelMeta, month]);
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-gray-900">
       <FloatingHeader />
@@ -442,7 +552,7 @@ export default function AIUsagePage() {
 
           {!loading && data && hasData && (
             <>
-              <TokenTrendSection modelMeta={modelMeta} rows={trendRows} t={t} />
+              <UsageHeatmap data={data} t={t} />
               <UsageLogsTable
                 records={data.recent}
                 total={data.recent_total}

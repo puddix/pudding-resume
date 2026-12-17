@@ -90,6 +90,12 @@ type aiUsageDailyTrend struct {
 	CacheMissTokens  int    `json:"cache_miss_tokens"`
 }
 
+type aiUsageHeatmapDay struct {
+	Date         string `json:"date" gorm:"column:usage_date"`
+	RequestCount int64  `json:"request_count"`
+	TotalTokens  int    `json:"total_tokens"`
+}
+
 type aiUsageQuery struct {
 	Month          string
 	Provider       string
@@ -110,5 +116,6 @@ type aiUsageResponse struct {
 	Recent      []aiUsageRecord         `json:"recent"`
 	RecentTotal int64                   `json:"recent_total"`
 	DailyTrend  []aiUsageDailyTrend     `json:"daily_trend"`
+	Heatmap     []aiUsageHeatmapDay     `json:"heatmap"`
 	MonthLabel  string                  `json:"month_label"`
 }

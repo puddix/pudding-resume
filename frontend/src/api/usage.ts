@@ -43,6 +43,12 @@ export interface AIUsageDailyTrend extends AIUsageTotals {
   model: string;
 }
 
+export interface AIUsageHeatmapDay {
+  date: string;
+  request_count: number;
+  total_tokens: number;
+}
+
 export interface AIUsageLimits {
   daily_limit_tokens: number;
   monthly_limit_tokens: number;
@@ -60,6 +66,7 @@ export interface AIUsageResponse {
   recent: AIUsageRecord[];
   recent_total: number;
   daily_trend: AIUsageDailyTrend[];
+  heatmap: AIUsageHeatmapDay[];
   month_label: string;
 }
 
