@@ -66,7 +66,6 @@ export default function HomePage() {
         <section id="capabilities-section" className="homepage-capabilities">
           <div className="homepage-section-inner">
             <div className="homepage-section-heading">
-              <img src="/pudding-flight.webp" alt="" width="112" />
               <h2>{t('features.heading')}</h2>
               <span>{t('features.subtitle')}</span>
             </div>
@@ -96,7 +95,6 @@ export default function HomePage() {
           <div className="homepage-section-inner relative">
             <div className="homepage-workflow-heading">
               <div>
-                <img src="/pudding-run.webp" alt="" width="112" />
                 <h2>{t('steps.heading')}</h2>
               </div>
               <span>{t('steps.subtitle')}</span>

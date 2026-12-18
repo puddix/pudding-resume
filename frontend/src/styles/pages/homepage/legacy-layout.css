@@ -338,9 +338,7 @@
 .homepage-capabilities {
   position: relative;
   z-index: 11;
-  padding: 120px 40px 140px;
-  margin-top: -28px;
-  border-radius: 52px 52px 0 0;
+  padding: 44px 40px 72px;
   color: var(--homepage-ink);
   background: var(--homepage-panel);
 }
@@ -352,21 +350,22 @@
 
 .homepage-section-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
-  align-items: end;
-  column-gap: 48px;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
 }
 
-.homepage-section-heading > p {
-  grid-column: 1 / -1;
-  margin-bottom: 18px;
-  color: var(--homepage-accent);
-  font-size: 11px;
+.homepage-section-heading h2 {
+  font-size: 46px;
   font-weight: 900;
-  letter-spacing: 0.18em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
-.homepage-section-heading h2,
+.homepage-section-heading > span {
+  text-wrap: balance;
+}
+
 .homepage-workflow-heading h2 {
   font-size: clamp(3.5rem, 7vw, 6.75rem);
   font-weight: 950;
@@ -383,66 +382,60 @@
 }
 
 .homepage-feature-list {
-  margin-top: 90px;
-  border-top: 1px solid color-mix(in srgb, var(--homepage-ink) 10%, transparent);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 22px;
+  margin-top: 36px;
 }
 
 .homepage-feature-row {
+  --sticker: #ffdc64;
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) 64px;
+  grid-template-columns: 1fr auto;
+  align-content: start;
   align-items: center;
-  gap: 28px;
-  min-height: 174px;
-  border-bottom: 1px solid color-mix(in srgb, var(--homepage-ink) 10%, transparent);
-  transition: padding 220ms ease, background-color 220ms ease;
+  gap: 14px;
+  padding: 22px 24px;
+  background: var(--homepage-panel);
+  border: 2px solid var(--homepage-ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px var(--homepage-ink);
 }
 
-.homepage-feature-row:hover {
-  padding-inline: 18px;
-  background: color-mix(in srgb, var(--homepage-accent) 4%, transparent);
-}
-
+.homepage-feature-row:nth-child(3n + 2) { --sticker: #b6caff; }
+.homepage-feature-row:nth-child(3n) { --sticker: #ffad73; }
+.homepage-feature-row > div { grid-column: 1 / -1; }
 .homepage-feature-number {
-  font-size: clamp(3.5rem, 5vw, 5.25rem);
-  font-weight: 950;
-  line-height: 1;
-  letter-spacing: -0.08em;
-}
-
-.homepage-feature-row h3 {
-  font-size: clamp(1.35rem, 2.2vw, 2.1rem);
-  font-weight: 900;
-}
-
-.homepage-feature-row p {
-  max-width: 700px;
-  margin-top: 9px;
+  grid-area: 1 / 2;
   color: var(--homepage-muted);
-  font-size: 14px;
-  line-height: 1.75;
+  font: bold 16px monospace;
 }
 
 .homepage-feature-icon {
+  grid-area: 1 / 1;
   display: grid;
-  width: 54px;
-  height: 54px;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--homepage-ink) 10%, transparent);
+  width: 44px;
+  height: 44px;
+  border: 2px solid #171b27;
   border-radius: 50%;
-  color: var(--homepage-accent);
-  transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  color: #171b27;
+  background: var(--sticker);
+  transform: rotate(-8deg);
 }
 
-.homepage-feature-row:hover .homepage-feature-icon {
-  color: var(--theme-accent-foreground);
-  background: var(--homepage-accent);
-  transform: rotate(8deg);
+.homepage-feature-row h3 {
+  font-size: 22px;
+  font-weight: 800;
 }
 
-.homepage-feature-icon svg {
-  width: 22px;
-  height: 22px;
+.homepage-feature-row p {
+  color: var(--homepage-muted);
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.65;
 }
+
 
 .homepage-workflow {
   position: relative;
@@ -659,39 +652,21 @@
   }
 
   .homepage-capabilities {
-    padding-top: 90px;
-    padding-bottom: 100px;
-    border-radius: 34px 34px 0 0;
+    padding-block: 36px 56px;
   }
 
-  .homepage-section-heading,
   .homepage-workflow-heading {
     grid-template-columns: 1fr;
     gap: 24px;
   }
 
-  .homepage-section-heading h2,
   .homepage-workflow-heading h2 {
     font-size: clamp(3.1rem, 14vw, 5rem);
   }
 
-  .homepage-feature-list {
-    margin-top: 60px;
-  }
-
-  .homepage-feature-row {
-    grid-template-columns: 72px minmax(0, 1fr);
-    gap: 16px;
-    padding-block: 26px;
-  }
-
-  .homepage-feature-number {
-    font-size: 3.2rem;
-  }
-
-  .homepage-feature-icon {
-    display: none;
-  }
+  .homepage-section-heading h2 { font-size: 32px; }
+  .homepage-feature-list { margin-top: 26px; gap: 18px; }
+  .homepage-feature-row { padding: 18px; }
 
   .homepage-workflow {
     padding-top: 90px;

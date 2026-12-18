@@ -1,7 +1,3 @@
-.homepage-root .paper-hero + .homepage-capabilities {
-  margin-top: 0;
-  border-radius: 0;
-}
 .paper-hero {
   display: block;
   min-height: 100vh;
@@ -156,7 +152,6 @@
 }
 .paper-next:hover { text-decoration: underline; }
 #capabilities-section { scroll-margin-top: 60px; }
-.homepage-section-heading img { margin-inline: auto; }
 .homepage-root .homepage-step-card { border: 2px solid #171b27; border-radius: 8px; box-shadow: 4px 5px #171b27; }
 @media (max-width: 780px) {
   .paper-art:not(:has([data-ready])) { background-position: 4% center, 96% center; background-size: 50% auto, 46% auto; }
