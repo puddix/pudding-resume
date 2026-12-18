@@ -161,6 +161,7 @@ function WatermarkOverlay({
 interface ResumePreviewProps {
   viewportWidth?: number;
   zoom?: number;
+  formatPageLabel?: (page: number, total: number) => string;
   onPageCountChange?: (numPages: number) => void;
   disablePagination?: boolean;
   isActive?: boolean;
@@ -211,7 +212,7 @@ function AnimatedSection({
   );
 }
 
-export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, disablePagination = false, isActive = true }: ResumePreviewProps) {
+export function ResumePreview({ viewportWidth = 0, zoom = 1, formatPageLabel, onPageCountChange, disablePagination = false, isActive = true }: ResumePreviewProps) {
   const { ui } = useAppUI();
   const { data } = useResume();
   const { theme } = ui;
@@ -481,6 +482,21 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
   const canUseTwoColumns = isMultiPage && numPages > 1 && viewportWidth / zoom >= twoColumnWidth;
   const pagesWrapperWidth = canUseTwoColumns ? twoColumnWidth : pageWidth;
 
+  function withPageLabel(paper: React.ReactElement, pageIndex: number) {
+    if (!formatPageLabel) return paper;
+    return (
+      <div key={pageIndex} className="shrink-0 print:contents">
+        <div
+          className="no-print pointer-events-none select-none whitespace-nowrap text-center tabular-nums text-[#94A3B8]"
+          style={{ fontSize: 12 / zoom, lineHeight: `${32 / zoom}px` }}
+        >
+          {formatPageLabel(pageIndex + 1, Math.max(1, numPages))}
+        </div>
+        {paper}
+      </div>
+    );
+  }
+
   const watermarkEl = theme.watermark.enabled ? (
     <WatermarkOverlay
       settings={theme.watermark}
@@ -546,7 +562,8 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: `${PAGE_GAP_PX}px`,
+            columnGap: PAGE_GAP_PX,
+            rowGap: formatPageLabel ? 0 : PAGE_GAP_PX,
             justifyContent: 'center',
             width: `${pagesWrapperWidth}px`,
           }}
@@ -556,7 +573,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
             const pageStart = pageOffsets[pageIndex];
             const pageEnd = pageOffsets[pageIndex + 1];
             const pageHeight = pageEnd - pageStart;
-            return (
+            return withPageLabel(
               <div
                 key={pageIndex}
                 className={resumePaperClassName}
@@ -587,7 +604,8 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
                     </div>
                   </div>
                 </div>
-              </div>
+              </div>,
+              pageIndex,
             );
           })}
         </div>
@@ -602,7 +620,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
   }
 
   // ========== 閸楁洟銆夊Ο鈥崇础 ==========
-  const paperEl = (
+  const paperEl = withPageLabel(
     <div
       className={resumePaperClassName}
       data-layout={theme.layoutId}
@@ -620,7 +638,8 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
       >
         {renderFlowContent(sectionInfos)}
       </div>
-    </div>
+    </div>,
+    0,
   );
 
   return (

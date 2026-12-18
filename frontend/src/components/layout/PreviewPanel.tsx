@@ -181,8 +181,8 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
           ref={scrollContainerRef}
           id="preview-container"
           className={isMobile
-            ? 'theme-transition-stable absolute inset-0 px-3 pt-4 pb-0 hide-scrollbar'
-            : 'theme-transition-stable absolute inset-0 pt-6 pb-0 px-8 hide-scrollbar'}
+            ? 'theme-transition-stable absolute inset-0 px-3 pb-0 hide-scrollbar'
+            : 'theme-transition-stable absolute inset-0 pb-0 px-8 hide-scrollbar'}
           data-canvas-move-active={canvasMoveActive ? 'true' : undefined}
           data-canvas-panning={isCanvasPanning ? 'true' : undefined}
         style={{
@@ -238,7 +238,13 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
               maxWidth: previewSize.width ? 'none' : `${100 / ui.zoom}%`,
             }}
           >
-            <ResumePreview viewportWidth={viewportWidth} zoom={ui.zoom} onPageCountChange={onPageCountChange} isActive={isActive} />
+            <ResumePreview
+              viewportWidth={viewportWidth}
+              zoom={ui.zoom}
+              onPageCountChange={onPageCountChange}
+              isActive={isActive}
+              formatPageLabel={(page, total) => t('previewToolbar.pageLabel', { page, total })}
+            />
           </div>
         </div>
 

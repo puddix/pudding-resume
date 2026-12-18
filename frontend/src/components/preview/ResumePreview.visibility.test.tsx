@@ -18,11 +18,23 @@ vi.mock('../../context/ResumeContext', () => ({
 }));
 
 describe('ResumePreview visibility and pagination', () => {
+  const formatPageLabel = (page: number, total: number) => `${page}/${total}`;
   const originalScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight');
 
   afterEach(() => {
     if (originalScrollHeight) Object.defineProperty(HTMLElement.prototype, 'scrollHeight', originalScrollHeight);
     vi.unstubAllGlobals();
+  });
+
+  it('keeps optional page labels outside the paper and compensates for canvas zoom', () => {
+    const { container, rerender, getByText } = render(<ResumePreview isActive={false} />);
+    expect(container.querySelector('.resume-paper[data-pagination-state]')?.previousElementSibling?.textContent).not.toBe('1/1');
+    rerender(<ResumePreview isActive={false} zoom={0.5} formatPageLabel={formatPageLabel} />);
+    const label = getByText('1/1');
+    expect(label.nextElementSibling).toBe(container.querySelector('.resume-paper[data-pagination-state]'));
+    expect(label.classList.contains('no-print')).toBe(true);
+    expect(label.style.fontSize).toBe('24px');
+    expect(label.style.lineHeight).toBe('64px');
   });
 
   it('paginates when the mobile preview becomes visible after opening on Edit', async () => {
@@ -48,11 +60,13 @@ describe('ResumePreview visibility and pagination', () => {
     expect(container.querySelector('[data-pagination-state="measuring"]')).not.toBeNull();
     rerender(
       <div data-test-preview style={{ display: 'block' }}>
-        <ResumePreview isActive onPageCountChange={onPageCountChange} />
+        <ResumePreview isActive onPageCountChange={onPageCountChange} formatPageLabel={formatPageLabel} />
       </div>,
     );
 
     await waitFor(() => expect(container.querySelectorAll('.resume-pages-wrapper .resume-paper')).toHaveLength(2));
     expect(onPageCountChange).toHaveBeenLastCalledWith(2);
+    expect(Array.from(container.querySelectorAll('.resume-pages-wrapper .resume-paper'),
+      paper => paper.previousElementSibling?.textContent)).toEqual(['1/2', '2/2']);
   });
 });

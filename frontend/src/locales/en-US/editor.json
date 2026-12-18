@@ -677,6 +677,7 @@
     "zoomIn": "Zoom in",
     "fitWidth": "Fit width",
     "fitPage": "Fit page",
+    "pageLabel": "Page {{page}} of {{total}}",
     "smartOnePage": "One page",
     "aiDiagnosis": "AI Diagnosis",
     "atsCheck": "ATS Check"
