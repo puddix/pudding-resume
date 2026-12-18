@@ -15,6 +15,7 @@ export interface PageProtectedRange {
   end: number;
   priority: number;
   allowInternalBreaks?: boolean;
+  lineBreaks?: ReadonlySet<number>;
 }
 
 /** mm → CSS px (96dpi) */
@@ -24,7 +25,6 @@ export const A4_HEIGHT_MM = 297;
 export const PAGE_GAP_PX = 24;
 
 const PAGE_BREAK_EPSILON = 0.5;
-const MIN_USEFUL_PAGE_SLICE = 24;
 const SECTION_PROTECTION_PRIORITY = 100;
 const SECTION_INTRO_PRIORITY = 90;
 const ENTRY_PROTECTION_PRIORITY = 80;
@@ -37,7 +37,7 @@ function clampPageOffset(value: number, totalHeight: number): number {
 }
 
 function uniqueSortedNumbers(values: number[], totalHeight: number): number[] {
-  return [...new Set(values.map((value) => Math.round(clampPageOffset(value, totalHeight))))].sort((a, b) => a - b);
+  return [...new Set(values.map((value) => clampPageOffset(value, totalHeight)))].sort((a, b) => a - b);
 }
 
 function normalizeMeasurementScale(value: number): number {
@@ -66,7 +66,7 @@ function collectTextLineBreakPoints(
   minLinesBeforeBreak = 2,
 ): number[] {
   const scale = normalizeMeasurementScale(measurementScale);
-  const lineBottoms: number[] = [];
+  const fragments: { top: number; bottom: number }[] = [];
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode();
 
@@ -75,14 +75,28 @@ function collectTextLineBreakPoints(
       const range = document.createRange();
       range.selectNodeContents(node);
       Array.from(range.getClientRects()).forEach((rect) => {
-        lineBottoms.push(clampPageOffset((rect.bottom - rootTop) / scale, totalHeight));
+        if (rect.height > 0) fragments.push({ top: rect.top, bottom: rect.bottom });
       });
       range.detach();
     }
     node = walker.nextNode();
   }
 
-  return uniqueSortedNumbers(lineBottoms, totalHeight).filter((_, index) => index >= minLinesBeforeBreak - 1);
+  // Inline emphasis and list markers can produce several rectangles on one line.
+  fragments.sort((a, b) => a.top - b.top);
+  const lines: typeof fragments = [];
+  for (const fragment of fragments) {
+    const previous = lines[lines.length - 1];
+    if (previous && fragment.top < previous.bottom) {
+      previous.bottom = Math.max(previous.bottom, fragment.bottom);
+    } else {
+      lines.push(fragment);
+    }
+  }
+  return lines.slice(minLinesBeforeBreak).map((line, i) => {
+    const gapCenter = (lines[i + minLinesBeforeBreak - 1].bottom + line.top) / 2;
+    return clampPageOffset((gapCenter - rootTop) / scale, totalHeight);
+  });
 }
 
 function isSplittableTextAtom(element: HTMLElement | null): boolean {
@@ -96,97 +110,65 @@ export function computeProtectedPageBreaks(
   pageContentHeight: number,
   internalBreakPoints: number[] = [],
 ): number[] {
+  if (!Number.isFinite(totalContentHeight) || !Number.isFinite(pageContentHeight)) return [0];
   const totalHeight = Math.max(0, totalContentHeight);
   const pageHeight = Math.max(1, pageContentHeight);
-  const sorted = uniqueSortedNumbers([0, totalHeight, ...validBreakPoints], totalHeight);
-  const internalSorted = uniqueSortedNumbers(internalBreakPoints, totalHeight);
-  const ranges = protectedRanges
-    .map((range) => ({
-      start: clampPageOffset(range.start, totalHeight),
-      end: clampPageOffset(range.end, totalHeight),
-      priority: range.priority,
-      allowInternalBreaks: range.allowInternalBreaks,
-    }))
-    .filter((range) => range.end - range.start > PAGE_BREAK_EPSILON)
-    .filter((range) => range.end - range.start <= pageHeight + PAGE_BREAK_EPSILON)
-    .sort((a, b) => {
-      if (b.priority !== a.priority) return b.priority - a.priority;
-      if (a.start !== b.start) return a.start - b.start;
-      return b.end - a.end;
-    });
+  const internal = new Set(internalBreakPoints);
+  const ranges = protectedRanges.filter(({ start, end, lineBreaks }) =>
+    end > start && (end - start <= pageHeight + PAGE_BREAK_EPSILON || !!lineBreaks?.size),
+  );
+  const candidates = uniqueSortedNumbers([
+    ...validBreakPoints, ...internal, ...ranges.map(({ start }) => start),
+  ], totalHeight);
+  const pageOffsets = [0];
+  let start = 0;
+  let cursor = 0;
+  while (totalHeight - start > pageHeight + PAGE_BREAK_EPSILON) {
+    const limit = start + pageHeight;
+    while (cursor < candidates.length && candidates[cursor] <= limit) cursor++;
 
-  const pageOffsets: number[] = [0];
-  let lastBreak = 0;
-
-  while (lastBreak < totalHeight - PAGE_BREAK_EPSILON) {
-    const targetBreak = Math.min(lastBreak + pageHeight, totalHeight);
-
-    if (targetBreak >= totalHeight - PAGE_BREAK_EPSILON) {
-      lastBreak = totalHeight;
-      pageOffsets.push(totalHeight);
-      break;
-    }
-
-    const crossingProtectedRange = ranges.find((range) => (
-      range.start > lastBreak + MIN_USEFUL_PAGE_SLICE &&
-      range.start < targetBreak - PAGE_BREAK_EPSILON &&
-      range.end > targetBreak + PAGE_BREAK_EPSILON
-    ));
-
-    let bestBreak: number | undefined;
-
-    if (crossingProtectedRange?.allowInternalBreaks) {
-      for (const bp of internalSorted) {
-        if (
-          bp > Math.max(lastBreak + PAGE_BREAK_EPSILON, crossingProtectedRange.start + PAGE_BREAK_EPSILON) &&
-          bp <= targetBreak + PAGE_BREAK_EPSILON
-        ) {
-          bestBreak = bp;
-        } else if (bp > targetBreak) {
-          break;
-        }
+    // Prefer a safe boundary close to page capacity. An arbitrary early DOM
+    // boundary can otherwise waste most of a page.
+    const lookback = Math.max(24, pageHeight * 0.08);
+    const isBlocked = (point: number) => ranges.some((range) =>
+      point > range.start + PAGE_BREAK_EPSILON && point < range.end - PAGE_BREAK_EPSILON &&
+      !(range.allowInternalBreaks && (range.lineBreaks ?? internal).has(point)),
+    );
+    let next: number | undefined;
+    for (let i = cursor - 1; i >= 0 && candidates[i] > start + PAGE_BREAK_EPSILON; i--) {
+      const point = candidates[i];
+      if (point < limit - lookback) break;
+      if (!isBlocked(point)) {
+        next = point;
+        break;
       }
     }
-
-    if (bestBreak === undefined) {
-      bestBreak = crossingProtectedRange?.start;
-    }
-
-    if (bestBreak === undefined) {
-      for (const bp of sorted) {
-        if (bp > lastBreak + PAGE_BREAK_EPSILON && bp <= targetBreak + PAGE_BREAK_EPSILON) {
-          bestBreak = bp;
-        } else if (bp > targetBreak) {
-          break;
-        }
+    if (next === undefined) {
+      // If the page limit lands inside protected content, back up to the
+      // opening of that content, or to a paragraph-specific line gap.
+      const crossing = ranges.filter((range) =>
+        range.start < limit - PAGE_BREAK_EPSILON && range.end > limit + PAGE_BREAK_EPSILON,
+      );
+      const fixed = crossing.filter((range) => !range.allowInternalBreaks);
+      if (fixed.length && fixed.every((range) => range.start > start + PAGE_BREAK_EPSILON)) {
+        const beforeContent = Math.min(...fixed.map((range) => range.start));
+        const safeStarts = candidates.slice(0, cursor).filter((point) =>
+          point > start + PAGE_BREAK_EPSILON && point <= beforeContent + PAGE_BREAK_EPSILON && !isBlocked(point),
+        );
+        next = safeStarts[safeStarts.length - 1];
+      } else if (crossing.length && fixed.length === 0) {
+        const legal = candidates.filter((point) =>
+          point > start + PAGE_BREAK_EPSILON && point <= limit + PAGE_BREAK_EPSILON &&
+          crossing.every((range) => (range.lineBreaks ?? internal).has(point)),
+        );
+        next = legal[legal.length - 1];
       }
     }
-
-    if (bestBreak === undefined || bestBreak <= lastBreak + PAGE_BREAK_EPSILON) {
-      bestBreak = targetBreak;
-    }
-
-    bestBreak = clampPageOffset(bestBreak, totalHeight);
-    if (bestBreak > lastBreak + PAGE_BREAK_EPSILON) {
-      lastBreak = bestBreak;
-    } else {
-      lastBreak = Math.min(lastBreak + pageHeight, totalHeight);
-    }
-
-    if (Math.abs(lastBreak - pageOffsets[pageOffsets.length - 1]) > PAGE_BREAK_EPSILON) {
-      pageOffsets.push(lastBreak);
-    } else {
-      break;
-    }
-
-    if (pageOffsets.length > 50) {
-      if (pageOffsets[pageOffsets.length - 1] < totalHeight) {
-        pageOffsets.push(totalHeight);
-      }
-      break;
-    }
+    if (next === undefined || next <= start + PAGE_BREAK_EPSILON) next = limit;
+    pageOffsets.push(next);
+    start = next;
   }
-
+  if (totalHeight > start) pageOffsets.push(totalHeight);
   return pageOffsets;
 }
 
@@ -214,14 +196,23 @@ export function collectPaginationBoundaries(
     internalBreakPoints.add(normalized);
   };
 
-  const addRange = (range: PageProtectedRange | null, priority: number, allowInternalBreaks = false) => {
+  const atomLines = new Map<HTMLElement, Set<number>>();
+  const addRange = (range: PageProtectedRange | null, priority: number, atom?: HTMLElement | null) => {
     if (!range) return;
-    const normalized = {
+    const lines = atom ? atomLines.get(atom) : undefined;
+    const normalized: PageProtectedRange = {
       start: clampPageOffset(range.start, totalHeight),
       end: clampPageOffset(range.end, totalHeight),
       priority,
-      allowInternalBreaks,
+      allowInternalBreaks: !!lines,
     };
+    if (lines) {
+      normalized.lineBreaks = lines;
+      // Keep the heading with the opening lines even for multi-page paragraphs.
+      const firstBreak = lines.values().next().value;
+      if (priority !== ATOM_PROTECTION_PRIORITY && firstBreak !== undefined &&
+          normalized.end - normalized.start > pageContentHeight) normalized.end = firstBreak;
+    }
     if (normalized.end - normalized.start <= PAGE_BREAK_EPSILON) return;
     addBreakPoint(normalized.start);
     addBreakPoint(normalized.end);
@@ -234,21 +225,32 @@ export function collectPaginationBoundaries(
     addBreakPoint(range.end);
   };
 
+  flowRoot.querySelectorAll<HTMLElement>('[data-page-atom]').forEach((atom) => {
+    const range = getElementRange(atom, rootTop, totalHeight, scale);
+    if (!range) return;
+    if (isSplittableTextAtom(atom) || range.end - range.start > pageContentHeight) {
+      const lines = collectTextLineBreakPoints(atom, rootTop, totalHeight, scale);
+      atomLines.set(atom, new Set(lines));
+      lines.forEach(addInternalBreakPoint);
+    }
+    addRange(range, ATOM_PROTECTION_PRIORITY, atom);
+  });
+
   flowRoot.querySelectorAll<HTMLElement>('[data-page-section]').forEach((section) => {
     const sectionRange = getElementRange(section, rootTop, totalHeight, scale);
     addRangeBoundaries(sectionRange);
 
     const header = section.querySelector<HTMLElement>('[data-page-section-header]');
-    const firstAtom = section.querySelector<HTMLElement>('[data-page-atom]');
-    const firstEntry = section.querySelector<HTMLElement>('[data-page-entry]');
-    const firstContent = firstAtom ?? firstEntry;
+    const first = section.querySelector<HTMLElement>('[data-page-entry], [data-page-atom]');
+    const firstContent = first?.querySelector<HTMLElement>('[data-page-atom]') ?? first;
     const headerRange = header ? getElementRange(header, rootTop, totalHeight, scale) : null;
     const firstContentRange = firstContent ? getElementRange(firstContent, rootTop, totalHeight, scale) : null;
+    addRange(headerRange, SECTION_PROTECTION_PRIORITY);
     if (headerRange && firstContentRange) {
       addRange(
         { start: headerRange.start, end: firstContentRange.end, priority: SECTION_INTRO_PRIORITY },
         SECTION_INTRO_PRIORITY,
-        isSplittableTextAtom(firstContent),
+        firstContent,
       );
     } else if (!firstContent) {
       addRange(sectionRange, SECTION_PROTECTION_PRIORITY);
@@ -265,20 +267,10 @@ export function collectPaginationBoundaries(
       addRange(
         { start: entryRange.start, end: firstAtomRange.end, priority: ENTRY_INTRO_PRIORITY },
         ENTRY_INTRO_PRIORITY,
-        isSplittableTextAtom(firstAtom),
+        firstAtom,
       );
     } else {
       addRange(entryRange, ENTRY_PROTECTION_PRIORITY);
-    }
-  });
-
-  flowRoot.querySelectorAll<HTMLElement>('[data-page-atom]').forEach((atom) => {
-    const atomRange = getElementRange(atom, rootTop, totalHeight, scale);
-    const splittable = isSplittableTextAtom(atom);
-    addRange(atomRange, ATOM_PROTECTION_PRIORITY, splittable);
-
-    if (splittable || (atomRange && atomRange.end - atomRange.start > pageContentHeight + PAGE_BREAK_EPSILON)) {
-      collectTextLineBreakPoints(atom, rootTop, totalHeight, scale).forEach(addInternalBreakPoint);
     }
   });
 
@@ -299,6 +291,7 @@ export function collectPaginationBoundaries(
       addRange(
         { start: currentRange.start, end: nextRange.end, priority: ENTRY_INTRO_PRIORITY },
         ENTRY_INTRO_PRIORITY,
+        next,
       );
     }
   });

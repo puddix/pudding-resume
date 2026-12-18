@@ -230,32 +230,21 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
   );
   const isSidebarLayout = layout.contentMode === 'sidebar';
 
-  // Use a measurement copy without hidden sections so hide/show changes do not
-  // force remounting and break CSS transitions.
-  // The measured DOM should stay mounted across visibility changes.
-  const measureData = useMemo(() => {
-    return {
-      ...data,
-      sectionConfig: { ...data.sectionConfig, hidden: [] },
-    };
-  }, [data]);
 
   const colors = deriveThemeColors(resolveThemeColor(theme));
 
   // Mark for re-measurement when data or theme changes; keep old offsets to avoid flicker.
-  const prevDepKey = useRef('');
   useLayoutEffect(() => {
-    if (disablePagination) {
-      setPageOffsets([0]);
-      setNeedsMeasure(false);
-      return;
-    }
-    const depKey = JSON.stringify(measureData) + '|' + theme.pageMargin + '|' + JSON.stringify(theme.typography) + '|' + theme.layoutId + '|' + theme.entryTitleLayout + '|' + JSON.stringify(theme.personalHeader);
-    if (depKey !== prevDepKey.current) {
-      prevDepKey.current = depKey;
-      setNeedsMeasure(true);
-    }
-  }, [disablePagination, measureData, theme.pageMargin, theme.typography, theme.layoutId, theme.entryTitleLayout, theme.personalHeader]);
+    if (disablePagination) setPageOffsets([0]);
+    setNeedsMeasure(!disablePagination);
+  }, [disablePagination, data, theme.pageMargin, theme.typography, theme.layoutId, theme.entryTitleLayout, theme.personalHeader]);
+
+  useEffect(() => {
+    if (disablePagination || !document.fonts) return;
+    const remeasure = () => setNeedsMeasure(true);
+    document.fonts.addEventListener('loadingdone', remeasure);
+    return () => document.fonts.removeEventListener('loadingdone', remeasure);
+  }, [disablePagination]);
 
   const pageContentHeight = (A4_HEIGHT_MM - theme.pageMargin * 2) * MM_TO_PX;
 
@@ -273,13 +262,13 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
       if (!flowRoot) {
         return;
       }
-      const measuredHeight = flowRoot.scrollHeight;
-      const flowRootTop = flowRoot.getBoundingClientRect().top;
-      const totalHeight = isSidebarLayout
-        ? Array.from(flowRoot.querySelectorAll<HTMLElement>('[data-page-section]')).reduce((contentBottom, section) => {
-            return Math.max(contentBottom, section.getBoundingClientRect().bottom - flowRootTop);
-          }, 0)
-        : measuredHeight;
+      const bounds = flowRoot.getBoundingClientRect();
+      const layoutHeight = parseFloat(getComputedStyle(flowRoot).height);
+      const scale = layoutHeight > 0 && bounds.height > 0 ? bounds.height / layoutHeight : zoom;
+      // Ignore trailing section margins so they cannot create an empty page.
+      const contentBottom = Array.from(flowRoot.querySelectorAll<HTMLElement>('[data-page-section]'))
+        .reduce((bottom, section) => Math.max(bottom, section.getBoundingClientRect().bottom - bounds.top), 0);
+      const totalHeight = contentBottom > 0 ? contentBottom / scale : flowRoot.scrollHeight;
       if (totalHeight === 0) {
         setPageOffsets([0]);
         setNeedsMeasure(false);
@@ -290,14 +279,14 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
         flowRoot,
         totalHeight,
         pageContentHeight,
-        zoom,
+        scale,
       );
       const newPageOffsets = computeProtectedPageBreaks(breakPoints, protectedRanges, totalHeight, pageContentHeight, internalBreakPoints);
       setPageOffsets(newPageOffsets);
       setNeedsMeasure(false);
     });
     return () => cancelAnimationFrame(raf);
-  }, [disablePagination, isActive, isSidebarLayout, needsMeasure, pageContentHeight, zoom]);
+  }, [disablePagination, isActive, needsMeasure, pageContentHeight, zoom]);
 
   // 妞ゅ灚鏆熼崣妯哄閺冨爼鈧氨鐓￠悥鍓佺矋娴犺绱欐笟婵婄 pageOffsets 閼板矂娼?numPages閿涘瞼鈥樻穱婵囩槨濞嗏剝绁撮柌蹇涘厴闁氨鐓￠敍灞藉祮娴ｅ潡銆夐弫棰佺瑝閸欐﹫绱?
   const numPages = pageOffsets.length > 1 ? pageOffsets.length - 1 : 0;
@@ -318,33 +307,20 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
       });
   }, [data.sectionConfig.order, data.customSections]);
 
-  const renderSectionFlow = (
-    sections: typeof sectionInfos,
-    animated: boolean,
-  ) => sections.map((s) => (
-    animated ? (
-      <AnimatedSection
-        key={s.key}
-        sectionKey={s.key}
-        hidden={hiddenSections.includes(s.key)}
-        allowOverflow={s.key === 'personal' && !!layout.personalHeaderCompaction}
-      >
-        {s.component}
-      </AnimatedSection>
-    ) : (
-      <React.Fragment key={s.key}>
-        {s.component}
-      </React.Fragment>
-    )
+  // Use identical grid wrappers in both flows to prevent margin collapse during measurement.
+  const renderSectionFlow = (sections: typeof sectionInfos) => sections.map((s) => (
+    <AnimatedSection
+      key={s.key}
+      sectionKey={s.key}
+      hidden={hiddenSections.includes(s.key)}
+      allowOverflow={s.key === 'personal' && !!layout.personalHeaderCompaction}
+    >
+      {s.component}
+    </AnimatedSection>
   ));
 
-  const renderFlowContent = (
-    sections: typeof sectionInfos,
-    animated: boolean,
-  ) => {
-    if (!isSidebarLayout) {
-      return renderSectionFlow(sections, animated);
-    }
+  const renderFlowContent = (sections: typeof sectionInfos) => {
+    if (!isSidebarLayout) return renderSectionFlow(sections);
 
     const sidebarSectionKeys = layout.sidebarSections
       ? new Set<SectionKey>(layout.sidebarSections)
@@ -355,10 +331,10 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
     return (
       <>
         <aside className="left-sidebar-two-column-sidebar">
-          {renderSectionFlow(sidebarSections, animated)}
+          {renderSectionFlow(sidebarSections)}
         </aside>
         <main className="left-sidebar-two-column-main">
-          {renderSectionFlow(mainSections, animated)}
+          {renderSectionFlow(mainSections)}
         </main>
       </>
     );
@@ -536,7 +512,6 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
       >
         {renderFlowContent(
           sectionInfos.filter((s) => !hiddenSections.includes(s.key)),
-          false,
         )}
       </div>
     </div>
@@ -608,7 +583,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
                 } as React.CSSProperties}>
                   <div data-page-flow-root style={{ transform: `translateY(-${pageStart}px)` }}>
                     <div className={isSidebarLayout ? sidebarPagedShellClassName : undefined}>
-                      {renderFlowContent(sectionInfos, true)}
+                      {renderFlowContent(sectionInfos)}
                     </div>
                   </div>
                 </div>
@@ -643,7 +618,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, onPageCountChange, 
         className={isSidebarLayout ? sidebarShellClassName : undefined}
         style={{ position: 'relative', zIndex: 1 }}
       >
-        {renderFlowContent(sectionInfos, true)}
+        {renderFlowContent(sectionInfos)}
       </div>
     </div>
   );
