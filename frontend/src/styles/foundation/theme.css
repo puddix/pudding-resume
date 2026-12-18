@@ -43,6 +43,7 @@
     --paper-text: #111827;
     --canvas-bg: #f3f4f6;
     --canvas-grid: rgba(15, 23, 42, 0.02);
+    --canvas-dot: #d9dce2;
     --paper-shadow: 0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.06);
 
     /* Misc */
@@ -102,6 +103,7 @@
     --paper-text: #111827;
     --canvas-bg: #17191d;
     --canvas-grid: rgba(255, 255, 255, 0.03);
+    --canvas-dot: rgba(255, 255, 255, 0.12);
     --paper-shadow: 0 16px 40px rgba(23, 25, 29, 0.45);
     --homepage-showcase-frame-bg: #17191d;
     --homepage-showcase-frame-border: rgba(255, 255, 255, 0.12);

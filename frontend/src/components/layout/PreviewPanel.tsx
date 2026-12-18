@@ -40,7 +40,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
   const previewContentRef = useRef<HTMLDivElement | null>(null);
   const [photoSelected, setPhotoSelected] = useState(false);
   const bottomGap = isMobile ? 96 : 48;
-  const previewGridSize = Math.max(12, Math.round(24 * ui.zoom));
+  const dotSpacing = Math.max(12, Math.round(20 * ui.zoom));
 
   // 全局撤销 / 重做（用于快捷键）
   const { undo, redo } = useHistory();
@@ -188,12 +188,9 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
         style={{
           overflow: canvasMoveActive ? 'hidden' : 'auto',
           backgroundColor: 'var(--canvas-bg)',
-          backgroundImage: `
-            linear-gradient(var(--canvas-grid) 1px, transparent 1px),
-            linear-gradient(90deg, var(--canvas-grid) 1px, transparent 1px)
-          `,
-          backgroundSize: `${previewGridSize}px ${previewGridSize}px`,
-          backgroundPosition: 'center top',
+          backgroundImage: 'radial-gradient(circle, var(--canvas-dot) 0.8px, transparent 1.2px)',
+          backgroundSize: `${dotSpacing}px ${dotSpacing}px`,
+          backgroundPosition: `calc(50% + ${panOffsetX}px) ${panOffsetY}px`,
           transition: 'background-size 0.15s ease-out',
           touchAction: canvasMoveActive ? 'none' : 'auto',
         }}
