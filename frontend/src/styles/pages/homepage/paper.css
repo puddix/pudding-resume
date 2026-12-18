@@ -18,7 +18,7 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  padding: 46px 12px;
+  padding: 88px 12px;
 }
 .paper-art {
   position: absolute;
@@ -103,7 +103,6 @@
   .paper-tools { font-size: 14px; }
 }
 @media (max-width: 780px) {
-  .paper-stage { padding: 16px 10px 48px; }
   .paper-art {
     position: relative;
     inset: auto;
@@ -151,26 +150,51 @@
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #161b2a;
+  border-radius: 50%;
+  background: #ffda62;
+  color: #161b2a;
+  box-shadow: 1px 3px #161b2a;
 }
-.paper-next:hover { text-decoration: underline; }
+.paper-next:focus-visible {
+  outline: 3px solid var(--homepage-accent);
+  outline-offset: 5px;
+}
+@media (hover: hover) {
+  .paper-next:hover {
+    transform: translate(-50%, -3px);
+    box-shadow: 1px 6px #161b2a;
+  }
+}
+.paper-next:active {
+  transform: translate(-50%, 2px);
+  box-shadow: 1px 1px #161b2a;
+}
 #capabilities-section { scroll-margin-top: 60px; }
 .homepage-root .homepage-step-card { border: 2px solid #171b27; border-radius: 8px; box-shadow: 4px 5px #171b27; }
+@media (max-width: 780px), (max-height: 580px) {
+  .paper-stage { padding: 16px 10px 80px; }
+  .paper-next { bottom: 16px; }
+}
 @media (max-width: 780px) {
   .paper-art:not(:has([data-ready])) {
     --runner-placement: 4% center / 50% auto no-repeat;
     --flight-placement: 96% center / 46% auto no-repeat;
   }
-  .paper-next { bottom: 10px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .paper-next { transition: transform .18s, box-shadow .18s; }
+  .paper-next svg { animation: paper-nudge 2s .8s ease-in-out 2; }
   .paper-stage h1 span { animation: paper-land .6s backwards; }
   .paper-stage h1::after { animation: paper-draw .5s .45s backwards; }
+}
+@keyframes paper-nudge {
+  20% { transform: translateY(3px); }
+  40% { transform: translateY(0); }
 }
 @keyframes paper-land {
   from { opacity: 0; transform: translateY(-22px) rotate(-4deg); }

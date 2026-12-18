@@ -1,10 +1,11 @@
 import '../styles/pages/homepage/paper.css';
+import { useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
-  ArrowDown,
   Bot,
+  ChevronsDown,
   Download,
   Eye,
   FileText,
@@ -30,12 +31,20 @@ export default function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation('homepage');
+  const capabilitiesRef = useRef<HTMLElement>(null);
   const currentLocale = getLocaleFromPath(location.pathname) || DEFAULT_LOCALE;
   const features = t('features.items', { returnObjects: true }) as FeatureItem[];
   const steps = t('steps.items', { returnObjects: true }) as FeatureItem[];
 
   const handleStart = () => navigate('/resumes');
   const openTemplates = () => navigate('/templates');
+  const scrollToFeatures = () => {
+    const section = capabilitiesRef.current;
+    if (!section) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
+  };
 
   return (
     <div className="homepage-root min-h-screen [overflow-x:clip] bg-[var(--homepage-paper)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
@@ -60,13 +69,21 @@ export default function HomePage() {
               </button>
             </div>
           </div>
-          <a className="paper-next" href="#capabilities-section"><ArrowDown size={18} />{t('features.heading')}</a>
+          <button type="button" className="paper-next" onClick={scrollToFeatures} aria-label={t('hero.exploreFeatures')}>
+            <ChevronsDown size={24} strokeWidth={2.5} aria-hidden="true" />
+          </button>
         </section>
 
-        <section id="capabilities-section" className="homepage-capabilities">
+        <section
+          ref={capabilitiesRef}
+          id="capabilities-section"
+          className="homepage-capabilities"
+          tabIndex={-1}
+          aria-labelledby="capabilities-title"
+        >
           <div className="homepage-section-inner">
             <div className="homepage-section-heading">
-              <h2>{t('features.heading')}</h2>
+              <h2 id="capabilities-title">{t('features.heading')}</h2>
               <span>{t('features.subtitle')}</span>
             </div>
 
