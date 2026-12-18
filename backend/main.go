@@ -319,6 +319,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 
 		// Theme and template routes (public, no auth required)
 		api.GET("/themes", handlers.GetThemeLibraries)
+		api.GET("/footer", handlers.GetFooterSettings)
 		api.GET("/notifications", middleware.AuthOptional(cfg), handlers.ListPublishedNotifications)
 		notificationReads := api.Group("/notifications")
 		notificationReads.Use(middleware.AuthRequired(cfg))
@@ -340,6 +341,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			admin.GET("/dashboard", handlers.GetDashboard)
 			admin.GET("/logs", handlers.GetAdminLogs(authDependencies.Logs))
 			admin.GET("/logs/download", handlers.DownloadAdminLogs(authDependencies.Logs))
+			admin.PUT("/footer", handlers.UpdateFooterSettings)
 			admin.GET("/notifications", handlers.ListAdminNotifications)
 			admin.POST("/notifications", handlers.CreateAdminNotification)
 			admin.PUT("/notifications/:id", handlers.UpdateAdminNotification)

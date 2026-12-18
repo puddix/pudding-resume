@@ -68,6 +68,7 @@ func Init(cfg *config.Config) {
 		&models.ThemeCategoryRelation{}, &models.TemplateCategoryRelation{},
 		&models.UserQuota{}, &models.UserStats{}, &models.UserDailyStats{},
 		&models.Notification{}, &models.NotificationRead{},
+		&models.FooterSettings{},
 	); err != nil {
 		log.Fatalf("Failed to auto-migrate database: %v", err)
 	}
@@ -655,6 +656,7 @@ func migrateTableComments(db *gorm.DB) {
 		"resume_shares":     "简历分享配置表",
 		"notification":      "站内通知表",
 		"notification_read": "用户通知已读记录表",
+		"footer_settings":   "首页页脚配置表",
 	}
 
 	for table, comment := range comments {

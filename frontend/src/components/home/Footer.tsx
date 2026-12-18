@@ -1,16 +1,30 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileBadge, FilePenLine, Github, LayoutTemplate, Mail, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { FileBadge, FilePenLine, Github, LayoutTemplate, Link2, Mail, ShieldCheck, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link } from 'react-router-dom';
-import { beian, socialLinks } from '../../config/siteSettings';
+import { fetchFooterSettings } from '../../api/footer';
+import { builtInFooterLabels, defaultFooterSettings, isFooterUrl, type FooterSettings } from '../../config/siteSettings';
 import { useOutsideClick } from '../../hooks/useOutsideClick';
 
-const exploreLinks = [
-  { label: 'footer.product.start', to: '/resumes', Icon: FilePenLine },
-  { label: 'footer.product.templates', to: '/templates', Icon: LayoutTemplate },
-  { label: 'footer.product.settings', to: '/settings', Icon: SlidersHorizontal },
-] as const;
+const exploreIcons: Record<string, LucideIcon> = {
+  '/resumes': FilePenLine,
+  '/templates': LayoutTemplate,
+  '/settings': SlidersHorizontal,
+};
+
+function FooterItem({ icon: Icon, label, url }: { icon: LucideIcon; label: string; url?: string }) {
+  const content = <><Icon aria-hidden="true" /><span>{label}</span></>;
+  if (!url) return <li>{content}</li>;
+  if (url.startsWith('/')) return <li><Link className="footer-link" to={url}>{content}</Link></li>;
+  return (
+    <li>
+      <a className="footer-link" href={url} target={url.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
+        {content}
+      </a>
+    </li>
+  );
+}
 
 function QqGroup({ url }: { url: string }) {
   const { t } = useTranslation('homepage');
@@ -50,7 +64,7 @@ function QqGroup({ url }: { url: string }) {
         {t('footer.qqGroup')}
       </button>
       {qqCodeOpen && (
-        <div id={qqCodeId} className="absolute bottom-full right-0 z-50 w-max pb-2 sm:left-0 sm:right-auto">
+        <div id={qqCodeId} className="footer-qq-popover absolute bottom-full left-0 z-50 w-max pb-2">
           <div className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-slate-800">
             <p className="text-sm font-medium text-gray-700 dark:text-slate-200">
               {t('footer.qqQrHint')}
@@ -64,72 +78,96 @@ function QqGroup({ url }: { url: string }) {
 }
 
 export default function Footer() {
+  const [settings, setSettings] = useState<FooterSettings | null>(null);
+
+  useEffect(() => {
+    let latest = 0;
+    const load = async () => {
+      if (document.hidden) return;
+      const request = ++latest;
+      try {
+        const footer = await fetchFooterSettings();
+        if (request === latest) setSettings(footer);
+      } catch {
+        if (request === latest) setSettings(current => current ?? defaultFooterSettings);
+      }
+    };
+    void load();
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      latest++;
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, []);
+
+  return settings && <FooterContent settings={settings} />;
+}
+
+export function FooterContent({ settings }: { settings: FooterSettings }) {
   const { t } = useTranslation('homepage');
-  const github = socialLinks.find(link => link.platform === 'github');
-  const qq = socialLinks.find(link => link.platform === 'qq');
-  const email = socialLinks.find(link => link.platform === 'email');
+  const links = settings.explore_links.filter(link => isFooterUrl(link.url, true));
+  const showGitHub = isFooterUrl(settings.github_url);
+  const showQQ = isFooterUrl(settings.qq_group_url);
+  const hasSocial = showGitHub || showQQ || settings.email;
+  const hasInfo = settings.icp_number || settings.police_number;
+  const hasColumns = links.length > 0 || hasSocial || hasInfo;
+  if (!hasColumns && !settings.copyright) return null;
 
   return (
     <footer className="footer-root">
-      <div className="footer-columns">
-        <div>
-          <h2>{t('footer.exploreTitle')}</h2>
-          <ul>
-            {exploreLinks.map(({ label, to, Icon }) => (
-              <li key={to}>
-                <Link className="footer-link" to={to}>
-                  <Icon aria-hidden="true" />
-                  {t(label)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {hasColumns && (
+        <div className="footer-columns">
+          {links.length > 0 && (
+            <div>
+              <h2>{settings.explore_title || t('footer.exploreTitle')}</h2>
+              <ul>
+                {links.map(({ label, url }, index) => (
+                  <FooterItem
+                    key={index}
+                    icon={exploreIcons[url] ?? Link2}
+                    label={label || (builtInFooterLabels[url] ? t(builtInFooterLabels[url]) : url)}
+                    url={url}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
 
-        <div>
-          <h2>{t('footer.socialTitle')}</h2>
-          <ul>
-            {github?.url && (
-              <li>
-                <a className="footer-link" href={github.url} target="_blank" rel="noreferrer">
-                  <Github aria-hidden="true" />
-                  {github.name}
-                </a>
-              </li>
-            )}
-            {qq?.url && <li><QqGroup url={qq.url} /></li>}
-            {email?.url && (
-              <li>
-                <a className="footer-link" href={email.url}>
-                  <Mail aria-hidden="true" />
-                  <span>{email.url.replace(/^mailto:/i, '')}</span>
-                </a>
-              </li>
-            )}
-          </ul>
-        </div>
+          {hasSocial && (
+            <div>
+              <h2>{settings.social_title || t('footer.socialTitle')}</h2>
+              <ul>
+                {showGitHub && <FooterItem icon={Github} label={settings.github_name || 'GitHub'} url={settings.github_url} />}
+                {showQQ && <li><QqGroup url={settings.qq_group_url} /></li>}
+                {settings.email && <FooterItem icon={Mail} label={settings.email} url={`mailto:${settings.email.replace(/%/g, '%25')}`} />}
+              </ul>
+            </div>
+          )}
 
-        {(beian.icp_number || beian.police_number) && (
-          <div className="footer-info">
-            <h2>{t('footer.infoTitle')}</h2>
-            <ul>
-              {beian.icp_number && (
-                <li>
-                  <FileBadge aria-hidden="true" />
-                  {t('footer.icp', { icp: beian.icp_number })}
-                </li>
-              )}
-              {beian.police_number && (
-                <li>
-                  <ShieldCheck aria-hidden="true" />
-                  {t('footer.securityRecord', { record: beian.police_number })}
-                </li>
-              )}
-            </ul>
-          </div>
-        )}
-      </div>
-      <p className="footer-copyright">{beian.copyright || t('footer.copyright')}</p>
+          {hasInfo && (
+            <div className="footer-info">
+              <h2>{settings.info_title || t('footer.infoTitle')}</h2>
+              <ul>
+                {settings.icp_number && (
+                  <FooterItem
+                    icon={FileBadge}
+                    label={t('footer.icp', { icp: settings.icp_number })}
+                    url={isFooterUrl(settings.icp_url) ? settings.icp_url : undefined}
+                  />
+                )}
+                {settings.police_number && (
+                  <FooterItem
+                    icon={ShieldCheck}
+                    label={t('footer.securityRecord', { record: settings.police_number })}
+                    url={isFooterUrl(settings.police_url) ? settings.police_url : undefined}
+                  />
+                )}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+      {settings.copyright && <p className="footer-copyright">{settings.copyright}</p>}
     </footer>
   );
 }

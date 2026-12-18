@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bell, FileStack, LayoutDashboard, RefreshCw, ScrollText, Users } from 'lucide-react';
+import { Bell, FileStack, LayoutDashboard, PanelBottom, RefreshCw, ScrollText, Users } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { FloatingHeader } from '../../components/common/FloatingHeader';
 import { useAuth } from '../../context/AuthContext';
@@ -10,6 +10,7 @@ const navItems = [
   { to: '/admin/users', icon: Users, key: 'users', end: false },
   { to: '/admin/templates', icon: FileStack, key: 'templates', end: false },
   { to: '/admin/notifications', icon: Bell, key: 'notifications', end: false },
+  { to: '/admin/footer', icon: PanelBottom, key: 'footer', end: false },
   { to: '/admin/logs', icon: ScrollText, key: 'logs', end: false },
 ] as const;
 

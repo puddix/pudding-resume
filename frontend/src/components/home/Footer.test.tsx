@@ -1,17 +1,26 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
-import { beian, socialLinks } from '../../config/siteSettings';
-import Footer from './Footer';
+import { defaultFooterSettings } from '../../config/siteSettings';
+import Footer, { FooterContent } from './Footer';
 
-afterEach(cleanup);
+const request = vi.fn();
+beforeEach(() => {
+  request.mockReset().mockResolvedValue(new Response(JSON.stringify({ footer: null })));
+  vi.stubGlobal('fetch', request);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('Footer', () => {
-  it('groups exploration, social contacts and site records above the copyright', () => {
+  it('keeps the original links, records and copyright until the first save', async () => {
     render(<MemoryRouter><Footer /></MemoryRouter>);
-    const root = screen.getByRole('contentinfo');
+    const root = await screen.findByRole('contentinfo');
+    expect(request).toHaveBeenCalledWith(expect.stringMatching(/\/api\/footer$/), expect.anything());
     const footer = within(root);
     expect(footer.getAllByRole('heading').map(item => item.textContent)).toEqual(['探索', '社交', '信息']);
     const [explore, social, info] = footer.getAllByRole('list').map(list => within(list));
@@ -21,13 +30,47 @@ describe('Footer', () => {
       ['偏好设置', '/settings'],
     ]);
     expect(social.getByRole('link', { name: 'GitHub' }).getAttribute('href'))
-      .toBe(socialLinks.find(link => link.platform === 'github')?.url);
+      .toBe('https://github.com/puddix/pudding-resume');
     expect(social.getByRole('button', { name: 'QQ群' })).toBeTruthy();
     expect(social.getByRole('link', { name: /@/ }).getAttribute('href'))
-      .toBe(socialLinks.find(link => link.platform === 'email')?.url);
-    expect(info.getByText(beian.icp_number)).toBeTruthy();
-    expect(root.lastElementChild?.textContent).toBe(beian.copyright);
+      .toBe('mailto:mikulc33@gmail.com');
+    expect(info.getByText('萌ICP备20266610号')).toBeTruthy();
+    expect(root.lastElementChild?.textContent).toBe('© 2026 布丁简历. All rights reserved.');
     expect(footer.queryByText('关于本站')).toBeNull();
+  });
+
+  it('reloads published changes on return and keeps cleared sections hidden', async () => {
+    const footer = {
+      ...defaultFooterSettings,
+      explore_title: '更多', explore_links: [{ label: '文档', url: 'https://example.org/docs' }],
+      github_url: '', qq_group_url: '', email: '', icp_number: '',
+      police_number: '12345', police_url: 'https://example.org/record', copyright: '',
+    };
+    request.mockResolvedValueOnce(new Response(JSON.stringify({ footer })));
+    render(<MemoryRouter><Footer /></MemoryRouter>);
+    const root = await screen.findByRole('contentinfo');
+    expect(within(root).getAllByRole('heading').map(el => el.textContent)).toEqual(['更多', '信息']);
+    expect(screen.getByRole('link', { name: '文档' }).getAttribute('href')).toBe('https://example.org/docs');
+    expect(screen.getByRole('link', { name: /12345/ }).getAttribute('href')).toBe('https://example.org/record');
+    expect(root.querySelector('p')).toBeNull();
+    request.mockResolvedValueOnce(new Response(JSON.stringify({ footer: { ...footer, copyright: '© Example' } })));
+    fireEvent(document, new Event('visibilitychange'));
+    expect(await screen.findByText('© Example')).toBeTruthy();
+  });
+
+  it('uses the bundled footer if the initial request fails', async () => {
+    request.mockRejectedValueOnce(new Error('offline'));
+    render(<MemoryRouter><Footer /></MemoryRouter>);
+    expect(await screen.findByText(defaultFooterSettings.copyright)).toBeTruthy();
+  });
+
+  it('renders no empty columns or placeholder copyright when everything is cleared', () => {
+    const settings = {
+      ...defaultFooterSettings, explore_links: [], github_url: '', qq_group_url: '', email: '',
+      icp_number: '', copyright: '',
+    };
+    render(<MemoryRouter><FooterContent settings={settings} /></MemoryRouter>);
+    expect(screen.queryByRole('contentinfo')).toBeNull();
   });
 
   it('opens the QQ group code on click and ignores hover', async () => {
@@ -38,7 +81,7 @@ describe('Footer', () => {
       </MemoryRouter>,
     );
 
-    const footer = within(screen.getByRole('contentinfo'));
+    const footer = within(await screen.findByRole('contentinfo'));
     const qqButton = footer.getByRole('button', { name: 'QQ群' });
     expect(footer.queryByRole('link', { name: /qq/i })).toBeNull();
     expect(qqButton.getAttribute('aria-expanded')).toBe('false');
