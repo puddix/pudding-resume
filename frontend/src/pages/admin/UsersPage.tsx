@@ -10,7 +10,8 @@ import type { AdminUserItem, AdminUserQuery } from '../../types/admin';
 import { RefreshCw, Users } from 'lucide-react';
 import { AdminButton, AdminCard, AdminInput, AdminModal, AdminPage, AdminPageHeader } from './adminStyles';
 import { UserTable, type UserAction, type UserColumn } from './UserTable';
-import { UserListToolbar, UserListFooter } from './UserListControls';
+import { ListPagination } from './AdminListControls';
+import { UserListToolbar } from './UserListControls';
 import { getErrorMessage } from '../../utils/errors';
 
 const initialQuery: Required<AdminUserQuery> = {
@@ -196,7 +197,7 @@ export default function UsersPage() {
         )}
         description={t('users.subtitle')}
       />
-      <AdminCard className="admin-users p-3 sm:p-4">
+      <AdminCard className="admin-list admin-users p-3 sm:p-4">
         <UserListToolbar
           query={query}
           onChange={changeQuery}
@@ -207,11 +208,11 @@ export default function UsersPage() {
         />
         <fieldset ref={listRef} className="min-w-0 scroll-mt-40" disabled={loading} aria-busy={loading}>
           {failed || !users.length ? (
-            <div className="users-empty" role={failed ? 'alert' : 'status'}>
+            <div className="admin-list-empty" role={failed ? 'alert' : 'status'}>
               {loading ? <RefreshCw size={22} className="animate-spin" /> : <Users size={26} />}
               {loading ? t('users.loading') : failed ? t('users.loadFailed') : hasFilter ? t('users.mobile.noMatch') : t('users.empty')}
               {!loading && (failed || hasFilter) && (
-                <button className="users-control" onClick={failed ? load : clearFilters}>
+                <button className="admin-list-control" onClick={failed ? load : clearFilters}>
                   {failed ? t('users.retry') : t('users.mobile.clearFilter')}
                 </button>
               )}
@@ -231,8 +232,10 @@ export default function UsersPage() {
           )}
         </fieldset>
         {!failed && total > 0 && (
-          <UserListFooter
-            query={query}
+          <ListPagination
+            scope="users"
+            page={query.page}
+            size={query.size}
             total={total}
             onChange={changes => {
               changeQuery(changes);

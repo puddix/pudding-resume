@@ -273,10 +273,10 @@
       "warning": "Links using the previous slug will stop working.", "confirm": "Delete “{{name}}”?",
       "saved": "Categories updated", "failed": "Could not update categories"
     },
-    "title": "Resume Template Management",
+    "title": "Resume Templates",
     "subtitle": "Drag JSON files onto this page to import them",
     "count": "{{count}} templates",
-    "search": "Search by template name or category...",
+    "search": "Template name or category",
     "loading": "Loading templates...",
     "empty": "No resume templates yet",
     "create": "New Template",
@@ -285,7 +285,10 @@
     "importDrop": "Drop to import JSON files",
     "importJsonOnly": "Please import JSON files",
     "edit": "Edit template",
+    "shortEdit": "Edit",
     "table": {
+      "theme": "Default theme",
+      "updated": "Updated",
       "template": "Template",
       "categories": "Categories",
       "status": "Status",
@@ -293,6 +296,8 @@
       "actions": "Actions"
     },
     "pagination": {
+      "results": "Showing {{from}}–{{to}} of {{total}}",
+      "perPage": "Per page",
       "label": "Resume template management pagination",
       "previous": "Previous",
       "next": "Next",
@@ -303,7 +308,39 @@
       "published": "Published",
       "draft": "Draft"
     },
+    "discard": {
+      "title": "Discard unsaved changes?",
+      "message": "Closing this template will discard your unsaved changes.",
+      "cancel": "Keep editing",
+      "confirm": "Discard"
+    },
+    "afterSave": {
+      "published": "Publish on save",
+      "draft": "Save as draft"
+    },
     "form": {
+      "settings": "Settings",
+      "json": "Content",
+      "preview": "Preview",
+      "details": "Template details",
+      "publication": "Publishing",
+      "multi": "Select multiple",
+      "orderHint": "Lower numbers appear first.",
+      "namePlaceholder": "Enter a template name",
+      "valid": "Valid JSON",
+      "invalid": "Invalid JSON",
+      "format": "Format",
+      "lastUpdate": "Updated {{date}}",
+      "newHint": "Set up the template and add resume content",
+      "close": "Close",
+      "emptyPreview": "Add resume content to preview the layout.",
+      "enterContent": "Add resume content",
+      "rendering": "Rendering preview…",
+      "noTheme": "Select a default theme",
+      "loadingThemes": "Loading themes…",
+      "retryThemes": "Reload themes",
+      "fixJson": "Fix the JSON to view the preview.",
+      "previewFailed": "Unable to render the preview. Check the resume fields.",
       "createTitle": "New Resume Template",
       "editTitle": "Edit Resume Template",
       "name": "Template Name",
@@ -323,7 +360,7 @@
     },
     "delete": {
       "title": "Delete Resume Template",
-      "message": "Delete template ?{{name}}?? It will no longer appear in the template gallery.",
+      "message": "Delete template “{{name}}”? It will no longer appear in the template gallery.",
       "confirm": "Delete"
     },
     "selection": {

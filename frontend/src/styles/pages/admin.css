@@ -46,9 +46,21 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes adminDrawerIn {
-  from { opacity: 0; transform: translateX(100%); }
-  to { opacity: 1; transform: translateX(0); }
+.admin-drawer-backdrop { opacity: 0; }
+.admin-drawer-panel { transform: translateX(100%); }
+.admin-drawer[data-open="true"] > .admin-drawer-backdrop { opacity: 1; }
+.admin-drawer[data-open="true"] > .admin-drawer-panel { transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-drawer-backdrop { transition: opacity 200ms ease-in; }
+  .admin-drawer-panel { transition: transform 220ms cubic-bezier(.4, 0, .8, .4); }
+  .admin-drawer[data-open="true"] > .admin-drawer-backdrop { transition: opacity 260ms ease-out; }
+  .admin-drawer[data-open="true"] > .admin-drawer-panel { transition: transform 320ms cubic-bezier(.22, 1, .36, 1); }
+
+  @starting-style {
+    .admin-drawer[data-open="true"] > .admin-drawer-backdrop { opacity: 0; }
+    .admin-drawer[data-open="true"] > .admin-drawer-panel { transform: translateX(100%); }
+  }
 }
 
 /* Keep numeric fields visually consistent with text fields. */

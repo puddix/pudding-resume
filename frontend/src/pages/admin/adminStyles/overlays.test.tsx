@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminBottomSheet, AdminFormDrawer, AdminFormModal, AdminModal } from './overlays';
 
@@ -14,6 +14,54 @@ afterEach(() => {
 });
 
 describe('AdminFormDrawer', () => {
+  it('keeps the panel and scroll lock until the closing slide finishes', async () => {
+    const onClose = vi.fn();
+    const onExited = vi.fn();
+    const drawer = (open: boolean) => (
+      <AdminFormDrawer open={open} onClose={onClose} onExited={onExited}>Draft</AdminFormDrawer>
+    );
+    const { rerender } = render(drawer(true));
+    const panel = screen.getByRole('dialog');
+    let finish!: () => void;
+    const finished = new Promise<void>(resolve => { finish = resolve; });
+    Object.defineProperty(panel, 'getAnimations', { value: () => [{ transitionProperty: 'transform', finished }] });
+
+    rerender(drawer(false));
+    expect(panel.isConnected).toBe(true);
+    expect(panel.inert).toBe(true);
+    expect(document.body.style.overflow).toBe('hidden');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(panel.parentElement!);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onExited).not.toHaveBeenCalled();
+
+    await act(async () => { finish(); });
+    expect(onExited).toHaveBeenCalledOnce();
+    expect(panel.isConnected).toBe(false);
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('ignores an interrupted exit and closes immediately with no active transition', async () => {
+    const onExited = vi.fn();
+    const drawer = (open: boolean) => (
+      <AdminFormDrawer open={open} onClose={vi.fn()} onExited={onExited}>Draft</AdminFormDrawer>
+    );
+    const { rerender } = render(drawer(false));
+    rerender(drawer(true));
+    const panel = screen.getByRole('dialog');
+    const animations = vi.fn().mockReturnValueOnce([{ transitionProperty: 'transform', finished: Promise.resolve() }]).mockReturnValue([]);
+    Object.defineProperty(panel, 'getAnimations', { value: animations });
+    rerender(drawer(false));
+    rerender(drawer(true));
+    await act(async () => { await Promise.resolve(); });
+    expect(panel.inert).toBe(false);
+    expect(onExited).not.toHaveBeenCalled();
+
+    rerender(drawer(false));
+    expect(panel.isConnected).toBe(false);
+    expect(onExited).toHaveBeenCalledOnce();
+  });
+
   it('keeps the drawer open when backdrop dismissal is disabled', () => {
     const onClose = vi.fn();
 

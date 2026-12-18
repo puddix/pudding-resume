@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { CircleCheck, CircleMinus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { createAdminTemplateCategory, deleteAdminTemplateCategory, updateAdminTemplateCategory } from '../../api/admin';
 import { useConfirm } from '../../components/common/ConfirmModal';
@@ -7,7 +7,7 @@ import { useToast } from '../../components/common/Toast';
 import type { AdminCategory } from '../../types/admin';
 import { getErrorMessage } from '../../utils/errors';
 import {
-  AdminButton, AdminFormDrawer, AdminFormModalBody, AdminFormModalHeader, AdminFormModalFooter,
+  AdminButton, AdminFormDrawer, AdminFormModalBody, AdminFormModalFooter,
   AdminIconButton, AdminInput,
 } from './adminStyles';
 
@@ -21,11 +21,12 @@ export function TemplateCategoryManager({ categories, onClose, onChange }: {
   const { t } = useTranslation('admin');
   const { confirm } = useConfirm();
   const { showToast } = useToast();
+  const [open, setOpen] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const original = categories.find((item) => item.id === draft?.id);
   const invalid = draft?.slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(draft.slug);
-  const close = () => { if (!busy) onClose(); };
+  const close = () => { if (!busy) setOpen(false); };
 
   async function save() {
     if (!draft || busy || invalid || !draft.name.trim()) return;
@@ -63,9 +64,17 @@ export function TemplateCategoryManager({ categories, onClose, onChange }: {
     }
   }
 
+  const title = t(draft ? draft.id ? 'templatesAdmin.manager.edit' : 'templatesAdmin.form.addCategory' : 'templatesAdmin.manager.title');
   return (
-    <AdminFormDrawer open onClose={close} closeOnBackdrop={!draft}>
-      <AdminFormModalHeader title={t(draft ? draft.id ? 'templatesAdmin.manager.edit' : 'templatesAdmin.form.addCategory' : 'templatesAdmin.manager.title')} onClose={close} />
+    <AdminFormDrawer open={open} onClose={close} onExited={onClose} closeOnBackdrop={!draft} ariaLabel={title} className="admin-list template-categories">
+      <header className="template-heading">
+        <Tags size={20} className="text-[var(--list-accent)]" />
+        <h2>{title}</h2>
+        {!draft && <span className="template-count">{categories.length}</span>}
+        <button type="button" className="template-close ml-auto" onClick={close} disabled={busy} aria-label={t('templatesAdmin.form.close')}>
+          <X size={18} />
+        </button>
+      </header>
       <AdminFormModalBody>
         {draft ? (
           <fieldset disabled={busy} className="grid min-w-0 gap-5 text-sm">
@@ -90,22 +99,33 @@ export function TemplateCategoryManager({ categories, onClose, onChange }: {
             </label>
           </fieldset>
         ) : (
-          <div className="divide-y divide-slate-200 dark:divide-slate-700">
+          <div className="template-category-list">
             {!categories.length && <p className="text-sm text-slate-500">{t('templatesAdmin.form.noCategories')}</p>}
+            {categories.length > 0 && (
+              <div className="template-category-line">
+                <span>{t('templatesAdmin.table.sortOrder')}</span>
+                <span>{t('templatesAdmin.manager.name')}</span>
+                <span>{t('templatesAdmin.table.status')}</span>
+                <span>{t('templatesAdmin.table.actions')}</span>
+              </div>
+            )}
             {categories.map((item) => (
-              <div key={item.id} className="flex items-center gap-3 py-3 text-sm">
+              <div key={item.id} className="template-category-line">
                 <span className="text-xs tabular-nums text-slate-500">{item.sort_order}</span>
                 <div className="min-w-0 flex-1 break-all">
                   <div className="font-medium">{item.name}</div>
                   <div className="text-xs text-slate-500">{item.slug}</div>
                 </div>
-                <span className={item.status === 'enabled' ? 'text-xs text-emerald-600' : 'text-xs text-slate-500'}>
+                <span className={`template-status ${item.status === 'enabled' ? 'is-published' : 'is-disabled'}`}>
+                  {item.status === 'enabled' ? <CircleCheck size={13} /> : <CircleMinus size={13} />}
                   {t(`templatesAdmin.manager.${item.status}`)}
                 </span>
-                <AdminIconButton tone="brand" disabled={busy} onClick={() => setDraft(item)}
-                  title={t('templatesAdmin.manager.edit')} aria-label={`${t('templatesAdmin.manager.edit')} ${item.name}`}><Pencil size={16} /></AdminIconButton>
-                <AdminIconButton tone="danger" disabled={busy} onClick={() => void remove(item)}
-                  title={t('templatesAdmin.manager.remove')} aria-label={`${t('templatesAdmin.manager.remove')} ${item.name}`}><Trash2 size={16} /></AdminIconButton>
+                <div className="flex">
+                  <AdminIconButton tone="brand" disabled={busy} onClick={() => setDraft(item)}
+                    title={t('templatesAdmin.manager.edit')} aria-label={`${t('templatesAdmin.manager.edit')} ${item.name}`}><Pencil size={16} /></AdminIconButton>
+                  <AdminIconButton tone="danger" disabled={busy} onClick={() => void remove(item)}
+                    title={t('templatesAdmin.manager.remove')} aria-label={`${t('templatesAdmin.manager.remove')} ${item.name}`}><Trash2 size={16} /></AdminIconButton>
+                </div>
               </div>
             ))}
           </div>

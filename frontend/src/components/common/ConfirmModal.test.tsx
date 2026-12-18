@@ -57,6 +57,23 @@ afterEach(() => {
 });
 
 describe('ConfirmProvider', () => {
+  it('focuses cancel and keeps keyboard navigation in the confirmation until Escape', () => {
+    render(<ConfirmProvider><ConfirmTrigger /></ConfirmProvider>);
+    const trigger = screen.getByRole('button', { name: '打开' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('alertdialog', { name: '确认删除' });
+    const [cancel, accept] = dialog.querySelectorAll('button');
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.keyDown(cancel, { key: 'Tab' });
+    expect(document.activeElement).toBe(accept);
+    fireEvent.keyDown(accept, { key: 'Tab' });
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.keyDown(cancel, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('uses the light and dark theme accent variables for theme confirmations', () => {
     render(
       <ConfirmProvider>

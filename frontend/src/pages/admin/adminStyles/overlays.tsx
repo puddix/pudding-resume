@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import type { MouseEvent,ReactNode,TouchEvent as ReactTouchEvent } from 'react';
-import { useCallback,useEffect,useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lockModalScroll } from '../../../utils/modalScrollLock';
 import { AdminIconButton } from './primitives';
@@ -159,36 +159,66 @@ export function AdminFormModal({
 export function AdminFormDrawer({
   open,
   onClose,
+  onExited,
   closeOnBackdrop = true,
+  ariaLabel,
   children,
   className,
 }: {
   open: boolean;
   onClose: () => void;
+  onExited?: () => void;
   closeOnBackdrop?: boolean;
+  ariaLabel?: string;
   children: ReactNode;
   className?: string;
 }) {
-  useAdminOverlayScrollLock(open, true, ADMIN_DRAWER_GUTTER_BACKGROUND);
+  const panel = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(open);
+  const visible = open || mounted;
+  useAdminOverlayScrollLock(visible, true, ADMIN_DRAWER_GUTTER_BACKGROUND);
+
+  // Keep the form and scroll lock until the slide ends, even when closing mid-entry.
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    element.inert = !open;
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const slide = element.getAnimations?.().find(animation =>
+      'transitionProperty' in animation && animation.transitionProperty === 'transform');
+    let cancelled = false;
+    const finish = () => {
+      if (cancelled) return;
+      setMounted(false);
+      onExited?.();
+    };
+    if (slide) void slide.finished.then(finish, finish);
+    else finish();
+    return () => { cancelled = true; };
+  }, [open, onExited]);
 
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape' && !event.isComposing && !event.repeat) onClose();
     };
     document.addEventListener('keydown', closeOnEscape);
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!visible) return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex justify-end"
-      onClick={closeOnBackdrop ? onClose : undefined}
+      className="admin-drawer fixed inset-0 z-[9999] flex justify-end overflow-clip"
+      data-open={open}
+      onClick={open && closeOnBackdrop ? onClose : undefined}
     >
       <div
-        className="absolute inset-0 animate-[adminFadeIn_180ms_ease-out]"
+        className="admin-drawer-backdrop absolute inset-0"
         style={{
           background: 'rgba(15, 23, 42, 0.26)',
           backdropFilter: 'blur(3px)',
@@ -196,12 +226,14 @@ export function AdminFormDrawer({
         }}
       />
       <div
+        ref={panel}
         role="dialog"
+        aria-label={ariaLabel}
         aria-modal="true"
         className={cn(
           'relative z-10 flex h-full w-full flex-col overflow-hidden bg-white',
           'border-l border-[rgba(31,45,61,0.08)] shadow-[-20px_0_60px_rgba(15,23,42,0.14)]',
-          'animate-[adminDrawerIn_260ms_cubic-bezier(0.22,1,0.36,1)]',
+          'admin-drawer-panel',
           'dark:border-slate-800 dark:bg-slate-900',
           'sm:max-w-[680px]',
           className,

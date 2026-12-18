@@ -282,7 +282,10 @@
     "importDrop": "松开即可导入 JSON 文件",
     "importJsonOnly": "请导入 JSON 文件",
     "edit": "编辑模板",
+    "shortEdit": "编辑",
     "table": {
+      "theme": "默认主题",
+      "updated": "更新时间",
       "template": "模板",
       "categories": "适用分类",
       "status": "状态",
@@ -290,6 +293,8 @@
       "actions": "操作"
     },
     "pagination": {
+      "results": "显示 {{from}}–{{to}}，共 {{total}} 条",
+      "perPage": "每页",
       "label": "简历模板管理分页",
       "previous": "上页",
       "next": "下页",
@@ -300,7 +305,39 @@
       "published": "已发布",
       "draft": "草稿"
     },
+    "discard": {
+      "title": "放弃未保存的修改？",
+      "message": "关闭后，本次对模板的修改将丢失。",
+      "cancel": "继续编辑",
+      "confirm": "放弃修改"
+    },
+    "afterSave": {
+      "published": "保存后发布",
+      "draft": "保存为草稿"
+    },
     "form": {
+      "settings": "基本设置",
+      "json": "简历内容",
+      "preview": "简历预览",
+      "details": "模板信息",
+      "publication": "发布设置",
+      "multi": "可多选",
+      "orderHint": "数值越小，模板在列表中越靠前。",
+      "namePlaceholder": "输入模板名称",
+      "valid": "JSON 格式正确",
+      "invalid": "JSON 格式有误",
+      "format": "格式化",
+      "lastUpdate": "更新于 {{date}}",
+      "newHint": "设置模板信息并填写简历内容",
+      "close": "关闭",
+      "emptyPreview": "填写简历内容后，即可在这里查看排版效果。",
+      "enterContent": "填写简历内容",
+      "rendering": "正在生成预览…",
+      "noTheme": "请选择默认主题",
+      "loadingThemes": "正在加载主题…",
+      "retryThemes": "重新加载主题列表",
+      "fixJson": "修正 JSON 格式后即可预览。",
+      "previewFailed": "无法生成预览，请检查简历内容的字段格式。",
       "createTitle": "新建简历模板",
       "editTitle": "编辑简历模板",
       "name": "模板名称",

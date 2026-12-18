@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '../../components/common/Toast';
 import type { AdminUserItem, AdminUserQuery } from '../../types/admin';
-import { UserDropdown } from './UserListControls';
+import { ListDropdown } from './AdminListControls';
 
 export type UserColumn = 'role' | 'email' | 'resumes' | 'registeredAt' | 'lastLogin';
 export type UserAction = 'quota' | 'password' | 'delete' | 'restore' | 'permanent-delete';
@@ -56,7 +56,7 @@ function UserActions({ user, onAction }: Pick<UserTableProps, 'onAction'> & { us
     <div className="users-row-actions">
       <button
         type="button"
-        className="users-control users-primary"
+        className="admin-list-control users-primary"
         aria-label={label}
         title={label}
         onClick={() => onAction(deleted ? 'restore' : 'quota', user)}
@@ -64,7 +64,7 @@ function UserActions({ user, onAction }: Pick<UserTableProps, 'onAction'> & { us
         {deleted ? <RotateCcw size={14} /> : <SlidersHorizontal size={14} />}
         <span>{label}</span>
       </button>
-      <UserDropdown label={t('users.more', { username: user.username })} trigger={<MoreHorizontal size={17} />}>
+      <ListDropdown label={t('users.more', { username: user.username })} trigger={<MoreHorizontal size={17} />}>
         {close => (
           <>
             {!deleted && (
@@ -74,7 +74,7 @@ function UserActions({ user, onAction }: Pick<UserTableProps, 'onAction'> & { us
             )}
             <button
               type="button"
-              className="users-danger"
+              className="admin-list-danger"
               onClick={() => { close(); onAction(deleted ? 'permanent-delete' : 'delete', user); }}
             >
               {deleted ? <Trash2 size={15} /> : <UserRoundMinus size={15} />}
@@ -82,7 +82,7 @@ function UserActions({ user, onAction }: Pick<UserTableProps, 'onAction'> & { us
             </button>
           </>
         )}
-      </UserDropdown>
+      </ListDropdown>
     </div>
   );
 }
