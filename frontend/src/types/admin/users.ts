@@ -15,6 +15,16 @@ export interface AdminUserItem {
   deleted_at: string;
 }
 
+export interface AdminUserQuery {
+  page?: number;
+  size?: number;
+  search?: string;
+  status?: 'active' | 'deleted' | '';
+  role?: 'admin' | 'user' | '';
+  sort?: 'username' | 'created_at' | 'last_login_at';
+  direction?: 'asc' | 'desc';
+}
+
 export interface AdminUserListResponse {
   users: AdminUserItem[];
   total: number;

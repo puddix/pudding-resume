@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react';
 import styles from './TemplatePagination.module.css';
 
 interface TemplatePaginationProps {
+  compact?: boolean;
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
@@ -15,6 +16,7 @@ interface TemplatePaginationProps {
 const MIDDLE_PAGE_COUNT = 3;
 
 export function TemplatePagination({
+  compact = false,
   currentPage,
   totalPages,
   onPageChange,
@@ -62,7 +64,7 @@ export function TemplatePagination({
   );
 
   return (
-    <nav className={styles.navigation} aria-label={jumpLabel}>
+    <nav className={`${styles.navigation} ${compact ? styles.compact : ''}`} aria-label={jumpLabel}>
       {currentPage > 1 && (
         <button
           type="button"

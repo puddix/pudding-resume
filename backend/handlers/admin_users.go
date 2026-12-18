@@ -51,10 +51,45 @@ type ResetPasswordRequest struct {
 	NewPassword string `json:"new_password" binding:"required"`
 }
 
+func userListQuery(db *gorm.DB, search, status, role string) *gorm.DB {
+	query := db.Unscoped().Model(&models.User{})
+	if search = strings.TrimSpace(search); search != "" {
+		like := "%" + strings.ToLower(search) + "%"
+		query = query.Where("(LOWER(username) LIKE ? OR LOWER(email) LIKE ?)", like, like)
+	}
+	switch status {
+	case "active":
+		query = query.Where("deleted_at IS NULL")
+	case "deleted":
+		query = query.Where("deleted_at IS NOT NULL")
+	}
+	if role == "admin" || role == "user" {
+		query = query.Where("role = ?", role)
+	}
+	return query
+}
+
+func userListOrder(field, direction string) string {
+	order := " DESC"
+	if direction == "asc" {
+		order = " ASC"
+	}
+	// Use a stable tie-breaker across pages and keep missing logins last on both databases.
+	switch field {
+	case "username":
+		return "LOWER(username)" + order + ", id DESC"
+	case "last_login_at":
+		return "CASE WHEN last_login_at IS NULL THEN 1 ELSE 0 END, last_login_at" + order + ", id DESC"
+	case "created_at":
+		return "created_at" + order + ", id DESC"
+	default:
+		return "created_at DESC, id DESC"
+	}
+}
+
 func ListUsers(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	size, _ := strconv.Atoi(c.DefaultQuery("size", "20"))
-	search := strings.TrimSpace(c.Query("search"))
 
 	if page < 1 {
 		page = 1
@@ -63,16 +98,19 @@ func ListUsers(c *gin.Context) {
 		size = 20
 	}
 
-	baseQuery := database.DB.Unscoped().Model(&models.User{})
-	if search != "" {
-		like := "%" + strings.ToLower(search) + "%"
-		baseQuery = baseQuery.Where("LOWER(username) LIKE ? OR LOWER(email) LIKE ?", like, like)
-	}
+	baseQuery := userListQuery(database.DB, c.Query("search"), c.Query("status"), c.Query("role"))
 	var total int64
-	baseQuery.Session(&gorm.Session{}).Count(&total)
+	if err := baseQuery.Session(&gorm.Session{}).Count(&total).Error; err != nil {
+		respondError(c, http.StatusInternalServerError, "读取用户总数失败")
+		return
+	}
 
 	var dbUsers []models.User
-	baseQuery.Order("created_at DESC").Offset((page - 1) * size).Limit(size).Find(&dbUsers)
+	order := userListOrder(c.Query("sort"), c.Query("direction"))
+	if err := baseQuery.Order(order).Offset((page - 1) * size).Limit(size).Find(&dbUsers).Error; err != nil {
+		respondError(c, http.StatusInternalServerError, "读取用户列表失败")
+		return
+	}
 
 	userIDs := make([]string, len(dbUsers))
 	for i, u := range dbUsers {

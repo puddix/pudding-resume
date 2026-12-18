@@ -226,6 +226,45 @@
   }
 }
 
+.compact {
+  justify-content: flex-end;
+  min-height: 2rem;
+  gap: 4px;
+}
+
+.compact .pages {
+  display: flex;
+  gap: 4px;
+}
+
+.compact .control,
+.compact .page,
+.compact .jump {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  font-size: 13px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.compact .control svg { display: block; }
+.compact .controlLabel { display: none; }
+.compact .current {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+
+.compact .jump:hover,
+.compact .jump:focus-within { width: 5.5rem; }
+.compact .jumpButton { top: 0; right: 0; }
+
+@media (max-width: 639px) {
+  .compact .jump,
+  .compact .ellipsis,
+  .compact .page:not(.current) { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .control,
   .page,

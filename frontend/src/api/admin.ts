@@ -1,6 +1,7 @@
 import { api, getAuthToken, handleUnauthorized } from '../utils/api';
 import type {
   DashboardData,
+  AdminUserQuery,
   AdminUserListResponse,
   UpdateUserQuotaRequest,
   AdminTemplateInput,
@@ -85,13 +86,15 @@ export async function downloadAdminLogs(params: {
 }
 
 // --- Users ---
-export function fetchUsers(params: {
-  page?: number; size?: number; search?: string;
-}): Promise<AdminUserListResponse> {
+export function fetchUsers(params: AdminUserQuery): Promise<AdminUserListResponse> {
   const sp = new URLSearchParams();
   if (params.page) sp.set('page', String(params.page));
   if (params.size) sp.set('size', String(params.size));
   if (params.search) sp.set('search', params.search);
+  if (params.status) sp.set('status', params.status);
+  if (params.role) sp.set('role', params.role);
+  if (params.sort) sp.set('sort', params.sort);
+  if (params.direction) sp.set('direction', params.direction);
   const qs = sp.toString();
   return api.get(`/api/admin/users${qs ? '?' + qs : ''}`);
 }

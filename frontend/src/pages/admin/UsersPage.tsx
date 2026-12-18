@@ -1,59 +1,70 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/common/Toast';
 import { useConfirm } from '../../components/common/ConfirmModal';
 import {
-  fetchUsers, updateUserQuota,
-  deleteUser, resetUserPassword, restoreUser, permanentlyDeleteUser,
+  fetchUsers, updateUserQuota, deleteUser, resetUserPassword, restoreUser, permanentlyDeleteUser,
 } from '../../api/admin';
-import type { AdminUserItem } from '../../types/admin';
-import { Search, X } from 'lucide-react';
-import {
-  AdminBadge, AdminButton, AdminInput, AdminModal,
-  AdminPage,
-} from './adminStyles';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { DesktopUserTable } from './DesktopUserTable';
-import { MobileUserCardList } from './MobileUserCardList';
+import type { AdminUserItem, AdminUserQuery } from '../../types/admin';
+import { RefreshCw, Users } from 'lucide-react';
+import { AdminButton, AdminCard, AdminInput, AdminModal, AdminPage, AdminPageHeader } from './adminStyles';
+import { UserTable, type UserAction, type UserColumn } from './UserTable';
+import { UserListToolbar, UserListFooter } from './UserListControls';
 import { getErrorMessage } from '../../utils/errors';
-import { AppPagination } from '../../components/common/AppPagination';
+
+const initialQuery: Required<AdminUserQuery> = {
+  page: 1, size: 20, search: '', status: '', role: '', sort: 'created_at', direction: 'desc',
+};
 
 export default function UsersPage() {
   const { isLoggedIn, role } = useAuth();
   const { t } = useTranslation('admin');
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-
-  const isMobile = useMediaQuery('(max-width: 767px)');
+  const listRef = useRef<HTMLFieldSetElement>(null);
 
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState(initialQuery);
+  const [hidden, setHidden] = useState<UserColumn[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [quotaModal, setQuotaModal] = useState<{ id: string; username: string } | null>(null);
   const [quotaForm, setQuotaForm] = useState({ max_resumes: '', export_count: '', daily_limit: '', monthly_limit: '' });
   const [passwordModal, setPasswordModal] = useState<{ id: string; username: string } | null>(null);
   const [newPassword, setNewPassword] = useState('');
 
-  const pageSize = 20;
-  const totalPages = Math.ceil(total / pageSize);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetchUsers({ page, size: pageSize, search: search || undefined });
-      setUsers(res.users);
-      setTotal(res.total);
-    } catch { /* ignore */ }
-  }, [page, search]);
+  const load = () => setRevision(value => value + 1);
+  const changeQuery = (changes: AdminUserQuery) => {
+    setQuery(current => ({ ...current, page: 1, ...changes }));
+  };
 
   useEffect(() => {
-    if (isLoggedIn && role === 'admin') load();
-  }, [isLoggedIn, role, load]);
-
-  const handlePageChange = (nextPage: number) => {
-    setPage(nextPage);
-  };
+    if (!isLoggedIn || role !== 'admin') return;
+    let active = true;
+    setLoading(true);
+    setFailed(false);
+    fetchUsers({ ...query, search: query.search.trim() })
+      .then(result => {
+        if (!active) return;
+        const last = Math.max(1, Math.ceil(result.total / query.size));
+        if (query.page > last) {
+          setQuery(current => ({ ...current, page: last }));
+          return;
+        }
+        setUsers(result.users);
+        setTotal(result.total);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setFailed(true);
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, [isLoggedIn, role, query, revision]);
 
   // ---- User operations ----
   const handleDelete = async (id: string, username: string) => {
@@ -106,8 +117,7 @@ export default function UsersPage() {
     }
   };
 
-  // Mobile: action handler from card menu
-  const handleMobileAction = (action: string, user: AdminUserItem) => {
+  const handleAction = (action: UserAction, user: AdminUserItem) => {
     switch (action) {
       case 'quota':
         openQuotaModal(user);
@@ -172,117 +182,65 @@ export default function UsersPage() {
     }
   };
 
-  const hasFilter = search !== '';
-
-  // ---- i18n helpers ----
-  const labelUser = t('users.table.user');
-  const labelEmail = t('users.table.email');
-  const labelRole = t('users.table.role');
-  const labelResumes = t('users.table.resumes');
-  const labelRegistered = t('users.table.registeredAt');
-  const labelLastLogin = t('users.table.lastLogin');
-  const labelActions = t('users.table.actions');
-  const labelDeleted = t('users.deleted');
-  const labelEmpty = t('users.empty');
+  const hasFilter = !!(query.search || query.role || query.status);
+  const clearFilters = () => changeQuery({ search: '', status: '', role: '' });
 
   return (
     <AdminPage>
-      {/* ---- Toolbar ---- */}
-      {isMobile ? (
-        <div className="flex items-center gap-3">
-          <div className="relative min-w-0 flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <AdminInput
-              type="text"
-              placeholder={t('users.searchPlaceholder')}
-              value={search}
-              onChange={e => { setSearch(e.target.value); setPage(1); }}
-              className="w-full pl-9 pr-9 h-[44px]"
-            />
-            {search && (
-              <button
-                onClick={() => { setSearch(''); setPage(1); }}
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-              >
-                <X size={14} className="text-slate-400 hover:text-slate-600" />
-              </button>
-            )}
-          </div>
-          <AdminBadge tone="brand" className="shrink-0">
-            {t('users.userCount', { count: total })}
-          </AdminBadge>
-        </div>
-      ) : (
-        /* ---- Desktop Toolbar ---- */
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <AdminInput
-              type="text"
-              placeholder={t('users.searchPlaceholder')}
-              value={search}
-              onChange={e => { setSearch(e.target.value); setPage(1); }}
-              className="w-full pl-9 pr-9"
-            />
-            {search && (
-              <button
-                onClick={() => { setSearch(''); setPage(1); }}
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-              >
-                <X size={14} className="text-slate-400 hover:text-slate-600" />
-              </button>
-            )}
-          </div>
-          <AdminBadge tone="brand">{t('users.userCount', { count: total })}</AdminBadge>
-        </div>
-      )}
-
-      {/* ---- User List ---- */}
-      {isMobile ? (
-        <MobileUserCardList
-          users={users}
-          loading={false}
-          hasFilter={hasFilter}
-          onAction={handleMobileAction}
-          onClearFilter={() => setSearch('')}
-          emptyText={labelEmpty}
-          noResultText="没有匹配的用户"
-          clearFilterText="清除筛选"
-        />
-      ) : (
-        <DesktopUserTable
-          users={users}
-          onOpenQuota={openQuotaModal}
-          onResetPassword={(id, username) => { setPasswordModal({ id, username }); setNewPassword(''); }}
-          onDelete={handleDelete}
-          onRestore={handleRestore}
-          onPermanentDelete={handlePermanentDelete}
-          labelUser={labelUser}
-          labelEmail={labelEmail}
-          labelRole={labelRole}
-          labelResumes={labelResumes}
-          labelRegistered={labelRegistered}
-          labelLastLogin={labelLastLogin}
-          labelActions={labelActions}
-          labelDeleted={labelDeleted}
-          labelEmpty={labelEmpty}
-          actionLabelQuota={t('users.actionLabels.quota')}
-          actionLabelPassword={t('users.actionLabels.resetPassword')}
-          actionLabelDelete={t('users.actionLabels.delete')}
-          actionLabelRestore={t('users.actionLabels.restore')}
-          actionLabelPermanentDelete={t('users.actionLabels.permanentDelete')}
-        />
-      )}
-
-      <AppPagination
-        currentPage={page}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
-        previousLabel={t('users.pagination.previous')}
-        nextLabel={t('users.pagination.next')}
-        jumpLabel={t('users.pagination.label')}
-        pageLabel={(targetPage) => t('users.pagination.pageAria', { page: targetPage })}
+      <AdminPageHeader
+        title={t('users.title')}
+        meta={!failed && (
+          <span className="rounded-full bg-[var(--theme-accent-soft)] px-2.5 py-0.5 text-sm font-semibold tabular-nums text-[var(--theme-accent)]" aria-live="polite">
+            {total.toLocaleString()}
+          </span>
+        )}
+        description={t('users.subtitle')}
       />
+      <AdminCard className="admin-users p-3 sm:p-4">
+        <UserListToolbar
+          query={query}
+          onChange={changeQuery}
+          hidden={hidden}
+          onHiddenChange={setHidden}
+          loading={loading}
+          onRefresh={load}
+        />
+        <fieldset ref={listRef} className="min-w-0 scroll-mt-40" disabled={loading} aria-busy={loading}>
+          {failed || !users.length ? (
+            <div className="users-empty" role={failed ? 'alert' : 'status'}>
+              {loading ? <RefreshCw size={22} className="animate-spin" /> : <Users size={26} />}
+              {loading ? t('users.loading') : failed ? t('users.loadFailed') : hasFilter ? t('users.mobile.noMatch') : t('users.empty')}
+              {!loading && (failed || hasFilter) && (
+                <button className="users-control" onClick={failed ? load : clearFilters}>
+                  {failed ? t('users.retry') : t('users.mobile.clearFilter')}
+                </button>
+              )}
+            </div>
+          ) : (
+            <UserTable
+              users={users}
+              query={query}
+              hidden={hidden}
+              onSort={sort => changeQuery({
+                sort,
+                direction: query.sort === sort ? (query.direction === 'asc' ? 'desc' : 'asc') :
+                  (sort === 'username' ? 'asc' : 'desc'),
+              })}
+              onAction={handleAction}
+            />
+          )}
+        </fieldset>
+        {!failed && total > 0 && (
+          <UserListFooter
+            query={query}
+            total={total}
+            onChange={changes => {
+              changeQuery(changes);
+              listRef.current?.scrollIntoView?.({ block: 'start' });
+            }}
+          />
+        )}
+      </AdminCard>
 
       {/* ---- Quota Modal ---- */}
       <AdminModal
@@ -372,12 +330,14 @@ function QuotaField({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
+      <label htmlFor={id} className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
         {label}
       </label>
       <AdminInput
+        id={id}
         type="number"
         min="0"
         value={value}
