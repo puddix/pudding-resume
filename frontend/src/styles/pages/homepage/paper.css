@@ -17,9 +17,8 @@
   max-width: 1580px;
   width: 100%;
   margin-inline: auto;
-  min-height: 100dvh;
+  min-height: calc(100dvh - 60px);
   box-sizing: border-box;
-  transform: translateY(-3.5vh);
   display: grid;
   justify-items: center;
   align-content: center;
@@ -29,8 +28,14 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url('/pudding-run.webp') 3% 55% / 27% auto no-repeat,
-              url('/pudding-flight.webp') 97% 31% / 25% auto no-repeat;
+}
+.paper-three-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 .paper-stage h1 {
   font-size: 136px;
@@ -87,7 +92,7 @@
 .paper-tools li { width: min(32%, 310px); }
 .paper-tools li + li { border-left: 1px solid #dce1ef; }
 .paper-tools svg { color: #3056fa; }
-.dark .paper-hero, .dark .paper-tools { background-color: #1e2539; color: white; }
+.dark .paper-hero, .dark .paper-tools { background-color: rgb(27, 28, 32); color: white; }
 .dark .paper-stage p { color: #d4def4; }
 .dark .paper-tools svg { color: #ffda62; }
 @media (max-width: 1250px) {
@@ -102,13 +107,13 @@
   .paper-tools { font-size: 14px; }
 }
 @media (max-width: 780px) {
-  .paper-stage { padding: 16px 10px 48px; transform: none; }
+  .paper-stage { padding: 16px 10px 48px; }
   .paper-art {
-    position: static;
+    position: relative;
+    inset: auto;
     width: min(100%, 460px);
     aspect-ratio: 2;
-    background-position: 8% center, 94% center;
-    background-size: 51% auto, 43% auto;
+    margin-bottom: 16px;
   }
   .paper-stage h1 { font-size: 68px; }
   .paper-stage h1[data-locale^="en"] { font-size: 34px; }

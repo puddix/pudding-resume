@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import Footer from '../components/home/Footer';
+import { ThreeHeroArt } from '../components/home/ThreeHeroArt';
 import { DEFAULT_LOCALE, getLocaleFromPath, getDefaultLocalePath } from '../utils/localePath';
 
 type FeatureItem = {
@@ -42,7 +43,7 @@ export default function HomePage() {
       <main>
         <section id="hero-section" className="paper-hero">
           <div className="paper-stage">
-            <div className="paper-art" aria-hidden="true" />
+            <div className="paper-art" aria-hidden="true"><ThreeHeroArt /></div>
             <h1 data-locale={currentLocale}>{t('brand.fullName')}</h1>
             <p>{t('hero.subtitle')}</p>
             <div className="paper-actions">
