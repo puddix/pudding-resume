@@ -71,6 +71,11 @@
   box-shadow: 0 16px 40px rgba(255, 255, 255, 0.22) !important;
 }
 
+/* White paper inverts to pure black in the editor. */
+.dark .resume-dark-preview-filter #preview-scaled-content .resume-paper {
+  background-color: #ffffff !important;
+}
+
 /* Keep user-provided media natural while the document palette is inverted. */
 .dark .resume-dark-preview-filter :is(img, video, canvas) {
   filter: invert(1) hue-rotate(180deg);
