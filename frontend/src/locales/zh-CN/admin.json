@@ -58,6 +58,7 @@
     "title": "仪表盘",
     "subtitle": "概览用户增长、简历与 AI 使用趋势",
     "overview": "数据概览",
+    "exactValues": "显示完整数值",
     "loadFailed": "加载失败",
     "metrics": {
       "totalUsers": "总用户数",
@@ -73,12 +74,27 @@
       "unit": "Token"
     },
     "charts": {
-      "newUsersTrend": "近 30 天新增用户",
-      "newUsersLine": "新增用户",
-      "tokenTrend": "近 30 天 Token 消耗",
-      "tokenLine": "Token",
+      "newUsersTrend": "新增用户",
+      "tokenTrend": "Token 消耗",
+      "dailyUsers": "每日新增",
+      "dailyTokens": "每日消耗",
+      "usersUnit": "人",
+      "period": "{{title}}统计时段",
+      "lastDays": "近 {{count}} 天",
+      "average": "日均",
+      "peak": "单日最高",
+      "noUsers": "这段时间暂无新增用户",
+      "noTokens": "这段时间暂无 Token 消耗",
       "modelRanking": "热门模型排行",
-      "requests": "请求次数"
+      "rankBy": "模型排序依据",
+      "rankingScope": "累计请求次数前 {{count}} 名 · 占比按榜内合计计算",
+      "requests": "请求次数",
+      "tokenUsage": "Token 用量",
+      "requestCount": "{{value}} 次请求",
+      "unknownModel": "未知模型",
+      "noModels": "暂无模型调用记录",
+      "showAll": "查看全部 {{count}} 个模型",
+      "collapse": "收起"
     }
   },
   "users": {

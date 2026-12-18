@@ -1,74 +1,42 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { format, subDays } from 'date-fns';
+import type { DashboardData } from '../../types/admin';
 
-export const mobileDateChartMargin = {
-  top: 28,
-  right: 18,
-  bottom: 36,
-  left: 8,
-};
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 
-export const adminChartTooltipStyle = {
-  border: '1px solid #e2e8f0',
-  borderRadius: 10,
-  backgroundColor: '#ffffff',
-  boxShadow: '0 10px 30px rgba(15, 23, 42, 0.12)',
-  fontSize: 12,
-  fontVariantNumeric: 'tabular-nums',
-};
-
-export function formatDateAxisTick(value: string, isMobile: boolean) {
-  if (!isMobile) return value;
-
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  return match ? `${match[2]}-${match[3]}` : value;
+export function formatTokens(value: number) {
+  return compact.format(value);
 }
 
-/** Select readable mobile ticks without changing the chart's source data. */
-export function selectMobileDateTicks(dates: string[]) {
-  if (dates.length <= 5) return dates;
-
-  if (dates.length <= 10) {
-    return dates.filter((_, index) => index % 2 === 0 || index === dates.length - 1);
-  }
-
-  const middleIndex = Math.floor((dates.length - 1) / 2);
-  return [dates[0], dates[middleIndex], dates[dates.length - 1]];
+export interface DashboardDay {
+  date: string;
+  users: number;
+  tokens: number;
 }
 
-/**
- * ResponsiveContainer already resizes the SVG. This observer also emits the
- * resize signal Recharts uses so sidebar transitions and orientation changes
- * are reflected immediately. It is disconnected when the chart unmounts.
- */
-export function useChartResizeObserver() {
-  const observerRef = useRef<ResizeObserver | null>(null);
-  const frameRef = useRef<number | null>(null);
+// The API groups by date and omits days without activity. Keep both charts
+// on the same 30 calendar days, including today and trailing zeroes.
+export function buildDashboardDays(
+  data: Pick<DashboardData, 'daily_new_users' | 'daily_tokens'>,
+  today = new Date(),
+): DashboardDay[] {
+  const users = new Map(data.daily_new_users.map(item => [item.date, item.count]));
+  const tokens = new Map(data.daily_tokens.map(item => [item.date, item.tokens]));
 
-  const setRef = useCallback((node: HTMLDivElement | null) => {
-    observerRef.current?.disconnect();
-    observerRef.current = null;
+  return Array.from({ length: 30 }, (_, index) => {
+    const date = format(subDays(today, 29 - index), 'yyyy-MM-dd');
+    return { date, users: users.get(date) ?? 0, tokens: tokens.get(date) ?? 0 };
+  });
+}
 
-    if (frameRef.current !== null) {
-      cancelAnimationFrame(frameRef.current);
-      frameRef.current = null;
-    }
+export function formatDateAxisTick(date: string) {
+  const [, month, day] = date.split('-');
+  return `${Number(month)}/${Number(day)}`;
+}
 
-    if (!node || typeof ResizeObserver === 'undefined') return;
-
-    observerRef.current = new ResizeObserver(() => {
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-      frameRef.current = requestAnimationFrame(() => {
-        window.dispatchEvent(new Event('resize'));
-        frameRef.current = null;
-      });
-    });
-    observerRef.current.observe(node);
-  }, []);
-
-  useEffect(() => () => {
-    observerRef.current?.disconnect();
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-  }, []);
-
-  return setRef;
+export function dateTicks(days: DashboardDay[]) {
+  const count = days.length === 7 ? 4 : 5;
+  return Array.from({ length: count }, (_, index) => {
+    const position = Math.round(index * (days.length - 1) / (count - 1));
+    return days[position].date;
+  });
 }

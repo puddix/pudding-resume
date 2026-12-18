@@ -16,12 +16,10 @@ export const adminTokens = {
   muted: 'var(--text-secondary)',
   subtle: 'var(--text-muted)',
   hover: 'var(--bg-hover)',
-  chartGrid: 'var(--border-soft)',
-  chartAxis: 'var(--text-muted)',
-  chartBlue: 'var(--theme-accent)',
-  chartBlueSoft: 'var(--theme-accent)',
-  chartPurpleSoft: 'var(--theme-accent)',
-  chartBar: 'var(--theme-accent)',
+  chartGrid: 'var(--admin-chart-grid)',
+  chartAxis: 'var(--admin-chart-axis)',
+  chartUsers: 'var(--admin-chart-users)',
+  chartTokens: 'var(--admin-chart-tokens)',
 };
 
 

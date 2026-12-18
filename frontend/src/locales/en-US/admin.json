@@ -57,7 +57,8 @@
   "dashboard": {
     "title": "Dashboard",
     "subtitle": "Overview of user growth, resumes and AI usage trends",
-    "overview": "Data Overview",
+    "overview": "Overview",
+    "exactValues": "Full values",
     "loadFailed": "Failed to load",
     "metrics": {
       "totalUsers": "Total Users",
@@ -70,15 +71,33 @@
       "todayTokens": "Tokens Today",
       "monthTokens": "Tokens This Month",
       "totalTokens": "Total Tokens",
-      "unit": "Tokens"
+      "unit_one": "Token",
+      "unit_other": "Tokens"
     },
     "charts": {
-      "newUsersTrend": "New Users (Last 30 Days)",
-      "newUsersLine": "New Users",
-      "tokenTrend": "Token Usage (Last 30 Days)",
-      "tokenLine": "Tokens",
+      "newUsersTrend": "New Users",
+      "tokenTrend": "Token Usage",
+      "dailyUsers": "Daily signups",
+      "dailyTokens": "Daily tokens",
+      "usersUnit_one": "user",
+      "usersUnit_other": "users",
+      "period": "{{title}} date range",
+      "lastDays": "Last {{count}} days",
+      "average": "Daily avg.",
+      "peak": "Peak",
+      "noUsers": "No new users in this period",
+      "noTokens": "No tokens used in this period",
       "modelRanking": "Top Models",
-      "requests": "Requests"
+      "rankBy": "Rank models by",
+      "rankingScope": "Top {{count}} by all-time requests · Shares are calculated across these models.",
+      "requests": "Requests",
+      "tokenUsage": "Tokens",
+      "requestCount_one": "{{value}} request",
+      "requestCount_other": "{{value}} requests",
+      "unknownModel": "Unknown model",
+      "noModels": "No model requests yet",
+      "showAll": "Show all {{count}} models",
+      "collapse": "Show fewer"
     }
   },
   "users": {

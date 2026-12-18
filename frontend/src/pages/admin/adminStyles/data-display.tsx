@@ -1,4 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
+import { LayoutGrid, type LucideIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { cn } from './tokens';
@@ -39,39 +40,60 @@ export function AdminStatCard({
   );
 }
 
-export function AdminOverviewCard({
-  title,
-  items,
-}: {
-  title: string;
-  items: Array<{
-    label: string;
-    value: number;
-    icon: LucideIcon;
-    formatValue?: (value: number) => string;
-  }>;
-}) {
+export interface AdminOverviewItem {
+  label: string;
+  value: number;
+  icon: LucideIcon;
+  tone: 'blue' | 'teal' | 'violet' | 'amber';
+  formatValue?: (value: number) => string;
+}
+
+export function AdminOverviewCard({ title, items }: { title: string; items: AdminOverviewItem[] }) {
+  const { t } = useTranslation('admin');
+  const [exact, setExact] = useState(false);
+  const hasCompactValues = items.some(item => item.formatValue && item.value >= 1000);
+
   return (
-    <AdminCard className="overflow-hidden">
-      <div className="border-b border-gray-100 px-5 py-4 dark:border-white/[0.08] sm:px-6">
-        <h3 className="text-lg font-bold text-gray-900 dark:text-slate-50">{title}</h3>
-      </div>
-      <div className="admin-overview-grid">
-        {items.map(({ label, value, icon: Icon, formatValue }, index) => (
-          <div key={label} className="admin-overview-item flex min-w-0 items-center justify-between gap-3 px-4 py-5 sm:px-5">
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">{label}</p>
-              <p className="mt-1 text-[22px] font-semibold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-                <AnimatedOverviewValue value={value} formatValue={formatValue} delay={index * 45} />
-              </p>
-            </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
-              <Icon size={19} strokeWidth={1.8} />
-            </div>
+    <AdminChartCard
+      title={title}
+      icon={<LayoutGrid size={18} color="var(--admin-chart-users)" aria-hidden />}
+      actions={hasCompactValues && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={exact}
+          onClick={() => setExact(current => !current)}
+          className="flex min-h-8 items-center gap-1 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[var(--admin-chart-users)] min-[360px]:gap-2"
+        >
+          {t('dashboard.exactValues')}
+          <span
+            aria-hidden
+            className={cn(
+              'flex h-[18px] w-8 items-center rounded-full p-0.5 transition-colors',
+              exact ? 'bg-[var(--admin-chart-users)]' : 'bg-slate-300 dark:bg-slate-600',
+            )}
+          >
+            <span className={cn('h-3.5 w-3.5 rounded-full bg-[#fff] shadow-sm motion-safe:transition-transform', exact && 'translate-x-3.5')} />
+          </span>
+        </button>
+      )}
+    >
+      <dl className="admin-overview-grid mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:gap-3">
+        {items.map(({ label, value, icon: Icon, tone, formatValue }, index) => (
+          <div key={label} className="admin-overview-item" data-tone={tone}>
+            <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-600 xl:gap-2 xl:text-sm">
+              <span className="admin-overview-icon" aria-hidden>
+                <Icon size={17} strokeWidth={1.9} />
+              </span>
+              {label}
+            </dt>
+            <dd className="mt-2 text-2xl font-bold leading-tight tracking-tight text-slate-900 xl:text-[28px]" title={value.toLocaleString()}>
+              <AnimatedOverviewValue value={value} formatValue={exact ? undefined : formatValue} delay={index * 45} />
+            </dd>
           </div>
         ))}
-      </div>
-    </AdminCard>
+      </dl>
+    </AdminChartCard>
   );
 }
 
@@ -116,7 +138,13 @@ function AnimatedOverviewValue({
     };
   }, [delay, value]);
 
-  return <span className="tabular-nums">{formatValue(displayValue)}</span>;
+  // Size against the final number so the counter stays steady during the animation.
+  const maxDigitSize = 160 / formatValue(value).length;
+  return (
+    <span className="tabular-nums" style={{ fontSize: `clamp(12px, ${maxDigitSize}cqi, 1em)` }}>
+      {formatValue(displayValue)}
+    </span>
+  );
 }
 
 export function AdminMetricCard({ label, value }: { label: string; value: ReactNode }) {
@@ -131,20 +159,25 @@ export function AdminMetricCard({ label, value }: { label: string; value: ReactN
 export function AdminChartCard({
   title,
   icon,
+  actions,
   children,
   className,
 }: {
   title: string;
   icon?: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <AdminCard className={cn('p-5', className)}>
-      <h3 className="mb-5 flex items-center gap-2 text-[15px] font-bold text-slate-900 dark:text-white">
-        {icon && <span className="text-[var(--theme-accent)]">{icon}</span>}
-        {title}
-      </h3>
+    <AdminCard className={cn('min-w-0 p-4 sm:p-5 xl:p-6', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+          {icon}
+          {title}
+        </h3>
+        {actions}
+      </div>
       {children}
     </AdminCard>
   );

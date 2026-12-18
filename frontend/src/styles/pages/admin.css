@@ -7,6 +7,25 @@
   --admin-drawer-surface: #0f172a;
 }
 
+.admin-page {
+  --admin-chart-grid: #e2e8f0;
+  --admin-chart-axis: #64748b;
+  --admin-chart-users: #425aef;
+  --admin-chart-tokens: #0d9488;
+}
+
+.dark .admin-page {
+  --admin-chart-grid: #39414c;
+  --admin-chart-axis: #a0aec0;
+  --admin-chart-users: #809bff;
+  --admin-chart-tokens: #2dd4bf;
+}
+
+.admin-model-bar {
+  background-color: currentColor;
+  mask-image: linear-gradient(to right, black, rgba(0, 0, 0, 0.65));
+}
+
 @keyframes adminDropdownIn {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -90,57 +109,82 @@
   border-color: var(--theme-accent);
 }
 
-.admin-overview-grid {
+.admin-overview-item {
+  --overview-color: var(--admin-chart-users);
+  --overview-tint: 5%;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--overview-color) 10%, transparent);
+  background: color-mix(in srgb, var(--overview-color) var(--overview-tint), transparent);
+  overflow: hidden;
+  transition: border-color 180ms ease;
+}
+
+.admin-overview-item[data-tone="teal"] { --overview-color: var(--admin-chart-tokens); }
+.admin-overview-item[data-tone="violet"] { --overview-color: #8053db; }
+.admin-overview-item[data-tone="amber"] { --overview-color: #d97706; }
+
+.dark .admin-overview-item { --overview-tint: 8%; }
+.dark .admin-overview-item[data-tone="violet"] { --overview-color: #b698fa; }
+.dark .admin-overview-item[data-tone="amber"] { --overview-color: #fbb859; }
+
+.admin-overview-item::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 110px;
+  height: 110px;
+  right: -50px;
+  bottom: -57px;
+  border-radius: 50%;
+  color: var(--overview-color);
+  background: currentColor;
+  box-shadow: 0 0 0 16px color-mix(in srgb, currentColor 55%, transparent),
+              0 0 0 32px color-mix(in srgb, currentColor 28%, transparent);
+  opacity: 0.085;
+}
+
+.admin-overview-item:hover {
+  border-color: color-mix(in srgb, var(--overview-color) 28%, transparent);
+}
+
+.admin-overview-icon {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--overview-color);
+  background: color-mix(in srgb, currentColor 11%, transparent);
 }
 
-.admin-overview-item:nth-child(even) {
-  border-left: 1px solid #f3f4f6;
+.admin-overview-item dd {
+  display: flex;
+  align-items: center;
+  min-height: 1.25em;
+  overflow-wrap: anywhere;
 }
 
-.admin-overview-item:nth-child(n + 3) {
-  border-top: 1px solid #f3f4f6;
+@media (max-width: 1279px) {
+  .admin-overview-item { padding: 12px; }
+  .admin-overview-item::after { right: -65px; bottom: -70px; }
+  .admin-overview-icon { width: 24px; height: 24px; border-radius: 7px; }
+  .admin-overview-icon svg { width: 15px; height: 15px; }
 }
 
-.dark .admin-overview-item:nth-child(even) {
-  border-left-color: rgba(255, 255, 255, 0.08);
+@media (max-width: 359px), (min-width: 640px) and (max-width: 1023px) {
+  .admin-overview-item { padding: 10px 9px; }
 }
 
-.dark .admin-overview-item:nth-child(n + 3) {
-  border-top-color: rgba(255, 255, 255, 0.08);
-}
-
-@media (min-width: 1200px) {
-  .admin-overview-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .admin-overview-item:nth-child(even) {
-    border-left: 0;
-  }
-
-  .admin-overview-item:nth-child(4n + 2),
-  .admin-overview-item:nth-child(4n + 3),
-  .admin-overview-item:nth-child(4n + 4) {
-    border-left: 1px solid #f3f4f6;
-  }
-
-  .admin-overview-item:nth-child(n + 3) {
-    border-top: 0;
-  }
-
-  .admin-overview-item:nth-child(n + 5) {
-    border-top: 1px solid #f3f4f6;
-  }
-
-  .dark .admin-overview-item:nth-child(4n + 2),
-  .dark .admin-overview-item:nth-child(4n + 3),
-  .dark .admin-overview-item:nth-child(4n + 4) {
-    border-left-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .dark .admin-overview-item:nth-child(n + 5) {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
+@container (max-width: 108px) {
+  .admin-overview-item dt { gap: 4px; }
+  .admin-overview-icon { width: 15px; height: 20px; background: none; }
 }
