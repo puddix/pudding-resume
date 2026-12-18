@@ -222,6 +222,8 @@ export function CanvasFloatingToolbar({
       : preferredDock;
   const isVertical = (mobile && !forceBottomOnMobile) || effectiveDock !== 'bottom';
   const isCompactHorizontal = !isVertical && viewportSize.width < 520;
+  // Let layout track each frame of the sidebar animation without retargeting a transform.
+  const centerInCanvas = !mobile && effectiveDock === 'bottom' && !isDragging;
 
   const setToolbarPosition = useCallback((next: Point) => {
     positionRef.current = next;
@@ -531,12 +533,15 @@ export function CanvasFloatingToolbar({
           'no-print absolute left-0 top-0 z-30 select-none',
           (isDragging || isCollapsedDragging)
             ? 'cursor-grabbing'
-            : motionEnabled
+            : motionEnabled && !centerInCanvas
               ? 'transition-transform duration-200 ease-out'
               : '',
         ].join(' ')}
         style={{
-          transform: `translate3d(${Math.round(position.x)}px, ${Math.round(position.y)}px, 0)`,
+          ...(centerInCanvas
+            ? { left: EDGE_GAP, right: EDGE_GAP, marginInline: 'auto', width: 'fit-content' }
+            : {}),
+          transform: `translate3d(${centerInCanvas ? 0 : Math.round(position.x)}px, ${Math.round(position.y)}px, 0)`,
           opacity: positionReady ? 1 : 0,
           pointerEvents: positionReady ? 'auto' : 'none',
         }}
