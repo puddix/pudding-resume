@@ -1,5 +1,6 @@
 /* Editorial landing page inspired by large-type product homepages. */
 .homepage-root {
+  --homepage-paper: #f8faff;
   --homepage-accent: #163bf2;
   --homepage-ink: #121826;
   --homepage-grid: rgba(22, 59, 242, 0.045);
@@ -8,6 +9,7 @@
 }
 
 .dark .homepage-root {
+  --homepage-paper: rgb(27, 28, 32);
   --homepage-accent: #ffc848;
   --homepage-ink: #f5f7fb;
   --homepage-grid: rgba(255, 200, 72, 0.055);
@@ -20,8 +22,7 @@
   color: var(--homepage-ink);
 }
 
-.homepage-hero-grid,
-.homepage-workflow-grid {
+.homepage-hero-grid {
   background-image:
     linear-gradient(var(--homepage-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--homepage-grid) 1px, transparent 1px);
@@ -440,15 +441,9 @@
 .homepage-workflow {
   position: relative;
   overflow: hidden;
-  padding: 130px 40px 110px;
+  padding: 130px 40px 56px;
   color: var(--homepage-ink);
-  background: var(--bg-page);
-}
-
-.homepage-workflow-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.85;
+  background: url('/paper-dot.png') center bottom / 24px 24px;
 }
 
 .homepage-workflow-heading {
@@ -670,7 +665,7 @@
 
   .homepage-workflow {
     padding-top: 90px;
-    padding-bottom: 80px;
+    padding-bottom: 32px;
   }
 
   .homepage-step-grid {

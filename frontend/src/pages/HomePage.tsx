@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
   ArrowDown,
-  ArrowUpRight,
   Bot,
   Download,
   Eye,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import Footer from '../components/home/Footer';
+import { OfferSection } from '../components/home/OfferSection';
 import { ThreeHeroArt } from '../components/home/ThreeHeroArt';
 import { DEFAULT_LOCALE, getLocaleFromPath, getDefaultLocalePath } from '../utils/localePath';
 
@@ -38,7 +38,7 @@ export default function HomePage() {
   const openTemplates = () => navigate('/templates');
 
   return (
-    <div className="homepage-root min-h-screen [overflow-x:clip] bg-[var(--bg-page)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
+    <div className="homepage-root min-h-screen [overflow-x:clip] bg-[var(--homepage-paper)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
       <FloatingHeader homePath={getDefaultLocalePath(currentLocale)} variant="landing" />
 
       <main>
@@ -91,8 +91,7 @@ export default function HomePage() {
         </section>
 
         <section id="workflow-section" className="homepage-workflow">
-          <div className="homepage-workflow-grid" aria-hidden="true" />
-          <div className="homepage-section-inner relative">
+          <div className="homepage-section-inner">
             <div className="homepage-workflow-heading">
               <div>
                 <h2>{t('steps.heading')}</h2>
@@ -115,19 +114,9 @@ export default function HomePage() {
                 );
               })}
             </div>
-
-            <div className="homepage-final-cta">
-              <div>
-                <span>{t('hero.badge')}</span>
-                <h2>{t('hero.heading2')}</h2>
-              </div>
-              <button type="button" onClick={handleStart} className="homepage-final-cta__button group">
-                {t('hero.ctaPrimary')}
-                <ArrowUpRight aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </button>
-            </div>
           </div>
         </section>
+        <OfferSection onStart={handleStart} />
       </main>
 
       <Footer />

@@ -1,0 +1,91 @@
+.offer-section {
+  position: relative;
+  color: var(--homepage-ink);
+  scroll-margin-top: 60px;
+}
+
+.offer-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('/paper-dot.png') center top / 24px 24px;
+  mask-image: linear-gradient(to bottom, black 78%, transparent);
+}
+
+.offer-section canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.offer-scene {
+  position: relative;
+  max-width: 1360px;
+  margin-inline: auto;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: 1fr 2.3fr 1fr;
+  min-height: clamp(380px, 46svh, 520px);
+  box-sizing: border-box;
+  padding: 20px 24px;
+}
+
+.offer-scene img { width: 100%; aspect-ratio: 1; }
+.offer-scene .offer-envelope { width: 81%; }
+.offer-copy { text-align: center; }
+.offer-copy h2 {
+  font-size: 60px;
+  font-weight: 950;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.offer-copy mark {
+  white-space: nowrap;
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: inherit;
+}
+.offer-copy mark::before {
+  content: '';
+  position: absolute;
+  inset: 78% -6% -12%;
+  transform: rotate(-4deg);
+  background: url('/pudding-stroke.webp') center / 100% 1000% no-repeat;
+  z-index: -1;
+}
+.offer-copy p {
+  color: var(--homepage-muted);
+  margin: 24px auto 30px;
+  font-size: 18px;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .offer-envelope { animation: offer-sway 4s ease-in-out infinite alternate; }
+  @keyframes offer-sway {
+    from { transform: rotate(-5deg) translateY(3%); }
+    to { transform: rotate(4deg) translateY(-3%); }
+  }
+}
+@media (max-width: 1250px) {
+  .offer-copy h2 { font-size: 48px; }
+}
+@media (max-width: 990px) {
+  .offer-copy h2 { font-size: 38px; }
+  .offer-copy p { font-size: 16px; }
+}
+@media (max-width: 780px) {
+  .offer-scene { grid-template-columns: 1fr; gap: 12px; padding: 34px 16px 32px; }
+  .offer-scene .offer-mascot { width: min(60%, 216px); }
+  .offer-envelope { display: none; }
+  .offer-copy h2 { font-size: 34px; line-height: 1.35; }
+  .offer-copy p { margin: 18px auto 24px; }
+}
+@media (max-width: 370px) {
+  .offer-copy h2 { font-size: 28px; }
+}

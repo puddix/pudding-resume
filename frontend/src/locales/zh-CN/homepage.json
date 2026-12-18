@@ -121,19 +121,19 @@
       }
     ]
   },
+  "offer": {
+    "heading": "下一封 <mark>Offer</mark>，属于你。",
+    "subtitle": "从一份好简历开始，让你的经历被看见。"
+  },
   "footer": {
-    "description": "布丁简历，让简历制作更清晰、更高效。",
-    "productTitle": "功能",
+    "exploreTitle": "探索",
     "product": {
       "start": "开始制作",
       "templates": "简历模板",
       "settings": "偏好设置"
     },
-    "supportTitle": "了解",
-    "support": {
-      "about": "关于本站"
-    },
-    "socialTitle": "关注我们",
+    "socialTitle": "社交",
+    "infoTitle": "信息",
     "qqGroup": "QQ群",
     "qqQrHint": "使用 QQ 扫码加群",
     "copyright": "© 2026 布丁简历. All rights reserved.",

@@ -121,19 +121,19 @@
       }
     ]
   },
+  "offer": {
+    "heading": "Your next <mark>offer</mark> starts here.",
+    "subtitle": "Give your experience the spotlight with a resume that tells your story."
+  },
   "footer": {
-    "description": "Pudding Resume helps you create clear, polished resumes faster.",
-    "productTitle": "Features",
+    "exploreTitle": "Explore",
     "product": {
       "start": "Start creating",
       "templates": "Resume Templates",
       "settings": "Preferences"
     },
-    "supportTitle": "Explore",
-    "support": {
-      "about": "About"
-    },
-    "socialTitle": "Follow us",
+    "socialTitle": "Social",
+    "infoTitle": "Information",
     "qqGroup": "QQ group",
     "qqQrHint": "Scan with QQ to join",
     "copyright": "© 2026 Pudding Resume. All rights reserved.",
