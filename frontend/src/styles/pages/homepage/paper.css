@@ -1,3 +1,6 @@
+.homepage-root { --paper-button-shadow: #161b2a; }
+.dark .paper-hero { --paper-button-shadow: #525b72; }
+
 .paper-hero {
   display: block;
   min-height: 100vh;
@@ -71,12 +74,12 @@
   padding: 0 26px;
   min-height: 56px;
   font-weight: 700;
-  box-shadow: 2px 4px #161b2a;
+  box-shadow: 2px 4px var(--paper-button-shadow);
   transition: transform .18s, box-shadow .18s;
 }
 .paper-actions button:first-child { background: #3056fa; color: white; }
-.paper-actions button:hover { transform: translateY(-3px); box-shadow: 2px 7px #161b2a; }
-.paper-actions button:active { transform: translateY(3px); box-shadow: 1px 1px #161b2a; }
+.paper-actions button:hover { transform: translateY(-3px); box-shadow: 2px 7px var(--paper-button-shadow); }
+.paper-actions button:active { transform: translateY(3px); box-shadow: 1px 1px var(--paper-button-shadow); }
 .paper-actions svg, .paper-tools svg { width: 21px; height: 21px; flex: none; }
 .paper-tools {
   gap: 0;
@@ -158,7 +161,7 @@
   border-radius: 50%;
   background: #ffda62;
   color: #161b2a;
-  box-shadow: 1px 3px #161b2a;
+  box-shadow: 1px 3px var(--paper-button-shadow);
 }
 .paper-next:focus-visible {
   outline: 3px solid var(--homepage-accent);
@@ -167,12 +170,12 @@
 @media (hover: hover) {
   .paper-next:hover {
     transform: translate(-50%, -3px);
-    box-shadow: 1px 6px #161b2a;
+    box-shadow: 1px 6px var(--paper-button-shadow);
   }
 }
 .paper-next:active {
   transform: translate(-50%, 2px);
-  box-shadow: 1px 1px #161b2a;
+  box-shadow: 1px 1px var(--paper-button-shadow);
 }
 #capabilities-section { scroll-margin-top: 60px; }
 .homepage-root .homepage-step-card { border: 2px solid #171b27; border-radius: 8px; box-shadow: 4px 5px #171b27; }
