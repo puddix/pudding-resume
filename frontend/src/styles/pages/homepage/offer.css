@@ -35,6 +35,14 @@
 }
 
 .offer-scene img { width: 100%; aspect-ratio: 1; }
+.offer-mascot { position: relative; width: 100%; }
+.dark .offer-mascot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../../assets/offer-dark-details.svg') center / contain no-repeat;
+  pointer-events: none;
+}
 .offer-scene .offer-envelope { width: 81%; }
 .offer-copy { text-align: center; }
 .offer-copy h2 {

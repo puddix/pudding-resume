@@ -127,8 +127,16 @@
 }
 .paper-hero { position: relative; }
 .paper-art:not(:has([data-ready])) {
-  background: url('/pudding-run.webp') 4% 55% / 26% auto no-repeat,
-              url('/pudding-flight.webp') 96% 42% / 24% auto no-repeat;
+  --runner-placement: 4% 55% / 26% auto no-repeat;
+  --flight-placement: 96% 42% / 24% auto no-repeat;
+  --artwork: url('/pudding-run.webp') var(--runner-placement),
+             url('/pudding-flight.webp') var(--flight-placement);
+  background: var(--artwork);
+}
+.dark .paper-art:not(:has([data-ready])) {
+  background: url('../../../assets/letter-dark-details.svg') var(--runner-placement),
+              url('../../../assets/runner-dark-details.svg') var(--runner-placement),
+              var(--artwork);
 }
 .paper-three-canvas:not([data-ready]) { visibility: hidden; }
 .paper-stage h1 span { display: inline-block; white-space: pre; }
@@ -154,7 +162,10 @@
 #capabilities-section { scroll-margin-top: 60px; }
 .homepage-root .homepage-step-card { border: 2px solid #171b27; border-radius: 8px; box-shadow: 4px 5px #171b27; }
 @media (max-width: 780px) {
-  .paper-art:not(:has([data-ready])) { background-position: 4% center, 96% center; background-size: 50% auto, 46% auto; }
+  .paper-art:not(:has([data-ready])) {
+    --runner-placement: 4% center / 50% auto no-repeat;
+    --flight-placement: 96% center / 46% auto no-repeat;
+  }
   .paper-next { bottom: 10px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {

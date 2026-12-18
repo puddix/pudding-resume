@@ -68,7 +68,7 @@ function dropConfetti(canvas: HTMLCanvasElement) {
 export function OfferSection({ onStart }: { onStart: () => void }) {
   const { t } = useTranslation('homepage');
   const canvas = useRef<HTMLCanvasElement>(null);
-  const mascot = useRef<HTMLImageElement>(null);
+  const mascot = useRef<HTMLDivElement>(null);
   const jump = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     mascot.current?.animate([
@@ -104,7 +104,9 @@ export function OfferSection({ onStart }: { onStart: () => void }) {
     <section className="offer-section" id="offer-section" aria-labelledby="offer-title">
       <canvas ref={canvas} aria-hidden="true" />
       <div className="offer-scene">
-        <img ref={mascot} className="offer-mascot" alt="" src="/pudding-offer.webp" />
+        <div ref={mascot} className="offer-mascot">
+          <img alt="" src="/pudding-offer.webp" />
+        </div>
         <div className="offer-copy">
           <h2 id="offer-title">
             <Trans t={t} i18nKey="offer.heading" components={{ mark: <mark /> }} />

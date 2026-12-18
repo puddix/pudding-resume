@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import runnerDetails from '../../assets/runner-dark-details.svg';
+import letterDetails from '../../assets/letter-dark-details.svg';
 
 export function ThreeHeroArt() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -17,14 +19,19 @@ export function ThreeHeroArt() {
     const loader = new THREE.TextureLoader();
     const geometry = new THREE.PlaneGeometry(1, 1);
     let loaded = 0;
-    const sprites = ['runner', 'letter', 'sheet', 'glider'].map((name, index) => {
-      const map = loader.load('/' + name + '.webp', () => { loaded++; });
+    const sprites = [
+      '/runner.webp', runnerDetails, '/letter.webp', letterDetails, '/sheet.webp', '/glider.webp',
+    ].map((src, index) => {
+      const map = loader.load(src, () => { loaded++; });
       map.colorSpace = THREE.SRGBColorSpace;
       const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
       mesh.renderOrder = index + 1;
       return mesh;
     });
-    const [body, letter, sheet, plane] = sprites;
+    const [body, limbs, letter, raisedArm, sheet, plane] = sprites;
+    // Each overlay shares its sprite's coordinates, including the rotating arm.
+    body.add(limbs);
+    letter.add(raisedArm);
     const runner = new THREE.Group();
     const shoulder = new THREE.Group();
     // Anchor the raised arm to the shoulder in the original 400-unit drawing.
@@ -40,7 +47,7 @@ export function ThreeHeroArt() {
     const eyes = [-9, 38].map(x => {
       const eye = new THREE.Mesh(oval, ink);
       eye.rotation.z = 0.19;
-      eye.renderOrder = 5;
+      eye.renderOrder = sprites.length + 1;
       runner.add(eye);
       return { eye, x };
     });
@@ -90,6 +97,7 @@ export function ThreeHeroArt() {
     visibility.observe(canvas);
     const animate = (ms: number) => {
       if (loaded !== sprites.length || !width || !height) return;
+      limbs.visible = raisedArm.visible = document.documentElement.classList.contains('dark');
       const t = ms / 1000;
       gaze.lerp(pointer, 0.1);
       const lift = start?.matches(':hover, :focus-visible') ? 1 : 0;

@@ -397,6 +397,10 @@
   align-items: center;
   gap: 14px;
   padding: 22px 24px;
+}
+
+.homepage-feature-row,
+.dark .homepage-root .homepage-step-card {
   background: var(--homepage-panel);
   border: 2px solid var(--homepage-ink);
   border-radius: 8px;
