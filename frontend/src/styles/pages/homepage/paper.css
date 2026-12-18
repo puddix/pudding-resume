@@ -129,3 +129,48 @@
   .paper-actions { flex-direction: column; }
   .paper-stage h1 { font-size: 56px; }
 }
+.paper-hero { position: relative; }
+.paper-art:not(:has([data-ready])) {
+  background: url('/pudding-run.webp') 4% 55% / 26% auto no-repeat,
+              url('/pudding-flight.webp') 96% 42% / 24% auto no-repeat;
+}
+.paper-three-canvas:not([data-ready]) { visibility: hidden; }
+.paper-stage h1 span { display: inline-block; white-space: pre; }
+.paper-stage h1[data-locale^="zh"] span:nth-child(-n+2) {
+  color: #ffda62;
+  -webkit-text-stroke: .048em #171b27;
+  paint-order: stroke fill;
+  text-shadow: 0 .045em #171b27;
+}
+.paper-next {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.paper-next:hover { text-decoration: underline; }
+#capabilities-section { scroll-margin-top: 60px; }
+.homepage-section-heading img { margin-inline: auto; }
+.homepage-root .homepage-step-card { border: 2px solid #171b27; border-radius: 8px; box-shadow: 4px 5px #171b27; }
+@media (max-width: 780px) {
+  .paper-art:not(:has([data-ready])) { background-position: 4% center, 96% center; background-size: 50% auto, 46% auto; }
+  .paper-next { bottom: 10px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-stage h1 span { animation: paper-land .6s backwards; }
+  .paper-stage h1::after { animation: paper-draw .5s .45s backwards; }
+}
+@keyframes paper-land {
+  from { opacity: 0; transform: translateY(-22px) rotate(-4deg); }
+  65% { transform: translateY(5px); }
+}
+@keyframes paper-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}

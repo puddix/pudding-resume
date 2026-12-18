@@ -6,82 +6,140 @@ export function ThreeHeroArt() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-
+    if (!canvas || !window.matchMedia || !window.WebGL2RenderingContext) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+    if (!context) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-    camera.position.z = 2;
-
-    const group = new THREE.Group();
-    scene.add(group);
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+    camera.position.z = 10;
     const loader = new THREE.TextureLoader();
-    const meshes = ['/pudding-run.webp', '/pudding-flight.webp'].map((source, index) => {
-      const texture = loader.load(source);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
-      );
-      group.add(mesh);
-      return { mesh, baseX: 0, baseY: 0, phase: index * Math.PI };
+    const geometry = new THREE.PlaneGeometry(1, 1);
+    let loaded = 0;
+    const sprites = ['runner', 'letter', 'sheet', 'glider'].map((name, index) => {
+      const map = loader.load('/' + name + '.webp', () => { loaded++; });
+      map.colorSpace = THREE.SRGBColorSpace;
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+      mesh.renderOrder = index + 1;
+      return mesh;
     });
-
-    const pointer = { x: 0, y: 0 };
-    const handlePointerMove = (event: PointerEvent) => {
-      pointer.x = (event.clientX / window.innerWidth - 0.5) * 2;
-      pointer.y = (event.clientY / window.innerHeight - 0.5) * 2;
-    };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-
+    const [body, letter, sheet, plane] = sprites;
+    const runner = new THREE.Group();
+    const shoulder = new THREE.Group();
+    // Anchor the raised arm to the shoulder in the original 400-unit drawing.
+    shoulder.position.set(52, 4, 0);
+    letter.position.set(-52, -4, 0);
+    shoulder.add(letter);
+    body.scale.setScalar(400);
+    letter.scale.setScalar(400);
+    runner.add(body, shoulder);
+    scene.add(runner, sheet, plane);
+    const oval = new THREE.CircleGeometry(1, 24);
+    const ink = new THREE.MeshBasicMaterial({ color: 0x171b27, transparent: true });
+    const eyes = [-9, 38].map(x => {
+      const eye = new THREE.Mesh(oval, ink);
+      eye.rotation.z = 0.19;
+      eye.renderOrder = 5;
+      runner.add(eye);
+      return { eye, x };
+    });
+    const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({
+      color: 0x7789ad, dashSize: 7, gapSize: 7, transparent: true, opacity: 0.85,
+    }));
+    scene.add(trail);
+    let route: THREE.CatmullRomCurve3;
+    let width = 0, height = 0, size = 0, compact = false;
     const resize = () => {
-      const { width, height } = canvas.getBoundingClientRect();
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      if (!width || !height) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(width, height, false);
-      const aspect = width / Math.max(height, 1);
-      camera.left = -aspect;
-      camera.right = aspect;
-      camera.top = 1;
-      camera.bottom = -1;
+      Object.assign(camera, { left: -width / 2, right: width / 2, top: height / 2, bottom: -height / 2 });
       camera.updateProjectionMatrix();
-      const mobile = window.matchMedia('(max-width: 780px)').matches;
-      meshes.forEach((art, index) => {
-        // The mobile canvas sits above the heading and splits its width between the illustrations.
-        const size = mobile ? aspect * (index ? 0.91 : 1) : Math.min(index ? 0.74 : 0.82, aspect * 0.46);
-        art.mesh.scale.setScalar(size);
-        art.baseX = (index ? 1 : -1) * aspect * (mobile ? 0.48 : 0.66);
-        art.baseY = mobile ? (index ? 0.07 : -0.02) : (index ? 0.2 : -0.04);
-      });
+      compact = window.matchMedia('(max-width: 780px)').matches;
+      size = compact ? width * 0.5 : Math.min(width * 0.263, height * 0.59);
+      runner.scale.setScalar(size / 400);
+      sheet.scale.setScalar(size * 0.92);
+      trail.visible = !compact && height > 630;
+      const y = height * 0.34;
+      route = new THREE.CatmullRomCurve3([
+        [-0.25, 0.49], [-0.19, 0.95], [-0.105, 1.06], [-0.065, 0.92],
+        [-0.098, 0.88], [-0.08, 1.06], [0.025, 1.1], [0.16, 0.94], [0.29, 1.1],
+      ].map(([u, v]) => new THREE.Vector3(u * width, v * y, 0)));
+      trail.geometry.setFromPoints(route.getPoints(160));
+      trail.computeLineDistances();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-
-    const clock = new THREE.Clock();
-    let frame = 0;
-    const animate = () => {
-      const elapsed = clock.getElapsedTime();
-      meshes.forEach(({ mesh, baseX, baseY, phase }, index) => {
-        mesh.position.x = baseX + pointer.x * 0.018 * (index ? -1 : 1);
-        mesh.position.y = baseY + Math.sin(elapsed * 1.25 + phase) * 0.025 - pointer.y * 0.012;
-        mesh.rotation.z = Math.sin(elapsed * 0.8 + phase) * 0.018 + pointer.x * 0.012;
-      });
-      renderer.render(scene, camera);
-      frame = requestAnimationFrame(animate);
-    };
     resize();
-    animate();
 
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener('pointermove', handlePointerMove);
-      meshes.forEach(({ mesh }) => {
-        mesh.geometry.dispose();
-        mesh.material.map?.dispose();
-        mesh.material.dispose();
+    const pointer = new THREE.Vector2();
+    const gaze = new THREE.Vector2();
+    const move = (event: PointerEvent) => {
+      pointer.set(event.clientX / window.innerWidth * 2 - 1, 1 - event.clientY / window.innerHeight * 2);
+    };
+    window.addEventListener('pointermove', move);
+    const start = canvas.closest('.paper-stage')?.querySelector('.paper-actions button');
+    let visible = true;
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    visibility.observe(canvas);
+    const animate = (ms: number) => {
+      if (loaded !== sprites.length || !width || !height) return;
+      const t = ms / 1000;
+      gaze.lerp(pointer, 0.1);
+      const lift = start?.matches(':hover, :focus-visible') ? 1 : 0;
+      shoulder.rotation.z += (lift * 0.29 - shoulder.rotation.z) * 0.1;
+      const bounce = Math.sin(t * 2.6);
+      const x = width * (compact ? 0.24 : 0.34);
+      runner.position.set(-x + gaze.x * 4, size * (0.014 * bounce - (compact ? 0.01 : 0.06)), 0);
+      eyes.forEach(({eye, x}) => {
+        eye.position.set(x + gaze.x * 4, (x < 0 ? 19 : 31) + gaze.y * 4, 0);
+        eye.scale.set(6, 13 * Math.min(1, 0.1 + Math.abs(t % 4 - 2) * 10), 1);
       });
+      sheet.position.set(x - gaze.x * 4, size * ((compact ? 0.03 : 0.09) + Math.sin(t * 1.55) * 0.023), 0);
+      sheet.rotation.z = Math.sin(t) * 0.037;
+      if (trail.visible) {
+        const u = Math.min(1, (t % 13) / 6);
+        plane.position.copy(route.getPointAt(u));
+        plane.scale.setScalar(Math.min(119, width * 0.09) * Math.min(1, u * 12, (13 - t % 13) * 3));
+        const direction = route.getTangentAt(u);
+        plane.rotation.z = Math.atan2(direction.y, direction.x) - 0.53 + Math.sin(t * 2) * 0.06;
+      } else {
+        plane.position.copy(sheet.position);
+        plane.position.x += size * 0.17;
+        plane.position.y -= size * 0.16;
+        plane.scale.setScalar(size * 0.54);
+        plane.rotation.z = Math.sin(t * 2) * 0.075;
+      }
+      renderer.render(scene, camera);
+      if (!canvas.dataset.ready) canvas.dataset.ready = 'true';
+    };
+    function sync() {
+      if (reduced.matches) delete canvasRef.current?.dataset.ready;
+      renderer.setAnimationLoop(visible && !reduced.matches ? animate : null);
+    }
+    reduced.addEventListener('change', sync);
+    sync();
+    return () => {
+      renderer.setAnimationLoop(null);
+      reduced.removeEventListener('change', sync);
+      window.removeEventListener('pointermove', move);
+      visibility.disconnect();
+      observer.disconnect();
+      sprites.forEach(({material}) => {
+        material.map?.dispose();
+        material.dispose();
+      });
+      geometry.dispose();
+      oval.dispose();
+      ink.dispose();
+      trail.geometry.dispose();
+      trail.material.dispose();
       renderer.dispose();
     };
   }, []);

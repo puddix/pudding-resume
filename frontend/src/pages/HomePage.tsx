@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
+  ArrowDown,
   ArrowUpRight,
   Bot,
   Download,
@@ -44,7 +45,11 @@ export default function HomePage() {
         <section id="hero-section" className="paper-hero">
           <div className="paper-stage">
             <div className="paper-art" aria-hidden="true"><ThreeHeroArt /></div>
-            <h1 data-locale={currentLocale}>{t('brand.fullName')}</h1>
+            <h1 data-locale={currentLocale} aria-label={t('brand.fullName')}>
+              {Array.from(t('brand.fullName')).map((char, i) => (
+                <span key={i} style={{ animationDelay: `${i * 40}ms` }}>{char}</span>
+              ))}
+            </h1>
             <p>{t('hero.subtitle')}</p>
             <div className="paper-actions">
               <button type="button" onClick={handleStart}>
@@ -55,12 +60,13 @@ export default function HomePage() {
               </button>
             </div>
           </div>
+          <a className="paper-next" href="#capabilities-section"><ArrowDown size={18} />{t('features.heading')}</a>
         </section>
 
         <section id="capabilities-section" className="homepage-capabilities">
           <div className="homepage-section-inner">
             <div className="homepage-section-heading">
-              <p>CORE CAPABILITIES</p>
+              <img src="/pudding-flight.webp" alt="" width="112" />
               <h2>{t('features.heading')}</h2>
               <span>{t('features.subtitle')}</span>
             </div>
@@ -90,7 +96,7 @@ export default function HomePage() {
           <div className="homepage-section-inner relative">
             <div className="homepage-workflow-heading">
               <div>
-                <p>FOUR-STEP RESUME SYSTEM</p>
+                <img src="/pudding-run.webp" alt="" width="112" />
                 <h2>{t('steps.heading')}</h2>
               </div>
               <span>{t('steps.subtitle')}</span>
