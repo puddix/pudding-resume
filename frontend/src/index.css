@@ -43,6 +43,7 @@
 @import "./styles/features/diagnosis/markers.css";
 @import "./styles/features/editor/mobile.css";
 @import "./styles/pages/settings.css";
+@import "./styles/pages/ai-usage.css";
 @import "./styles/features/editor/fields.css";
 @import "./styles/pages/admin.css";
 

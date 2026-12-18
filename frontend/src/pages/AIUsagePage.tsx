@@ -27,11 +27,29 @@ const PROVIDER_LABELS: Record<string, string> = {
 };
 
 const RECENT_PAGE_SIZES = [10, 20, 50, 100];
-const HEATMAP_EMPTY_COLOR = '#f1f5f9';
-const HEATMAP_PALETTES: Record<HeatmapMetric, string[]> = {
-  tokens: ['#f1f5f9', '#e9ddff', '#cdb5ff', '#a47af7', '#8350ed'],
-  requests: ['#edf1fd', '#cbd6f8', '#9aaff0', '#6887e8', '#3662e3'],
-  cost: ['#e8f8f6', '#c8eee9', '#91ded6', '#53cbbd', '#14b8a6'],
+const HEATMAP_MAX_LEVEL = 4;
+const HEATMAP_PALETTES = {
+  tokens: [
+    'bg-slate-100',
+    'bg-[#e9ddff] dark:bg-[#3d3a5d]',
+    'bg-[#cdb5ff] dark:bg-[#5f548e]',
+    'bg-[#a47af7] dark:bg-[#836fc4]',
+    'bg-[#8350ed] dark:bg-violet-400',
+  ],
+  requests: [
+    'bg-slate-100',
+    'bg-[#cbd6f8] dark:bg-[#293e60]',
+    'bg-[#9aaff0] dark:bg-[#385985]',
+    'bg-[#6887e8] dark:bg-[#4b7bbd]',
+    'bg-[#3662e3] dark:bg-blue-400',
+  ],
+  cost: [
+    'bg-slate-100',
+    'bg-[#c8eee9] dark:bg-[#204440]',
+    'bg-[#91ded6] dark:bg-[#24685f]',
+    'bg-[#53cbbd] dark:bg-[#2c9b8b]',
+    'bg-[#14b8a6] dark:bg-teal-400',
+  ],
 };
 
 function currentMonth(): string {
@@ -65,19 +83,19 @@ function providerLabel(provider: string): string {
 
 function usageStatus(t: (key: string) => string, record: AIUsageRecord): { label: string; className: string } {
   if (!record.success) {
-    return { label: t('aiUsage.status.failed'), className: 'bg-red-50 text-red-700' };
+    return { label: t('aiUsage.status.failed'), className: 'bg-red-50 text-red-700 dark:text-red-300' };
   }
   if (record.usage_status === 'known') {
-    return { label: t('aiUsage.status.tracked'), className: 'bg-emerald-50 text-emerald-700' };
+    return { label: t('aiUsage.status.tracked'), className: 'bg-emerald-50 text-emerald-700 dark:text-emerald-300' };
   }
-  return { label: t('aiUsage.status.unknown'), className: 'bg-amber-50 text-amber-700' };
+  return { label: t('aiUsage.status.unknown'), className: 'bg-amber-50 text-amber-700 dark:text-amber-300' };
 }
 
 function LoadingSkeleton() {
   return (
     <div className="space-y-5">
-      <div className="h-[360px] animate-pulse rounded-2xl bg-gray-100" />
       <div className="h-80 animate-pulse rounded-2xl bg-gray-100" />
+      <div className="h-[360px] animate-pulse rounded-2xl bg-gray-100" />
     </div>
   );
 }
@@ -87,14 +105,14 @@ function EmptyState({ t }: { t: (key: string) => string }) {
     <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 text-center">
       <Bot className="h-10 w-10 text-gray-300" />
       <h2 className="mt-4 text-base font-semibold text-gray-900">{t('aiUsage.noRecords')}</h2>
-      <p className="mt-2 max-w-md text-sm leading-6 text-[#6b7280]">
+      <p className="mt-2 max-w-md text-sm leading-6 text-gray-500">
         {t('aiUsage.noRecordsHint')}
       </p>
     </div>
   );
 }
 
-type HeatmapMetric = 'tokens' | 'requests' | 'cost';
+type HeatmapMetric = keyof typeof HEATMAP_PALETTES;
 
 function buildHeatmapWeeks() {
   const today = new Date();
@@ -127,7 +145,7 @@ function UsageHeatmap({
   t: (key: string, options?: Record<string, string | number>) => string;
 }) {
   const [metric, setMetric] = useState<HeatmapMetric>('tokens');
-  const heatmapColors = HEATMAP_PALETTES[metric];
+  const palette = HEATMAP_PALETTES[metric];
   const [hoveredDay, setHoveredDay] = useState<{
     date: Date;
     tokens: number;
@@ -189,14 +207,14 @@ function UsageHeatmap({
   });
 
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
+    <section className="ai-usage-panel rounded-2xl border border-gray-100 bg-white p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
             <CalendarDays className="h-5 w-5 text-violet-500" />
             {t('aiUsage.heatmap.title')}
           </h2>
-          <p className="mt-1 text-sm text-[#6b7280]">{t('aiUsage.heatmap.subtitle')}</p>
+          <p className="mt-1 text-sm text-gray-500">{t('aiUsage.heatmap.subtitle')}</p>
         </div>
         <div className="inline-flex rounded-xl bg-slate-100 p-1" role="tablist" aria-label={t('aiUsage.heatmap.metricLabel')}>
           {tabs.map((tab) => (
@@ -207,7 +225,9 @@ function UsageHeatmap({
               aria-selected={metric === tab.id}
               onClick={() => setMetric(tab.id)}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                metric === tab.id ? 'bg-white text-gray-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                metric === tab.id
+                  ? 'ai-usage-control bg-white text-gray-900'
+                  : 'text-slate-500 hover:text-slate-800 dark:hover:!text-slate-100'
               }`}
             >
               {tab.label}
@@ -215,7 +235,7 @@ function UsageHeatmap({
           ))}
         </div>
       </div>
-      <div className="mt-7 overflow-x-auto pb-1">
+      <div className="-mx-1 mt-7 overflow-x-auto px-1 pb-1">
         <div className="min-w-[760px]">
           <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-2">
             <div />
@@ -244,9 +264,9 @@ function UsageHeatmap({
                     const dayUsage = values.get(formatDateKey(date));
                     const hasUsage = Boolean(dayUsage && (dayUsage.tokens > 0 || dayUsage.requests > 0));
                     const isFuture = date > new Date();
-                    const level = metric === 'cost' || value === 0 || max === 0
+                    const level = metric === 'cost' || value <= 0 || max === 0
                       ? 0
-                      : Math.min(4, Math.ceil((value / max) * 4));
+                      : Math.ceil((value / max) * HEATMAP_MAX_LEVEL);
                     const isInRange = date <= new Date();
                     const title = !isInRange
                       ? ''
@@ -272,14 +292,11 @@ function UsageHeatmap({
                           }
                         }}
                         onBlur={() => setHoveredDay(null)}
-                        className={`aspect-square min-w-0 rounded-[4px] outline-none transition-shadow ${
+                        className={`aspect-square min-w-0 rounded-[4px] outline-none transition-shadow ${palette[level]} ${
                           hasUsage
-                            ? 'hover:ring-2 hover:ring-slate-500 hover:ring-offset-1 focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-1'
+                            ? 'ring-slate-500 ring-offset-1 hover:ring-2 focus-visible:ring-2 dark:ring-slate-300 dark:ring-offset-[var(--bg-card)]'
                             : ''
                         } ${isFuture ? 'opacity-0' : ''}`}
-                        style={{
-                          backgroundColor: value > 0 ? heatmapColors[level] : HEATMAP_EMPTY_COLOR,
-                        }}
                       />
                     );
                   })}
@@ -307,8 +324,8 @@ function UsageHeatmap({
         </p>
         <div className="flex items-center gap-1.5 text-xs">
           <span>{t('aiUsage.heatmap.less')}</span>
-          {heatmapColors.map((color, index) => (
-            <span key={color} className="h-3 w-3 rounded-[4px]" style={{ backgroundColor: color }} aria-label={String(index)} />
+          {palette.map((color, index) => (
+            <span key={color} className={`h-3 w-3 rounded-[4px] ${color}`} aria-label={String(index)} />
           ))}
           <span>{t('aiUsage.heatmap.more')}</span>
         </div>
@@ -316,28 +333,28 @@ function UsageHeatmap({
       {hoveredDay && tooltipDate && createPortal(
         <div
           role="tooltip"
-          className="pointer-events-none fixed z-[100] w-[336px] max-w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white p-4 shadow-xl"
+          className="ai-usage-tooltip pointer-events-none fixed z-[100] w-[336px] max-w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white p-4 shadow-xl"
           style={{ left: hoveredDay.left, top: hoveredDay.top }}
         >
           <p className="mb-3 text-sm text-slate-500">{tooltipDate}</p>
           <div className="space-y-2.5 text-sm">
             <div className="flex items-center justify-between gap-4">
               <span className="inline-flex items-center gap-2 text-gray-800">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-violet-500" />
+                <span className={`h-2.5 w-2.5 rounded-[3px] ${HEATMAP_PALETTES.tokens[HEATMAP_MAX_LEVEL]}`} />
                 {t('aiUsage.heatmap.tokens')}
               </span>
               <span className="font-semibold tabular-nums text-gray-900">{formatNumber(hoveredDay.tokens)}</span>
             </div>
             <div className="flex items-center justify-between gap-4">
               <span className="inline-flex items-center gap-2 text-slate-500">
-                <span className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: '#3662e3' }} />
+                <span className={`h-2.5 w-2.5 rounded-[3px] ${HEATMAP_PALETTES.requests[HEATMAP_MAX_LEVEL]}`} />
                 {t('aiUsage.heatmap.requests')}
               </span>
               <span className="font-medium tabular-nums text-gray-700">{formatNumber(hoveredDay.requests)}</span>
             </div>
             <div className="flex items-center justify-between gap-4">
               <span className="inline-flex items-center gap-2 text-slate-500">
-                <span className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: '#14b8a6' }} />
+                <span className={`h-2.5 w-2.5 rounded-[3px] ${HEATMAP_PALETTES.cost[HEATMAP_MAX_LEVEL]}`} />
                 {t('aiUsage.heatmap.cost')}
               </span>
               <span className="font-medium text-gray-700">{t('aiUsage.heatmap.costUnavailable')}</span>
@@ -376,7 +393,7 @@ function UsageLogsTable({
   const rangeEnd = Math.min(page * pageSize, total);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    <section className="ai-usage-panel rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
           <h2 className="text-lg font-bold text-gray-900">{t('aiUsage.recentCalls')}</h2>
@@ -386,7 +403,7 @@ function UsageLogsTable({
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="ai-usage-control inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           {t('aiUsage.refresh')}
@@ -394,7 +411,7 @@ function UsageLogsTable({
       </div>
       <div className="hidden overflow-x-auto md:block">
         {records.length > 0 ? (
-          <table className="min-w-[1120px] w-full text-sm">
+          <table className="w-full min-w-[1040px] text-sm">
           <thead className="text-left text-slate-500">
             <tr>
               <th className="border-b border-slate-200 px-3 py-4 font-medium">{t('aiUsage.table.time')}</th>
@@ -433,7 +450,7 @@ function UsageLogsTable({
                       : '—'}
                   </td>
                   <td className="px-3 py-4">
-                    <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${status.className}`}>{status.label}</span>
+                    <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium ${status.className}`}>{status.label}</span>
                   </td>
                 </tr>
               );
@@ -454,7 +471,7 @@ function UsageLogsTable({
         ) : records.map((record) => {
           const status = usageStatus(t, record);
           return (
-            <div key={record.id} className="py-4 first:pt-0 last:pb-0">
+            <div key={record.id} className="py-4 last:pb-0">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-medium text-gray-900">{featureLabel(t, record.feature)}</p>
@@ -487,7 +504,7 @@ function UsageLogsTable({
                 onClick={() => onPageSizeChange(size)}
                 className={`min-w-9 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
                   pageSize === size
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'ai-usage-control bg-blue-600 text-white'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -501,7 +518,7 @@ function UsageLogsTable({
             type="button"
             disabled={page <= 1 || loading}
             onClick={() => onPageChange(page - 1)}
-            className="rounded-lg border border-slate-200 px-4 py-2 text-sm shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="ai-usage-control rounded-lg border border-slate-200 px-4 py-2 text-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t('aiUsage.pagination.previous')}
           </button>
@@ -509,7 +526,7 @@ function UsageLogsTable({
             type="button"
             disabled={page >= totalPages || loading}
             onClick={() => onPageChange(page + 1)}
-            className="rounded-lg border border-slate-200 px-4 py-2 text-sm shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="ai-usage-control rounded-lg border border-slate-200 px-4 py-2 text-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t('aiUsage.pagination.next')}
           </button>
@@ -586,7 +603,7 @@ export default function AIUsagePage() {
     <div className="app-layout bg-[var(--bg-page)] text-gray-900">
       <FloatingHeader />
 
-      <main className="pb-16 pt-5 sm:pt-9">
+      <main className="ai-usage-content pb-16 pt-5 sm:pt-9">
         <div className="page-content">
           <UsagePageHeader
             t={t}
@@ -597,7 +614,7 @@ export default function AIUsagePage() {
           {loading && !data && <LoadingSkeleton />}
 
           {error && (
-            <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-400/30 dark:text-red-300">
               <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
               <div>
                 <p className="font-medium">{t('aiUsage.loadingFailed')}</p>
@@ -610,7 +627,6 @@ export default function AIUsagePage() {
 
           {data && hasData && (
             <>
-              <UsageHeatmap data={data} t={t} />
               <UsageLogsTable
                 records={data.recent}
                 total={data.recent_total}
@@ -625,6 +641,7 @@ export default function AIUsagePage() {
                 loading={loading}
                 t={t}
               />
+              <UsageHeatmap data={data} t={t} />
             </>
           )}
 

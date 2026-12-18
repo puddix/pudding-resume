@@ -1,0 +1,35 @@
+.ai-usage-panel,
+.ai-usage-control {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+/* The heatmap tooltip is portaled to document.body. */
+.dark .ai-usage-content,
+.dark .ai-usage-tooltip {
+  --bg-hover: #242831;
+  --text-secondary: #a3afbf;
+  --text-muted: #94a3b8;
+  --border-soft: #2b313b;
+}
+
+.dark .ai-usage-content .border-slate-200 {
+  border-color: var(--border-soft);
+}
+
+.dark .ai-usage-panel {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
+}
+
+.dark .ai-usage-control[aria-selected="true"] {
+  box-shadow: inset 0 0 0 1px var(--border-default);
+}
+
+.dark .ai-usage-content button:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+.dark .ai-usage-tooltip {
+  --bg-card: var(--bg-control);
+  border-color: var(--border-default);
+}
