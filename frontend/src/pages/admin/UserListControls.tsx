@@ -1,6 +1,6 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Columns3, RefreshCw, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Columns3, RefreshCw, Search, X } from 'lucide-react';
 import { AppPagination } from '../../components/common/AppPagination';
 import { useOutsideClick } from '../../hooks/useOutsideClick';
 import type { AdminUserQuery } from '../../types/admin';
@@ -11,10 +11,11 @@ interface QueryControls {
   onChange: (changes: AdminUserQuery) => void;
 }
 
-export function UserDropdown({ label, trigger, children }: {
+export function UserDropdown({ label, trigger, children, listboxId }: {
   label: string;
   trigger: ReactNode;
   children: (close: () => void) => ReactNode;
+  listboxId?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -23,13 +24,13 @@ export function UserDropdown({ label, trigger, children }: {
   useOutsideClick({ open, refs: [root], onOutsideClick: () => setOpen(false) });
   const close = () => {
     setOpen(false);
-    button.current?.focus();
+    button.current?.focus({ preventScroll: true });
   };
 
   return (
     <div
       ref={root}
-      className="relative"
+      className={listboxId ? 'relative users-select' : 'relative'}
       onKeyDown={event => { if (open && event.key === 'Escape') close(); }}
       onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
     >
@@ -38,8 +39,16 @@ export function UserDropdown({ label, trigger, children }: {
         ref={button}
         aria-label={label}
         aria-expanded={open}
+        aria-haspopup={listboxId ? 'listbox' : undefined}
+        aria-controls={open ? listboxId : undefined}
         title={label}
         className="users-control"
+        onKeyDown={event => {
+          if (listboxId && !open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        }}
         onClick={event => {
           const rect = event.currentTarget.getBoundingClientRect();
           setAbove(window.innerHeight - rect.bottom < 235 && rect.top > 235);
@@ -57,19 +66,59 @@ export function UserDropdown({ label, trigger, children }: {
   );
 }
 
-function UserSelect({ label, value, options, onChange }: {
+function UserSelect<T extends string | number>({ label, buttonLabel, value, options, onChange }: {
   label: string;
-  value: string;
-  options: [string, string][];
-  onChange: (value: string) => void;
+  buttonLabel?: string;
+  value: T;
+  options: [T, string][];
+  onChange: (value: T) => void;
 }) {
+  const id = useId();
+  const items = useRef<(HTMLButtonElement | null)[]>([]);
+  const selected = options.find(([key]) => key === value)?.[1] ?? label;
+
   return (
-    <div className="relative">
-      <select className="users-control" aria-label={label} value={value} onChange={event => onChange(event.target.value)}>
-        {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
-      </select>
-      <ChevronDown aria-hidden size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
-    </div>
+    <UserDropdown
+      label={buttonLabel ?? selected}
+      listboxId={id}
+      trigger={<>{selected}<ChevronDown size={14} aria-hidden /></>}
+    >
+      {close => (
+        <div id={id} role="listbox" aria-label={label}>
+          {options.map(([key, text], index) => (
+            <button
+              key={key}
+              ref={node => { items.current[index] = node; }}
+              type="button"
+              role="option"
+              aria-selected={key === value}
+              autoFocus={key === value}
+              tabIndex={-1}
+              onKeyDown={event => {
+                const last = options.length - 1;
+                let next: number;
+                switch (event.key) {
+                  case 'ArrowDown': next = index === last ? 0 : index + 1; break;
+                  case 'ArrowUp': next = index === 0 ? last : index - 1; break;
+                  case 'Home': next = 0; break;
+                  case 'End': next = last; break;
+                  default: return;
+                }
+                event.preventDefault();
+                items.current[next]?.focus();
+              }}
+              onClick={() => {
+                if (key !== value) onChange(key);
+                close();
+              }}
+            >
+              {text}
+              {key === value && <Check size={15} aria-hidden />}
+            </button>
+          ))}
+        </div>
+      )}
+    </UserDropdown>
   );
 }
 
@@ -110,13 +159,13 @@ export function UserListToolbar({ query, onChange, hidden, onHiddenChange, loadi
       <UserSelect
         label={t('users.table.status')}
         value={query.status}
-        onChange={status => onChange({ status: status as AdminUserQuery['status'] })}
+        onChange={status => onChange({ status })}
         options={[['', t('users.allStatuses')], ['active', t('users.active')], ['deleted', t('users.deleted')]]}
       />
       <UserSelect
         label={t('users.table.role')}
         value={query.role}
-        onChange={role => onChange({ role: role as AdminUserQuery['role'] })}
+        onChange={role => onChange({ role })}
         options={[['', t('users.allRoles')], ['user', t('users.member')], ['admin', t('users.admin')]]}
       />
       <div className="users-tools">
@@ -164,9 +213,10 @@ export function UserListFooter({ query, total, onChange }: QueryControls & { tot
           {t('users.pagination.perPage')}
           <UserSelect
             label={t('users.pagination.perPage')}
-            value={String(size)}
-            options={[10, 20, 50, 100].map(n => [String(n), String(n)])}
-            onChange={value => onChange({ size: Number(value) })}
+            buttonLabel={`${t('users.pagination.perPage')} ${size}`}
+            value={size}
+            options={[10, 20, 50, 100].map(n => [n, String(n)])}
+            onChange={size => onChange({ size })}
           />
         </div>
       </div>

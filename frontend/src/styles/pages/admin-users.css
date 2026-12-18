@@ -16,7 +16,7 @@
   --user-surface: #1e2127;
 }
 
-.admin-users :is(button, select, input):focus-visible {
+.admin-users :is(button, input):focus-visible {
   outline: 2px solid var(--user-accent);
   outline-offset: 2px;
 }
@@ -58,12 +58,17 @@
 }
 
 .admin-users button:disabled { opacity: 0.55; cursor: default; }
-.admin-users select.users-control {
-  cursor: pointer;
-  appearance: none;
+.users-select .users-control {
   min-width: 112px;
-  padding-right: 30px;
+  justify-content: space-between;
 }
+.admin-users .users-select .users-control[aria-expanded="true"] {
+  color: var(--text-primary);
+  background: var(--user-surface);
+  border-color: var(--user-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--user-accent) 52%, transparent);
+}
+.users-select .users-control[aria-expanded="true"] svg { transform: rotate(180deg); }
 
 .users-search { position: relative; flex: 1; min-width: 0; max-width: 310px; }
 .admin-users .users-search input.users-control {
@@ -110,6 +115,28 @@
 .users-dropdown .users-danger { color: #dc2626; }
 .dark .users-dropdown .users-danger { color: #fca5a5; }
 .users-tools .users-dropdown button { color: var(--user-accent); }
+
+.users-select .users-dropdown {
+  left: 0;
+  right: auto;
+  min-width: 200px;
+  padding: 4px;
+  border-radius: 8px;
+  color: var(--text-primary);
+}
+.users-select [role="option"] {
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 6px 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.users-select [role="option"][aria-selected="true"] {
+  background: #f1f5f9;
+  font-weight: 500;
+}
+.dark .users-select [aria-selected="true"] { background: #303844; }
+.users-select [role="option"] svg { color: var(--user-accent); }
 
 .users-table {
   table-layout: fixed;
@@ -200,7 +227,7 @@
   box-shadow: none;
 }
 .users-footer { justify-content: space-between; flex-wrap: wrap; margin-top: 14px; color: var(--user-muted); font-size: 12px; }
-.users-footer select.users-control { height: 32px; min-width: 68px; }
+.users-footer .users-control { height: 32px; min-width: 72px; padding-inline: 10px; }
 .users-empty {
   display: grid;
   justify-items: center;
@@ -256,7 +283,9 @@
   .admin-users .users-search input.users-control { padding-left: 30px; padding-right: 24px; font-size: 12px; }
   .users-search > svg { left: 8px; }
   .users-search button { right: 0; }
-  .users-toolbar select.users-control { width: 100%; min-width: 0; padding-left: 8px; padding-right: 21px; font-size: 12px; }
+  .users-toolbar .users-select .users-control { width: 100%; min-width: 0; padding-inline: 8px; font-size: 12px; }
+  .users-toolbar .users-select .users-dropdown { min-width: 100%; }
+  .users-select + .users-select .users-dropdown, .users-footer .users-dropdown { left: auto; right: 0; }
   .users-table tbody tr { position: relative; padding: 12px; gap: 10px; }
   .users-actions { position: absolute; top: 12px; right: 12px; }
   .users-identity { max-width: 100%; }
@@ -271,6 +300,7 @@
   .users-row-actions .users-control { width: 34px; min-width: 34px; height: 34px; }
   .users-footer { justify-content: center; }
   .users-footer > div { flex: 1 0 100%; justify-content: space-between; }
+  .users-footer > div > div { margin-left: auto; }
 }
 
 @container (max-width: 300px) {

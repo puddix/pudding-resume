@@ -61,18 +61,54 @@ describe('UsersPage', () => {
     const user = renderPage();
     await user.click(await screen.findByRole('button', { name: '下页' }));
     expect(lastQuery()).toMatchObject({ page: '2', size: '20' });
-    await user.selectOptions(screen.getByRole('combobox', { name: '状态' }), 'active');
+    await user.click(screen.getByRole('button', { name: '全部状态' }));
+    await user.click(screen.getByRole('option', { name: '正常' }));
     expect(lastQuery()).toMatchObject({ page: '1', status: 'active' });
-    await user.selectOptions(screen.getByRole('combobox', { name: '角色' }), 'admin');
+    await user.click(screen.getByRole('button', { name: '全部角色' }));
+    await user.click(screen.getByRole('option', { name: '管理员' }));
     await user.click(screen.getByRole('button', { name: '下页' }));
     await user.click(screen.getByRole('button', { name: '用户' }));
     expect(lastQuery()).toMatchObject({ page: '1', sort: 'username', direction: 'asc', role: 'admin', status: 'active' });
     await user.click(screen.getByRole('button', { name: '用户' }));
     expect(lastQuery().direction).toBe('desc');
     await user.click(screen.getByRole('button', { name: '下页' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: '每页' }), '10');
+    const pageSize = screen.getByRole('button', { name: '每页 20' });
+    await user.click(pageSize);
+    const sizes = within(screen.getByRole('listbox', { name: '每页' }));
+    expect(sizes.getAllByRole('option').map(option => option.textContent)).toEqual(['10', '20', '50', '100']);
+    expect(sizes.getByRole('option', { selected: true })).toHaveTextContent('20');
+    await user.click(sizes.getByRole('option', { name: '10' }));
+    expect(pageSize).toHaveAccessibleName('每页 10');
+    expect(pageSize).toHaveAttribute('aria-expanded', 'false');
     expect(lastQuery()).toMatchObject({ page: '1', size: '10', role: 'admin', status: 'active' });
     expect(screen.getByText('显示 1–10，共 42 条')).toBeInTheDocument();
+  });
+
+  it('keeps filters single-select and supports keyboard selection, dismissal and reset', async () => {
+    const user = renderPage();
+    await screen.findByRole('table');
+    const status = screen.getByRole('button', { name: '全部状态' });
+    const selectedStatus = () => within(screen.getByRole('listbox', { name: '状态' })).getByRole('option', { selected: true });
+    status.focus();
+    await user.keyboard('{ArrowDown}');
+    expect(selectedStatus()).toHaveFocus();
+    await user.keyboard('{End}{Enter}');
+    expect(status).toHaveTextContent('已停用');
+    expect(status).toHaveFocus();
+    expect(lastQuery().status).toBe('deleted');
+
+    await user.click(status);
+    expect(selectedStatus()).toHaveTextContent('已停用');
+    await user.click(screen.getByRole('button', { name: '全部角色' }));
+    expect(screen.getByRole('listbox')).toHaveAccessibleName('角色');
+    await user.keyboard('{ArrowDown}{Escape}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(2);
+
+    await user.click(status);
+    await user.click(screen.getByRole('option', { name: '全部状态' }));
+    expect(lastQuery()).not.toHaveProperty('status');
+    expect(status).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('retries failed loads and resets a search with no matches', async () => {
