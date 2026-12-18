@@ -1,3 +1,4 @@
+import '../styles/pages/homepage/paper.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -34,83 +35,23 @@ export default function HomePage() {
   const handleStart = () => navigate('/resumes');
   const openTemplates = () => navigate('/templates');
 
-  const heroStats = [
-    { value: 'A4', label: t('hero.trustBadge1') },
-    { value: 'AI+', label: t('hero.trustBadge2') },
-    { value: 'PDF+', label: t('hero.trustBadge3') },
-  ];
-
   return (
     <div className="homepage-root min-h-screen [overflow-x:clip] bg-[var(--bg-page)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
       <FloatingHeader homePath={getDefaultLocalePath(currentLocale)} variant="landing" />
 
       <main>
-        <section id="hero-section" className="homepage-hero hero-shell relative isolate overflow-hidden">
-          <div className="homepage-hero-grid absolute inset-0" aria-hidden="true" />
-          <div className="homepage-hero-glow absolute inset-0" aria-hidden="true" />
-
-          <div className="homepage-orbit" aria-hidden="true">
-            <span className="homepage-orbit__halo" />
-            <span className="homepage-orbit__track homepage-orbit__track--outer" />
-            <span className="homepage-orbit__track homepage-orbit__track--middle" />
-            <span className="homepage-orbit__track homepage-orbit__track--inner" />
-            <span className="homepage-orbit__arc homepage-orbit__arc--one" />
-            <span className="homepage-orbit__arc homepage-orbit__arc--two" />
-            <span className="homepage-orbit__dot homepage-orbit__dot--one" />
-            <span className="homepage-orbit__dot homepage-orbit__dot--two" />
-          </div>
-
-          <div className="homepage-hero-title-wrap">
-            <h1
-              className="homepage-hero-title hero-heading animate-fade-in-up"
-              data-locale={currentLocale}
-              style={{ animationDelay: '0.08s' }}
-            >
-              {t('brand.fullName')}
-            </h1>
-          </div>
-
-          <div className="homepage-hero-bottom">
-            <p className="homepage-hero-note animate-fade-in-up" style={{ animationDelay: '0.16s' }}>
-              {t('hero.subtitle')}
-            </p>
-
-            <div className="homepage-hero-stats animate-fade-in-up" style={{ animationDelay: '0.24s' }} aria-label={t('hero.badge')}>
-              {heroStats.map(({ value, label }) => (
-                <div key={label} className="homepage-hero-stat">
-                  <strong>{value}</strong>
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="homepage-hero-actions animate-fade-in-up" style={{ animationDelay: '0.32s' }}>
-              <button type="button" onClick={openTemplates} className="homepage-secondary-button">
-                <LayoutTemplate aria-hidden="true" />
-                <span>{t('hero.ctaSecondary')}</span>
+        <section id="hero-section" className="paper-hero">
+          <div className="paper-stage">
+            <div className="paper-art" aria-hidden="true" />
+            <h1 data-locale={currentLocale}>{t('brand.fullName')}</h1>
+            <p>{t('hero.subtitle')}</p>
+            <div className="paper-actions">
+              <button type="button" onClick={handleStart}>
+                {t('hero.ctaPrimary')} <ArrowRight aria-hidden="true" />
               </button>
-              <button type="button" onClick={handleStart} className="homepage-primary-button group">
-                <span>{t('hero.ctaPrimary')}</span>
-                <ArrowRight aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+              <button type="button" onClick={openTemplates}>
+                <LayoutTemplate aria-hidden="true" /> {t('hero.ctaSecondary')}
               </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="homepage-signal-section" aria-label={t('features.heading')}>
-          <div className="homepage-signal-heading">
-            <span>RESUME WORKFLOW SIGNALS</span>
-            <strong>{t('features.subtitle')}</strong>
-          </div>
-          <div className="homepage-signal-viewport">
-            <div className="homepage-signal-track">
-              {[...features, ...features].map((feature, index) => (
-                <div key={`${feature.title}-${index}`} className="homepage-signal-card" aria-hidden={index >= features.length}>
-                  <span>{String((index % features.length) + 1).padStart(2, '0')}</span>
-                  <strong>{feature.title}</strong>
-                  <i>ONLINE</i>
-                </div>
-              ))}
             </div>
           </div>
         </section>
