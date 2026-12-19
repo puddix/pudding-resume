@@ -26,6 +26,35 @@ describe('two-step login', () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => cleanup());
 
+  it('offers language and theme controls without a logo, back button or Escape dismissal', () => {
+    const onClose = vi.fn();
+    render(<LoginModal open onClose={onClose} onSwitchToRegister={vi.fn()} />);
+    expect(document.querySelector('.pudding-auth-bar img')).toBeNull();
+    expect(screen.queryByRole('button', { name: '返回' })).toBeNull();
+    expect(screen.getByRole('button', { name: '切换到深色模式' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('邮箱'), { target: { value: 'invalid' } });
+    fireEvent.submit(document.querySelector('form')!);
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByText('Invalid email format')).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>('Email').value).toBe('invalid');
+    fireEvent.click(screen.getByRole('button', { name: '中文' }));
+    expect(screen.getByText('邮箱格式不正确')).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('resets the password visibility when reopened', () => {
+    const onClose = vi.fn();
+    const view = render(<LoginModal open onClose={onClose} onSwitchToRegister={vi.fn()} />);
+    next();
+    fireEvent.click(screen.getByRole('button', { name: '显示密码' }));
+    expect(screen.getByLabelText('密码').getAttribute('type')).toBe('text');
+    view.rerender(<LoginModal open={false} onClose={onClose} onSwitchToRegister={vi.fn()} />);
+    view.rerender(<LoginModal open onClose={onClose} onSwitchToRegister={vi.fn()} />);
+    next();
+    expect(screen.getByLabelText('密码').getAttribute('type')).toBe('password');
+  });
+
   it('validates the email before revealing and focusing the password without calling login', () => {
     renderLogin();
     expect(document.activeElement).toBe(screen.getByLabelText('邮箱'));

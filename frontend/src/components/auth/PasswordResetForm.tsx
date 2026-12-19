@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Loader2, Mail } from 'lucide-react';
+import { ArrowLeft, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 import { api, ApiError } from '../../utils/api';
-import logo from '../../assets/logo.svg';
+import { AuthField, AuthSubmit } from './AuthForm';
+import { AuthHeading } from './AuthShell';
 import { useAuthContentTransition } from './useAuthContentTransition';
 
 interface Props { email: string; onBack: () => void; onSuccess: (email: string) => void }
@@ -18,7 +19,7 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
   const [ticket, setTicket] = useState('');
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | Error>('');
   const emailRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -32,7 +33,7 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
   const sendCode = async () => {
     if (busy || exiting || cooldown > 0) return;
     if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email.trim())) {
-      setError(t('login.invalidEmail')); return;
+      setError('login.invalidEmail'); return;
     }
     setBusy(true); setError('');
     try {
@@ -42,7 +43,7 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
       else transition(() => { setSent(true); setCode(''); });
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 429) setCooldown(60);
-      setError(caught instanceof Error ? caught.message : t('reset.failed'));
+      setError(caught instanceof Error ? caught : 'reset.failed');
     } finally { setBusy(false); }
   };
 
@@ -51,19 +52,19 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
     if (busy || exiting) return;
     if (!sent) { await sendCode(); return; }
     if (!ticket) {
-      if (!/^\d{6}$/.test(code)) { setError(t('reset.codeRequired')); return; }
+      if (!/^\d{6}$/.test(code)) { setError('reset.codeRequired'); return; }
       setBusy(true); setError('');
       try {
         const result = await api.post<{ reset_ticket: string }>('/api/auth/password-reset/verify', { email: email.trim(), code });
-        if (!result.reset_ticket) throw new Error(t('reset.failed'));
+        if (!result.reset_ticket) { setError('reset.failed'); return; }
         transition(() => { setTicket(result.reset_ticket); setCode(''); });
-      } catch (caught) { setError(caught instanceof Error ? caught.message : t('reset.failed')); }
+      } catch (caught) { setError(caught instanceof Error ? caught : 'reset.failed'); }
       finally { setBusy(false); }
       return;
     }
     const bytes = new TextEncoder().encode(password).length;
-    if (Array.from(password).length < 6 || bytes > 72) { setError(t('reset.passwordLength')); return; }
-    if (password !== confirmation) { setError(t('register.passwordMismatch')); return; }
+    if (Array.from(password).length < 6 || bytes > 72) { setError('reset.passwordLength'); return; }
+    if (password !== confirmation) { setError('register.passwordMismatch'); return; }
     setBusy(true); setError('');
     try {
       await api.post('/api/auth/password-reset', { email: email.trim(), reset_ticket: ticket, new_password: password });
@@ -72,56 +73,91 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
       if (caught instanceof ApiError && caught.status === 410) {
         transition(() => { setTicket(''); setPassword(''); setConfirmation(''); setCode(''); });
       }
-      setError(caught instanceof Error ? caught.message : t('reset.failed'));
+      setError(caught instanceof Error ? caught : 'reset.failed');
     } finally { setBusy(false); }
   };
 
-  return <div {...contentProps}>
-    <header className="pudding-login-header pudding-login-header--centered">
-      <img className="pudding-login-logo" src={logo} alt="Pudding Resume" />
-      <div className="pudding-login-step-heading">
-        <h1>{t(ticket ? 'reset.passwordTitle' : 'reset.title')}</h1>
-        <p className="pudding-login-account-hint">{t(ticket ? 'reset.verified' : sent ? 'reset.sent' : 'reset.description')}</p>
-      </div>
-    </header>
-    <form onSubmit={submit} aria-busy={busy || exiting} noValidate>
-      <div hidden={Boolean(ticket)}>
-      <label className="sr-only" htmlFor="reset-email">{t('login.email')}</label>
-      <div className="pudding-login-input pudding-login-email-input">
-        <Mail aria-hidden="true" />
-        <input ref={emailRef} id="reset-email" type="email" name="username" autoComplete="username" value={email}
-          readOnly={sent} disabled={busy || exiting} placeholder={t('login.emailPlaceholder')}
-          onChange={(event) => setEmail(event.target.value)} />
-      </div>
-      </div>
-      {sent && !ticket && <>
-        <label className="sr-only" htmlFor="reset-code">{t('register.code')}</label>
-        <div className="pudding-register-code-row">
-          <div className="pudding-login-input">
-            <input ref={codeRef} id="reset-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder={t('register.codePlaceholder')}
-              value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} disabled={busy || exiting} />
-          </div>
-          <button className="pudding-register-code-button" type="button" disabled={busy || exiting || cooldown > 0} onClick={() => void sendCode()}>
-            {cooldown > 0 ? t('register.codeCountdown', { seconds: cooldown }) : t('reset.resend')}
+  return (
+    <div {...contentProps}>
+      <AuthHeading
+        title={t(ticket ? 'reset.passwordTitle' : 'reset.title')}
+        description={t(ticket ? 'reset.verified' : sent ? 'reset.sent' : 'reset.description')}
+      />
+      <form className="admin-form" onSubmit={submit} aria-busy={busy || exiting} noValidate>
+        <AuthField
+          id="reset-email"
+          ref={emailRef}
+          label={t('login.email')}
+          icon={Mail}
+          type="email"
+          name="username"
+          autoComplete="username"
+          value={email}
+          hidden={Boolean(ticket)}
+          readOnly={sent}
+          disabled={busy || exiting}
+          placeholder={t('login.emailPlaceholder')}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        {sent && !ticket && (
+          <AuthField
+            id="reset-code"
+            ref={codeRef}
+            label={t('register.code')}
+            icon={ShieldCheck}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            placeholder={t('register.codePlaceholder')}
+            value={code}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+            disabled={busy || exiting}
+            action={
+              <button type="button" disabled={busy || exiting || cooldown > 0} onClick={() => void sendCode()}>
+                {cooldown > 0 ? t('register.codeCountdown', { seconds: cooldown }) : t('reset.resend')}
+              </button>
+            }
+          />
+        )}
+        {ticket && (
+          <>
+            <AuthField
+              id="reset-password"
+              ref={passwordRef}
+              label={t('profile.newPassword')}
+              icon={LockKeyhole}
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={busy || exiting}
+              placeholder={t('profile.newPasswordPlaceholder')}
+            />
+            <AuthField
+              id="reset-confirm"
+              label={t('profile.confirmPassword')}
+              icon={LockKeyhole}
+              type="password"
+              autoComplete="new-password"
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+              disabled={busy || exiting}
+              placeholder={t('profile.confirmPasswordPlaceholder')}
+            />
+          </>
+        )}
+        <AuthSubmit busy={busy} disabled={exiting} error={error}>
+          {t(busy ? 'reset.processing' : ticket ? 'reset.submit' : sent ? 'login.next' : 'register.sendCode')}
+        </AuthSubmit>
+      </form>
+      {!ticket && (
+        <footer className="pudding-auth-footer">
+          <button className="pudding-login-back" type="button" disabled={busy || exiting} onClick={() => transition(onBack)}>
+            <ArrowLeft size={15} aria-hidden />
+            {t('reset.back')}
           </button>
-        </div>
-      </>}
-      {ticket && <>
-        <label className="sr-only" htmlFor="reset-password">{t('profile.newPassword')}</label>
-        <div className="pudding-login-input"><input ref={passwordRef} id="reset-password" type="password" autoComplete="new-password"
-          value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy || exiting} placeholder={t('profile.newPasswordPlaceholder')} /></div>
-        <label className="sr-only" htmlFor="reset-confirm">{t('profile.confirmPassword')}</label>
-        <div className="pudding-login-input"><input id="reset-confirm" type="password" autoComplete="new-password"
-          value={confirmation} onChange={(event) => setConfirmation(event.target.value)} disabled={busy || exiting} placeholder={t('profile.confirmPasswordPlaceholder')} /></div>
-      </>}
-      <div className={`pudding-login-error ${error ? 'is-visible' : ''}`} role="alert">{error || '\u00a0'}</div>
-      <button className="pudding-login-submit pudding-login-submit--login" type="submit" disabled={busy || exiting}>
-        {busy && <Loader2 className="pudding-login-spinner" />}
-        {t(busy ? 'reset.processing' : ticket ? 'reset.submit' : sent ? 'login.next' : 'register.sendCode')}
-      </button>
-    </form>
-    {!ticket && <div className="pudding-login-back-wrap"><button className="pudding-login-back" type="button" disabled={busy || exiting} onClick={() => transition(onBack)}>
-      <ArrowLeft aria-hidden="true" />{t('reset.back')}
-    </button></div>}
-  </div>;
+        </footer>
+      )}
+    </div>
+  );
 }

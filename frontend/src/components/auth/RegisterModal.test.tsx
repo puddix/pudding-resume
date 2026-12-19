@@ -68,6 +68,19 @@ describe('RegisterModal email verification', () => {
     expect(document.querySelector('.pudding-register-panel form')).not.toBeNull();
   });
 
+  it('reveals only the password field whose toggle was pressed', () => {
+    render(<RegisterModal open onClose={vi.fn()} onSwitchToLogin={vi.fn()} />);
+    const password = screen.getByLabelText('密码');
+    const confirmation = screen.getByLabelText('确认密码');
+    const [toggle] = screen.getAllByRole('button', { name: '显示密码' });
+    expect(toggle.getAttribute('aria-controls')).toBe(password.id);
+    fireEvent.click(toggle);
+    expect(password.getAttribute('type')).toBe('text');
+    expect(confirmation.getAttribute('type')).toBe('password');
+    fireEvent.click(screen.getByRole('button', { name: '隐藏密码' }));
+    expect(password.getAttribute('type')).toBe('password');
+  });
+
   it('removes the reserved document scrollbar gutter on fullscreen auth pages', () => {
     const { unmount } = render(
       <LoginModal open onClose={vi.fn()} onSwitchToRegister={vi.fn()} />,
@@ -126,6 +139,7 @@ describe('RegisterModal email verification', () => {
     expect(document.querySelector('#register-password')).toBeNull();
     expect(document.querySelector('#register-confirm-password')).toBeNull();
     expect(document.querySelector('#register-code')?.getAttribute('placeholder')).toBe('请输入 6 位验证码');
+    expect(document.activeElement).toBe(screen.getByLabelText('邮箱验证码'));
     expect(screen.getByText('验证码已发送至 user@example.com')).not.toBeNull();
     expect(screen.getByRole('button', { name: '验证并注册' })).not.toBeNull();
     expect(mocks.verifyRegistrationCode).not.toHaveBeenCalled();

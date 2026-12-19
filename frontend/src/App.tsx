@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { RouteScrollReset } from './components/common/RouteScrollReset';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, parsePath, useLocation, useNavigate } from 'react-router-dom';
 const HomePage = lazy(() => import('./pages/HomePage'));
 const MyResumePage = lazy(() => import('./pages/MyResumePage'));
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage'));
@@ -24,10 +24,10 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
 import { ConfirmProvider } from './components/common/ConfirmModal';
 import { GlobalContextMenu } from './components/common/GlobalContextMenu';
-import { saveSettings, type LocalSettingsPayload } from './utils/localSettings';
+import { saveSettings, type LocalSettingsPayload, type SupportedLanguage } from './utils/localSettings';
 import { applyThemeMode, readStoredThemeMode, rememberThemeMode, type ThemeMode } from './utils/themeMode';
 import i18n from './utils/i18n';
-import { DEFAULT_LOCALE, getDefaultLocalePath, getLocaleFromPath, replaceLocaleInUrl } from './utils/localePath';
+import { DEFAULT_LOCALE, getDefaultLocalePath, getLocaleFromPath, isPublicLocalePath, replaceLocaleInUrl } from './utils/localePath';
 import { buildAuthPath, getAuthReturnPath, type AuthRouteState } from './utils/authNavigation';
 
 function ThemeModeSync() {
@@ -106,7 +106,16 @@ function LocaleAuthModal({ mode }: { mode: 'login' | 'register' }) {
   const routeState = location.state as AuthRouteState | null;
   const closePath = getAuthReturnPath(routeState, getDefaultLocalePath(lang));
 
-  const close = () => navigate(closePath, { replace: true });
+  const close = () => {
+    // Keep the selected language when sign-in started on the localized home page.
+    const { pathname = '/', search = '', hash = '' } = parsePath(closePath);
+    const target = isPublicLocalePath(pathname) ? replaceLocaleInUrl(pathname, search, hash, lang) : closePath;
+    navigate(target, { replace: true });
+  };
+  const switchLanguage = (next: SupportedLanguage) => navigate(
+    replaceLocaleInUrl(location.pathname, location.search, location.hash, next),
+    { replace: true, state: routeState },
+  );
   const switchToLogin = () => navigate(buildAuthPath(lang, 'login'), {
     replace: true,
     state: routeState,
@@ -121,11 +130,13 @@ function LocaleAuthModal({ mode }: { mode: 'login' | 'register' }) {
       <LoginModal
         open={mode === 'login'}
         onClose={close}
+        onLanguageChange={switchLanguage}
         onSwitchToRegister={switchToRegister}
       />
       <RegisterModal
         open={mode === 'register'}
         onClose={close}
+        onLanguageChange={switchLanguage}
         onSwitchToLogin={switchToLogin}
       />
     </>
