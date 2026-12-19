@@ -1,8 +1,6 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { NavbarAuth } from '../components/auth/NavbarAuth';
-import LogoIcon from '../components/common/LogoIcon';
-import { TopNavLinks } from '../components/common/TopNavLinks';
+import { FloatingHeader } from '../components/common/FloatingHeader';
 import {
   DEFAULT_LOCALE,
   getDefaultLocalePath,
@@ -11,7 +9,6 @@ import {
 } from '../utils/localePath';
 
 export default function AboutPage() {
-  const navigate = useNavigate();
   const location = useLocation();
   const { i18n } = useTranslation();
   const currentLocale = getLocaleFromPath(location.pathname)
@@ -22,17 +19,9 @@ export default function AboutPage() {
 
   return (
     <div className="app-layout bg-[var(--bg-page)] text-gray-950 transition-colors duration-300 dark:text-slate-50">
-      <header className="z-50 bg-[var(--bg-header)] transition-colors duration-300">
-        <div className="relative mx-auto flex h-[60px] w-full max-w-[1360px] items-center justify-between gap-3 px-3 sm:px-6 lg:w-[calc(100%-3rem)] xl:w-[calc(100%-5rem)]">
-          <LogoIcon asBrand onClick={() => navigate(getDefaultLocalePath(currentLocale))} />
-          <div className="flex items-center gap-2">
-            <NavbarAuth />
-            <TopNavLinks />
-          </div>
-        </div>
-      </header>
+      <FloatingHeader homePath={getDefaultLocalePath(currentLocale)} />
 
-      <main className="flex items-center justify-center px-6">
+      <main className="flex items-center justify-center px-6 pt-[var(--app-header-height)]">
         <p className="text-center text-base text-gray-400 dark:text-slate-500">
           {message}
         </p>

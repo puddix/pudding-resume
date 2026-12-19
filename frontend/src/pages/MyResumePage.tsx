@@ -71,7 +71,7 @@ export default function MyResumePage() {
       <FloatingHeader settingsShortcut={{ label: t('list.settings'), onClick: openSettings }} />
 
       {/* ========== Main Content ========== */}
-      <main className="flex flex-col pt-5 sm:pt-9">
+      <main className="app-content flex flex-col">
         {initialLoading ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-gray-400">

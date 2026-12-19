@@ -347,7 +347,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
         const contentW = previewSize.width * zoom;
         const contentH = previewSize.height * zoom;
         const cw = container.clientWidth;
-        const ch = container.clientHeight;
+        const ch = canvasViewportRef.current?.clientHeight ?? container.clientHeight;
         const minVisible = Math.min(100, cw * 0.15, ch * 0.15);
         const wrapperLeft = (cw - contentW) / 2;
         const wrapperTop = (ch - contentH) / 2;
@@ -389,8 +389,11 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
   const previewGridSize = Math.max(12, Math.round(24 * zoom));
 
   return (
-    <div className="relative flex h-screen min-h-0 flex-col bg-slate-50 dark:bg-gray-900">
-      <header className="app-floating-context-header flex-shrink-0 pointer-events-none">
+    <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-slate-50 dark:bg-gray-900">
+      <header
+        className="app-floating-context-header flex-shrink-0 pointer-events-none"
+        data-panned={panOffsetY < 0 || undefined}
+      >
         <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4">
           <div className="-ml-1 flex min-w-0 items-center gap-3">
             <LogoIcon asBrand onClick={() => navigate('/')} />
@@ -407,7 +410,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
       </header>
 
       {/* Preview area */}
-      <div ref={canvasViewportRef} className="flex-1 min-h-0 relative overflow-hidden bg-gray-100 dark:bg-gray-900">
+      <div ref={canvasViewportRef} className="flex-1 min-h-0 relative bg-gray-100 dark:bg-gray-900">
         <style>{`
           #share-preview-container[data-canvas-move-active="true"],
           #share-preview-container[data-canvas-move-active="true"] * {

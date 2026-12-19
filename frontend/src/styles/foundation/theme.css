@@ -47,6 +47,7 @@
     --paper-shadow: 0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.06);
 
     /* Misc */
+    --app-header-height: 60px;
     --editor-sub-header-height: 48px;
     --global-editor-topbar-height: 60px;
     --theme-transition-duration: 180ms;

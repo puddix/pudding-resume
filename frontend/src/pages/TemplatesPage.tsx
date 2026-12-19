@@ -81,7 +81,7 @@ export default function TemplatesPage() {
     <div className="app-layout bg-[var(--bg-page)] text-gray-900 theme-color-transition">
       <FloatingHeader />
 
-      <main ref={scrollContainerRef} className="flex flex-col pt-5 sm:pt-9">
+      <main ref={scrollContainerRef} className="app-content flex flex-col">
         {creatingLayoutId ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-gray-400">

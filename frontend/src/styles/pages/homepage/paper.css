@@ -1,6 +1,18 @@
 .homepage-root { --paper-button-shadow: #161b2a; }
 .dark .paper-hero { --paper-button-shadow: #525b72; }
 
+.homepage-root .app-floating-header {
+  --header-surface: var(--homepage-paper);
+}
+
+@supports (animation-timeline: scroll(root)) and (animation-range: 0px 40px) {
+  .homepage-root .app-floating-header::before {
+    animation: app-header-reveal linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 40px;
+  }
+}
+
 .paper-hero {
   display: block;
   min-height: 100vh;
@@ -8,7 +20,7 @@
   color: #161b2a;
   background: #f8faff url('/paper-dot.png') center / 24px 24px;
   text-align: center;
-  padding-top: 60px;
+  padding-top: var(--app-header-height);
 }
 .paper-stage {
   position: relative;
@@ -16,7 +28,7 @@
   max-width: 1580px;
   width: 100%;
   margin-inline: auto;
-  min-height: calc(100dvh - 60px);
+  min-height: calc(100dvh - var(--app-header-height));
   box-sizing: border-box;
   display: grid;
   justify-items: center;
@@ -177,7 +189,7 @@
   transform: translate(-50%, 2px);
   box-shadow: 1px 1px var(--paper-button-shadow);
 }
-#capabilities-section { scroll-margin-top: 60px; }
+#capabilities-section { scroll-margin-top: var(--app-header-height); }
 .homepage-root .homepage-step-card { border: 2px solid #171b27; border-radius: 8px; box-shadow: 4px 5px #171b27; }
 @media (max-width: 780px), (max-height: 580px) {
   .paper-stage { padding: 16px 10px 80px; }

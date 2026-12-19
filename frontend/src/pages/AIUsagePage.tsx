@@ -603,7 +603,7 @@ export default function AIUsagePage() {
     <div className="app-layout bg-[var(--bg-page)] text-gray-900">
       <FloatingHeader />
 
-      <main className="ai-usage-content pb-16 pt-5 sm:pt-9">
+      <main className="app-content ai-usage-content pb-16">
         <div className="page-content">
           <UsagePageHeader
             t={t}

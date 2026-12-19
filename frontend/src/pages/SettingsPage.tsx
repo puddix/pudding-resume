@@ -187,8 +187,8 @@ export default function SettingsPage() {
       {/* ================================================================
           Main Content
           ================================================================ */}
-      <main ref={contentRef} className="pb-24 pt-5 sm:pt-9">
-        <div className="page-content">
+      <main ref={contentRef} className="pb-24">
+        <div className="app-content page-content">
           {/* ---- Page header ---- */}
           <div className="mb-7 sm:mb-8">
             <div className="min-w-0">
@@ -226,7 +226,7 @@ export default function SettingsPage() {
               ================================================================ */}
           <div className="flex gap-8 lg:gap-10 items-start">
             {/* ---- Left: lightweight inline nav (desktop only) ---- */}
-            <nav className="hidden lg:block w-[180px] flex-shrink-0 sticky top-9">
+            <nav className="app-sidebar hidden lg:block w-[180px] flex-shrink-0">
               <div className="space-y-1">
                 {NAV_SECTIONS.map((s) => {
                   const isActive = activeSection === s.id;
