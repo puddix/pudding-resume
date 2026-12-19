@@ -89,7 +89,7 @@ Open [http://localhost:8080](http://localhost:8080). The example uses local HTTP
 | `backend` | Go 1.26 builds the Gin API. Debian 13 Slim provides Chromium, CJK fonts and time zone data through apt. Chromedp uses `/usr/bin/chromium` to open temporary pages inside the same container. The host needs no browser or graphical desktop. |
 | `database` | PostgreSQL 17 matches the backend's default driver. The official image creates the database on an empty volume. The API migrates and seeds it on startup. |
 
-Named volumes preserve PostgreSQL data (`postgres_data`), avatars (`uploads`) and cached fonts (`fonts`). Exports download missing WOFF2 files from `VITE_FONT_BASE_URL` on first use. Rebuild the frontend after changing this URL. For offline use, leave it empty and prepopulate the fonts volume with the required files.
+Named volumes preserve PostgreSQL data (`postgres_data`), avatars (`uploads`) and cached fonts (`fonts`). Exports download missing WOFF2 files from the runtime font CDN on first use. The administrator can change this address from the `Font CDN` page without rebuilding the frontend. `VITE_FONT_BASE_URL` and `FONT_CDN_BASE_URL` provide the initial fallback value. For offline use, leave the address empty and prepopulate the fonts volume with the required files.
 
 ### Optional services
 
@@ -277,7 +277,7 @@ chromium --version
 | `UPLOAD_DIR` | Avatar upload directory | `./uploads` |
 | `CHROMIUM_PATH` | Path to the Chrome / Chromium executable | Leave empty to search the system `PATH` |
 | `FONTS_DIR` | Font file directory | `./fonts` |
-| `FONT_CDN_BASE_URL` | Font CDN base URL for exports | jsDelivr CDN URL |
+| `FONT_CDN_BASE_URL` | Initial/fallback font CDN base URL for exports | jsDelivr CDN URL |
 | `ALLOWED_ORIGINS` | Comma-separated list of allowed CORS origins | `http://localhost:5173,...` |
 
 The backend writes one JSON object per line to stderr. You can collect these logs with the systemd journal, Docker logging drivers, or Loki. The admin dashboard shows the most recent `LOG_BUFFER_SIZE` entries. This in-memory buffer clears when the backend restarts, so use your deployment platform for long-term storage.
@@ -324,7 +324,7 @@ Redis stores short-lived verification codes, registration tickets, rate-limit co
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `VITE_API_BASE` | API base URL. Leave empty for same-origin deployment | (empty) |
-| `VITE_FONT_BASE_URL` | Font CDN base URL | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
+| `VITE_FONT_BASE_URL` | Initial/fallback font CDN base URL for browser loading | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
 
 ## 📦 Build
 

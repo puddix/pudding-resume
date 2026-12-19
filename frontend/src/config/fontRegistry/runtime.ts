@@ -11,7 +11,35 @@ import { getFontOption } from '../fonts';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 const BACKEND_FONT_URL = `${API_BASE}/api/font-files`.replace(/\/+$/, '');
-const CDN_BASE_URL = (import.meta.env.VITE_FONT_BASE_URL || '').replace(/\/+$/, '');
+const ENV_CDN_BASE_URL = (import.meta.env.VITE_FONT_BASE_URL || '').replace(/\/+$/, '');
+let cdnBaseURL = ENV_CDN_BASE_URL;
+let cdnConfigPromise: Promise<string> | null = null;
+
+async function loadCDNBaseURL(): Promise<string> {
+  if (cdnConfigPromise) return cdnConfigPromise;
+  cdnConfigPromise = (async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2000);
+    try {
+      const response = await fetch(`${API_BASE}/api/font-config`, {
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      if (response.ok) {
+        const data = await response.json() as { font_cdn_base_url?: unknown };
+        if (typeof data.font_cdn_base_url === 'string') {
+          cdnBaseURL = data.font_cdn_base_url.trim().replace(/\/+$/, '');
+        }
+      }
+    } catch {
+      // Keep the build-time value when the runtime config endpoint is offline.
+    } finally {
+      clearTimeout(timeout);
+    }
+    return cdnBaseURL;
+  })();
+  return cdnConfigPromise;
+}
 
 export type FontLoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
@@ -121,8 +149,8 @@ function fontFileSrcValue(file: string, format: string, backendAvailable: boolea
   if (backendAvailable) {
     return `url('${BACKEND_FONT_URL}/${file}') format('${format}')`;
   }
-  if (CDN_BASE_URL) {
-    return `url('${CDN_BASE_URL}/${file}') format('${format}')`;
+  if (cdnBaseURL) {
+    return `url('${cdnBaseURL}/${file}') format('${format}')`;
   }
   // 后端不可用、CDN 也未配置，仍尝试后端 URL（让浏览器报错，便于排查）
   return `url('${BACKEND_FONT_URL}/${file}') format('${format}')`;
@@ -205,6 +233,7 @@ export function generateExportFontCSS(fontId: string): string {
 export async function registerAllFontFaces(): Promise<void> {
   if (typeof document === 'undefined') return;
 
+  await loadCDNBaseURL();
   const backendAvailable = await probeBackendFonts();
   for (const [family, entries] of Object.entries(FONT_REGISTRY)) {
     registerFontFaceCSS(family, entries, backendAvailable);
@@ -246,6 +275,7 @@ export async function registerFontFamily(fontId: string): Promise<void> {
 
   const promise = (async () => {
     try {
+      await loadCDNBaseURL();
       const probeFile = entries[0]?.file;
       const backendAvailable = await probeBackendFonts(probeFile);
       registerFontFaceCSS(family, entries, backendAvailable);

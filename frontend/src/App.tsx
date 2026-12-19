@@ -17,6 +17,7 @@ const AdminTemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
 const AdminLogsPage = lazy(() => import('./pages/admin/LogsPage'));
 const AdminNotificationsPage = lazy(() => import('./pages/admin/NotificationsPage'));
 const AdminFooterPage = lazy(() => import('./pages/admin/FooterPage'));
+const AdminFontSettingsPage = lazy(() => import('./pages/admin/FontSettingsPage'));
 import { LoginModal } from './components/auth/LoginModal';
 import { RegisterModal } from './components/auth/RegisterModal';
 import { AuthProvider } from './context/AuthContext';
@@ -170,6 +171,7 @@ function App() {
                   <Route path="logs" element={<AdminLogsPage />} />
                   <Route path="notifications" element={<AdminNotificationsPage />} />
                   <Route path="footer" element={<AdminFooterPage />} />
+                  <Route path="font-settings" element={<AdminFontSettingsPage />} />
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

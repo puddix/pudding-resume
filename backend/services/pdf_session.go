@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"pudding-resume-backend/config"
+	"pudding-resume-backend/database"
 	"time"
 )
 
@@ -42,7 +43,7 @@ func prepareExportSession(result *renderResult, cfg *config.Config, windowWidth,
 		log.Printf("[export] wrote photo file: %s (%d bytes)", photoPath, len(result.PhotoData))
 	}
 
-	if err := copyFontsToDir(cfg.FontsDir, tmpDir, result.HTML, cfg.FontCDNBaseURL); err != nil {
+	if err := copyFontsToDir(cfg.FontsDir, tmpDir, result.HTML, database.GetFontCDNBaseURL(cfg)); err != nil {
 		log.Printf("[export] warning: failed to copy fonts: %v", err)
 	}
 

@@ -89,7 +89,7 @@ curl http://localhost:8080/api/health
 | `backend` | Go 1.26 编译 Gin 服务。Debian 13 Slim 的软件源直接提供 Chromium、中文字体和时区数据。chromedp 通过 `/usr/bin/chromium` 访问同一容器内的临时页面，宿主机无需安装浏览器或桌面。 |
 | `database` | 使用后端默认支持的 PostgreSQL 17。官方镜像在空卷上创建数据库，后端启动时自动建表、迁移并初始化数据。 |
 
-数据库、头像和字体缓存分别保存在 `postgres_data`、`uploads`、`fonts` 命名卷。指定字体首次导出时会从 `VITE_FONT_BASE_URL` 下载并缓存，修改这个地址后需要重新构建前端。离线环境可将该值留空并提前将对应的 WOFF2 文件放进字体卷。
+数据库、头像和字体缓存分别保存在 `postgres_data`、`uploads`、`fonts` 命名卷。指定字体首次导出时会从运行时字体 CDN 下载并缓存。管理员可在后台的“字体 CDN”页面修改地址，无需重新构建前端。`VITE_FONT_BASE_URL` 和 `FONT_CDN_BASE_URL` 仅作为初始值和回退值。离线环境可将地址留空并提前将对应的 WOFF2 文件放进字体卷。
 
 ### 可选服务
 
@@ -278,7 +278,7 @@ chromium --version
 | `UPLOAD_DIR` | 头像上传目录 | `./uploads` |
 | `CHROMIUM_PATH` | Chrome/Chromium 可执行文件路径 | 留空则从系统 PATH 查找 |
 | `FONTS_DIR` | 字体文件目录 | `./fonts` |
-| `FONT_CDN_BASE_URL` | 字体 CDN 基础地址（导出用） | jsDelivr CDN 地址 |
+| `FONT_CDN_BASE_URL` | 字体 CDN 初始/回退地址（导出用） | jsDelivr CDN 地址 |
 | `ALLOWED_ORIGINS` | CORS 允许来源（逗号分隔） | `http://localhost:5173,...` |
 
 后端日志以单行 JSON 输出到 stderr，适合由 systemd journal、Docker 日志驱动或 Loki 等平台统一采集。管理后台保留当前进程最近 `LOG_BUFFER_SIZE` 条日志用于快速排障；这部分内存缓冲会在进程重启后清空，不替代部署平台的持久化日志。
@@ -325,7 +325,7 @@ Redis 用于保存短期验证码、注册凭证、频率限制计数以及待�
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
 | `VITE_API_BASE` | API 基础路径，留空表示同源部署 | (空) |
-| `VITE_FONT_BASE_URL` | 字体 CDN 地址 | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
+| `VITE_FONT_BASE_URL` | 字体 CDN 初始/回退地址（浏览器加载用） | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
 
 ## 📦 打包构建
 

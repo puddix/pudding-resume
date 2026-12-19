@@ -316,6 +316,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 
 		// Font file routes (public)
 		api.GET("/font-files/:file", handlers.GetFontFile(cfg))
+		api.GET("/font-config", handlers.GetFontSettings(cfg))
 
 		// Theme and template routes (public, no auth required)
 		api.GET("/themes", handlers.GetThemeLibraries)
@@ -342,6 +343,8 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			admin.GET("/logs", handlers.GetAdminLogs(authDependencies.Logs))
 			admin.GET("/logs/download", handlers.DownloadAdminLogs(authDependencies.Logs))
 			admin.PUT("/footer", handlers.UpdateFooterSettings)
+			admin.GET("/font-config", handlers.GetFontSettings(cfg))
+			admin.PUT("/font-config", handlers.UpdateFontSettings)
 			admin.GET("/notifications", handlers.ListAdminNotifications)
 			admin.POST("/notifications", handlers.CreateAdminNotification)
 			admin.PUT("/notifications/:id", handlers.UpdateAdminNotification)

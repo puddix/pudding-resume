@@ -11,7 +11,26 @@
     "templates": "简历模板",
     "notifications": "通知管理",
     "footer": "首页页脚",
+    "fontSettings": "字体 CDN",
     "logs": "后端日志"
+  },
+  "fontSettings": {
+    "title": "字体 CDN",
+    "subtitle": "修改后，后端字体文件不可用时，访客加载字体和服务端导出会使用新的地址。",
+    "fieldTitle": "字体文件基础地址",
+    "field": "CDN 基础地址",
+    "hint": "填写包含字体文件的目录地址，系统会在末尾拼接 .woff2 文件名。",
+    "emptyHint": "留空会停用 CDN，浏览器和导出服务只使用后端字体文件。",
+    "unchanged": "已保存",
+    "changed": "未保存",
+    "discard": "撤销修改",
+    "save": "保存更改",
+    "saving": "保存中…",
+    "saved": "字体 CDN 地址已更新",
+    "loadFailed": "无法读取字体 CDN 设置，请重试。",
+    "retry": "重试",
+    "saveFailed": "保存字体 CDN 地址失败",
+    "invalidUrl": "请输入完整的 HTTP(S) 地址，且不能包含查询参数或空白字符。"
   },
   "footerAdmin": {
     "name": "链接名称",

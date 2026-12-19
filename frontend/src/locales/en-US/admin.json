@@ -11,7 +11,26 @@
     "templates": "Resume Templates",
     "notifications": "Notifications",
     "footer": "Homepage Footer",
+    "fontSettings": "Font CDN",
     "logs": "Backend Logs"
+  },
+  "fontSettings": {
+    "title": "Font CDN",
+    "subtitle": "Visitors and server-side exports use this address when backend font files are unavailable.",
+    "fieldTitle": "Font file base URL",
+    "field": "CDN base URL",
+    "hint": "Enter the directory containing the font files. The .woff2 file name is appended automatically.",
+    "emptyHint": "Leave it empty to disable the CDN and use only font files served by the backend.",
+    "unchanged": "Saved",
+    "changed": "Unsaved",
+    "discard": "Discard changes",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Font CDN URL updated",
+    "loadFailed": "Could not load font CDN settings. Please try again.",
+    "retry": "Retry",
+    "saveFailed": "Could not save the font CDN URL",
+    "invalidUrl": "Enter a complete HTTP(S) URL without query parameters or whitespace."
   },
   "footerAdmin": {
     "name": "Link label",
