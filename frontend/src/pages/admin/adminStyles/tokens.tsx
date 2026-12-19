@@ -23,8 +23,7 @@ export const adminTokens = {
 };
 
 
-export const adminCardClass =
-  'rounded-2xl border border-gray-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-[border-color,box-shadow] duration-200 dark:border-white/[0.08] dark:bg-white/[0.045]';
+export { workspaceCardClass as adminCardClass } from '../../../components/common/WorkspaceControls';
 
 
 export const adminInputClass =

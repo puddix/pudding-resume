@@ -1,13 +1,7 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  Settings,
-  HardDrive,
-  Sparkles,
-  Command,
-  Info,
-} from 'lucide-react';
+import { Settings, HardDrive, Sparkles, Command, Info } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
@@ -17,12 +11,13 @@ import {
   SETTINGS_SECTION_IDS,
 } from '../components/settings/settingsNavigation';
 
-// ---- Section definition for scroll-spy and navigation ----
-interface NavSection {
-  id: string;
-  icon: React.ReactNode;
-  label: string;
-}
+const navigation = [
+  { id: 'preferences', icon: Settings, label: 'nav.preferences' },
+  { id: 'storage', icon: HardDrive, label: 'nav.localStorage' },
+  { id: 'ai-service', icon: Sparkles, label: 'nav.aiService' },
+  { id: 'shortcuts', icon: Command, label: 'nav.shortcuts' },
+  { id: 'about', icon: Info, label: 'nav.about' },
+] as const;
 
 const SCROLL_STORAGE_KEY = 'settings-scroll-y';
 const ACTIVE_SECTION_STORAGE_KEY = 'settings-active-section';
@@ -40,23 +35,13 @@ export default function SettingsPage() {
   const location = useLocation();
   const { t } = useTranslation('settings');
 
-  const NAV_SECTIONS: NavSection[] = useMemo(() => [
-    { id: 'preferences', icon: <Settings className="w-4 h-4" />, label: t('nav.preferences') },
-    { id: 'storage', icon: <HardDrive className="w-4 h-4" />, label: t('nav.localStorage') },
-    { id: 'ai-service', icon: <Sparkles className="w-4 h-4" />, label: t('nav.aiService') },
-    { id: 'shortcuts', icon: <Command className="w-4 h-4" />, label: t('nav.shortcuts') },
-    { id: 'about', icon: <Info className="w-4 h-4" />, label: t('nav.about') },
-  ], [t]);
-
   const [activeSection, setActiveSection] = useState<string | null>(() => getStoredActiveSection());
-  const [mobileSection, setMobileSection] = useState<string | null>(() => getStoredActiveSection());
   const contentRef = useRef<HTMLElement>(null);
   const manualScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ---- Scroll-spy ----
   const setCurrentSection = useCallback((id: string) => {
     setActiveSection(id);
-    setMobileSection(id);
     sessionStorage.setItem(ACTIVE_SECTION_STORAGE_KEY, id);
   }, []);
 
@@ -184,70 +169,25 @@ export default function SettingsPage() {
   return (
     <div className="settings-page app-layout bg-[var(--bg-page)]">
       <FloatingHeader />
-
-      {/* ================================================================
-          Main Content
-          ================================================================ */}
       <main ref={contentRef} className="pb-24">
         <div className="app-content page-content">
           <PageHeading title={t('page.title')} description={t('page.subtitle')} />
-
-          {/* ================================================================
-              Mobile: horizontal tab bar
-              ================================================================ */}
-          <div className="lg:hidden mb-8">
-            <div className="flex flex-wrap gap-1.5">
-              {NAV_SECTIONS.map((s) => {
-                const isActive = mobileSection === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => handleNavClick(s.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
-                        : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
-                    }`}
-                  >
-                    {s.icon}
-                    {s.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ================================================================
-              Desktop: two-column layout (lightweight nav + cards)
-              ================================================================ */}
-          <div className="flex gap-8 lg:gap-10 items-start">
-            {/* ---- Left: lightweight inline nav (desktop only) ---- */}
-            <nav className="app-sidebar hidden lg:block w-[180px] flex-shrink-0">
-              <div className="space-y-1">
-                {NAV_SECTIONS.map((s) => {
-                  const isActive = activeSection === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      onClick={() => handleNavClick(s.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors text-left ${
-                        isActive
-                          ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] font-medium'
-                          : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                      }`}
-                    >
-                      <span className={isActive ? 'text-[var(--theme-accent-foreground)]' : 'text-gray-400'}>
-                        {s.icon}
-                      </span>
-                      {s.label}
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="lg:flex lg:items-start lg:gap-10">
+            <nav className="settings-nav app-sidebar" aria-label={t('page.title')}>
+              {navigation.map(({ id, icon: Icon, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={activeSection === id ? 'location' : undefined}
+                  aria-controls={id}
+                  onClick={() => handleNavClick(id)}
+                >
+                  <Icon size={16} aria-hidden />
+                  {t(label)}
+                </button>
+              ))}
             </nav>
-
-            {/* ---- Right: settings cards ---- */}
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1 space-y-5 sm:space-y-6">
               <SettingsContent isLoggedIn={isLoggedIn} profile={profile} />
             </div>
           </div>

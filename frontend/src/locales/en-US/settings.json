@@ -21,7 +21,9 @@
   },
   "preferences": {
     "title": "Preferences",
-    "desc": "Adjust basic editor interactions",
+    "desc": "Customize auto-save, appearance, language, and exports.",
+    "local": "Local only",
+    "cloud": "Cloud sync",
     "autoSave": "Auto Save Interval",
     "autoSaveDesc": "Set how often the editor saves automatically",
     "autoSaveOff": "Off",
@@ -47,8 +49,8 @@
   "localStorage": {
     "title": "Local Storage",
     "desc": "Select a folder to store resume data",
-    "locationDesc": "Choose where resume data is saved locally",
-    "folder": "Local storage folder",
+    "locationDesc": "Back up your resume to a local folder each time you save.",
+    "folder": "Backup folder",
     "unsupported": "This browser does not support local file storage",
     "unsupportedShort": "Local file storage is not supported",
     "unsupportedBadge": "Not supported",
@@ -68,8 +70,8 @@
     "unlink": "Unlink",
     "unlinked": "Unlinked",
     "selectedFolder": "Selected folder:",
-    "backupHint": "Select a local folder for resume data backups",
-    "backupDescription": "After setup, each resume save is also backed up to the local folder, making it easier to migrate and keep your data. Chrome or Edge is recommended."
+    "backupHint": "No folder selected",
+    "backupDescription": "Folder access applies only to this browser. We recommend Chrome or Edge."
   },
   "aiService": {
     "title": "AI Service",
@@ -78,6 +80,8 @@
     "noModelsFetched": "No models were found",
     "fetchModelsFailed": "Failed to fetch model list",
     "apiUrl": "API URL",
+    "providers": "Choose an AI provider",
+    "apiKeyHint": "Stored in this browser only",
     "modelName": "Model name",
     "fetchModels": "Fetch models",
     "validation": {

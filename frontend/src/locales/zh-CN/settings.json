@@ -21,7 +21,9 @@
   },
   "preferences": {
     "title": "偏好设置",
-    "desc": "调整编辑器的基础交互体验",
+    "desc": "设置自动保存、外观、语言和导出选项",
+    "local": "本地保存",
+    "cloud": "云端同步",
     "autoSave": "自动保存时间",
     "autoSaveDesc": "设置编辑器的自动保存间隔",
     "autoSaveOff": "关闭",
@@ -47,8 +49,8 @@
   "localStorage": {
     "title": "本地存储",
     "desc": "选择一个文件夹来存储简历数据",
-    "locationDesc": "设置简历数据在本地的保存位置",
-    "folder": "本地存储文件夹",
+    "locationDesc": "每次保存简历时，自动备份到本地文件夹",
+    "folder": "备份文件夹",
     "unsupported": "当前浏览器不支持本地文件存储",
     "unsupportedShort": "浏览器不支持本地文件存储",
     "unsupportedBadge": "浏览器不支持",
@@ -68,8 +70,8 @@
     "unlink": "取消关联",
     "unlinked": "已取消关联",
     "selectedFolder": "已选择文件夹：",
-    "backupHint": "选择一个本地文件夹，用于保存简历数据备份",
-    "backupDescription": "配置后，每次保存简历时都会同步备份到本地文件夹，方便你迁移和保留数据。建议使用 Chrome 或 Edge 浏览器。"
+    "backupHint": "尚未选择文件夹",
+    "backupDescription": "文件夹授权仅在当前浏览器生效，建议使用 Chrome 或 Edge。"
   },
   "aiService": {
     "title": "AI 服务商",
@@ -78,6 +80,8 @@
     "noModelsFetched": "未获取到可用模型",
     "fetchModelsFailed": "获取模型列表失败",
     "apiUrl": "接口地址",
+    "providers": "选择 AI 服务商",
+    "apiKeyHint": "仅保存在当前浏览器",
     "modelName": "模型名称",
     "fetchModels": "获取模型",
     "validation": {

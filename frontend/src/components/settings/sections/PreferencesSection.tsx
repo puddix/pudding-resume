@@ -1,212 +1,79 @@
-﻿import type { SettingsPreferences } from '../useSettingsPreferences';
-import { CheckCircle2, Settings, Clock, ChevronDown, Monitor, Braces, Globe } from 'lucide-react';
-import type { SupportedLanguage } from '../../../utils/localSettings';
+import { Braces, Clock, Cloud, Globe, Monitor, Moon, Palette, Settings, Sun } from 'lucide-react';
+import { ListSelect, SegmentedControl } from '../../common/WorkspaceControls';
+import { SettingsRow, SettingsSection } from '../SettingsSection';
+import type { SettingsPreferences } from '../useSettingsPreferences';
 
-interface PreferencesSectionProps { settings: SettingsPreferences; }
-
-export function PreferencesSection({ settings }: PreferencesSectionProps) {
+export function PreferencesSection({ settings }: { settings: SettingsPreferences }) {
   const {
-    dropdownRef,
-    dropdownBtnRef,
-    handleIntervalChange,
-    handleThemeModeChange,
-    handleLanguageChange,
-    handleExportJsonSettingsToggle,
-    intervalOptions,
-    themeModeOptions,
-    autoSaveInterval,
-    themeMode,
-    language,
-    exportJsonWithSettings,
-    dropdownOpen,
-    setDropdownOpen,
-    dropdownDir,
-    setDropdownDir,
-    t,
+    t, isLoggedIn, autoSaveInterval, themeMode, language, exportJsonWithSettings,
+    handleIntervalChange, handleThemeModeChange, handleLanguageChange, handleExportJsonSettingsToggle,
   } = settings;
 
   return (
-    <section id="preferences" className="scroll-mt-28">
-    <div className="mb-6 bg-white rounded-2xl border border-gray-100 p-8">
-      <h3 className="text-lg font-bold text-gray-900 mb-1.5 flex items-center gap-2">
-        <Settings className="w-5 h-5 text-gray-500" />
-        {t('preferences.title')}
-      </h3>
-      <p className="text-sm text-[#6b7280] mb-6">{t('preferences.desc')}</p>
+    <SettingsSection
+      id="preferences"
+      icon={Settings}
+      title={t('preferences.title')}
+      description={t('preferences.desc')}
+      badge={
+        <span className="admin-pill is-blue">
+          {isLoggedIn ? <Cloud size={13} aria-hidden /> : <Monitor size={13} aria-hidden />}
+          {t(isLoggedIn ? 'preferences.cloud' : 'preferences.local')}
+        </span>
+      }
+    >
+      <SettingsRow icon={Clock} title={t('preferences.autoSave')} description={t('preferences.autoSaveDesc')}>
+        <ListSelect
+          label={t('preferences.autoSave')}
+          value={autoSaveInterval}
+          onChange={handleIntervalChange}
+          options={[
+            [300, t('preferences.autoSave5m')],
+            [120, t('preferences.autoSave2m')],
+            [60, t('preferences.autoSave1m')],
+            [30, t('preferences.autoSave30s')],
+            [0, t('preferences.autoSaveOff')],
+          ]}
+        />
+      </SettingsRow>
 
-      <div className="space-y-6">
-        {/* Auto-save interval */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Clock className="w-5 h-5 text-gray-400 flex-shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-700">{t('preferences.autoSave')}</p>
-              <p className="text-xs text-gray-400">{t('preferences.autoSaveDesc')}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <div ref={dropdownRef} className="relative flex-shrink-0">
-              <button
-                ref={dropdownBtnRef}
-                type="button"
-                onClick={() => {
-                  if (!dropdownOpen && dropdownBtnRef.current) {
-                    const rect = dropdownBtnRef.current.getBoundingClientRect();
-                    const spaceBelow = window.innerHeight - rect.bottom;
-                    const spaceAbove = rect.top;
-                    // 棰勪及涓嬫媺楂樺害锛? 涓€夐」 脳 36px + padding 鈮?200px
-                    setDropdownDir(spaceBelow >= 210 ? 'down' : spaceAbove >= 210 ? 'up' : 'down');
-                  }
-                  setDropdownOpen(!dropdownOpen);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white hover:!border-[var(--theme-accent)] hover:!bg-[var(--theme-accent-soft)] focus:outline-none transition-colors min-w-[90px] justify-between"
-              >
-                <span>{intervalOptions.find((o) => o.value === autoSaveInterval)?.label}</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
-                    dropdownOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+      <SettingsRow icon={Palette} title={t('preferences.themeMode')} description={t('preferences.themeModeDesc')}>
+        <SegmentedControl
+          label={t('preferences.themeMode')}
+          value={themeMode}
+          onChange={handleThemeModeChange}
+          options={[
+            ['light', t('preferences.themeLight'), Sun],
+            ['dark', t('preferences.themeDark'), Moon],
+            ['system', t('preferences.themeSystem'), Monitor],
+          ]}
+        />
+      </SettingsRow>
 
-              {dropdownOpen && (
-                <div className={`absolute right-0 w-full min-w-[120px] bg-white rounded-xl border border-gray-200 shadow-lg shadow-gray-200/50 py-1 z-20 animate-in fade-in zoom-in-95 duration-150 ${
-                  dropdownDir === 'up'
-                    ? 'bottom-full mb-1 origin-bottom-right'
-                    : 'top-full mt-1 origin-top-right'
-                }`}>
-                  {[...intervalOptions].reverse().map((opt) => {
-                    const isSelected = opt.value === autoSaveInterval;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => {
-                          handleIntervalChange(opt.value);
-                          setDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
-                          isSelected
-                            ? 'text-[var(--theme-accent)] bg-[var(--theme-accent-soft)] font-medium'
-                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                        }`}
-                      >
-                        <span className="w-4 flex-shrink-0">
-                          {isSelected && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
-                          )}
-                        </span>
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      <SettingsRow icon={Globe} title={t('preferences.language')} description={t('preferences.languageDesc')}>
+        <SegmentedControl
+          label={t('preferences.language')}
+          value={language}
+          onChange={handleLanguageChange}
+          options={[
+            ['zh-CN', t('preferences.languageZh')],
+            ['en-US', t('preferences.languageEn')],
+          ]}
+        />
+      </SettingsRow>
 
-        {/* Divider */}
-        <div className="border-t border-gray-100" />
-
-        {/* Theme mode */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <Monitor className="w-5 h-5 text-gray-400 flex-shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-700">{t('preferences.themeMode')}</p>
-              <p className="text-xs text-gray-400">{t('preferences.themeModeDesc')}</p>
-            </div>
-          </div>
-          <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 sm:w-auto">
-            {themeModeOptions.map((option) => {
-              const selected = option.value === themeMode;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => {
-                    void handleThemeModeChange(option.value);
-                  }}
-                  className={`min-w-[74px] rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                    selected
-                      ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm'
-                      : 'text-gray-500 hover:bg-white/70 hover:text-gray-800'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="border-t border-gray-100" />
-
-        {/* Language selector */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Globe className="w-5 h-5 text-gray-400 flex-shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-700">{t('preferences.language')}</p>
-              <p className="text-xs text-gray-400">{t('preferences.languageDesc')}</p>
-            </div>
-          </div>
-          <div className="inline-flex shrink-0 rounded-xl border border-gray-200 bg-gray-50 p-1">
-            {[
-              { value: 'zh-CN' as SupportedLanguage, label: t('preferences.languageZh') },
-              { value: 'en-US' as SupportedLanguage, label: t('preferences.languageEn') },
-            ].map((opt) => {
-              const selected = opt.value === language;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => handleLanguageChange(opt.value)}
-                  className={`shrink-0 whitespace-nowrap px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    selected
-                      ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="border-t border-gray-100" />
-
-        {/* Export JSON with settings toggle */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Braces className="w-5 h-5 text-gray-400 flex-shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-700">{t('preferences.exportJson')}</p>
-              <p className="text-xs text-gray-400">{t('preferences.exportJsonDesc')}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={exportJsonWithSettings}
-            onClick={handleExportJsonSettingsToggle}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-              exportJsonWithSettings ? 'bg-[var(--theme-accent)]' : 'bg-gray-300 hover:bg-gray-400 dark:bg-white/[0.12] dark:hover:bg-white/[0.18]'
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                exportJsonWithSettings ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
-      </div>
-    </div>
-    </section>
+      <SettingsRow icon={Braces} title={t('preferences.exportJson')} description={t('preferences.exportJsonDesc')}>
+        <button
+          type="button"
+          role="switch"
+          aria-label={t('preferences.exportJson')}
+          aria-checked={exportJsonWithSettings}
+          onClick={handleExportJsonSettingsToggle}
+          className="settings-switch"
+        >
+          <span aria-hidden />
+        </button>
+      </SettingsRow>
+    </SettingsSection>
   );
 }

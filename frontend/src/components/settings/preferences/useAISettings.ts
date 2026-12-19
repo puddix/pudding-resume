@@ -105,6 +105,21 @@ export function useAISettings({
   useOutsideClick({ open: modelDropdownOpen, refs: [modelDropdownRef], onOutsideClick: () => setModelDropdownOpen(false) });
   useOutsideClick({ open: apiUrlDropdownOpen, refs: [apiUrlRef], onOutsideClick: () => setApiUrlDropdownOpen(false) });
 
+  // Don't leave a menu covering the next section after its field scrolls away.
+  useEffect(() => {
+    if ((!apiUrlDropdownOpen && !modelDropdownOpen) || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) continue;
+        if (entry.target === apiUrlRef.current) setApiUrlDropdownOpen(false);
+        if (entry.target === modelDropdownRef.current) setModelDropdownOpen(false);
+      }
+    });
+    if (apiUrlDropdownOpen && apiUrlRef.current) observer.observe(apiUrlRef.current);
+    if (modelDropdownOpen && modelDropdownRef.current) observer.observe(modelDropdownRef.current);
+    return () => observer.disconnect();
+  }, [apiUrlDropdownOpen, modelDropdownOpen]);
+
   useEffect(() => () => {
     if (aiConfigSaveTimerRef.current) clearTimeout(aiConfigSaveTimerRef.current);
   }, []);
@@ -117,7 +132,7 @@ export function useAISettings({
 
   return {
     aiServiceApiUrl, aiServiceApiKey, aiServiceModel, fetchingModels,
-    availableModels, modelDropdownOpen, apiUrlDropdownOpen, setApiUrlDropdownOpen,
+    availableModels, modelDropdownOpen, setModelDropdownOpen, apiUrlDropdownOpen, setApiUrlDropdownOpen,
     modelDropdownRef, apiUrlRef,
     handleApiUrlChange, handleApiKeyChange, handleModelChange, handleFetchModels, handleSelectModel,
     resetAISettings,

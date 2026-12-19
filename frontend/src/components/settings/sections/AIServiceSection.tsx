@@ -1,167 +1,163 @@
-import type { SettingsPreferences } from '../useSettingsPreferences';
-import { Loader2, Sparkles, RefreshCw, Check } from 'lucide-react';
+import { useRef } from 'react';
+import { Boxes, Check, ChevronDown, KeyRound, Link2, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { SettingsSection } from '../SettingsSection';
 import { AI_PROVIDER_OPTIONS } from '../settingsConstants';
+import type { SettingsPreferences } from '../useSettingsPreferences';
 
-interface AIServiceSectionProps { settings: SettingsPreferences; }
-
-export function AIServiceSection({ settings }: AIServiceSectionProps) {
+export function AIServiceSection({ settings }: { settings: SettingsPreferences }) {
   const {
-    modelDropdownRef,
-    apiUrlRef,
-    handleApiUrlChange,
-    handleApiKeyChange,
-    handleModelChange,
-    handleFetchModels,
-    handleSelectModel,
-    aiServiceApiUrl,
-    aiServiceApiKey,
-    aiServiceModel,
-    fetchingModels,
-    availableModels,
-    modelDropdownOpen,
-    apiUrlDropdownOpen,
-    setApiUrlDropdownOpen,
-    t,
+    t, modelDropdownRef, apiUrlRef, handleApiUrlChange, handleApiKeyChange, handleModelChange,
+    handleFetchModels, handleSelectModel, aiServiceApiUrl, aiServiceApiKey, aiServiceModel,
+    fetchingModels, availableModels, modelDropdownOpen, setModelDropdownOpen,
+    apiUrlDropdownOpen, setApiUrlDropdownOpen,
   } = settings;
+  const providerButton = useRef<HTMLButtonElement>(null);
+  const fetchButton = useRef<HTMLButtonElement>(null);
 
   return (
-    <section id="ai-service" className="scroll-mt-28">
-    <div className="mb-6 bg-white rounded-2xl border border-gray-100 p-8">
-      <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-1.5">
-        <Sparkles className="w-5 h-5 text-gray-500" />
-        {t('aiService.title')}
-      </h3>
-      <p className="text-sm text-[#6b7280] mb-4">{t('aiService.desc')}</p>
-
-      <div className="space-y-6">
-        <div>
-          <div className="border-t border-gray-100 mb-4" />
-
-            <div className="space-y-6">
-              {/* AI API URL input with provider dropdown */}
-              <div>
-                <label htmlFor="ai-api-url" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  {t('aiService.apiUrl')}
-                </label>
-                <div className="relative" ref={apiUrlRef}>
-                  <input
-                    id="ai-api-url"
-                    type="url"
-                    value={aiServiceApiUrl}
-                    onChange={(e) => handleApiUrlChange(e.target.value)}
-                    onFocus={() => setApiUrlDropdownOpen(true)}
-                    placeholder="https://api.openai.com/v1"
-                    className="settings-input w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[#425aef] focus:outline-none focus:ring-0 dark:focus:border-[#ffc848] dark:focus:ring-0"
-                  />
-                  {/* Provider dropdown - 始终渲染，CSS 控制显隐以缓存图标 */}
-                  <div
-                    className={`absolute z-50 left-0 right-0 mt-1.5 bg-white rounded-xl border border-gray-200 shadow-lg shadow-gray-200/50 py-1 overflow-hidden transition-all duration-150 ${
-                      apiUrlDropdownOpen
-                        ? 'opacity-100 translate-y-0 pointer-events-auto'
-                        : 'opacity-0 -translate-y-1 pointer-events-none'
-                    }`}
-                  >
-                    {AI_PROVIDER_OPTIONS.map((provider) => {
-                      const isSelected = aiServiceApiUrl === provider.url;
-                      return (
-                        <button
-                          key={provider.name}
-                          type="button"
-                          onClick={() => {
-                            handleApiUrlChange(provider.url);
-                            setApiUrlDropdownOpen(false);
-                          }}
-                          className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 ${
-                            isSelected ? 'bg-[var(--theme-accent-soft)]' : ''
-                          }`}
-                        >
-                          <img
-                            src={provider.icon}
-                            alt={provider.name}
-                            className="w-6 h-6 rounded flex-shrink-0"
-                          />
-                          <div className="flex-1 min-w-0 text-left">
-                            <p className={`font-medium ${isSelected ? 'text-[var(--theme-accent)]' : 'text-gray-700'}`}>
-                              {provider.name}
-                            </p>
-                            <p className="text-[11px] text-gray-400 truncate">{provider.url}</p>
-                          </div>
-                          {isSelected && <Check className="w-4 h-4 text-[var(--theme-accent)] flex-shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="ai-api-key" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  API Key
-                </label>
-                <input
-                  id="ai-api-key"
-                  type="password"
-                  value={aiServiceApiKey}
-                  onChange={(e) => handleApiKeyChange(e.target.value)}
-                  placeholder="sk-..."
-                  className="settings-input w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[#425aef] focus:outline-none focus:ring-0 dark:focus:border-[#ffc848] dark:focus:ring-0"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="ai-model-name" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  {t('aiService.modelName')}
-                </label>
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1" ref={modelDropdownRef}>
-                    <input
-                      id="ai-model-name"
-                      type="text"
-                      value={aiServiceModel}
-                      onChange={(e) => handleModelChange(e.target.value)}
-                      placeholder="gpt-3.5-turbo"
-                      className="settings-input w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[#425aef] focus:outline-none focus:ring-0 dark:focus:border-[#ffc848] dark:focus:ring-0"
-                    />
-                    {/* Model list dropdown */}
-                    {modelDropdownOpen && availableModels.length > 0 && (
-                      <div className="absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-lg shadow-gray-200/50 py-1 z-20 animate-in fade-in zoom-in-95 origin-top duration-150">
-                        {availableModels.map((m) => (
-                          <button
-                            key={m}
-                            type="button"
-                            onClick={() => handleSelectModel(m)}
-                            className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-                              m === aiServiceModel
-                                ? 'text-[var(--theme-accent)] bg-[var(--theme-accent-soft)] font-medium'
-                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                            }`}
-                          >
-                            {m}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+    <SettingsSection id="ai-service" icon={Sparkles} title={t('aiService.title')} description={t('aiService.desc')}>
+      <div className="admin-form settings-ai-form">
+        <div className="min-w-0">
+          <label htmlFor="ai-api-url" className="admin-label">
+            <Link2 size={14} aria-hidden />{t('aiService.apiUrl')}
+          </label>
+          <div
+            className="settings-provider"
+            ref={apiUrlRef}
+            onBlur={event => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setApiUrlDropdownOpen(false);
+            }}
+            onKeyDown={event => {
+              if (apiUrlDropdownOpen && event.key === 'Escape') {
+                setApiUrlDropdownOpen(false);
+                if (event.target instanceof HTMLButtonElement) {
+                  providerButton.current?.focus({ preventScroll: true });
+                }
+              }
+            }}
+          >
+            <input
+              id="ai-api-url"
+              className="admin-input"
+              type="url"
+              value={aiServiceApiUrl}
+              onChange={event => handleApiUrlChange(event.target.value)}
+              onFocus={() => setApiUrlDropdownOpen(true)}
+              onClick={() => setApiUrlDropdownOpen(true)}
+              placeholder="https://api.openai.com/v1"
+              autoComplete="off"
+            />
+            <button
+              ref={providerButton}
+              type="button"
+              aria-label={t('aiService.providers')}
+              aria-expanded={apiUrlDropdownOpen}
+              aria-controls="ai-providers"
+              onClick={() => setApiUrlDropdownOpen(open => !open)}
+            >
+              <ChevronDown size={15} aria-hidden />
+            </button>
+            <div id="ai-providers" className="admin-list-dropdown" hidden={!apiUrlDropdownOpen}>
+              {AI_PROVIDER_OPTIONS.map(provider => {
+                const selected = aiServiceApiUrl === provider.url;
+                return (
                   <button
+                    key={provider.name}
                     type="button"
-                    onClick={handleFetchModels}
-                    disabled={fetchingModels}
-                    className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-medium hover:bg-gray-50 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      handleApiUrlChange(provider.url);
+                      setApiUrlDropdownOpen(false);
+                      providerButton.current?.focus({ preventScroll: true });
+                    }}
                   >
-                    {fetchingModels ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    )}
-                    {t('aiService.fetchModels')}
+                    <img src={provider.icon} alt="" className="h-6 w-6 shrink-0 rounded" />
+                    <span className="min-w-0 flex-1 text-left">
+                      <span className="block font-medium">{provider.name}</span>
+                      <span className="block truncate text-xs text-[var(--list-muted)]">{provider.url}</span>
+                    </span>
+                    {selected && <Check size={15} aria-hidden />}
                   </button>
-                </div>
-              </div>
-
+                );
+              })}
             </div>
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <div className="admin-label">
+            <KeyRound size={14} aria-hidden /><label htmlFor="ai-api-key">API Key</label>
+            <small id="ai-api-key-hint">{t('aiService.apiKeyHint')}</small>
+          </div>
+          <input
+            id="ai-api-key"
+            aria-describedby="ai-api-key-hint"
+            className="admin-input"
+            type="password"
+            value={aiServiceApiKey}
+            onChange={event => handleApiKeyChange(event.target.value)}
+            placeholder="sk-..."
+          />
+        </div>
+
+        <div className="col-span-full min-w-0">
+          <label htmlFor="ai-model-name" className="admin-label">
+            <Boxes size={14} aria-hidden />{t('aiService.modelName')}
+          </label>
+          <div
+            className="settings-model"
+            ref={modelDropdownRef}
+            onBlur={event => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setModelDropdownOpen(false);
+            }}
+            onKeyDown={event => {
+              if (modelDropdownOpen && event.key === 'Escape') {
+                setModelDropdownOpen(false);
+                fetchButton.current?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            <input
+              id="ai-model-name"
+              className="admin-input"
+              type="text"
+              value={aiServiceModel}
+              onChange={event => handleModelChange(event.target.value)}
+              placeholder="gpt-3.5-turbo"
+            />
+            <button
+              ref={fetchButton}
+              type="button"
+              className="admin-list-control"
+              onClick={handleFetchModels}
+              disabled={fetchingModels}
+              aria-expanded={modelDropdownOpen}
+            >
+              {fetchingModels ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
+              {t('aiService.fetchModels')}
+            </button>
+            {modelDropdownOpen && (
+              <div className="admin-list-dropdown">
+                {availableModels.map((model, index) => (
+                  <button
+                    key={model}
+                    type="button"
+                    autoFocus={index === 0}
+                    aria-pressed={model === aiServiceModel}
+                    onClick={() => {
+                      handleSelectModel(model);
+                      fetchButton.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <span className="flex-1 break-all text-left">{model}</span>
+                    {model === aiServiceModel && <Check size={15} aria-hidden />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
-    </section>
+    </SettingsSection>
   );
 }

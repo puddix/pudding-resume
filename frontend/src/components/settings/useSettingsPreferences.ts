@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { useOutsideClick } from '../../hooks/useOutsideClick';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
 import { api } from '../../utils/api';
@@ -51,10 +50,6 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
   const [themeMode, setThemeMode] = useState<ThemeMode>(initialSettings.theme_mode);
   const [language, setLanguage] = useState<SupportedLanguage>(normalizeLanguage(initialSettings.language));
   const [exportJsonWithSettings, setExportJsonWithSettings] = useState(initialSettings.export_json_with_settings);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const [dropdownDir, setDropdownDir] = useState<'up' | 'down'>('up');
-  const dropdownBtnRef = useRef<HTMLButtonElement>(null);
   const saveFailureHandlerRef = useRef<() => void>(() => undefined);
 
   // Sync when profile reloads externally (only in cloud mode)
@@ -152,19 +147,12 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
     }
   };
 
-  const aiSettings = useAISettings({ initialSettings, autoSaveInterval, aiPolishEnabled, savePreferences, storageMode, profile, showToast, t });
-  const localStorageSettings = useLocalStorageSettings({ initialSettings, profile, showToast, t });
-  saveFailureHandlerRef.current = () => {
-    aiSettings.resetAISettings();
-  };
-  const { modelDropdownRef, apiUrlRef, handleApiUrlChange, handleApiKeyChange, handleModelChange, handleFetchModels, handleSelectModel, aiServiceApiUrl, aiServiceApiKey, aiServiceModel, fetchingModels, availableModels, modelDropdownOpen, apiUrlDropdownOpen, setApiUrlDropdownOpen } = aiSettings;
-  const { localStoragePath, setLocalStoragePath, selectingDir, fsApiAvailable, saveLocalStoragePreferences, handleSelectDirectory } = localStorageSettings;
-
-  useOutsideClick({
-    open: dropdownOpen,
-    refs: [dropdownRef],
-    onOutsideClick: () => setDropdownOpen(false),
+  const { resetAISettings, ...aiSettings } = useAISettings({
+    initialSettings, autoSaveInterval, aiPolishEnabled, savePreferences, storageMode, profile, showToast, t,
   });
+  const localStorageSettings = useLocalStorageSettings({ initialSettings, profile, showToast, t });
+  saveFailureHandlerRef.current = resetAISettings;
+
   // Sync theme mode and language when another settings surface changes them.
   useEffect(() => {
     const syncSettings = () => {
@@ -182,60 +170,18 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
     };
   }, []);
 
-  const intervalOptions = useMemo(() => [
-    { value: 0, label: t('preferences.autoSaveOff') },
-    { value: 30, label: t('preferences.autoSave30s') },
-    { value: 60, label: t('preferences.autoSave1m') },
-    { value: 120, label: t('preferences.autoSave2m') },
-    { value: 300, label: t('preferences.autoSave5m') },
-  ], [t]);
-
-  const themeModeOptions: Array<{ value: ThemeMode; label: string; description: string }> = useMemo(() => [
-    { value: 'light', label: t('preferences.themeLight'), description: t('preferences.themeLightDesc') },
-    { value: 'dark', label: t('preferences.themeDark'), description: t('preferences.themeDarkDesc') },
-    { value: 'system', label: t('preferences.themeSystem'), description: t('preferences.themeSystemDesc') },
-  ], [t]);
-
-
   return {
     isLoggedIn,
-    modelDropdownRef,
-    dropdownRef,
-    dropdownBtnRef,
-    apiUrlRef,
     handleIntervalChange,
     handleThemeModeChange,
     handleLanguageChange,
     handleExportJsonSettingsToggle,
-    handleApiUrlChange,
-    handleApiKeyChange,
-    handleModelChange,
-    saveLocalStoragePreferences,
-    handleSelectDirectory,
-    handleFetchModels,
-    handleSelectModel,
-    intervalOptions,
-    themeModeOptions,
     autoSaveInterval,
     themeMode,
     language,
     exportJsonWithSettings,
-    aiServiceApiUrl,
-    aiServiceApiKey,
-    aiServiceModel,
-    localStoragePath,
-    setLocalStoragePath,
-    selectingDir,
-    fsApiAvailable,
-    fetchingModels,
-    availableModels,
-    modelDropdownOpen,
-    dropdownOpen,
-    setDropdownOpen,
-    dropdownDir,
-    setDropdownDir,
-    apiUrlDropdownOpen,
-    setApiUrlDropdownOpen,
+    ...aiSettings,
+    ...localStorageSettings,
     showToast,
     t,
   };

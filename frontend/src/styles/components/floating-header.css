@@ -42,7 +42,7 @@ html.modal-scroll-lock .app-layout > main {
 }
 
 .settings-page.app-layout section[id] {
-  scroll-margin-top: 52px;
+  scroll-margin-top: min(var(--app-content-gap), 24px);
 }
 
 .app-floating-header {
