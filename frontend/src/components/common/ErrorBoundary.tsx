@@ -1,6 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertTriangle, Home, RotateCw } from 'lucide-react';
+import { Home, RotateCw } from 'lucide-react';
+import puddingError from '../../assets/pudding-error.svg?inline';
 import i18n from '../../utils/i18n';
+import { workspaceCardClass } from './WorkspaceControls';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -30,57 +32,50 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     console.error('[ErrorBoundary] Uncaught render error:', error, info.componentStack);
   }
 
-  handleReload = (): void => {
-    this.setState({ hasError: false });
-    window.location.reload();
-  };
-
-  handleHome = (): void => {
-    this.setState({ hasError: false });
-    window.location.href = '/';
-  };
-
   render(): ReactNode {
     if (!this.state.hasError) return this.props.children;
-    return <ErrorFallback onReload={this.handleReload} onHome={this.handleHome} />;
+    return <ErrorFallback />;
   }
 }
 
-function ErrorFallback({ onReload, onHome }: { onReload: () => void; onHome: () => void }) {
-  const goHome = () => {
-    onHome();
-    window.location.href = '/';
-  };
+const actionClass =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-3 py-2.5 text-sm font-medium ' +
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]';
 
+function ErrorFallback() {
+  const t = i18n.getFixedT(null, 'common');
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex items-center justify-center px-4">
-      <div className="w-[420px] max-w-[calc(100vw-32px)] rounded-[20px] border border-slate-200/60 bg-white p-8 text-center shadow-[0_20px_60px_rgba(15,23,42,0.08)] dark:border-[color:var(--border-soft)] dark:bg-gray-900 dark:shadow-[0_20px_60px_rgba(0,0,0,0.24)]">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-900/20">
-          <AlertTriangle className="h-8 w-8 text-amber-500 dark:text-amber-400" />
+    <main className="flex min-h-dvh bg-[var(--bg-page)] p-4" aria-labelledby="error-title">
+      <div className={`${workspaceCardClass} error-fallback m-auto w-full min-w-0 max-w-[460px] overflow-hidden px-6 py-7 text-center sm:px-10 sm:py-9`}>
+        <div className="error-fallback-art">
+          <img src={puddingError} alt="" width="240" height="150" className="mx-auto w-40 sm:w-48" />
         </div>
-        <h2 className="mb-1.5 text-lg font-semibold text-gray-800 dark:text-gray-100">
-          {i18n.t('errorBoundary.title', { ns: 'common' })}
-        </h2>
-        <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          {i18n.t('errorBoundary.description', { ns: 'common' })}
-        </p>
-        <div className="flex items-center justify-center gap-3">
+        <div role="alert">
+          <h1 id="error-title" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+            {t('errorBoundary.title')}
+          </h1>
+          <p className="mt-2 text-balance break-words break-keep text-sm leading-6 text-slate-500">
+            {t('errorBoundary.description')}
+          </p>
+        </div>
+        <div className="error-fallback-actions mx-auto grid max-w-xs gap-3 min-[360px]:grid-cols-2">
           <button
-            onClick={onReload}
-            className="inline-flex items-center gap-2 rounded-[10px] bg-blue-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-blue-600 hover:shadow-md active:scale-[0.98]"
+            type="button"
+            onClick={() => window.location.reload()}
+            className={`${actionClass} bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] motion-safe:transition-[filter] hover:brightness-95 active:brightness-90`}
           >
-            <RotateCw className="h-4 w-4" />
-            {i18n.t('reload', { ns: 'common' })}
+            <RotateCw size={16} aria-hidden />
+            {t('reload')}
           </button>
-          <button
-            onClick={goHome}
-            className="inline-flex items-center gap-2 rounded-[10px] bg-slate-100 px-5 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200 hover:bg-slate-200 active:scale-[0.98] dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+          <a
+            href="/"
+            className={`${actionClass} border border-[color:var(--border-default)] motion-safe:transition-colors hover:border-[color:var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)]`}
           >
-            <Home className="h-4 w-4" />
-            {i18n.t('button.backHome', { ns: 'common' })}
-          </button>
+            <Home size={16} aria-hidden />
+            {t('button.backHome')}
+          </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

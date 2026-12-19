@@ -33,6 +33,7 @@
 @import "./styles/components/drawer.css";
 @import "./styles/components/context-menu.css";
 @import "./styles/components/toast.css";
+@import "./styles/components/error-boundary.css";
 @import "./styles/components/modal.css";
 @import "./styles/foundation/motion.css";
 @import "./styles/features/editor/field-menu.css";

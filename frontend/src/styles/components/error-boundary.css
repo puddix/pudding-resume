@@ -1,0 +1,29 @@
+.error-fallback-art {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 20px;
+}
+
+.error-fallback-art::before {
+  --art-tint: rgb(119 149 255 / 10%);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -25% -40px;
+  background:
+    radial-gradient(circle, rgb(136 152 200 / 26%) 1px, transparent 1.2px) center / 16px 16px,
+    radial-gradient(ellipse, var(--art-tint), transparent 70%);
+  mask-image: radial-gradient(ellipse 58% 58% at center, black 35%, transparent);
+}
+
+.dark .error-fallback-art::before { --art-tint: rgb(164 183 244 / 30%); }
+.dark .error-fallback-art img { filter: drop-shadow(0 0 1.2px rgb(210 226 255 / 45%)); }
+
+.error-fallback-actions { margin-top: 28px; }
+
+@media (max-height: 410px) {
+  .error-fallback { padding-block: 16px; }
+  .error-fallback-art { margin-bottom: 10px; }
+  .error-fallback-art img { width: auto; max-height: 23dvh; }
+  .error-fallback-actions { margin-top: 16px; }
+}
