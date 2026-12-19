@@ -43,7 +43,7 @@ export function NotificationDrawer({ item, onExited, onSaved }: {
   onExited: () => void;
   onSaved: () => void;
 }) {
-  const { t, i18n } = useTranslation('admin', { keyPrefix: 'notificationsAdmin' });
+  const { t } = useTranslation('admin', { keyPrefix: 'notificationsAdmin' });
   const { t: admin } = useTranslation('admin');
   const { showToast } = useToast();
   const [open, setOpen] = useState(true);
@@ -150,10 +150,8 @@ export function NotificationDrawer({ item, onExited, onSaved }: {
           <section className="notice-preview">
             <h3 className="admin-section-title"><Eye />{t('preview')}</h3>
             <p className="admin-caption">{t('previewHint')}</p>
-            <div className="notice-example">
-              <NotificationContent isRead={false} locale={i18n.resolvedLanguage || i18n.language}
-                item={{ ...form, published_at: invalidStart ? null : published_at, title: form.title.trim() || t('form.title'), content: form.content.trim() || t('form.content'), created_at: new Date().toISOString() }} />
-            </div>
+            <NotificationContent isRead defaultExpanded
+              item={{ published_at: invalidStart ? null : published_at, title: form.title.trim() || t('form.title'), content: form.content.trim() || t('form.content'), created_at: new Date().toISOString() }} />
             {error ? <p className="text-xs text-red-500" role="alert">{error}</p>
               : state === 'scheduled' && <p className="admin-caption">{t('schedule', { time: form.published_at.replace('T', ' ') })}</p>}
           </section>

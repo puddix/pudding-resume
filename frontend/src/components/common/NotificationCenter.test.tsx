@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 
 const authState = vi.hoisted(() => ({ isLoggedIn: false }));
@@ -28,7 +29,23 @@ const notification: SiteNotification = {
   updated_at: '2026-08-29T08:00:00Z',
 };
 
-describe('NotificationCenter positioning', () => {
+describe('NotificationCenter', () => {
+  // jsdom lacks the modal methods and the scrollbar-gutter feature check.
+  beforeAll(() => {
+    vi.stubGlobal('CSS', { ...globalThis.CSS, supports: () => true });
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+  });
+
   beforeEach(() => {
     authState.isLoggedIn = false;
     localStorage.clear();
@@ -42,53 +59,35 @@ describe('NotificationCenter positioning', () => {
     vi.clearAllMocks();
   });
 
-  it('anchors the floating panel below the notification button', () => {
-    render(<NotificationCenter />);
-    const trigger = screen.getByRole('button', { name: '通知' });
-    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
-      left: 68, right: 104, top: 12, bottom: 48,
-      width: 36, height: 36, x: 68, y: 12, toJSON: () => ({}),
-    });
-
-    fireEvent.click(trigger);
-
-    const panel = screen.getByRole('dialog', { name: '通知' });
-    expect(panel.style.left).toBe('12px');
-    expect(panel.style.top).toBe('56px');
-  });
-
-  it('measures the trigger before mounting the panel for the first time', () => {
-    render(<NotificationCenter />);
-    const trigger = screen.getByRole('button', { name: '通知' });
-    const expandedStatesDuringMeasurement: Array<string | null> = [];
-    vi.spyOn(trigger, 'getBoundingClientRect').mockImplementation(() => {
-      expandedStatesDuringMeasurement.push(trigger.getAttribute('aria-expanded'));
-      return {
-        left: 900, right: 936, top: 12, bottom: 48,
-        width: 36, height: 36, x: 900, y: 12, toJSON: () => ({}),
-      };
-    });
-
-    fireEvent.click(trigger);
-
-    expect(expandedStatesDuringMeasurement[0]).toBe('false');
-  });
-
-  it('opens with the empty state immediately while notifications load in the background', () => {
+  it('opens immediately while loading and unlocks scrolling when dismissed', () => {
     vi.mocked(fetchPublishedNotifications).mockImplementation(() => new Promise(() => {}));
     render(<NotificationCenter />);
+    const trigger = screen.getByRole('button', { name: '公告' });
 
-    fireEvent.click(screen.getByRole('button', { name: '通知' }));
+    fireEvent.click(trigger);
 
-    expect(screen.getByText('暂时没有通知')).toBeTruthy();
-    expect(screen.queryByLabelText('正在加载通知')).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: '公告' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(screen.getByText('暂无公告')).toBeVisible();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(document.body.style.overflow).toBe('');
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('dialog'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('shows unread notifications as a dot without a number', async () => {
     vi.mocked(fetchPublishedNotifications).mockResolvedValue([notification]);
     render(<NotificationCenter />);
 
-    const trigger = screen.getByRole('button', { name: '通知' });
+    const trigger = screen.getByRole('button', { name: '公告' });
     await waitFor(() => {
       expect(trigger.querySelector('span')).not.toBeNull();
     });
@@ -100,11 +99,13 @@ describe('NotificationCenter positioning', () => {
     vi.mocked(fetchPublishedNotifications).mockResolvedValue([{ ...notification, is_read: true }]);
     render(<NotificationCenter />);
 
-    fireEvent.click(screen.getByRole('button', { name: '通知' }));
+    fireEvent.click(screen.getByRole('button', { name: '公告' }));
 
-    const title = await screen.findByText('系统通知');
-    expect(title.closest('button')?.className).toContain('opacity-70');
-    expect(screen.getByText('0 条未读')).toBeTruthy();
+    const summary = await screen.findByRole('button', { name: /系统通知.*已读/ });
+    expect(screen.queryByText('全部标为已读')).not.toBeInTheDocument();
+    fireEvent.click(summary);
+    expect(screen.getByText(notification.content)).toBeVisible();
+    expect(markNotificationsRead).not.toHaveBeenCalled();
   });
 
   it('merges locally read notifications into the server after login', async () => {
@@ -122,15 +123,63 @@ describe('NotificationCenter positioning', () => {
     });
   });
 
-  it('persists a clicked notification to the server for a logged-in user', async () => {
+  it('marks an announcement as read only once, on first expansion', async () => {
     authState.isLoggedIn = true;
-    vi.mocked(fetchPublishedNotifications).mockResolvedValue([{ ...notification, is_read: false }]);
+    vi.mocked(fetchPublishedNotifications).mockResolvedValue([notification]);
     render(<NotificationCenter />);
-    fireEvent.click(screen.getByRole('button', { name: '通知' }));
+    fireEvent.click(screen.getByRole('button', { name: '公告' }));
 
-    fireEvent.click(await screen.findByText('系统通知'));
+    const summary = await screen.findByRole('button', { name: /系统通知.*未读/ });
+    const body = screen.getByText(notification.content);
+    expect(summary).toHaveAttribute('aria-expanded', 'false');
+    expect(summary).toHaveAttribute('aria-controls', body.id);
+    expect(body).not.toBeVisible();
+    expect(screen.getByText('1 条未读')).toBeVisible();
+    expect(markNotificationsRead).not.toHaveBeenCalled();
 
+    fireEvent.click(summary);
+    expect(summary).toHaveAttribute('aria-expanded', 'true');
+    expect(body).toBeVisible();
+    expect(screen.getByText('已读')).toBeVisible();
+    expect(screen.queryByText('1 条未读')).not.toBeInTheDocument();
     expect(markNotificationsRead).toHaveBeenCalledWith([notification.id]);
-    expect(screen.getByText('0 条未读')).toBeTruthy();
+
+    fireEvent.click(summary);
+    expect(body).not.toBeVisible();
+    fireEvent.click(summary);
+    expect(markNotificationsRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps guest read status when reopening but starts with all announcements collapsed', async () => {
+    vi.mocked(fetchPublishedNotifications).mockResolvedValue([notification]);
+    render(<NotificationCenter />);
+    const trigger = screen.getByRole('button', { name: '公告' });
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByText(notification.title));
+    expect(localStorage.getItem('pudding:read-notifications')).toBe(JSON.stringify([notification.id]));
+    expect(markNotificationsRead).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '关闭公告' }));
+    fireEvent.click(trigger);
+    expect(screen.getByText('已读')).toBeVisible();
+    expect(screen.getByText(notification.content)).not.toBeVisible();
+  });
+
+  it('marks only unread items from all categories without expanding them', async () => {
+    authState.isLoggedIn = true;
+    vi.mocked(fetchPublishedNotifications).mockResolvedValue([
+      notification,
+      { ...notification, id: '2', title: '更新日志', category: 'update', is_read: true },
+      { ...notification, id: '3', title: '维护预告', category: 'maintenance' },
+    ]);
+    render(<NotificationCenter />);
+    fireEvent.click(screen.getByRole('button', { name: '公告' }));
+
+    expect(await screen.findByText('2 条未读')).toBeVisible();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '全部标为已读' }));
+    expect(markNotificationsRead).toHaveBeenCalledWith([notification.id, '3']);
+    expect(screen.getAllByText('已读')).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: /已读/, expanded: false })).toHaveLength(3);
   });
 });

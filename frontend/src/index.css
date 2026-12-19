@@ -35,6 +35,7 @@
 @import "./styles/components/toast.css";
 @import "./styles/components/error-boundary.css";
 @import "./styles/components/modal.css";
+@import "./styles/components/notifications.css";
 @import "./styles/foundation/motion.css";
 @import "./styles/features/editor/field-menu.css";
 @import "./styles/features/editor/avatar.css";

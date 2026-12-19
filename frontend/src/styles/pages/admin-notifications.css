@@ -40,17 +40,6 @@
 .notice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .notice-preview { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .notice-preview .admin-caption:last-child { text-align: center; }
-.notice-example {
-  display: flex;
-  gap: 14px;
-  padding: 16px 20px;
-  width: min(100%, 390px);
-  margin: 12px auto 0;
-  border: 1px solid var(--list-line);
-  border-radius: 14px;
-  box-shadow: 0 6px 25px rgb(15 23 42 / 6%);
-  overflow-wrap: anywhere;
-}
 @container (max-width: 810px) {
   .notice-table, .notice-table tbody { display: block; border: 0; }
   .notice-table thead { display: none; }

@@ -1,12 +1,12 @@
-import { Bell, Check, Inbox, X } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Bell, CheckCheck, History, Inbox, X } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { fetchPublishedNotifications, markNotificationsRead } from '../../api/notifications';
 import { useAuth } from '../../context/AuthContext';
+import { lockModalScroll } from '../../utils/modalScrollLock';
 import { NotificationContent } from './NotificationContent';
 import type { SiteNotification } from '../../types/notification';
-import { getNotificationPanelPosition } from './notificationPosition';
 
 const READ_STORAGE_KEY = 'pudding:read-notifications';
 
@@ -34,25 +34,13 @@ function removeStoredIds(ids: string[]) {
 }
 
 export function NotificationCenter() {
-  const { t, i18n } = useTranslation('auth');
+  const { t } = useTranslation('auth');
   const { isLoggedIn } = useAuth();
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<SiteNotification[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(readStoredIds);
-  const [panelPosition, setPanelPosition] = useState({ left: 12, top: 68 });
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  const updatePanelPosition = useCallback(() => {
-    const trigger = triggerRef.current;
-    if (!trigger) return;
-    const viewportWidth = window.innerWidth;
-    const panelWidth = Math.min(390, viewportWidth - 24);
-    setPanelPosition(getNotificationPanelPosition(trigger.getBoundingClientRect(), {
-      panelWidth,
-      viewportWidth,
-    }));
-  }, []);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     let active = true;
@@ -93,37 +81,12 @@ export function NotificationCenter() {
     };
   }, [isLoggedIn]);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent) => {
-      const node = event.target as Node;
-      if (!panelRef.current?.contains(node) && !triggerRef.current?.contains(node)) setOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [open]);
-
   useLayoutEffect(() => {
-    if (!open) return;
-    updatePanelPosition();
-    window.addEventListener('resize', updatePanelPosition);
-    window.addEventListener('scroll', updatePanelPosition, true);
-    window.visualViewport?.addEventListener('resize', updatePanelPosition);
-    window.visualViewport?.addEventListener('scroll', updatePanelPosition);
-    return () => {
-      window.removeEventListener('resize', updatePanelPosition);
-      window.removeEventListener('scroll', updatePanelPosition, true);
-      window.visualViewport?.removeEventListener('resize', updatePanelPosition);
-      window.visualViewport?.removeEventListener('scroll', updatePanelPosition);
-    };
-  }, [open, updatePanelPosition]);
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    return lockModalScroll({ preserveScrollbarGutter: true });
+  }, [open]);
 
   const updateReadIds = (next: Set<string>, newlyReadIDs: string[]) => {
     setReadIds(next);
@@ -155,24 +118,16 @@ export function NotificationCenter() {
     if (unreadIDs.length === 0) return;
     updateReadIds(new Set([...readIds, ...unreadIDs]), unreadIDs);
   };
-  const locale = i18n.resolvedLanguage || i18n.language || 'zh-CN';
+  const close = () => dialogRef.current?.close();
 
   return (
     <>
       <button
-        ref={triggerRef}
         type="button"
         aria-label={t('notifications.title')}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => {
-          if (open) {
-            setOpen(false);
-            return;
-          }
-          updatePanelPosition();
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
         className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors [@media_(hover:hover)_and_(pointer:fine)]:hover:!bg-[var(--theme-accent)] [@media_(hover:hover)_and_(pointer:fine)]:hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] dark:!text-white"
       >
         <Bell className="h-5 w-5" strokeWidth={3.2} />
@@ -185,55 +140,87 @@ export function NotificationCenter() {
       </button>
 
       {open && createPortal(
-        <div
-          ref={panelRef}
-          role="dialog"
-          aria-label={t('notifications.title')}
-          style={{
-            left: panelPosition.left,
-            top: panelPosition.top,
-            maxHeight: `min(620px, calc(100vh - ${panelPosition.top + 12}px))`,
+        <dialog
+          ref={dialogRef}
+          aria-labelledby={titleId}
+          aria-modal="true"
+          className="notification-dialog"
+          onClose={() => setOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) close();
           }}
-          className="fixed z-[80] flex w-[calc(100vw-24px)] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl shadow-slate-900/10 animate-in fade-in slide-in-from-top-2 duration-200 dark:border-white/10 dark:bg-slate-900 dark:shadow-black/35"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/10">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t('notifications.title')}</h2>
-              <p className="mt-0.5 text-xs text-slate-400">{t('notifications.unread', { count: unreadCount })}</p>
-            </div>
-            <div className="flex items-center gap-1">
+          <div className="notification-panel">
+            <header className="flex shrink-0 items-center gap-3 border-b px-4 py-3 sm:px-6 sm:py-4">
+              <h2 id={titleId} className="text-base font-semibold sm:text-lg">{t('notifications.title')}</h2>
               {unreadCount > 0 && (
-                <button type="button" onClick={markAllRead} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]">
-                  <Check className="h-3.5 w-3.5" />{t('notifications.markAllRead')}
-                </button>
+                <span className="shrink-0 rounded-full bg-[var(--theme-accent-soft)] px-2 py-1 text-xs font-medium text-[var(--theme-accent)] sm:px-2.5">
+                  {t('notifications.unread', { count: unreadCount })}
+                </span>
               )}
-              <button type="button" aria-label={t('notifications.close')} onClick={() => setOpen(false)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white">
-                <X className="h-4 w-4" />
+              <button
+                type="button"
+                aria-label={t('notifications.close')}
+                onClick={close}
+                className="-mr-2 ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              >
+                <X size={18} aria-hidden />
               </button>
-            </div>
-          </div>
+            </header>
 
-          <div className="min-h-[240px] overflow-y-auto">
-            {notifications.length === 0 ? (
-              <div className="flex min-h-[300px] flex-col items-center justify-center px-8 text-center">
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]"><Inbox className="h-6 w-6" /></div>
-                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('notifications.empty')}</h3>
-                <p className="mt-2 text-xs leading-5 text-slate-400">{t('notifications.emptyHint')}</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100 dark:divide-white/5">
-                {notifications.map((item) => {
-                  const isRead = readIds.has(item.id);
-                  return (
-                    <button key={item.id} type="button" onClick={() => markRead(item.id)} className={`flex w-full gap-3.5 px-5 py-4 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.04] ${isRead ? 'opacity-70' : ''}`}>
-                      <NotificationContent item={item} isRead={isRead} locale={locale} />
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:pt-5">
+              {notifications.length === 0 ? (
+                <div className="flex min-h-52 flex-col items-center justify-center text-center">
+                  <span className="notification-symbol"><Inbox size={20} aria-hidden /></span>
+                  <h3 className="mt-3 text-sm font-semibold">{t('notifications.empty')}</h3>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">{t('notifications.emptyHint')}</p>
+                </div>
+              ) : (
+                <>
+                  <div className="notification-intro">
+                    <span className="notification-symbol"><Bell size={18} aria-hidden /></span>
+                    <p className="text-sm font-semibold">{t('notifications.overview')}</p>
+                    <p className="text-xs leading-5 text-slate-500">{t('notifications.readHint')}</p>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllRead}
+                        className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-[var(--theme-accent)] transition-colors hover:bg-[var(--theme-accent-soft)]"
+                      >
+                        <CheckCheck size={16} aria-hidden />
+                        {t('notifications.markAllRead')}
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-3">
+                    {notifications.map((item) => (
+                      <NotificationContent
+                        key={item.id}
+                        item={item}
+                        isRead={readIds.has(item.id)}
+                        onRead={() => markRead(item.id)}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <footer className="flex shrink-0 items-center justify-between gap-4 border-t px-4 py-3 sm:px-6 sm:py-4">
+              <p className="flex items-center gap-2 text-xs leading-5 text-slate-500">
+                <History size={15} className="shrink-0" aria-hidden />
+                {t('notifications.historyHint')}
+              </p>
+              <button
+                type="button"
+                onClick={close}
+                className="h-9 shrink-0 rounded-lg bg-[var(--theme-accent)] px-4 text-sm font-medium text-[var(--theme-accent-foreground)] transition hover:brightness-105 active:brightness-95"
+              >
+                {t('common:close')}
+              </button>
+            </footer>
           </div>
-        </div>,
+        </dialog>,
         document.body,
       )}
     </>

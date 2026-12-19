@@ -1,4 +1,6 @@
-import { BellRing, Megaphone, Wrench } from 'lucide-react';
+import { BellRing, ChevronDown, Megaphone, Wrench } from 'lucide-react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { NotificationCategory, SiteNotification } from '../../types/notification';
 
 const categoryStyles: Record<NotificationCategory, string> = {
@@ -22,22 +24,55 @@ export function NotificationIcon({ category }: { category: NotificationCategory 
   );
 }
 
-export function NotificationContent({ item, isRead, locale }: {
-  item: Pick<SiteNotification, 'title' | 'category' | 'content' | 'published_at' | 'created_at'>;
+export function NotificationContent({ item, isRead, onRead, defaultExpanded = false }: {
+  item: Pick<SiteNotification, 'title' | 'content' | 'published_at' | 'created_at'>;
   isRead: boolean;
-  locale: string;
+  onRead?: () => void;
+  defaultExpanded?: boolean;
 }) {
+  const { t, i18n } = useTranslation('auth');
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const cardRef = useRef<HTMLElement>(null);
+  const contentId = useId();
+  const publishedAt = item.published_at || item.created_at;
+  const locale = i18n.resolvedLanguage || i18n.language;
+
+  useLayoutEffect(() => {
+    if (expanded && !defaultExpanded) cardRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [expanded, defaultExpanded]);
+
+  const toggle = () => {
+    if (!expanded && !isRead) onRead?.();
+    setExpanded(!expanded);
+  };
+
   return (
-    <>
-      <span className="mt-0.5"><NotificationIcon category={item.category} /></span>
-      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        <span className="flex items-start justify-between gap-3">
-          <strong className="text-sm font-semibold leading-5 text-slate-800 dark:text-slate-100">{item.title}</strong>
-          {!isRead && <i className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--theme-accent)]" />}
-        </span>
-        <span className="mt-1.5 block whitespace-pre-wrap text-xs leading-5 text-slate-500 dark:text-slate-400">{item.content}</span>
-        <time className="mt-2 block text-[11px] text-slate-400">{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.published_at || item.created_at))}</time>
-      </span>
-    </>
+    <article ref={cardRef} className="notification-card" data-expanded={expanded}>
+      <h3>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={contentId}
+          onClick={toggle}
+          className="flex w-full items-center justify-between gap-4 text-left"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold leading-6 sm:text-[15px]">{item.title}</span>
+            <span className="mt-2 flex items-center gap-3 text-xs leading-5 text-slate-500">
+              <time dateTime={publishedAt}>
+                {new Date(publishedAt).toLocaleDateString(locale, { year: 'numeric', month: '2-digit', day: '2-digit' })}
+              </time>
+              <span className={`notification-status ${isRead ? '' : 'is-unread'}`}>
+                {t(isRead ? 'notifications.read' : 'notifications.unreadLabel')}
+              </span>
+            </span>
+          </span>
+          <ChevronDown className="notification-chevron" size={18} strokeWidth={1.75} aria-hidden />
+        </button>
+      </h3>
+      <p id={contentId} hidden={!expanded} className="whitespace-pre-wrap text-sm leading-7">
+        {item.content}
+      </p>
+    </article>
   );
 }

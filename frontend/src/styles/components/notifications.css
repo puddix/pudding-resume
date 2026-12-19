@@ -1,0 +1,153 @@
+.notification-dialog,
+.notification-card {
+  --notification-line: #e0e6ef;
+  --notification-surface: #fff;
+  color: var(--text-primary);
+  background: var(--notification-surface);
+}
+
+.dark :is(.notification-dialog, .notification-card) {
+  --notification-line: var(--border-default);
+  --notification-surface: var(--bg-elevated);
+}
+
+.notification-dialog {
+  width: min(820px, 100% - 24px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--notification-line);
+  border-radius: 16px;
+  box-shadow: 0 20px 64px -16px rgb(15 23 42 / 28%), 0 4px 12px rgb(15 23 42 / 8%);
+}
+
+.notification-dialog::backdrop {
+  background: rgb(15 23 42 / 34%);
+  backdrop-filter: blur(5px);
+}
+
+.dark .notification-dialog::backdrop { background: rgb(0 0 0 / 56%); }
+
+.notification-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(720px, 100dvh - 32px);
+}
+
+.notification-panel > :is(header, footer) { border-color: var(--notification-line); }
+
+.notification-dialog button:focus-visible,
+.notification-card button:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.notification-intro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 12px;
+  margin-bottom: 20px;
+}
+
+.notification-intro p { grid-column: 2; }
+
+.notification-symbol {
+  display: grid;
+  place-items: center;
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+
+.notification-intro button {
+  grid-area: 1 / 3 / 3 / 4;
+  padding: 9px 10px;
+  margin-right: -10px;
+}
+
+.notification-card {
+  --card-padding: 20px;
+  border: 1px solid var(--notification-line);
+  border-radius: 12px;
+  scroll-margin-block: 16px;
+  overflow-wrap: anywhere;
+}
+
+.notification-card button {
+  padding: 18px var(--card-padding);
+  border-radius: inherit;
+}
+
+.notification-card h3 { border-radius: inherit; }
+
+.notification-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notification-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--notification-line);
+}
+
+.notification-status.is-unread { color: var(--theme-accent); }
+.notification-status.is-unread::before { background: currentColor; }
+.notification-chevron { flex: none; color: #8090a6; }
+
+.notification-card[data-expanded="true"] {
+  border-color: color-mix(in srgb, var(--theme-accent) 35%, var(--notification-line));
+}
+
+.notification-card[data-expanded="true"] .notification-chevron {
+  color: var(--theme-accent);
+  transform: rotate(180deg);
+}
+
+.notification-card > p {
+  margin: 0 var(--card-padding);
+  border-top: 1px solid var(--notification-line);
+  padding: 14px 0 18px;
+  color: color-mix(in srgb, var(--text-primary) 35%, var(--text-secondary));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .notification-card:has(button:hover) {
+    border-color: color-mix(in srgb, var(--theme-accent) 45%, var(--notification-line));
+    background: color-mix(in srgb, var(--theme-accent) 2%, var(--notification-surface));
+  }
+}
+
+@media (max-width: 639px) {
+  .notification-intro { gap: 2px 8px; margin-bottom: 14px; }
+  .notification-intro button { grid-row: 1; padding-block: 0; min-height: 32px; margin-block: -6px; }
+  .notification-intro p:last-of-type { grid-column: 2 / -1; }
+  .notification-symbol { width: 36px; height: 36px; }
+  .notification-card { --card-padding: 14px; }
+  .notification-card button { padding-block: 14px; }
+}
+
+@media (max-width: 359px) {
+  .notification-intro .notification-symbol { display: none; }
+  .notification-intro { grid-template-columns: minmax(0, 1fr) auto; }
+  .notification-intro p { grid-column: 1; }
+  .notification-intro p:last-of-type { grid-column: 1 / -1; }
+  .notification-intro button { grid-column: 2; }
+  .notification-panel > header { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notification-dialog[open] { animation: modal-dialog-enter 180ms ease-out; }
+  .notification-dialog::backdrop { animation: modal-backdrop-enter 180ms ease-out; }
+  .notification-card { transition: border-color 160ms, background-color 160ms; }
+  .notification-chevron { transition: transform 180ms ease-out, color 160ms; }
+}
