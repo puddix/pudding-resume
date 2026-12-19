@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 import type { UserProfile } from '../../types/auth';
-import { ChangePasswordModal } from './ChangePasswordModal';
 import { DeactivateAccountModal } from './DeactivateAccountModal';
 import { EditProfileModal } from './EditProfileModal';
 
@@ -41,15 +40,12 @@ describe('profile modals', () => {
     expect(document.activeElement).toBe(usernameInput);
   });
 
-  it.each([
-    ['edit profile', <EditProfileModal open onClose={vi.fn()} profile={profile} onProfileUpdate={vi.fn()} />],
-    ['change password', <ChangePasswordModal open onClose={vi.fn()} />],
-  ])('keeps the stable root gutter with a black backdrop for the %s modal', (_name, modal) => {
+  it('keeps the stable root gutter with a black backdrop for the edit profile modal', () => {
     vi.stubGlobal('CSS', { supports: () => true });
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000);
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(992);
 
-    render(modal);
+    render(<EditProfileModal open onClose={vi.fn()} profile={profile} onProfileUpdate={vi.fn()} />);
 
     expect(document.documentElement.classList.contains('modal-scroll-lock')).toBe(true);
     expect(document.documentElement.classList.contains('modal-scroll-lock--no-gutter')).toBe(false);

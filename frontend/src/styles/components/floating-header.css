@@ -136,6 +136,16 @@ html.modal-scroll-lock .app-layout > main {
   box-shadow: none;
 }
 
+/* The English brand and centered links share the same row on tablets. */
+@media (min-width: 768px) and (max-width: 939px) {
+  .app-floating-nav-shell:lang(en) > nav { gap: 0; }
+  .app-floating-nav-shell:lang(en) > nav button {
+    padding-inline: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 767px) {
   .app-floating-header,
   .app-floating-context-header {

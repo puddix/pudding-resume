@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserPlus, Zap } from 'lucide-react';
 import {
@@ -11,16 +11,19 @@ import { dateTicks, formatDateAxisTick, formatTokens, type DashboardDay } from '
 interface TrendCardProps {
   days: DashboardDay[];
   metric: 'users' | 'tokens';
+  title?: string;
+  initialRange?: 7 | 14 | 30;
+  action?: ReactNode;
 }
 
-export function TrendCard({ days, metric }: TrendCardProps) {
+export function TrendCard({ days, metric, title: customTitle, initialRange = 30, action }: TrendCardProps) {
   const { t, i18n } = useTranslation('admin');
-  const [range, setRange] = useState(30);
+  const [range, setRange] = useState<number>(initialRange);
   const gradient = useId();
   const isUsers = metric === 'users';
   const color = isUsers ? adminTokens.chartUsers : adminTokens.chartTokens;
   const Icon = isUsers ? UserPlus : Zap;
-  const title = t(isUsers ? 'dashboard.charts.newUsersTrend' : 'dashboard.charts.tokenTrend');
+  const title = customTitle ?? t(isUsers ? 'dashboard.charts.newUsersTrend' : 'dashboard.charts.tokenTrend');
   const period = t('dashboard.charts.period', { title });
   const legend = t(isUsers ? 'dashboard.charts.dailyUsers' : 'dashboard.charts.dailyTokens');
   const series = days.slice(-range);
@@ -37,8 +40,11 @@ export function TrendCard({ days, metric }: TrendCardProps) {
       title={title}
       icon={<Icon color={color} size={18} aria-hidden />}
       actions={
-        <ListSelect label={period} buttonLabel={period} value={range} onChange={setRange}
-          options={[7, 14, 30].map(count => [count, t('dashboard.charts.lastDays', { count })])} />
+        <div className="flex flex-wrap items-center gap-3">
+          <ListSelect label={period} buttonLabel={period} value={range} onChange={setRange}
+            options={[7, 14, 30].map(count => [count, t('dashboard.charts.lastDays', { count })])} />
+          {action}
+        </div>
       }
     >
       <div className="mb-4 mt-3 flex flex-wrap items-baseline gap-x-2 tabular-nums" aria-live="polite">

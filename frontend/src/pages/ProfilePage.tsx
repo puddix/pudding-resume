@@ -1,28 +1,55 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { User, Loader2 } from 'lucide-react';
+import { Loader2, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
 import { useConfirm } from '../components/common/ConfirmModal';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
+import { buildAuthPath } from '../utils/authNavigation';
+import { normalizeLanguage } from '../utils/localSettings';
 
 import { EditProfileModal } from './profile/EditProfileModal';
-import { ChangePasswordModal } from './profile/ChangePasswordModal';
+import { ProfileUsageTrend } from './profile/ProfileUsageTrend';
 import { QuotaPanel } from './profile/QuotaPanel';
 import { ProfileInfo } from './profile/ProfileInfo';
+import { AccountSecurity } from './profile/AccountSecurity';
 import { DeactivateAccountModal } from './profile/DeactivateAccountModal';
+
+const tabs = [
+  { id: 'overview', icon: UserRound },
+  { id: 'security', icon: ShieldCheck },
+] as const;
 
 export default function ProfilePage() {
   const navigate = useNavigate();
   const { isLoggedIn, profile, profileLoading, sessionLoading, setProfile, refreshProfile, logout } = useAuth();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
+  const [tab, setTab] = useState<typeof tabs[number]['id']>('overview');
   const [editOpen, setEditOpen] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const endingSession = useRef(false);
+
+  const endSession = async (reason: 'password' | 'logout' | 'deactivate') => {
+    // Auth state can update before the router commits the intentional redirect.
+    endingSession.current = true;
+    try {
+      await logout();
+    } catch (error) {
+      endingSession.current = false;
+      throw error;
+    }
+    if (reason === 'password') {
+      showToast(t('profile.passwordChangeSuccess'), 'success');
+      navigate(buildAuthPath(normalizeLanguage(i18n.language), 'login'), { replace: true });
+      return;
+    }
+    if (reason === 'logout') showToast(t('logoutSuccess'), 'info');
+    navigate('/', { replace: true });
+  };
 
   const handleLogout = async () => {
     const confirmed = await confirm({
@@ -31,15 +58,12 @@ export default function ProfilePage() {
       confirmText: t('common:dialog.logout.confirm'),
       confirmVariant: 'danger',
     });
-    if (!confirmed) return;
-    await logout();
-    showToast(t('logoutSuccess'), 'info');
-    navigate('/', { replace: true });
+    if (confirmed) await endSession('logout');
   };
 
   // Auth guard: redirect to home if not logged in
   useEffect(() => {
-    if (!sessionLoading && !isLoggedIn) {
+    if (!sessionLoading && !isLoggedIn && !endingSession.current) {
       showToast(t('profile.pleaseLogin'), 'error');
       navigate('/', { replace: true });
     }
@@ -51,45 +75,82 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="app-layout bg-[var(--bg-page)] text-[#111827] transition-colors duration-200 dark:text-slate-50">
+    <div className="app-layout bg-[var(--bg-page)] text-[var(--text-primary)]">
       <FloatingHeader />
 
-      {/* ========== Main Content ========== */}
-      <main className="app-content pb-16">
-        <div className="page-content" data-global-toolbar-content>
+      <main className="pb-12">
+        <div className="app-content page-content" data-global-toolbar-content>
           <PageHeading title={t('profile.title')} description={t('profile.manageProfile')} />
 
-          {/* Loading state */}
           {profileLoading && !profile && (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 text-gray-300 animate-spin" />
+            <div role="status" className="flex items-center justify-center gap-2 py-20 text-sm text-slate-500">
+              <Loader2 size={18} className="animate-spin" aria-hidden />
+              {t('common:loading')}
             </div>
           )}
 
-          {/* Profile content */}
           {profile && (
-            <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-6">
-              <ProfileInfo
-                profile={profile}
-                onAvatarUpdate={(updatedProfile) => setProfile(updatedProfile)}
-                onEdit={() => setEditOpen(true)}
-                onChangePassword={() => setPasswordOpen(true)}
-                onLogout={() => { void handleLogout(); }}
-                onDeactivate={() => setDeactivateOpen(true)}
-              />
-              <QuotaPanel profile={profile} />
+            <div className="admin-list space-y-4 sm:space-y-6">
+              <div className="admin-segments profile-tabs" role="tablist" aria-label={t('profile.title')}>
+                {tabs.map(({ id, icon: Icon }, index) => (
+                  <button
+                    key={id}
+                    id={`profile-tab-${id}`}
+                    type="button"
+                    role="tab"
+                    aria-controls={`profile-panel-${id}`}
+                    aria-selected={tab === id}
+                    tabIndex={tab === id ? 0 : -1}
+                    onClick={() => setTab(id)}
+                    onKeyDown={event => {
+                      let next: number;
+                      switch (event.key) {
+                        case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+                        case 'ArrowRight': next = (index + 1) % tabs.length; break;
+                        case 'Home': next = 0; break;
+                        case 'End': next = tabs.length - 1; break;
+                        default: return;
+                      }
+                      event.preventDefault();
+                      setTab(tabs[next].id);
+                      document.getElementById(`profile-tab-${tabs[next].id}`)?.focus();
+                    }}
+                  >
+                    <Icon size={16} aria-hidden />
+                    {t(`profile.${id}`)}
+                  </button>
+                ))}
+              </div>
+              <div id="profile-panel-overview" role="tabpanel" aria-labelledby="profile-tab-overview"
+                hidden={tab !== 'overview'} className="space-y-4 sm:space-y-6">
+                <ProfileInfo
+                  profile={profile}
+                  onAvatarUpdate={setProfile}
+                  onEdit={() => setEditOpen(true)}
+                />
+                <QuotaPanel profile={profile} />
+                <ProfileUsageTrend key={profile.id} active={tab === 'overview'} />
+              </div>
+              <div id="profile-panel-security" role="tabpanel" aria-labelledby="profile-tab-security"
+                hidden={tab !== 'security'}>
+                {tab === 'security' && (
+                  <AccountSecurity
+                    profile={profile}
+                    onPasswordChanged={() => endSession('password')}
+                    onLogout={handleLogout}
+                    onDeactivate={() => setDeactivateOpen(true)}
+                  />
+                )}
+              </div>
             </div>
           )}
 
-          {/* Fallback: profile null but not loading (shouldn't normally happen) */}
           {!profileLoading && !profile && (
-            <div className="text-center py-20">
-              <User className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">{t('profile.cantLoadProfile')}</p>
-              <button
-                onClick={() => refreshProfile()}
-                className="mt-4 px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
-              >
+            <div className="admin-list admin-list-empty" role="alert">
+              <UserRound size={32} aria-hidden />
+              <p>{t('profile.cantLoadProfile')}</p>
+              <button type="button" onClick={refreshProfile} className="admin-list-control">
+                <RefreshCw size={14} aria-hidden />
                 {t('common:reload')}
               </button>
             </div>
@@ -97,30 +158,19 @@ export default function ProfilePage() {
         </div>
       </main>
 
-      {/* Edit Profile Modal */}
       {profile && (
         <EditProfileModal
           open={editOpen}
           onClose={() => setEditOpen(false)}
           profile={profile}
-          onProfileUpdate={(updatedProfile) => {
-            setProfile(updatedProfile);
-          }}
+          onProfileUpdate={setProfile}
         />
       )}
 
-      {/* Change Password Modal */}
-      <ChangePasswordModal
-        open={passwordOpen}
-        onClose={() => setPasswordOpen(false)}
-      />
       <DeactivateAccountModal
         open={deactivateOpen}
         onClose={() => setDeactivateOpen(false)}
-        onDeactivated={async () => {
-          await logout();
-          navigate('/', { replace: true });
-        }}
+        onDeactivated={() => endSession('deactivate')}
       />
     </div>
   );

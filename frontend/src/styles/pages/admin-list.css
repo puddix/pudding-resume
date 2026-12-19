@@ -208,8 +208,8 @@
   border-radius: 7px;
 }
 .admin-segments svg { flex: none; }
-.admin-segments button:hover, .admin-segments [aria-pressed="true"] svg { color: var(--list-accent); }
-.admin-segments [aria-pressed="true"] {
+.admin-segments button:hover, .admin-segments :is([aria-pressed="true"], [aria-selected="true"]) svg { color: var(--list-accent); }
+.admin-segments :is([aria-pressed="true"], [aria-selected="true"]) {
   color: var(--text-primary);
   background: var(--list-surface);
   box-shadow: 0 1px 4px rgb(15 23 42 / 13%);

@@ -54,5 +54,6 @@
 @import "./styles/pages/admin-notifications.css";
 @import "./styles/pages/admin-footer.css";
 @import "./styles/pages/admin-logs.css";
+@import "./styles/pages/profile.css";
 
 /* Ordered stylesheet entry point. See ./styles/README.md before adding global rules. */

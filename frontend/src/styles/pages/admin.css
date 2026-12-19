@@ -7,14 +7,14 @@
   --admin-drawer-surface: #0f172a;
 }
 
-.admin-page {
+.admin-page, .admin-overview-grid, .admin-trend {
   --admin-chart-grid: #e2e8f0;
   --admin-chart-axis: #64748b;
   --admin-chart-users: #425aef;
   --admin-chart-tokens: #0d9488;
 }
 
-.dark .admin-page {
+.dark .admin-page, .dark .admin-overview-grid, .dark .admin-trend {
   --admin-chart-grid: #39414c;
   --admin-chart-axis: #a0aec0;
   --admin-chart-users: #809bff;
