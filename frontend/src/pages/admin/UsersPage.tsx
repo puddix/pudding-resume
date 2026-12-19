@@ -15,7 +15,7 @@ import { UserListToolbar } from './UserListControls';
 import { getErrorMessage } from '../../utils/errors';
 
 const initialQuery: Required<AdminUserQuery> = {
-  page: 1, size: 20, search: '', status: '', role: '', sort: 'created_at', direction: 'desc',
+  page: 1, size: 10, search: '', status: '', role: '', sort: 'created_at', direction: 'desc',
 };
 
 export default function UsersPage() {

@@ -60,7 +60,7 @@ describe('UsersPage', () => {
   it('returns to page one when filtering, changing page size or sorting', async () => {
     const user = renderPage();
     await user.click(await screen.findByRole('button', { name: '下页' }));
-    expect(lastQuery()).toMatchObject({ page: '2', size: '20' });
+    expect(lastQuery()).toMatchObject({ page: '2', size: '10' });
     await user.click(screen.getByRole('button', { name: '全部状态' }));
     await user.click(screen.getByRole('option', { name: '正常' }));
     expect(lastQuery()).toMatchObject({ page: '1', status: 'active' });
@@ -72,16 +72,16 @@ describe('UsersPage', () => {
     await user.click(screen.getByRole('button', { name: '用户' }));
     expect(lastQuery().direction).toBe('desc');
     await user.click(screen.getByRole('button', { name: '下页' }));
-    const pageSize = screen.getByRole('button', { name: '每页 20' });
+    const pageSize = screen.getByRole('button', { name: '每页 10' });
     await user.click(pageSize);
     const sizes = within(screen.getByRole('listbox', { name: '每页' }));
     expect(sizes.getAllByRole('option').map(option => option.textContent)).toEqual(['10', '20', '50', '100']);
-    expect(sizes.getByRole('option', { selected: true })).toHaveTextContent('20');
-    await user.click(sizes.getByRole('option', { name: '10' }));
-    expect(pageSize).toHaveAccessibleName('每页 10');
+    expect(sizes.getByRole('option', { selected: true })).toHaveTextContent('10');
+    await user.click(sizes.getByRole('option', { name: '20' }));
+    expect(pageSize).toHaveAccessibleName('每页 20');
     expect(pageSize).toHaveAttribute('aria-expanded', 'false');
-    expect(lastQuery()).toMatchObject({ page: '1', size: '10', role: 'admin', status: 'active' });
-    expect(screen.getByText('显示 1–10，共 42 条')).toBeInTheDocument();
+    expect(lastQuery()).toMatchObject({ page: '1', size: '20', role: 'admin', status: 'active' });
+    expect(screen.getByText('显示 1–20，共 42 条')).toBeInTheDocument();
   });
 
   it('keeps filters single-select and supports keyboard selection, dismissal and reset', async () => {
