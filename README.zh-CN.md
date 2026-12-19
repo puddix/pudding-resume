@@ -1,0 +1,391 @@
+<div align="center">
+
+# 🍮 Pudding Resume
+
+一个在线简历编辑与生成工具，支持实时预览、多模板排版、AI 辅助优化，以及多格式导入与导出。
+
+<p><a href="./README.md">English</a> · <strong>简体中文</strong></p>
+
+</div>
+
+## 📖 项目简介
+
+Pudding Resume（布丁简历）是一个前后端分离的在线简历编辑与生成系统。你可以在浏览器中创建和管理简历，边编辑边预览，并根据需要切换模板、调整样式或使用 AI 辅助完善内容。项目提供本地保存和账号云端同步，也支持将简历分享给他人查看。
+
+
+
+## 🖼️ 项目预览
+
+
+
+## 🛠️ 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 前端 | React 18、TypeScript、Vite 5 |
+| 样式 | Tailwind CSS 3 |
+| 路由与国际化 | React Router 7、i18next |
+| 文档导入 | pdfjs-dist、mammoth（DOCX） |
+| 后端 | Go 1.26、Gin |
+| 数据库 | GORM、PostgreSQL 或 MySQL |
+| 缓存与邮件队列 | Redis、SMTP |
+| 身份认证 | JWT、bcrypt |
+| PDF / PNG 导出 | Chromedp、Chrome / Chromium |
+
+## 📂 项目结构
+
+```
+.
+├── frontend/                         # React + TypeScript 前端
+│   ├── src/
+│   │   ├── api/                      # API 封装
+│   │   ├── components/               # 页面与通用组件
+│   │   ├── features/resume/          # 简历编辑状态与历史记录
+│   │   ├── locales/                  # 中文与英文语言资源
+│   │   ├── pages/                    # 首页、简历、模板、个人资料和管理页面
+│   │   ├── registry/layouts/         # 简历布局注册表
+│   │   └── utils/                    # 通用工具
+│   ├── package.json
+│   └── vite.config.ts
+├── backend/                          # Go + Gin 后端
+│   ├── config/                       # 环境变量与服务配置
+│   ├── database/                     # 数据库初始化、迁移与种子数据
+│   ├── handlers/                     # HTTP API 处理器
+│   ├── mailer/                       # SMTP 邮件发送
+│   ├── middleware/                   # 认证、限流与请求日志
+│   ├── models/                       # 数据模型
+│   ├── services/                     # 邮件队列、导出与日志服务
+│   ├── .env.example                  # 后端环境变量模板
+│   └── main.go                       # 服务入口
+├── .github/workflows/                # CI 工作流
+├── LICENSE
+├── README.md                        # 英文说明（默认）
+└── README.zh-CN.md                  # 中文说明
+```
+
+## 🚀 本地开发
+
+### 环境要求
+
+| 依赖 | 版本要求 |
+|------|----------|
+| Go | ≥ 1.26 |
+| Node.js | ≥ 22.13（或 ≥ 24） |
+| pnpm | ≥ 10（仓库通过 `package.json` 声明 11.17.0） |
+| 数据库（二选一） | PostgreSQL ≥ 14 或 MySQL ≥ 8.0 |
+| Redis | ≥ 6（启用注册邮箱验证时必需，推荐 Redis 7） |
+| Chrome/Chromium | 用于 PDF/PNG 导出（可不安装，导出功能将不可用） |
+
+### 1. 克隆项目
+
+```bash
+git clone https://github.com/puddix/pudding-resume.git
+cd pudding-resume
+```
+
+### 2. 准备数据库与可选的 Redis
+
+后端支持 PostgreSQL 和 MySQL，通过 `backend/.env` 中的 `DB_DRIVER` 选择。
+
+```sql
+-- 在 PostgreSQL 中创建后端数据库
+CREATE DATABASE pudding_resume;
+
+-- 或在 MySQL 8.0 中创建后端数据库
+CREATE DATABASE pudding_resume
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+```
+
+只有启用邮箱验证码注册时才需要 Redis。推荐使用 Docker 启动本地 Redis：
+
+```bash
+docker run --name pudding-resume-redis \
+  -p 6379:6379 \
+  -d redis:7-alpine
+
+# 检查 Redis 是否正常
+docker exec pudding-resume-redis redis-cli ping
+# 预期输出：PONG
+```
+
+也可以使用系统中已有的 Redis，只需确保后端能够通过 `REDIS_ADDR` 连接；不启用邮箱验证时，可跳过 Redis 配置。
+
+### 3. 启动后端
+
+```bash
+cd backend
+
+# 安装 Go 依赖
+go mod tidy
+
+# 复制环境变量配置文件并修改
+cp .env.example .env
+# 编辑 .env，填入数据库、JWT、Redis 与 SMTP 配置
+
+# 启动后端（开发模式，含自动建表和种子数据）
+go run main.go
+```
+
+后端默认运行在 `http://localhost:8080`
+
+当 `REGISTRATION_EMAIL_CODE_ENABLED=true` 时，后端启动时会连接并检查 Redis；Redis 连接失败时后端会终止启动。若暂时不使用邮箱验证，可将该配置设为 `false`。
+
+### 4. 启动前端
+
+```bash
+cd frontend
+
+# 安装依赖
+corepack enable
+pnpm install
+
+# 启动开发服务器
+pnpm dev
+```
+
+前端开发服务器运行在 `http://localhost:5173`，API 请求通过 Vite proxy 自动转发到后端 `localhost:8080`。
+
+
+
+## 🌐 安装 Chromium
+
+Ubuntu/Debian：
+
+```bash
+# 安装 Chromium
+sudo apt update
+sudo apt install -y chromium-browser
+
+# 验证安装
+chromium-browser --version
+chromium --version
+```
+
+CentOS/RHEL/Rocky：
+
+```bash
+# 安装 Chromium
+sudo dnf install -y epel-release
+sudo dnf install -y chromium
+
+# 验证安装
+chromium-browser --version
+chromium --version
+```
+
+## ⚙️ 环境变量
+
+### 后端环境变量（backend/.env）
+
+| 变量名 | 说明 | 默认值 / 示例 |
+|--------|------|---------------|
+| `APP_ENV` | 运行环境；生产部署设为 `production` | `development` |
+| `SERVER_PORT` | 后端服务端口 | `8080` |
+| `COOKIE_SECURE` | 刷新令牌 Cookie 仅通过 HTTPS 发送 | 开发环境 `false`，生产环境 `true` |
+| `LOG_LEVEL` | JSON 结构化日志最低级别：`debug` / `info` / `warn` / `error` | `info` |
+| `LOG_BUFFER_SIZE` | 管理后台可查询的当前进程日志条数 | `2000` |
+| `DB_DRIVER` | 数据库驱动：`postgres` 或 `mysql` | `postgres` |
+| `DB_HOST` | 数据库主机 | `localhost` |
+| `DB_PORT` | 数据库端口 | PostgreSQL `5432`；MySQL `3306` |
+| `DB_USER` | 数据库用户名 | PostgreSQL `postgres`；MySQL `root` |
+| `DB_PASSWORD` | 数据库密码 | **生产环境必填** |
+| `DB_NAME` | 数据库名 | `pudding_resume` |
+| `DB_SSLMODE` | PostgreSQL SSL 模式 | `disable` |
+| `DB_CHARSET` | MySQL 字符集 | `utf8mb4` |
+| `DB_TLS` | MySQL TLS 配置（如 `false`、`true`、`skip-verify`） | `false` |
+| `DB_TIMEZONE` | IANA 数据库时区 | `Asia/Shanghai` |
+| `JWT_SECRET` | JWT 签名密钥 | **生产环境务必修改为强随机串** |
+| `JWT_EXPIRATION` | Access Token 过期时间 | `1h` |
+| `JWT_REFRESH_EXPIRATION` | Refresh Token 过期时间 | `168h` |
+| `REGISTRATION_EMAIL_CODE_ENABLED` | 是否启用注册邮箱验证码；启用后 Redis 与 SMTP 配置必须有效 | `false` |
+| `REDIS_ADDR` | Redis 地址，格式为 `主机:端口` | `localhost:6379` |
+| `REDIS_USERNAME` | Redis ACL 用户名；未启用 ACL 时留空 | (空) |
+| `REDIS_PASSWORD` | Redis 密码；本地无密码实例可留空 | (空) |
+| `REDIS_DB` | Redis 数据库编号 | `0` |
+| `REDIS_TLS_ENABLED` | 是否使用 TLS 连接 Redis | `false` |
+| `REDIS_TLS_SERVER_NAME` | Redis TLS 证书的服务端名称 | (空) |
+| `REDIS_KEY_PREFIX` | Redis 键前缀；不同环境应使用不同前缀 | `pudding:development` |
+| `EMAIL_CODE_SECRET` | 验证码摘要密钥，至少 32 个字符且应独立随机生成 | **启用邮箱验证时必填** |
+| `EMAIL_CODE_TTL` | 邮箱验证码有效期 | `5m` |
+| `REGISTRATION_TICKET_TTL` | 验证成功后注册凭证的有效期 | `10m` |
+| `EMAIL_CODE_COOLDOWN` | 同一邮箱两次发送验证码的最短间隔 | `60s` |
+| `EMAIL_CODE_MAX_ATTEMPTS` | 单个验证码允许的最大错误次数 | `5` |
+| `EMAIL_CODE_MAX_PER_EMAIL_HOUR` | 单个邮箱每小时最大发送次数 | `5` |
+| `EMAIL_CODE_MAX_PER_IP_HOUR` | 单个 IP 每小时最大发送次数 | `20` |
+| `SMTP_HOST` | SMTP 服务器地址 | `smtp.example.com` |
+| `SMTP_PORT` | SMTP 端口 | `587` |
+| `SMTP_USERNAME` | SMTP 登录用户名 | `no-reply@example.com` |
+| `SMTP_PASSWORD` | SMTP 密码、授权码或应用专用密码 | 按邮件服务商要求填写 |
+| `SMTP_FROM_ADDRESS` | 验证码邮件发件地址 | **启用邮箱验证时必填** |
+| `SMTP_FROM_NAME` | 验证码邮件发件人名称 | `Pudding Resume` |
+| `SMTP_TLS_MODE` | SMTP 加密模式：`starttls`、`tls` 或 `none` | `starttls` |
+| `EMAIL_QUEUE_WORKERS` | Redis 邮件队列并发工作协程数 | `2` |
+| `EMAIL_QUEUE_MAX_ATTEMPTS` | 邮件发送失败后的最大尝试次数 | `3` |
+| `EMAIL_QUEUE_LEASE` | 邮件任务被工作协程领取后的租约时间 | `30s` |
+| `EMAIL_QUEUE_POLL` | 邮件队列轮询间隔 | `1s` |
+| `UPLOAD_DIR` | 头像上传目录 | `./uploads` |
+| `CHROMIUM_PATH` | Chrome/Chromium 可执行文件路径 | 留空则从系统 PATH 查找 |
+| `FONTS_DIR` | 字体文件目录 | `./fonts` |
+| `FONT_CDN_BASE_URL` | 字体 CDN 基础地址（导出用） | jsDelivr CDN 地址 |
+| `ALLOWED_ORIGINS` | CORS 允许来源（逗号分隔） | `http://localhost:5173,...` |
+
+后端日志以单行 JSON 输出到 stderr，适合由 systemd journal、Docker 日志驱动或 Loki 等平台统一采集。管理后台保留当前进程最近 `LOG_BUFFER_SIZE` 条日志用于快速排障；这部分内存缓冲会在进程重启后清空，不替代部署平台的持久化日志。
+
+先生成独立的验证码摘要密钥：
+
+```bash
+openssl rand -hex 32
+```
+
+启用邮箱验证的最小配置示例：
+
+```dotenv
+REGISTRATION_EMAIL_CODE_ENABLED=true
+
+REDIS_ADDR=localhost:6379
+REDIS_USERNAME=
+REDIS_PASSWORD=
+REDIS_DB=0
+REDIS_TLS_ENABLED=false
+REDIS_KEY_PREFIX=pudding:development
+
+# 粘贴上一步生成的 64 位十六进制随机串
+EMAIL_CODE_SECRET=<GENERATED_64_HEX_CHARACTERS>
+
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=no-reply@example.com
+SMTP_PASSWORD=CHANGE_ME
+SMTP_FROM_ADDRESS=no-reply@example.com
+SMTP_FROM_NAME=Pudding Resume
+SMTP_TLS_MODE=starttls
+```
+
+Redis 用于保存短期验证码、注册凭证、频率限制计数以及待发送邮件任务。生产环境建议：
+
+- 为 Redis 配置认证，并限制其网络访问范围；
+- 使用托管 Redis 或开启 AOF 持久化，避免重启时丢失邮件队列任务；
+- 跨公网连接时启用 TLS，并配置 `REDIS_TLS_SERVER_NAME`；
+- 为开发、测试和生产环境设置不同的 `REDIS_KEY_PREFIX`。
+
+### 前端环境变量（frontend/.env.development / .env.production）
+
+| 变量名 | 说明 | 默认值 |
+|--------|------|--------|
+| `VITE_API_BASE` | API 基础路径，留空表示同源部署 | (空) |
+| `VITE_FONT_BASE_URL` | 字体 CDN 地址 | `https://cdn.jsdelivr.net/gh/mikulc/pudding-resume-fonts@v1.1.0` |
+
+## 📦 打包构建
+
+### 前端构建
+
+```bash
+cd frontend
+
+# 生产构建
+pnpm build
+
+# 预览模式构建 + 本地预览
+pnpm preview
+```
+
+构建产物位于 `frontend/dist/`，可直接由 Nginx 托管。
+
+### 后端编译
+
+```bash
+cd backend
+
+# 编译为单可执行文件
+go build -o pudding-resume-backend
+
+# 跨平台编译示例（Linux AMD64）
+GOOS=linux GOARCH=amd64 go build -o pudding-resume-backend
+```
+
+## 🚢 部署说明
+
+### 推荐架构
+
+```
+                 ┌──────────────┐
+                 │   Nginx      │
+                 │  (Reverse    │
+                 │   Proxy)     │
+                 └──┬───────┬───┘
+                    │       │
+           /api/*   │       │  /* (静态文件)
+                    ▼       ▼
+           ┌──────────┐  ┌──────────┐
+           │  Go      │  │  前端    │
+           │  Backend │  │  静态文件 │
+           │  :8080   │  │  dist/   │
+           └─┬───┬──┬─┘  └──────────┘
+             │   │  │
+             ▼   ▼  ▼
+       ┌──────────┐ ┌───────┐ ┌──────┐
+       │PG / MySQL│ │ Redis │ │ SMTP │
+       └──────────┘ └───────┘ └──────┘
+```
+
+### Nginx 配置示例
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    # 前端静态文件
+    root /opt/pudding-resume/frontend/dist;
+    index index.html;
+
+    # API 反向代理
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        client_max_body_size 10m;
+        proxy_read_timeout 300s;
+    }
+
+    # SPA 路由回退
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+
+### 后端 systemd 服务
+
+创建 systemd 服务文件 /etc/systemd/system/pudding-resume.service
+
+```ini
+[Unit]
+Description=Pudding Resume Backend
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/pudding-resume/backend
+ExecStart=/opt/pudding-resume/backend/pudding-resume-backend
+Restart=always
+RestartSec=5
+
+EnvironmentFile=/opt/pudding-resume/backend/.env
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+# 启动服务
+sudo systemctl daemon-reload
+sudo systemctl enable pudding-resume
+sudo systemctl start pudding-resume
+```
+
+## 📄 License
+
+MIT License
