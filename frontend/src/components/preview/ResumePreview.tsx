@@ -536,6 +536,7 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, formatPageLabel, on
   const hiddenMeasureEl = !disablePagination && needsMeasure ? (
     <div
       key="hidden-measure"
+      className="no-print"
       style={{
         position: 'fixed',
         top: 0,

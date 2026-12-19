@@ -47,7 +47,8 @@ export function createExportSnapshot(container: HTMLElement): {
   snapshot.style.position = '';
   snapshot.style.width = '';
   snapshot.style.maxWidth = '';
-  snapshot.querySelectorAll('[data-photo-placeholder]').forEach((element) => element.remove());
+  // Remove preview-only elements before measuring styles and counting export pages.
+  snapshot.querySelectorAll('.no-print, [data-photo-placeholder]').forEach((element) => element.remove());
 
   const wrapper = document.createElement('div');
   Object.assign(wrapper.style, {
