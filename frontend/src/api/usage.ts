@@ -70,6 +70,18 @@ export interface AIUsageResponse {
   month_label: string;
 }
 
+export interface UserActivityDay {
+  date: string;
+  edit_count: number;
+  edit_count_estimated: boolean;
+}
+
+export interface UserActivityResponse {
+  heatmap: UserActivityDay[];
+  total_edits: number;
+  active_days: number;
+}
+
 export interface AIUsageQuery {
   month?: string;
   provider?: string;
@@ -87,4 +99,8 @@ export function fetchAIUsage(query: AIUsageQuery = {}): Promise<AIUsageResponse>
   if (query.recentPageSize) params.set('recent_page_size', String(query.recentPageSize));
   const qs = params.toString();
   return api.get<AIUsageResponse>(`/api/user/ai-usage${qs ? `?${qs}` : ''}`);
+}
+
+export function fetchUserActivity(): Promise<UserActivityResponse> {
+  return api.get<UserActivityResponse>('/api/user/activity');
 }

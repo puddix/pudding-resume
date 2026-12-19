@@ -1,11 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { useState } from 'react';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 import { uploadAvatar } from '../../api/resumes';
+import { fetchUserActivity } from '../../api/usage';
 import { api } from '../../utils/api';
 import { ConfirmProvider } from '../../components/common/ConfirmModal';
 import { ToastProvider } from '../../components/common/Toast';
@@ -46,6 +47,7 @@ vi.mock('../../context/AuthContext', () => ({
   },
 }));
 vi.mock('../../api/resumes', () => ({ uploadAvatar: vi.fn() }));
+vi.mock('../../api/usage', () => ({ fetchUserActivity: vi.fn() }));
 vi.mock('../../components/common/FloatingHeader', () => ({ FloatingHeader: () => null }));
 
 function renderProfile(overrides: Partial<typeof profile> = {}) {
@@ -74,6 +76,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+beforeEach(() => {
+  vi.mocked(fetchUserActivity).mockResolvedValue({ heatmap: [], total_edits: 0, active_days: 0 });
+});
+
 describe('ProfilePage', () => {
   it('shows actual usage and caps the progress bar when over quota', async () => {
     renderProfile();
@@ -84,6 +90,39 @@ describe('ProfilePage', () => {
     expect(screen.getByText('不限')).toBeInTheDocument();
     expect(screen.queryByText('AI 用量趋势')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '查看详情' })).not.toBeInTheDocument();
+  });
+
+  it('delays the activity tooltip on hover and shows it immediately on focus', async () => {
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    vi.mocked(fetchUserActivity).mockResolvedValue({
+      heatmap: [{ date: todayKey, edit_count: 3, edit_count_estimated: true }],
+      total_edits: 3,
+      active_days: 1,
+    });
+    renderProfile();
+
+    expect(await screen.findByText('近一年修改 3 次 · 活跃 1 天')).toBeInTheDocument();
+    expect(screen.getByText('标记为估算的数据来自旧版编辑时长统计，每次保存按约 1 分钟折算。')).toBeInTheDocument();
+    const cell = screen.getByRole('img', { name: new RegExp(todayKey) });
+    vi.useFakeTimers();
+    fireEvent.mouseEnter(cell);
+    act(() => { vi.advanceTimersByTime(299); });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    fireEvent.mouseLeave(cell);
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    fireEvent.mouseEnter(cell);
+    act(() => { vi.advanceTimersByTime(300); });
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveTextContent('修改 3 次');
+    expect(tooltip).not.toHaveTextContent('估算数据');
+    fireEvent.mouseLeave(cell);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    fireEvent.focus(cell);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('修改 3 次');
+    expect(fetchUserActivity).toHaveBeenCalledTimes(1);
   });
 
   it('distinguishes the daily and monthly limits and hides progress for unlimited resumes', async () => {

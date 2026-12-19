@@ -19,6 +19,16 @@ func dailyStatsIncrementExpression(field string, increment int64) clause.Expr {
 	}
 }
 
+func dailyStatsUpsertUpdates(field string, increment int64) map[string]any {
+	updates := map[string]any{
+		field: dailyStatsIncrementExpression(field, increment),
+	}
+	if field == "editing_seconds" {
+		updates["edit_count"] = dailyStatsIncrementExpression("edit_count", 1)
+	}
+	return updates
+}
+
 func UpsertDailyStats(userID string, field string, increment int64) {
 	today := time.Now().Format("2006-01-02")
 
@@ -33,16 +43,19 @@ func UpsertDailyStats(userID string, field string, increment int64) {
 		entry.ExportsCount = int(increment)
 	case "editing_seconds":
 		entry.EditingSeconds = increment
+		// Every successful resume save adds a fixed 60 seconds through this path.
+		// Keep the explicit save count in sync with the existing activity record.
+		entry.EditCount = 1
+	case "edit_count":
+		entry.EditCount = int(increment)
 	default:
 		fmt.Printf("UpsertDailyStats: unknown field %s\n", field)
 		return
 	}
 
 	err := database.DB.Clauses(clause.OnConflict{
-		Columns: []clause.Column{{Name: "user_id"}, {Name: "date"}},
-		DoUpdates: clause.Assignments(map[string]any{
-			field: dailyStatsIncrementExpression(field, increment),
-		}),
+		Columns:   []clause.Column{{Name: "user_id"}, {Name: "date"}},
+		DoUpdates: clause.Assignments(dailyStatsUpsertUpdates(field, increment)),
 	}).Create(&entry).Error
 	if err != nil {
 		fmt.Printf("UpsertDailyStats: %v\n", err)

@@ -273,6 +273,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			user.GET("/preferences", handlers.GetPreferences)
 			user.PUT("/preferences", handlers.UpdatePreferences)
 			user.GET("/ai-usage", handlers.GetAIUsage)
+			user.GET("/activity", handlers.GetUserActivity)
 		}
 
 		// Resume routes (require JWT authentication)

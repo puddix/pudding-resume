@@ -73,6 +73,9 @@ func Init(cfg *config.Config) {
 	); err != nil {
 		log.Fatalf("Failed to auto-migrate database: %v", err)
 	}
+	if err := backfillDailyResumeEditCounts(DB); err != nil {
+		log.Fatalf("Failed to backfill daily resume edit counts: %v", err)
+	}
 	migrateLibraryCategoryJSON(DB)
 	if err := backfillTemplateCategorySlugs(DB); err != nil {
 		log.Fatalf("Failed to backfill template category slugs: %v", err)
@@ -109,6 +112,17 @@ func databaseDialector(driver, dsn string) (gorm.Dialector, error) {
 	default:
 		return nil, fmt.Errorf("unsupported DB_DRIVER %q", driver)
 	}
+}
+
+// Existing daily editing time was incremented by exactly 60 seconds for each
+// successful resume save. Preserve available history as estimated save counts.
+func backfillDailyResumeEditCounts(db *gorm.DB) error {
+	return db.Model(&models.UserDailyStats{}).
+		Where("edit_count = ? AND editing_seconds >= ?", 0, 60).
+		Updates(map[string]any{
+			"edit_count":           gorm.Expr("editing_seconds / ?", 60),
+			"edit_count_estimated": true,
+		}).Error
 }
 
 func registerUUIDCreateCallback(db *gorm.DB) {

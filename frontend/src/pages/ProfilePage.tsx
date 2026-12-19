@@ -12,6 +12,7 @@ import { normalizeLanguage } from '../utils/localSettings';
 
 import { EditProfileModal } from './profile/EditProfileModal';
 import { QuotaPanel } from './profile/QuotaPanel';
+import { ResumeActivityHeatmap } from './profile/ResumeActivityHeatmap';
 import { ProfileInfo } from './profile/ProfileInfo';
 import { AccountSecurity } from './profile/AccountSecurity';
 import { DeactivateAccountModal } from './profile/DeactivateAccountModal';
@@ -128,6 +129,7 @@ export default function ProfilePage() {
                   onEdit={() => setEditOpen(true)}
                 />
                 <QuotaPanel profile={profile} />
+                <ResumeActivityHeatmap />
               </div>
               <div id="profile-panel-security" role="tabpanel" aria-labelledby="profile-tab-security"
                 hidden={tab !== 'security'}>

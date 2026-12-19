@@ -82,12 +82,14 @@ func (UserStats) TableName() string {
 
 // UserDailyStats 每日统计表 — 按天记录用户的简历创建、导出、编辑增量数据
 type UserDailyStats struct {
-	ID             UUID   `json:"id" gorm:"type:uuid;primaryKey;comment:每日统计唯一标识（UUID v4）"`
-	UserID         UUID   `json:"user_id" gorm:"type:uuid;not null;uniqueIndex:idx_daily_user_date;comment:关联的用户ID"`
-	Date           string `json:"date" gorm:"type:date;not null;uniqueIndex:idx_daily_user_date;comment:统计日期"`
-	ResumesCreated int    `json:"resumes_created" gorm:"default:0;not null;comment:当日创建简历数"`
-	ExportsCount   int    `json:"exports_count" gorm:"default:0;not null;comment:当日导出次数"`
-	EditingSeconds int64  `json:"editing_seconds" gorm:"default:0;not null;comment:当日编辑时长（秒）"`
+	ID                 UUID   `json:"id" gorm:"type:uuid;primaryKey;comment:每日统计唯一标识（UUID v4）"`
+	UserID             UUID   `json:"user_id" gorm:"type:uuid;not null;uniqueIndex:idx_daily_user_date;comment:关联的用户ID"`
+	Date               string `json:"date" gorm:"type:date;not null;uniqueIndex:idx_daily_user_date;comment:统计日期"`
+	ResumesCreated     int    `json:"resumes_created" gorm:"default:0;not null;comment:当日创建简历数"`
+	ExportsCount       int    `json:"exports_count" gorm:"default:0;not null;comment:当日导出次数"`
+	EditingSeconds     int64  `json:"editing_seconds" gorm:"default:0;not null;comment:当日编辑时长（秒）"`
+	EditCount          int    `json:"edit_count" gorm:"default:0;not null;comment:当日简历保存次数"`
+	EditCountEstimated bool   `json:"edit_count_estimated" gorm:"default:false;not null;comment:修改次数是否由旧编辑时长估算"`
 }
 
 func (UserDailyStats) TableName() string {
