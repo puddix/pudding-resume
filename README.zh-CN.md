@@ -63,6 +63,56 @@ Pudding Resume（布丁简历）是一个前后端分离的在线简历编辑与
 └── README.zh-CN.md                  # 中文说明
 ```
 
+## 🐳 Docker Compose 部署
+
+准备支持 Linux 容器的 Docker 和 Docker Compose 2.24.7 或更新版本。Windows 可使用 Docker Desktop 的 Linux 容器模式。首次部署时，在仓库根目录复制配置并生成两个不同的随机值。
+
+```bash
+cp .env.docker.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+将两个结果分别填入根目录 `.env` 的 `DB_PASSWORD` 和 `JWT_SECRET`，保存后启动服务。
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+curl http://localhost:8080/api/health
+```
+
+浏览器打开 [http://localhost:8080](http://localhost:8080)。示例配置用于本机 HTTP，只有 Nginx 对宿主机发布端口，绑定 `127.0.0.1`。修改 `WEB_PORT` 可更换端口。保留根目录的 `.env`，不要将密钥提交到仓库。构建会忽略 `backend/.env` 和 `frontend/.env*`。
+
+| 服务 | 选型与职责 |
+|------|-----------|
+| `frontend` | Node.js 24 和 pnpm 构建前端，Nginx 1.30 Alpine 提供静态文件和单页路由，代理同源 `/api/` 请求并实时转发 AI 与导出进度流。 |
+| `backend` | Go 1.26 编译 Gin 服务。Debian 13 Slim 的软件源直接提供 Chromium、中文字体和时区数据。chromedp 通过 `/usr/bin/chromium` 访问同一容器内的临时页面，宿主机无需安装浏览器或桌面。 |
+| `database` | 使用后端默认支持的 PostgreSQL 17。官方镜像在空卷上创建数据库，后端启动时自动建表、迁移并初始化数据。 |
+
+数据库、头像和字体缓存分别保存在 `postgres_data`、`uploads`、`fonts` 命名卷。指定字体首次导出时会从 `VITE_FONT_BASE_URL` 下载并缓存，修改这个地址后需要重新构建前端。离线环境可将该值留空并提前将对应的 WOFF2 文件放进字体卷。
+
+### 可选服务
+
+- 使用**已有 PostgreSQL 或 MySQL 8** 时，先备份目标库，确认其允许后端建表和迁移。在 `.env` 设置 `DB_DRIVER`、容器可访问的 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD` 及相应 TLS 选项。以下命令会移除内置数据库及其启动依赖。
+- 启用**注册邮箱验证码**时，在 `.env` 配置 SMTP，并为 `REDIS_PASSWORD` 和 `EMAIL_CODE_SECRET` 分别生成独立随机值。邮件配置会开启验证码并启动带认证和 AOF 持久化的 Redis 7。
+
+```bash
+# 仅使用外部数据库
+docker compose -f compose.yaml -f compose.external-db.yaml up -d --build --wait
+
+# 使用内置 PostgreSQL，并启用邮箱验证码
+docker compose -f compose.yaml -f compose.email.yaml up -d --build --wait
+```
+
+两项可同时使用，在 `up` 前依次指定三个 `-f` 文件。后续更新和停止服务时沿用同一组 `-f` 参数。若从内置数据库切换到外部数据库，请先用原配置停止服务并自行迁移数据。
+
+### 上线与维护
+
+- 在宿主机配置 **HTTPS 反向代理**，转发到 `127.0.0.1:8080`，保留原始 Host，关闭流式响应缓冲。在 `.env` 设置 `APP_ENV=production`、`COOKIE_SECURE=true`、`ALLOWED_ORIGINS=https://resume.example.com`，将示例域名换成实际访问来源。
+- 现有**导出接口**接受访客提交的 HTML，Chromium 使用 `--no-sandbox`。后端以非 root 用户运行，根文件系统只读，临时文件使用内存目录。对公网开放前请在入口限制导出访问和并发，并隔离渲染环境与敏感内网。
+- 使用 `docker compose logs -f backend` **查看日志**。更新前备份数据库和上传目录，定期运行 `docker compose build --pull --no-cache` 和 `docker compose up -d --wait` 获取系统与浏览器安全更新。已有数据库的密码需要在数据库中同步修改。
+- 使用 `docker compose down` **停止服务**并保留数据卷。加上 `-v` 会删除数据卷。
+
 ## 🚀 本地开发
 
 ### 环境要求
@@ -150,15 +200,16 @@ pnpm dev
 
 ## 🌐 安装 Chromium
 
-Ubuntu/Debian：
+Docker 部署已包含 Chromium。手动安装时，Debian 使用 apt，Ubuntu 可使用 Snap。
 
 ```bash
-# 安装 Chromium
+# Debian
 sudo apt update
-sudo apt install -y chromium-browser
+sudo apt install -y chromium fonts-noto-cjk
+chromium --version
 
-# 验证安装
-chromium-browser --version
+# Ubuntu
+sudo snap install chromium
 chromium --version
 ```
 
@@ -274,7 +325,7 @@ Redis 用于保存短期验证码、注册凭证、频率限制计数以及待�
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
 | `VITE_API_BASE` | API 基础路径，留空表示同源部署 | (空) |
-| `VITE_FONT_BASE_URL` | 字体 CDN 地址 | `https://cdn.jsdelivr.net/gh/mikulc/pudding-resume-fonts@v1.1.0` |
+| `VITE_FONT_BASE_URL` | 字体 CDN 地址 | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
 
 ## 📦 打包构建
 

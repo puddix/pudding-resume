@@ -63,6 +63,56 @@ The React frontend and Go backend run as separate services.
 └── README.zh-CN.md                   # Chinese documentation
 ```
 
+## 🐳 Docker Compose deployment
+
+Use Docker with Linux containers and Docker Compose 2.24.7 or later. On Windows, select Linux containers in Docker Desktop. For the first deployment, copy the configuration and generate two independent secrets at the repository root.
+
+```bash
+cp .env.docker.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+Save the first value as `DB_PASSWORD` and the second as `JWT_SECRET` in the root `.env` file, then start the stack.
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+curl http://localhost:8080/api/health
+```
+
+Open [http://localhost:8080](http://localhost:8080). The example uses local HTTP. Only Nginx publishes a host port, bound to `127.0.0.1`. Change `WEB_PORT` to use a different port. Keep the root `.env` private and reuse it for updates. The build excludes `backend/.env` and `frontend/.env*`.
+
+| Service | Image and role |
+|---------|----------------|
+| `frontend` | Node.js 24 and pnpm build the app. Nginx 1.30 Alpine serves the SPA and proxies same-origin `/api/` requests, including AI streams and export progress. |
+| `backend` | Go 1.26 builds the Gin API. Debian 13 Slim provides Chromium, CJK fonts and time zone data through apt. Chromedp uses `/usr/bin/chromium` to open temporary pages inside the same container. The host needs no browser or graphical desktop. |
+| `database` | PostgreSQL 17 matches the backend's default driver. The official image creates the database on an empty volume. The API migrates and seeds it on startup. |
+
+Named volumes preserve PostgreSQL data (`postgres_data`), avatars (`uploads`) and cached fonts (`fonts`). Exports download missing WOFF2 files from `VITE_FONT_BASE_URL` on first use. Rebuild the frontend after changing this URL. For offline use, leave it empty and prepopulate the fonts volume with the required files.
+
+### Optional services
+
+- To **use an existing PostgreSQL or MySQL 8 database**, back it up and grant the application permission to run migrations. Set `DB_DRIVER`, `DB_HOST` (reachable from the container), `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and the appropriate TLS options in `.env`. The external database configuration removes the bundled database and its startup dependency.
+- To **enable email verification**, configure SMTP and generate separate random values for `REDIS_PASSWORD` and `EMAIL_CODE_SECRET` in `.env`. The email configuration enables verification and starts Redis 7 with password authentication and AOF persistence.
+
+```bash
+# Use an external database
+docker compose -f compose.yaml -f compose.external-db.yaml up -d --build --wait
+
+# Enable email verification with the bundled PostgreSQL database
+docker compose -f compose.yaml -f compose.email.yaml up -d --build --wait
+```
+
+To combine both options, pass all three files with `-f` before `up`. Keep the same file list for subsequent updates and shutdowns. If switching from the bundled database, shut down the previous stack with its original configuration and migrate your data separately.
+
+### Production and maintenance
+
+- **Terminate HTTPS** at a reverse proxy on the host. Forward to `127.0.0.1:8080`, preserve the original Host header and disable buffering for streams. Set `APP_ENV=production`, `COOKIE_SECURE=true` and `ALLOWED_ORIGINS=https://resume.example.com` in `.env`, substituting your actual public origin.
+- **Restrict export access and concurrency** at the edge and isolate rendering from sensitive networks before public deployment. Guest exports accept HTML and Chromium runs with `--no-sandbox`. The backend runs as a non-root user with a read-only root filesystem and a temporary in-memory directory.
+- **Check logs** with `docker compose logs -f backend`. Back up the database and uploads before upgrades. Periodically run `docker compose build --pull --no-cache` followed by `docker compose up -d --wait` to refresh browser and OS packages. Rotate existing database passwords in the database as well as in `.env`.
+- **Stop the stack** with `docker compose down` to preserve volumes. Adding `-v` deletes them.
+
 ## 🚀 Local Development
 
 ### Requirements
@@ -149,15 +199,16 @@ The frontend runs at `http://localhost:5173`. Vite proxies API requests to the b
 
 ## 🌐 Install Chromium
 
-**Ubuntu / Debian**
+The Docker image includes Chromium. For a manual installation, use apt on Debian or Snap on Ubuntu.
 
 ```bash
-# Install Chromium
+# Debian
 sudo apt update
-sudo apt install -y chromium-browser
+sudo apt install -y chromium fonts-noto-cjk
+chromium --version
 
-# Check the installed browser version
-chromium-browser --version
+# Ubuntu
+sudo snap install chromium
 chromium --version
 ```
 
@@ -273,7 +324,7 @@ Redis stores short-lived verification codes, registration tickets, rate-limit co
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `VITE_API_BASE` | API base URL. Leave empty for same-origin deployment | (empty) |
-| `VITE_FONT_BASE_URL` | Font CDN base URL | `https://cdn.jsdelivr.net/gh/mikulc/pudding-resume-fonts@v1.1.0` |
+| `VITE_FONT_BASE_URL` | Font CDN base URL | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
 
 ## 📦 Build
 

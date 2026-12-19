@@ -1,0 +1,11 @@
+services:
+  database: !reset null
+  backend:
+    environment:
+      DB_HOST: ${DB_HOST:?Set DB_HOST to a database reachable from the backend container}
+      DB_PORT: ${DB_PORT:?Set DB_PORT to the external database port}
+    depends_on:
+      database: !reset null
+
+volumes:
+  postgres_data: !reset null

@@ -1,4 +1,6 @@
 # universal
+.env
+.env.docker
 .DS_Store
 .vscode
 .idea

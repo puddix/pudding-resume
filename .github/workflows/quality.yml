@@ -38,3 +38,26 @@ jobs:
           cache-dependency-path: backend/go.sum
       - run: go test -race -cover ./...
       - run: go vet ./...
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and test the Compose stack
+        run: |
+          export DB_PASSWORD="$(openssl rand -hex 32)" JWT_SECRET="$(openssl rand -hex 32)"
+          trap 'docker compose logs --tail 80' ERR
+          docker compose up -d --build --wait --wait-timeout 180
+          docker compose exec -T backend sh -ec 'test "$(id -u)" != 0 && test -w /app/fonts && test -w /app/uploads && chromium --version'
+          worker=$(docker compose exec -T frontend sh -ec 'basename /usr/share/nginx/html/assets/pdf.worker*.mjs')
+          curl -fsSI "http://127.0.0.1:8080/assets/$worker" | grep -i 'content-type: application/javascript'
+          node deployment/smoke.mjs
+          export REDIS_PASSWORD="$(openssl rand -hex 32)" EMAIL_CODE_SECRET="$(openssl rand -hex 32)"
+          export SMTP_HOST=smtp.example.org SMTP_FROM_ADDRESS=test@example.org
+          docker compose -f compose.yaml -f compose.email.yaml up -d --wait --wait-timeout 180
+          curl --retry 5 --retry-all-errors -fsS http://127.0.0.1:8080/api/config/public | jq -e '.registration_email_code_enabled == true'
+          DB_HOST=db.example.org DB_PORT=3306 DB_DRIVER=mysql docker compose -f compose.yaml -f compose.external-db.yaml config --quiet
