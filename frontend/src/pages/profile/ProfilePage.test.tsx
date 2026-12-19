@@ -6,7 +6,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 import { uploadAvatar } from '../../api/resumes';
-import { fetchAIUsage, type AIUsageResponse } from '../../api/usage';
 import { api } from '../../utils/api';
 import { ConfirmProvider } from '../../components/common/ConfirmModal';
 import { ToastProvider } from '../../components/common/Toast';
@@ -46,7 +45,6 @@ vi.mock('../../context/AuthContext', () => ({
     };
   },
 }));
-vi.mock('../../api/usage', () => ({ fetchAIUsage: vi.fn(async () => ({ heatmap: [] })) }));
 vi.mock('../../api/resumes', () => ({ uploadAvatar: vi.fn() }));
 vi.mock('../../components/common/FloatingHeader', () => ({ FloatingHeader: () => null }));
 
@@ -79,58 +77,20 @@ afterEach(() => {
 describe('ProfilePage', () => {
   it('shows actual usage and caps the progress bar when over quota', async () => {
     renderProfile();
-    expect(await screen.findByText('这段时间暂无 Token 消耗', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText('171')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: '简历额度' })).toHaveAttribute('aria-valuenow', '100');
     expect(screen.getByText('已使用 171 / 10 份')).toBeInTheDocument();
     expect(screen.getByText('剩余 0 份')).toBeInTheDocument();
     expect(screen.getByText('不限')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '查看详情' })).toHaveAttribute('href', '/ai-usage');
+    expect(screen.queryByText('AI 用量趋势')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '查看详情' })).not.toBeInTheDocument();
   });
 
   it('distinguishes the daily and monthly limits and hides progress for unlimited resumes', async () => {
     renderProfile({ max_resumes: 0, daily_limit_tokens: 200000, monthly_limit_tokens: 10000000 });
-    await screen.findByText('这段时间暂无 Token 消耗');
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     expect(screen.getByText('每日 Token 上限').nextElementSibling).toHaveTextContent('200,000');
     expect(screen.getByText('每月 Token 上限').nextElementSibling).toHaveTextContent('10,000,000');
-  });
-
-  it('shows seven calendar days across month boundaries and can expand the range', async () => {
-    vi.setSystemTime(new Date(2026, 2, 2, 12));
-    vi.stubGlobal('ResizeObserver', class {
-      constructor(private callback: ResizeObserverCallback) {}
-      observe(target: Element) {
-        this.callback([{ target, contentRect: new DOMRect(0, 0, 400, 190) } as ResizeObserverEntry], this);
-      }
-      unobserve() {}
-      disconnect() {}
-    });
-    vi.mocked(fetchAIUsage).mockResolvedValueOnce({ heatmap: [
-      { date: '2026-02-23', total_tokens: 500, request_count: 1 },
-      { date: '2026-02-24', total_tokens: 1000, request_count: 1 },
-      { date: '2026-03-02', total_tokens: 400, request_count: 2 },
-    ] } as AIUsageResponse);
-    const user = userEvent.setup();
-    renderProfile();
-    const range = await screen.findByRole('button', { name: 'AI 用量趋势统计时段' });
-    expect(range).toHaveTextContent('近 7 天');
-    expect(screen.getByText('1,400')).toBeInTheDocument();
-    await user.click(range);
-    await user.click(screen.getByRole('option', { name: '近 14 天' }));
-    expect(screen.getByText('1,900')).toBeInTheDocument();
-    expect(fetchAIUsage).toHaveBeenCalledTimes(1);
-  });
-
-  it('keeps profile details available and retries a failed usage request', async () => {
-    vi.mocked(fetchAIUsage).mockRejectedValueOnce(new Error('offline'));
-    const user = userEvent.setup();
-    renderProfile();
-    expect(await screen.findByRole('alert')).toHaveTextContent('用量信息加载失败');
-    expect(screen.getByText(profile.email)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: '重新加载' }));
-    expect(await screen.findByText('这段时间暂无 Token 消耗')).toBeInTheDocument();
-    expect(fetchAIUsage).toHaveBeenCalledTimes(2);
   });
 
   it('opens profile editing and switches to the inline password form using the keyboard', async () => {
@@ -153,7 +113,6 @@ describe('ProfilePage', () => {
     await user.click(screen.getByRole('tab', { name: '安全设置' }));
     expect(screen.getByLabelText('原密码')).toHaveValue('');
     expect(screen.getByLabelText('原密码')).toHaveAttribute('type', 'password');
-    expect(fetchAIUsage).toHaveBeenCalledTimes(1);
   });
 
   it('validates the inline form, handles errors and prompts for login after success', async () => {

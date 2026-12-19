@@ -11,7 +11,6 @@ import { buildAuthPath } from '../utils/authNavigation';
 import { normalizeLanguage } from '../utils/localSettings';
 
 import { EditProfileModal } from './profile/EditProfileModal';
-import { ProfileUsageTrend } from './profile/ProfileUsageTrend';
 import { QuotaPanel } from './profile/QuotaPanel';
 import { ProfileInfo } from './profile/ProfileInfo';
 import { AccountSecurity } from './profile/AccountSecurity';
@@ -129,7 +128,6 @@ export default function ProfilePage() {
                   onEdit={() => setEditOpen(true)}
                 />
                 <QuotaPanel profile={profile} />
-                <ProfileUsageTrend key={profile.id} active={tab === 'overview'} />
               </div>
               <div id="profile-panel-security" role="tabpanel" aria-labelledby="profile-tab-security"
                 hidden={tab !== 'security'}>

@@ -93,24 +93,6 @@
 .profile-panel .admin-record-heading h2 { font-size: 17px; white-space: normal; }
 .profile-panel .admin-record-icon { background: color-mix(in srgb, currentColor 10%, transparent); }
 
-.profile-usage-link {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--list-accent);
-  white-space: nowrap;
-  border-radius: 4px;
-}
-.profile-usage-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.profile-usage-link:focus-visible { outline: 2px solid var(--list-accent); outline-offset: 3px; }
-.admin-trend:has(.profile-usage-link) .admin-list-select .admin-list-dropdown {
-  left: 0;
-  right: auto;
-}
 .profile-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

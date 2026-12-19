@@ -357,6 +357,7 @@
     "title": "AI Usage",
     "back": "Back",
     "description": "Review your AI requests and track daily usage.",
+    "usageTrend": "AI Usage Trend",
     "monthlyTrend": "Monthly Token Consumption Trend",
     "monthlyTrendDesc": "Daily token consumption stacked by model for the current month.",
     "noTrendData": "No trend data available",

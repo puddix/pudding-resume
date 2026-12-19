@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useMemo,
   useState,
@@ -18,6 +20,9 @@ import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { useToast } from '../components/common/Toast';
 import { useAuth } from '../context/AuthContext';
+import { buildDashboardDays } from './admin/dateChartUtils';
+
+const TrendCard = lazy(() => import('./admin/TrendCard').then(({ TrendCard }) => ({ default: TrendCard })));
 
 const PROVIDER_LABELS: Record<string, string> = {
   openai: 'OpenAI',
@@ -110,6 +115,19 @@ function EmptyState({ t }: { t: (key: string) => string }) {
         {t('aiUsage.noRecordsHint')}
       </p>
     </div>
+  );
+}
+
+function UsageTrend({ data, title }: { data: AIUsageResponse; title: string }) {
+  const days = useMemo(() => buildDashboardDays({
+    daily_new_users: [],
+    daily_tokens: (data.heatmap ?? []).map(day => ({ date: day.date, tokens: day.total_tokens })),
+  }), [data.heatmap]);
+
+  return (
+    <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-gray-100" />}>
+      <TrendCard days={days} metric="tokens" title={title} initialRange={7} />
+    </Suspense>
   );
 }
 
@@ -614,10 +632,13 @@ export default function AIUsagePage() {
             </div>
           )}
 
+          {data && <UsageTrend data={data} title={t('aiUsage.usageTrend')} />}
+
           {data && !hasData && <EmptyState t={t} />}
 
           {data && hasData && (
             <>
+              <UsageHeatmap data={data} t={t} />
               <UsageLogsTable
                 records={data.recent}
                 total={data.recent_total}
@@ -632,7 +653,6 @@ export default function AIUsagePage() {
                 loading={loading}
                 t={t}
               />
-              <UsageHeatmap data={data} t={t} />
             </>
           )}
 
