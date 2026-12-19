@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchFooterSettings, updateFooterSettings } from '../../api/footer';
 import { useToast } from '../../components/common/Toast';
 import { FooterContent } from '../../components/home/Footer';
-import { builtInFooterLabels, isFooterUrl, type FooterLink, type FooterSettings } from '../../config/siteSettings';
+import { builtInFooterLabels, githubUsername, isFooterUrl, type FooterLink, type FooterSettings } from '../../config/siteSettings';
 import { getErrorMessage } from '../../utils/errors';
 import { AdminButton, AdminCard, AdminIconButton, AdminInput, AdminPage, AdminPageHeader } from './adminStyles';
 
@@ -63,13 +63,18 @@ export default function FooterPage() {
       showToast(t('invalidLink', { index: invalidLink + 1 }), 'error');
       return;
     }
-    for (const key of ['github_url', 'qq_group_url', 'icp_url', 'police_url'] as const) {
+    for (const key of ['github_url', 'icp_url', 'police_url'] as const) {
       const value = draft[key].trim();
       if (value && !isFooterUrl(value)) {
-        setSection(key === 'github_url' || key === 'qq_group_url' ? 'social' : 'info');
+        setSection(key === 'github_url' ? 'social' : 'info');
         showToast(t('invalidUrl', { field: t(`fields.${key}`) }), 'error');
         return;
       }
+    }
+    if (!/^\d{0,20}$/.test(draft.qq_group_number.trim())) {
+      setSection('social');
+      showToast(t('invalidQQGroupNumber'), 'error');
+      return;
     }
     if (draft.email.trim() && !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(draft.email.trim())) {
       setSection('social');
@@ -94,6 +99,7 @@ export default function FooterPage() {
       <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">{t(`fields.${name}`)}</span>
       <AdminInput
         type={name.endsWith('_url') ? 'url' : name === 'email' ? 'email' : 'text'}
+        inputMode={name === 'qq_group_number' ? 'numeric' : undefined}
         value={draft[name]}
         placeholder={placeholder}
         maxLength={maxLength}
@@ -170,10 +176,10 @@ export default function FooterPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {field('social_title', 60, home('footer.socialTitle'))}
                 {field('email', 254, 'contact@example.com')}
-                {field('github_name', 60, 'GitHub')}
+                {field('github_name', 60, githubUsername(draft.github_url))}
                 {field('github_url', 2048, 'https://github.com/…')}
+                {field('qq_group_number', 20)}
               </div>
-              {field('qq_group_url', 2048, 'https://qm.qq.com/…')}
             </>}
             {section === 'info' && <>
               {field('info_title', 60, home('footer.infoTitle'))}

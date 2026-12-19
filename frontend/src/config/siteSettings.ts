@@ -9,7 +9,7 @@ export interface FooterSettings {
   social_title: string;
   github_name: string;
   github_url: string;
-  qq_group_url: string;
+  qq_group_number: string;
   email: string;
   info_title: string;
   icp_number: string;
@@ -30,9 +30,9 @@ export const defaultFooterSettings: FooterSettings = {
   explore_title: '',
   explore_links: Object.keys(builtInFooterLabels).map(url => ({ label: '', url })),
   social_title: '',
-  github_name: 'GitHub',
+  github_name: '',
   github_url: 'https://github.com/puddix/pudding-resume',
-  qq_group_url: 'https://qm.qq.com/q/uyt2KaFEjK',
+  qq_group_number: '1057051203',
   email: 'mikulc33@gmail.com',
   info_title: '',
   icp_number: '萌ICP备20266610号',
@@ -41,6 +41,10 @@ export const defaultFooterSettings: FooterSettings = {
   police_url: '',
   copyright: '© 2026 布丁简历. All rights reserved.',
 };
+
+export function githubUsername(url: string): string {
+  return /^https?:\/\/(?:www\.)?github\.com\/([^/?#]+)/i.exec(url)?.[1] ?? '';
+}
 
 export function isFooterUrl(value: string, allowPath = false): boolean {
   if (!value || /[\\\s]/.test(value) || new TextEncoder().encode(value).length > 2048) return false;

@@ -82,6 +82,13 @@ func normalizeFooterSettings(s *models.FooterSettings) error {
 			return errors.New("社交和备案链接须为完整的 HTTP(S) 地址")
 		}
 	}
+	if s.QQGroupNumber != nil {
+		number := strings.TrimSpace(*s.QQGroupNumber)
+		if len(number) > 20 || strings.Trim(number, "0123456789") != "" {
+			return errors.New("QQ 群号只能包含数字，最多 20 位")
+		}
+		s.QQGroupNumber = &number
+	}
 	s.Email = strings.TrimSpace(s.Email)
 	if s.Email != "" && (len(s.Email) > 254 || !emailRegex.MatchString(s.Email)) {
 		return errors.New("请输入有效的联系邮箱")

@@ -19,15 +19,15 @@
     "sections": { "explore": "探索链接", "social": "社交与联系", "info": "备案与版权" },
     "hints": {
       "explore": "最多添加 10 条链接，支持站内路径和完整网址。名称留空时显示内置译名或链接地址。",
-      "social": "清空地址可隐藏对应的联系方式。QQ群邀请链接会自动生成二维码。",
+      "social": "清空 GitHub 链接、QQ 群号或联系邮箱可隐藏对应的联系方式。",
       "info": "备案链接可选，填写后可点击备案号跳转。清空备案号或版权信息即可隐藏该项。"
     },
     "fields": {
       "explore_title": "探索栏目标题",
       "social_title": "社交栏目标题",
-      "github_name": "GitHub 显示名称",
+      "github_name": "GitHub 用户名",
       "github_url": "GitHub 链接",
-      "qq_group_url": "QQ群邀请链接",
+      "qq_group_number": "QQ 群号",
       "email": "联系邮箱",
       "info_title": "信息栏目标题",
       "icp_number": "ICP备案号",
@@ -52,6 +52,7 @@
     "saveFailed": "保存页脚设置失败",
     "invalidLink": "请为第 {{index}} 条链接填写以 / 开头的站内路径或完整的 HTTP(S) 网址。",
     "invalidUrl": "请为「{{field}}」填写完整的 HTTP(S) 网址。",
+    "invalidQQGroupNumber": "QQ 群号只能包含数字，最多 20 位。",
     "invalidEmail": "请输入有效的联系邮箱。"
   },
   "dashboard": {

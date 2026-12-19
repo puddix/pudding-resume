@@ -19,15 +19,15 @@
     "sections": { "explore": "Explore links", "social": "Social & contact", "info": "Records & copyright" },
     "hints": {
       "explore": "Add up to 10 internal paths or full URLs. Blank labels use the built-in translation or the link address.",
-      "social": "Clear an address to hide it. The QQ group invite link automatically generates a QR code.",
+      "social": "Clear the GitHub URL, QQ group number or email address to hide that contact method.",
       "info": "Add an optional URL to make a record clickable. Clear a record number or the copyright text to hide it."
     },
     "fields": {
       "explore_title": "Explore heading",
       "social_title": "Social heading",
-      "github_name": "GitHub display name",
+      "github_name": "GitHub username",
       "github_url": "GitHub URL",
-      "qq_group_url": "QQ group invite URL",
+      "qq_group_number": "QQ group number",
       "email": "Contact email",
       "info_title": "Information heading",
       "icp_number": "ICP registration number",
@@ -52,6 +52,7 @@
     "saveFailed": "Could not save footer settings",
     "invalidLink": "Link {{index}} needs a site path starting with / or a full HTTP(S) URL.",
     "invalidUrl": "Enter a full HTTP(S) address for {{field}}.",
+    "invalidQQGroupNumber": "Enter up to 20 digits for the QQ group number.",
     "invalidEmail": "Enter a valid contact email address."
   },
   "dashboard": {

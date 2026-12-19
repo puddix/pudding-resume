@@ -36,6 +36,11 @@ describe('FooterPage', () => {
     expect(screen.getByRole('link', { name: '关于' })).toHaveAttribute('href', '/about');
 
     await user.click(screen.getByRole('button', { name: '社交与联系' }));
+    const groupNumber = screen.getByLabelText('QQ 群号');
+    await user.clear(groupNumber);
+    expect(screen.queryByText('1057051203')).toBeNull();
+    await user.type(groupNumber, '987654321');
+    expect(screen.getByText('987654321')).toBeInTheDocument();
     await user.clear(screen.getByLabelText('联系邮箱'));
     expect(screen.queryByRole('link', { name: /@/ })).toBeNull();
     await user.click(screen.getByRole('button', { name: '备案与版权' }));
@@ -45,6 +50,7 @@ describe('FooterPage', () => {
 
     const footer = {
       ...defaultFooterSettings, email: '', copyright: '© 示例',
+      qq_group_number: '987654321',
       explore_links: [...defaultFooterSettings.explore_links.slice(1), { label: '关于', url: '/about' }],
     };
     request.mockResolvedValueOnce(new Response(JSON.stringify({ footer })));
@@ -69,6 +75,27 @@ describe('FooterPage', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it('previews the username from the GitHub URL unless a username is specified', async () => {
+    const user = renderPage();
+    await user.click(await screen.findByRole('button', { name: '社交与联系' }));
+    const name = screen.getByLabelText('GitHub 用户名');
+    expect(name).toHaveAttribute('placeholder', 'puddix');
+    const url = 'https://github.com/another-user/';
+    fireEvent.change(screen.getByLabelText('GitHub 链接'), { target: { value: url } });
+    expect(screen.getByRole('link', { name: 'another-user' })).toHaveAttribute('href', url);
+    await user.type(name, 'custom-user');
+    expect(screen.getByRole('link', { name: 'custom-user' })).toHaveAttribute('href', url);
+  });
+
+  it('rejects non-numeric QQ group numbers before saving', async () => {
+    const user = renderPage();
+    await user.click(await screen.findByRole('button', { name: '社交与联系' }));
+    await user.type(screen.getByLabelText('QQ 群号'), '123abc');
+    await user.click(screen.getByRole('button', { name: '保存更改' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('QQ 群号只能包含数字');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it('validates the contact email and social URLs before submission', async () => {
     const user = renderPage();
     await user.click(await screen.findByRole('button', { name: '社交与联系' }));
@@ -79,7 +106,7 @@ describe('FooterPage', () => {
     expect(screen.getByText('请输入有效的联系邮箱。')).toBeInTheDocument();
     await user.clear(email);
     fireEvent.change(screen.getByLabelText('GitHub 链接'), { target: { value: 'javascript:alert(1)' } });
-    expect(screen.queryByRole('link', { name: 'GitHub' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'puddix' })).toBeNull();
     await user.click(save);
     expect(screen.getByText(/请为「GitHub 链接」/)).toBeInTheDocument();
     expect(request).toHaveBeenCalledTimes(1);

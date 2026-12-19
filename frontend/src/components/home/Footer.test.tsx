@@ -1,5 +1,4 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
@@ -29,9 +28,12 @@ describe('Footer', () => {
       ['简历模板', '/templates'],
       ['偏好设置', '/settings'],
     ]);
-    expect(social.getByRole('link', { name: 'GitHub' }).getAttribute('href'))
+    expect(social.getByRole('link', { name: 'puddix' }).getAttribute('href'))
       .toBe('https://github.com/puddix/pudding-resume');
-    expect(social.getByRole('button', { name: 'QQ群' })).toBeTruthy();
+    const group = social.getByText('1057051203');
+    expect(group.closest('button, a')).toBeNull();
+    fireEvent.click(group);
+    expect(social.queryByText('使用 QQ 扫码加群')).toBeNull();
     expect(social.getByRole('link', { name: /@/ }).getAttribute('href'))
       .toBe('mailto:mikulc33@gmail.com');
     expect(info.getByText('萌ICP备20266610号')).toBeTruthy();
@@ -39,11 +41,18 @@ describe('Footer', () => {
     expect(footer.queryByText('关于本站')).toBeNull();
   });
 
+  it('uses the account name for saved GitHub labels and preserves the link', async () => {
+    const footer = { ...defaultFooterSettings, github_name: 'GitHub', github_url: 'https://github.com/Dev-Team/project?tab=readme' };
+    request.mockResolvedValueOnce(new Response(JSON.stringify({ footer })));
+    render(<MemoryRouter><Footer /></MemoryRouter>);
+    expect((await screen.findByRole('link', { name: 'Dev-Team' })).getAttribute('href')).toBe(footer.github_url);
+  });
+
   it('reloads published changes on return and keeps cleared sections hidden', async () => {
     const footer = {
       ...defaultFooterSettings,
       explore_title: '更多', explore_links: [{ label: '文档', url: 'https://example.org/docs' }],
-      github_url: '', qq_group_url: '', email: '', icp_number: '',
+      github_url: '', qq_group_number: '', email: '', icp_number: '',
       police_number: '12345', police_url: 'https://example.org/record', copyright: '',
     };
     request.mockResolvedValueOnce(new Response(JSON.stringify({ footer })));
@@ -66,58 +75,27 @@ describe('Footer', () => {
 
   it('renders no empty columns or placeholder copyright when everything is cleared', () => {
     const settings = {
-      ...defaultFooterSettings, explore_links: [], github_url: '', qq_group_url: '', email: '',
+      ...defaultFooterSettings, explore_links: [], github_url: '', qq_group_number: '', email: '',
       icp_number: '', copyright: '',
     };
     render(<MemoryRouter><FooterContent settings={settings} /></MemoryRouter>);
     expect(screen.queryByRole('contentinfo')).toBeNull();
   });
 
-  it('opens the QQ group code on click and ignores hover', async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <Footer />
-      </MemoryRouter>,
-    );
+  it('only infers the original group number for legacy settings, respecting explicit clears', async () => {
+    const legacy = { ...defaultFooterSettings, qq_group_number: null, qq_group_url: 'https://qm.qq.com/q/uyt2KaFEjK' };
+    request.mockResolvedValueOnce(new Response(JSON.stringify({ footer: legacy })));
+    render(<MemoryRouter><Footer /></MemoryRouter>);
+    expect(await screen.findByText('1057051203')).toBeTruthy();
 
-    const footer = within(await screen.findByRole('contentinfo'));
-    const qqButton = footer.getByRole('button', { name: 'QQ群' });
-    expect(footer.queryByRole('link', { name: /qq/i })).toBeNull();
-    expect(qqButton.getAttribute('aria-expanded')).toBe('false');
-
-    await user.hover(qqButton);
-    expect(qqButton.getAttribute('aria-expanded')).toBe('false');
-    expect(footer.queryByText('使用 QQ 扫码加群')).toBeNull();
-
-    await user.click(qqButton);
-    expect(qqButton.getAttribute('aria-expanded')).toBe('true');
-    const hint = footer.getByText('使用 QQ 扫码加群');
-    const popover = document.getElementById(qqButton.getAttribute('aria-controls') ?? '');
-    expect(popover?.contains(hint)).toBe(true);
-    expect(popover?.querySelector('svg path')).toBeTruthy();
-
-    await user.unhover(qqButton);
-    expect(qqButton.getAttribute('aria-expanded')).toBe('true');
-    await user.click(hint);
-    expect(qqButton.getAttribute('aria-expanded')).toBe('true');
-
-    await user.click(qqButton);
-    expect(qqButton.getAttribute('aria-expanded')).toBe('false');
-
-    await user.keyboard('{Enter}');
-    expect(qqButton.getAttribute('aria-expanded')).toBe('true');
-    await user.keyboard('{Escape}');
-    expect(qqButton.getAttribute('aria-expanded')).toBe('false');
-
-    await user.click(qqButton);
-    await user.click(footer.getByText('社交'));
-    expect(qqButton.getAttribute('aria-expanded')).toBe('false');
-    expect(footer.queryByText('使用 QQ 扫码加群')).toBeNull();
-
-    await user.pointer({ keys: '[TouchA]', target: qqButton });
-    expect(qqButton.getAttribute('aria-expanded')).toBe('true');
-    await user.pointer({ keys: '[TouchA]', target: qqButton });
-    expect(qqButton.getAttribute('aria-expanded')).toBe('false');
+    for (const footer of [
+      { ...legacy, qq_group_number: '', copyright: 'Cleared' },
+      { ...legacy, qq_group_url: 'https://qm.qq.com/q/other', copyright: 'Other group' },
+    ]) {
+      request.mockResolvedValueOnce(new Response(JSON.stringify({ footer })));
+      fireEvent(document, new Event('visibilitychange'));
+      await screen.findByText(footer.copyright);
+      expect(screen.queryByText('1057051203')).toBeNull();
+    }
   });
 });

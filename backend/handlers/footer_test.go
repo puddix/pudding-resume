@@ -14,13 +14,15 @@ func TestNormalizeFooterSettings(t *testing.T) {
 			{Label: " 文档 ", URL: "https://example.org/docs"},
 		},
 		GitHubURL: " https://github.com/example ", Email: " team@example.org ",
-		ICPNumber: " 备案号 ", Copyright: strings.Repeat("布", 300),
+		QQGroupNumber: new(" 1057051203 "),
+		ICPNumber:     " 备案号 ", Copyright: strings.Repeat("布", 300),
 	}
 	if err := normalizeFooterSettings(&s); err != nil {
 		t.Fatal(err)
 	}
 	if s.ExploreLinks[0].URL != "/templates?sort=new#items" || s.ExploreLinks[1].Label != "文档" ||
-		s.Email != "team@example.org" || s.GitHubURL != "https://github.com/example" || s.ICPNumber != "备案号" {
+		s.Email != "team@example.org" || s.GitHubURL != "https://github.com/example" || s.ICPNumber != "备案号" ||
+		s.QQGroupNumber == nil || *s.QQGroupNumber != "1057051203" {
 		t.Fatalf("unexpected normalized settings: %+v", s)
 	}
 }
@@ -34,6 +36,8 @@ func TestRejectInvalidFooterSettings(t *testing.T) {
 		"backslash":         func(s *models.FooterSettings) { s.ExploreLinks[0].URL = "/\\example.org" },
 		"scheme":            func(s *models.FooterSettings) { s.GitHubURL = "javascript:alert(1)" },
 		"relative QR":       func(s *models.FooterSettings) { s.QQGroupURL = "/group" },
+		"invalid QQ number": func(s *models.FooterSettings) { s.QQGroupNumber = new("123a456") },
+		"QQ number length":  func(s *models.FooterSettings) { s.QQGroupNumber = new(strings.Repeat("1", 21)) },
 		"invalid record":    func(s *models.FooterSettings) { s.ICPURL = "https://" },
 		"invalid port":      func(s *models.FooterSettings) { s.PoliceURL = "https://example.org:99999/" },
 		"invalid email":     func(s *models.FooterSettings) { s.Email = "foo" },

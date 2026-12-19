@@ -88,7 +88,7 @@ func TestFooterPostgres(t *testing.T) {
 	}
 	get := func() *models.FooterSettings { return request("GET", "/api/footer", "", "", 200) }
 	const path = "/api/admin/footer"
-	const body = `{"explore_links":[{"url":"/about","label":" 关于 "}],"email":" team@example.org "}`
+	const body = `{"explore_links":[{"url":"/about","label":" 关于 "}],"email":" team@example.org ","qq_group_number":"1057051203"}`
 	request("PUT", path, testToken("user"), body, 403)
 	if get() != nil {
 		t.Fatal("expected unconfigured footer")
@@ -96,11 +96,13 @@ func TestFooterPostgres(t *testing.T) {
 	admin := testToken("admin")
 	request("PUT", path, admin, body, 200)
 	request("PUT", path, admin, `{"explore_links":[],"github_url":"invalid"}`, 400)
-	if s := get(); s == nil || len(s.ExploreLinks) != 1 || s.ExploreLinks[0].Label != "关于" || s.Email != "team@example.org" {
+	if s := get(); s == nil || len(s.ExploreLinks) != 1 || s.ExploreLinks[0].Label != "关于" ||
+		s.Email != "team@example.org" || s.QQGroupNumber == nil || *s.QQGroupNumber != "1057051203" {
 		t.Fatalf("unexpected public settings: %+v", s)
 	}
-	request("PUT", path, admin, `{"explore_links":[]}`, 200)
-	if s := get(); s == nil || s.ExploreLinks == nil || len(s.ExploreLinks) != 0 || s.Email != "" {
+	request("PUT", path, admin, `{"explore_links":[],"qq_group_number":""}`, 200)
+	if s := get(); s == nil || s.ExploreLinks == nil || len(s.ExploreLinks) != 0 || s.Email != "" ||
+		s.QQGroupNumber == nil || *s.QQGroupNumber != "" {
 		t.Fatalf("cleared footer did not persist: %+v", s)
 	}
 }
