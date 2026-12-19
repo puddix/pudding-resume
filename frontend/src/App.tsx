@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { RouteScrollReset } from './components/common/RouteScrollReset';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import HomePage from './pages/HomePage';
+const HomePage = lazy(() => import('./pages/HomePage'));
 const MyResumePage = lazy(() => import('./pages/MyResumePage'));
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage'));
 const TemplatePreviewPage = lazy(() => import('./pages/TemplatePreviewPage'));

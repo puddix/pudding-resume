@@ -1,6 +1,17 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
+const vendorChunks = Object.entries({
+  'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+  'i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+  'pdf': ['pdfjs-dist'],
+  'dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
+  'charts': ['recharts'],
+  'date-fns': ['date-fns'],
+  'icons': ['lucide-react'],
+  'mammoth': ['mammoth'],
+})
+
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -24,17 +35,15 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Split large vendor dependencies into dedicated chunks so the
-        // initial entry stays lean. Feature-specific libs (pdf, dnd, charts,
-        // mammoth ...) are only pulled in by lazy-loaded routes.
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
-          'pdf': ['pdfjs-dist'],
-          'dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
-          'charts': ['recharts'],
-          'editor-deps': ['date-fns', 'uuid', 'qrcode.react'],
-          'mammoth': ['mammoth'],
+        manualChunks(id) {
+          if (!id.includes('/node_modules/')) return
+          // Both home animations share Three's core and WebGL renderer.
+          if (id.includes('/node_modules/three/')) {
+            return id.endsWith('/three.core.js') ? 'three-core' : 'three-webgl'
+          }
+          for (const [chunk, packages] of vendorChunks) {
+            if (packages.some(pkg => id.includes(`/node_modules/${pkg}/`))) return chunk
+          }
         },
       },
     },

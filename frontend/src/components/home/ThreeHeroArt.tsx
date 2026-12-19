@@ -3,13 +3,12 @@ import * as THREE from 'three';
 import runnerDetails from '../../assets/runner-dark-details.svg';
 import letterDetails from '../../assets/letter-dark-details.svg';
 
-export function ThreeHeroArt() {
+export default function ThreeHeroArt() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !window.matchMedia || !window.WebGL2RenderingContext) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!canvas) return;
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
     if (!context) return;
     const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
@@ -89,12 +88,6 @@ export function ThreeHeroArt() {
     };
     window.addEventListener('pointermove', move);
     const start = canvas.closest('.paper-stage')?.querySelector('.paper-actions button');
-    let visible = true;
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    visibility.observe(canvas);
     const animate = (ms: number) => {
       if (loaded !== sprites.length || !width || !height) return;
       limbs.visible = raisedArm.visible = document.documentElement.classList.contains('dark');
@@ -127,15 +120,12 @@ export function ThreeHeroArt() {
       renderer.render(scene, camera);
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true';
     };
-    function sync() {
-      if (reduced.matches) delete canvasRef.current?.dataset.ready;
-      renderer.setAnimationLoop(visible && !reduced.matches ? animate : null);
-    }
-    reduced.addEventListener('change', sync);
-    sync();
+    const visibility = new IntersectionObserver(([entry]) => {
+      renderer.setAnimationLoop(entry.isIntersecting ? animate : null);
+    });
+    visibility.observe(canvas);
     return () => {
       renderer.setAnimationLoop(null);
-      reduced.removeEventListener('change', sync);
       window.removeEventListener('pointermove', move);
       visibility.disconnect();
       observer.disconnect();

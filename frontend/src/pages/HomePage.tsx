@@ -1,5 +1,5 @@
 import '../styles/pages/homepage/paper.css';
-import { useRef } from 'react';
+import { lazy, Suspense, useRef, type ComponentType } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,8 +16,14 @@ import {
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import Footer from '../components/home/Footer';
 import { OfferSection } from '../components/home/OfferSection';
-import { ThreeHeroArt } from '../components/home/ThreeHeroArt';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { DEFAULT_LOCALE, getLocaleFromPath, getDefaultLocalePath } from '../utils/localePath';
+
+// The CSS artwork remains visible until the canvas draws its first frame.
+const ThreeHeroArt = lazy<ComponentType>(() => import('../components/home/ThreeHeroArt').catch(error => {
+  console.warn('Could not load the homepage animation', error);
+  return { default: () => null };
+}));
 
 type FeatureItem = {
   title: string;
@@ -32,6 +38,7 @@ export default function HomePage() {
   const location = useLocation();
   const { t } = useTranslation('homepage');
   const capabilitiesRef = useRef<HTMLElement>(null);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const currentLocale = getLocaleFromPath(location.pathname) || DEFAULT_LOCALE;
   const features = t('features.items', { returnObjects: true }) as FeatureItem[];
   const steps = t('steps.items', { returnObjects: true }) as FeatureItem[];
@@ -41,7 +48,6 @@ export default function HomePage() {
   const scrollToFeatures = () => {
     const section = capabilitiesRef.current;
     if (!section) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     section.focus({ preventScroll: true });
     section.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
   };
@@ -53,7 +59,11 @@ export default function HomePage() {
       <main>
         <section id="hero-section" className="paper-hero">
           <div className="paper-stage">
-            <div className="paper-art" aria-hidden="true"><ThreeHeroArt /></div>
+            <div className="paper-art" aria-hidden="true">
+              {!reducedMotion && window.WebGL2RenderingContext && (
+                <Suspense fallback={null}><ThreeHeroArt /></Suspense>
+              )}
+            </div>
             <h1 data-locale={currentLocale} aria-label={t('brand.fullName')}>
               {Array.from(t('brand.fullName')).map((char, i) => (
                 <span key={i} style={{ animationDelay: `${i * 40}ms` }}>{char}</span>
