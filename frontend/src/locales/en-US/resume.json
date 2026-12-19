@@ -398,11 +398,9 @@
       "providerModel": "Provider / Model",
       "promptTokens": "Prompt Tokens",
       "completionTokens": "Completion Tokens",
-      "cacheHitTokens": "Cache Hits",
-      "cacheMissTokens": "Cache Misses",
       "reasoningTokens": "Reasoning Tokens",
       "totalTokens": "Total Tokens",
-      "cacheRate": "Cache Rate",
+      "cacheRate": "Cache Hit Rate",
       "status": "Status"
     },
     "feature": {

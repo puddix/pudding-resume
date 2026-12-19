@@ -438,8 +438,6 @@ function UsageLogsTable({
               <th className="border-b border-slate-200 px-3 py-4 font-medium">{t('aiUsage.table.model')}</th>
               <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.promptTokens')}</th>
               <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.completionTokens')}</th>
-              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.cacheHitTokens')}</th>
-              <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.cacheMissTokens')}</th>
               <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.totalTokens')}</th>
               <th className="border-b border-slate-200 px-3 py-4 text-right font-medium">{t('aiUsage.table.cacheRate')}</th>
               <th className="border-b border-slate-200 px-3 py-4 font-medium">{t('aiUsage.table.status')}</th>
@@ -460,8 +458,6 @@ function UsageLogsTable({
                   </td>
                   <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.prompt_tokens)}</td>
                   <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.completion_tokens)}</td>
-                  <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.cache_hit_tokens)}</td>
-                  <td className="px-3 py-4 text-right tabular-nums">{formatNumber(record.cache_miss_tokens)}</td>
                   <td className="px-3 py-4 text-right font-semibold tabular-nums text-gray-900">{formatNumber(record.total_tokens)}</td>
                   <td className="px-3 py-4 text-right tabular-nums text-slate-500">
                     {record.cache_hit_tokens + record.cache_miss_tokens > 0

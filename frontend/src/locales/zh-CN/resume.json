@@ -397,11 +397,9 @@
       "providerModel": "厂商 / 模型",
       "promptTokens": "输入 Tokens",
       "completionTokens": "输出 Tokens",
-      "cacheHitTokens": "缓存命中",
-      "cacheMissTokens": "缓存未命中",
       "reasoningTokens": "推理 Tokens",
       "totalTokens": "总计 Tokens",
-      "cacheRate": "缓存率",
+      "cacheRate": "缓存命中率",
       "status": "状态"
     },
     "feature": {
