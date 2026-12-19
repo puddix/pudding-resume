@@ -55,7 +55,7 @@ export default function Footer() {
     };
   }, []);
 
-  return settings && <FooterContent settings={settings} />;
+  return settings && <div className="footer-viewport"><FooterContent settings={settings} /></div>;
 }
 
 export function FooterContent({ settings }: { settings: FooterSettings }) {

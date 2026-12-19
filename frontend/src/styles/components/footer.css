@@ -1,3 +1,7 @@
+.footer-viewport {
+  container: footer / inline-size;
+}
+
 .footer-root {
   max-width: 1060px;
   margin-inline: auto;
@@ -18,7 +22,7 @@
   gap: 28px;
 }
 
-@media (min-width: 640px) {
+@container footer (min-width: 640px) {
   .footer-columns:has(> :nth-child(2):last-child) {
     grid-template-columns: 1fr 1fr;
   }
@@ -75,7 +79,7 @@
   margin-top: 44px;
 }
 
-@media (max-width: 639px) {
+@container footer (width < 640px) {
   .footer-root {
     padding: 24px 20px;
     font-size: 14px;

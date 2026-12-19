@@ -28,7 +28,7 @@ export const adminCardClass =
 
 
 export const adminInputClass =
-  'h-10 w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 text-sm text-slate-700 transition-colors duration-200 placeholder:text-[#98A2B3] focus:border-[var(--theme-accent)] focus:outline-none focus:ring-0 dark:border-white/[0.1] dark:bg-white/[0.045] dark:text-slate-200 dark:focus:border-[var(--theme-accent)] dark:focus:ring-0';
+  'h-10 w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 text-sm text-slate-700 transition-colors duration-200 placeholder:text-[#98A2B3] dark:border-white/[0.1] dark:bg-white/[0.045] dark:text-slate-200';
 
 
 export const adminTableHeadClass =

@@ -63,7 +63,7 @@ export function AdminOverviewCard({ title, items }: { title: string; items: Admi
           role="switch"
           aria-checked={exact}
           onClick={() => setExact(current => !current)}
-          className="flex min-h-8 items-center gap-1 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[var(--admin-chart-users)] min-[360px]:gap-2"
+          className="flex min-h-8 items-center gap-1 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 focus-visible:ring-1 focus-visible:ring-[var(--admin-chart-users)] min-[360px]:gap-2"
         >
           {t('dashboard.exactValues')}
           <span

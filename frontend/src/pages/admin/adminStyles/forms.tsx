@@ -58,7 +58,7 @@ export function AdminSelect({
         className={cn(
           'admin-input flex h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#E6EAF2] bg-white px-3.5 text-left text-sm text-slate-600 outline-none',
           'transition-[border-color,background-color,box-shadow] duration-200 hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]',
-          'focus-visible:border-[var(--theme-accent)] focus-visible:ring-2 focus-visible:ring-[var(--theme-accent-soft)]',
+          'focus-visible:border-[var(--theme-accent)]',
           'dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-[var(--theme-accent)] dark:hover:bg-[var(--theme-accent-soft)]',
         )}
       >

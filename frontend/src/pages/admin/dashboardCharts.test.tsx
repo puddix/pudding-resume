@@ -80,17 +80,21 @@ describe('dashboard trends', () => {
 
     expect(screen.getByText('27')).toBeInTheDocument();
     expect(screen.getByText('0.9')).toBeInTheDocument();
-    const users = screen.getByRole('combobox', { name: '新增用户统计时段' });
-    const tokens = screen.getByRole('combobox', { name: 'Token 消耗统计时段' });
-    await user.selectOptions(users, '7');
+    const users = screen.getByRole('button', { name: '新增用户统计时段' });
+    const tokens = screen.getByRole('button', { name: 'Token 消耗统计时段' });
+    await user.click(users);
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent('近 30 天');
+    await user.click(screen.getByRole('option', { name: '近 7 天' }));
     expect(screen.getByText('7')).toBeInTheDocument();
     expect(screen.queryByText('27')).not.toBeInTheDocument();
-    expect(tokens).toHaveValue('30');
-    await user.selectOptions(tokens, '14');
+    expect(tokens).toHaveTextContent('近 30 天');
+    await user.click(tokens);
+    await user.keyboard('{ArrowUp}{Enter}');
     expect(screen.getByText('857')).toBeInTheDocument();
-    await user.selectOptions(tokens, '7');
+    await user.click(tokens);
+    await user.click(screen.getByRole('option', { name: '近 7 天' }));
     expect(screen.getByText('这段时间暂无 Token 消耗')).toBeInTheDocument();
-    expect(users).toHaveValue('7');
+    expect(users).toHaveTextContent('近 7 天');
   });
 });
 

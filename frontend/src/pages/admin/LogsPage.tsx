@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, History, Radio, RefreshCw } from 'lucide-react';
+import { ArrowDownToLine, Braces, ChevronRight, Download, History, List, Radio, RefreshCw, ScrollText } from 'lucide-react';
 import { downloadAdminLogs, fetchAdminLogs } from '../../api/admin';
 import type { AdminLogEntry } from '../../types/admin';
 import { getErrorMessage } from '../../utils/errors';
-import {
-  AdminBadge,
-  AdminButton,
-  AdminCard,
-  AdminIconButton,
-  AdminPage,
-  AdminPageHeader,
-  AdminSelect,
-  cn,
-} from './adminStyles';
+import { useToast } from '../../components/common/Toast';
+import { AdminButton, AdminCard, AdminPage, AdminPageHeader } from './adminStyles';
+import { AdminSegments, ListSearch, ListSelect } from './AdminListControls';
+import { LogDetailDrawer, LogLevel, LogMessage } from './LogDetailDrawer';
 
 type LogMode = 'live' | 'history';
 
@@ -52,6 +46,13 @@ function downloadFilename() {
 
 export default function LogsPage() {
   const { t } = useTranslation('admin');
+  const { showToast } = useToast();
+  const [display, setDisplay] = useState<'table' | 'raw'>('table');
+  const [selected, setSelected] = useState<AdminLogEntry | null>(null);
+  const [source, setSource] = useState('');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [away, setAway] = useState(false);
   const [mode, setMode] = useState<LogMode>('live');
   const [entries, setEntries] = useState<AdminLogEntry[]>([]);
   const [total, setTotal] = useState(0);
@@ -64,25 +65,29 @@ export default function LogsPage() {
   const requestNumber = useRef(0);
   const cursor = useRef(0);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const inFlight = useRef(false);
   const followsTail = useRef(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const load = useCallback(async (incremental = false) => {
+    if (incremental && inFlight.current) return;
+    inFlight.current = true;
     const currentRequest = ++requestNumber.current;
     if (!incremental) setLoading(true);
     try {
       const result = await fetchAdminLogs({
         limit: incremental ? 200 : mode === 'history' ? 2000 : 500,
         after: incremental ? cursor.current : undefined,
-        level,
+        level, source, query,
       });
       if (currentRequest !== requestNumber.current) return;
       const incoming = result.entries ?? [];
       const processRestarted = incremental && (result.next_cursor ?? 0) < cursor.current;
-      setEntries((current) => (
-        incremental && !processRestarted
-          ? [...current, ...incoming].slice(-MAX_VISIBLE_LOGS)
-          : incoming
-      ));
+      if (!incremental || processRestarted) setEntries(incoming);
+      else if (incoming.length) setEntries(current => [...current, ...incoming].slice(-MAX_VISIBLE_LOGS));
       setTotal(result.total ?? 0);
       setDropped(result.dropped ?? 0);
       cursor.current = result.next_cursor ?? result.total ?? cursor.current;
@@ -92,18 +97,26 @@ export default function LogsPage() {
       if (currentRequest !== requestNumber.current) return;
       setError(getErrorMessage(loadError, t('logs.loadFailed')));
     } finally {
-      if (currentRequest === requestNumber.current) setLoading(false);
+      if (currentRequest === requestNumber.current) {
+        inFlight.current = false;
+        setLoading(false);
+      }
     }
-  }, [level, mode, t]);
+  }, [level, mode, source, query, t]);
 
   useEffect(() => {
-    requestNumber.current += 1;
     cursor.current = 0;
     followsTail.current = mode === 'live';
+    setTotal(0);
+    setDropped(0);
+    setLastUpdatedAt(null);
+    setAway(false);
+    if (viewportRef.current) viewportRef.current.scrollTop = 0;
     setEntries([]);
     setError('');
     void load(false);
-  }, [level, load, mode]);
+    return () => { requestNumber.current += 1; };
+  }, [load, mode]);
 
   useEffect(() => {
     if (mode !== 'live') return;
@@ -115,159 +128,123 @@ export default function LogsPage() {
     if (mode !== 'live' || !followsTail.current || entries.length === 0) return;
     const viewport = viewportRef.current;
     if (viewport) viewport.scrollTop = viewport.scrollHeight;
-  }, [entries, mode]);
-
-  const rawLines = useMemo(
-    () => entries.map((entry) => ({ id: entry.id, text: entry.raw || fallbackRawLog(entry) })),
-    [entries],
-  );
+  }, [entries, mode, display]);
 
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      const blob = await downloadAdminLogs({ level });
+      const blob = await downloadAdminLogs({ level, source, query: search.trim() });
       downloadBlob(blob, downloadFilename());
-      setError('');
     } catch (downloadError) {
-      setError(getErrorMessage(downloadError, t('logs.downloadFailed')));
+      showToast(getErrorMessage(downloadError, t('logs.downloadFailed')), 'error');
     } finally {
       setDownloading(false);
     }
   };
 
-  const modes: Array<{ value: LogMode; icon: typeof Radio }> = [
-    { value: 'live', icon: Radio },
-    { value: 'history', icon: History },
-  ];
+  const rows = useMemo(() => entries.map(entry => {
+    if (display === 'raw') return <span key={entry.id}>{entry.raw || fallbackRawLog(entry)}</span>;
+    const timestamp = new Date(entry.timestamp);
+    return (
+      <tr key={entry.id} onClick={() => setSelected(entry)}>
+        <td><time dateTime={entry.timestamp} title={timestamp.toLocaleString()}>
+          {timestamp.toTimeString().slice(0, 8)}<small>.{String(timestamp.getMilliseconds()).padStart(3, '0')}</small>
+        </time></td>
+        <td><LogLevel level={entry.level} /></td>
+        <td className="log-source">{entry.source.toUpperCase()}</td>
+        <td className="log-message"><LogMessage entry={entry} /></td>
+        <td><button type="button" aria-label={t('logs.inspect', { id: entry.id })} title={t('logs.detail')}><ChevronRight size={15} /></button></td>
+      </tr>
+    );
+  }), [entries, display, t]);
+
+  const reset = () => {
+    setLevel('');
+    setSource('');
+    setSearch('');
+    setQuery('');
+  };
+  const jumpToLatest = () => {
+    const viewport = viewportRef.current;
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
+    followsTail.current = true;
+    setAway(false);
+  };
 
   return (
-    <AdminPage>
-      <AdminPageHeader
-        title={t('logs.title')}
-        description={t('logs.subtitle')}
-        meta={(
-          <AdminBadge tone={mode === 'live' ? 'success' : 'neutral'}>
-            {mode === 'live' && <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />}
-            {t(`logs.tabs.${mode}`)}
-          </AdminBadge>
-        )}
+    <AdminPage className="admin-workspace admin-logs">
+      <AdminPageHeader title={t('logs.title')} description={t('logs.subtitle')}
+        meta={<span className={`admin-pill ${error ? 'is-amber' : mode === 'live' ? 'is-green' : 'is-blue'}`}>
+          <i />{t(error ? 'logs.offline' : `logs.${mode}`)}
+        </span>}
+        actions={<AdminButton variant="primary" title={t('logs.downloadHint')} onClick={handleDownload} disabled={downloading}>
+          <Download size={16} />{t(downloading ? 'logs.downloading' : 'logs.download')}
+        </AdminButton>}
       />
 
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-        <div
-          role="tablist"
-          aria-label={t('logs.tabs.label')}
-          className="inline-flex w-full shrink-0 gap-1.5 rounded-2xl border border-gray-100 bg-white p-2 shadow-[0_8px_30px_rgba(15,23,42,0.035)] dark:border-white/[0.08] dark:bg-white/[0.045] sm:w-auto"
-        >
-          {modes.map(({ value, icon: Icon }) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={mode === value}
-              onClick={() => setMode(value)}
-              className={cn(
-                'flex h-10 flex-1 items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-medium transition-colors sm:flex-none',
-                mode === value
-                  ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-200',
-              )}
-            >
-              <Icon size={16} />
-              {t(`logs.tabs.${value}`)}
-            </button>
-          ))}
+      <AdminCard className="admin-list log-viewer p-3 sm:p-4">
+        <div className="log-modes">
+          <AdminSegments label={t('logs.tabs.label')} value={mode} onChange={setMode}
+            options={[[ 'live', t('logs.tabs.live'), Radio ], [ 'history', t('logs.tabs.history'), History ]]} />
+          <p className="admin-caption">{t(`logs.tabs.${mode}Hint`)}</p>
         </div>
-        <AdminCard className="flex min-w-0 flex-1 flex-col gap-2 p-2 sm:flex-row sm:items-center">
-          <AdminSelect
-            value={level}
-            onChange={setLevel}
-            className="w-full shrink-0 sm:w-44"
-            ariaLabel={t('logs.level.label')}
-            options={['', 'debug', 'info', 'warn', 'error'].map((value) => ({
-              value,
-              label: t(`logs.level.${value || 'all'}`),
-            }))}
-          />
-          <p className="min-w-0 flex-1 px-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-            {t(`logs.tabs.${mode}Hint`)}
-          </p>
-          <AdminButton
-            variant="primary"
-            onClick={() => void handleDownload()}
-            disabled={downloading}
-            className="w-full shrink-0 sm:w-auto"
-          >
-            <Download size={16} />
-            {t(downloading ? 'logs.downloading' : 'logs.download')}
-          </AdminButton>
-        </AdminCard>
-      </div>
-
-      {dropped > 0 && (
-        <p className="text-xs text-amber-600 dark:text-amber-300">
-          {t('logs.dropped', { count: dropped })}
-        </p>
-      )}
-      {error && (
-        <AdminCard className="border-red-200 p-4 text-sm text-red-600 dark:border-red-900/50 dark:text-red-300">
-          {error}
-        </AdminCard>
-      )}
-
-      <AdminCard className="overflow-hidden">
-        <div className="flex min-h-12 items-center justify-between gap-3 border-b border-gray-100 bg-slate-50/70 px-4 dark:border-white/[0.08] dark:bg-white/[0.025]">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--theme-accent)]" />
-            <span className="font-medium text-slate-700 dark:text-slate-200">{t(`logs.tabs.${mode}`)}</span>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="truncate">{t('logs.visible', { count: entries.length, total })}</span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            {lastUpdatedAt && (
-              <span className="hidden text-[11px] text-slate-400 sm:inline">
-                {t('logs.updatedAt', { time: lastUpdatedAt.toLocaleTimeString([], { hour12: false }) })}
-              </span>
-            )}
-            <AdminIconButton
-              aria-label={t('logs.refresh')}
-              title={t('logs.refresh')}
-              onClick={() => void load(false)}
-              disabled={loading}
-            >
+        <div className="admin-toolbar">
+          <ListSearch placeholder={t('logs.search')} value={search} clearLabel={t('users.clearSearch')} onChange={setSearch} />
+          <ListSelect value={level} onChange={setLevel} label={t('logs.level.label')} buttonLabel={t('logs.level.label')}
+            options={['', 'debug', 'info', 'warn', 'error'].map(key => [key, t(`logs.level.${key || 'all'}`)])} />
+          <ListSelect value={source} onChange={setSource} label={t('logs.source.label')} buttonLabel={t('logs.source.label')}
+            options={['', 'app', 'http'].map(key => [key, t(`logs.source.${key || 'all'}`)])} />
+          <div className="admin-toolbar-tools">
+            <button type="button" className="admin-list-control" aria-label={t('logs.refresh')} title={t('logs.refresh')}
+              disabled={loading} onClick={() => void load(false)}>
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-            </AdminIconButton>
+            </button>
+            <AdminSegments label={t('logs.display')} value={display} onChange={setDisplay}
+              options={[[ 'table', t('logs.table'), List ], [ 'raw', t('logs.raw'), Braces ]]} />
           </div>
         </div>
-
-        <div
-          ref={viewportRef}
-          onScroll={(event) => {
-            const element = event.currentTarget;
-            followsTail.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
-          }}
-          className="min-h-[430px] max-h-[calc(100vh-390px)] overflow-auto bg-[#FCFCFD] dark:bg-[#0B0F19]"
-        >
-          {!loading && rawLines.length === 0 && (
-            <div className="flex min-h-[430px] items-center justify-center px-6 text-center text-sm text-slate-400">
-              {t('logs.empty')}
-            </div>
-          )}
-          {loading && rawLines.length === 0 && (
-            <div className="flex min-h-[430px] items-center justify-center text-sm text-slate-400">
-              <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-              {t('logs.loading')}
-            </div>
-          )}
-          {rawLines.length > 0 && (
-            <pre className="min-w-full w-max p-4 font-mono text-[12px] leading-6 text-slate-700 dark:text-slate-300 sm:p-5 sm:text-[12.5px]">
-              {rawLines.map((line) => (
-                <span key={line.id} className="block whitespace-pre">{line.text}</span>
-              ))}
-            </pre>
-          )}
+        {error && <p role="alert" className="log-warning">{error}</p>}
+        {dropped > 0 && <p className="log-warning">{t('logs.dropped', { count: dropped })}</p>}
+        <div className="log-frame">
+          <div className="log-viewport" ref={viewportRef} aria-busy={loading}
+            onScroll={event => {
+              const el = event.currentTarget;
+              followsTail.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+              setAway(!followsTail.current);
+            }}>
+            {!rows.length ? (
+              <div className="admin-list-empty" role="status">
+                {loading ? <RefreshCw size={20} className="animate-spin" /> : <ScrollText size={26} />}
+                {t(loading ? 'logs.loading' : error ? 'logs.loadFailed' : 'logs.empty')}
+                {!loading && (error || source || query || level) && (
+                  <button type="button" className="admin-list-control" onClick={error ? () => void load() : reset}>
+                    {t(error ? 'users.retry' : 'logs.reset')}
+                  </button>
+                )}
+              </div>
+            ) : display === 'raw' ? <pre className="log-raw">{rows}</pre> : (
+              <table className="admin-grid log-table" aria-label={t('logs.title')}>
+                <thead><tr>
+                  <th scope="col">{t('logs.time')}</th>
+                  <th scope="col">{t('logs.levelTitle')}</th>
+                  <th scope="col">{t('logs.sourceTitle')}</th>
+                  <th scope="col">{t('logs.content')}</th>
+                  <th scope="col"><span className="sr-only">{t('logs.detail')}</span></th>
+                </tr></thead>
+                <tbody>{rows}</tbody>
+              </table>
+            )}
+          </div>
+          {mode === 'live' && away && <button type="button" className="admin-list-control log-jump" onClick={jumpToLatest}>
+            <ArrowDownToLine size={14} />{t('logs.latest')}
+          </button>}
+        </div>
+        <div className="log-summary admin-caption">
+          <span>{t('logs.visible', { count: entries.length, total })}</span>
+          {lastUpdatedAt && <span>{t('logs.updatedAt', { time: lastUpdatedAt.toLocaleTimeString([], { hour12: false }) })}</span>}
         </div>
       </AdminCard>
+      {selected && <LogDetailDrawer entry={selected} raw={selected.raw || fallbackRawLog(selected)} onExited={() => setSelected(null)} />}
     </AdminPage>
   );
 }

@@ -47,7 +47,11 @@
 @import "./styles/features/editor/fields.css";
 @import "./styles/pages/admin.css";
 @import "./styles/pages/admin-list.css";
+@import "./styles/pages/admin-date-picker.css";
 @import "./styles/pages/admin-users.css";
 @import "./styles/pages/admin-templates.css";
+@import "./styles/pages/admin-notifications.css";
+@import "./styles/pages/admin-footer.css";
+@import "./styles/pages/admin-logs.css";
 
 /* Ordered stylesheet entry point. See ./styles/README.md before adding global rules. */

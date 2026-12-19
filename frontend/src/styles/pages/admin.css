@@ -75,50 +75,20 @@
   -webkit-appearance: none;
 }
 
-.admin-date-picker,
-.admin-date-picker > div,
-.admin-date-picker .field-input {
-  width: 100%;
-  min-width: 0;
+.admin-trend .admin-list-select .admin-list-control {
+  min-width: 94px;
+  height: 32px;
+  padding-inline: 10px;
+  font-size: 12px;
 }
-
-.admin-date-picker .field-input {
-  height: 40px;
-  padding-left: 12px;
-  padding-right: 40px;
-  font-size: 14px;
-  color: #334155;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  box-shadow: none;
+.admin-trend .admin-list-select .admin-list-dropdown {
+  left: auto;
+  right: 0;
+  min-width: max(100%, 128px);
 }
-
-.admin-date-picker .field-input::placeholder {
-  color: #98a2b3;
-}
-
-.admin-date-picker .field-input:hover {
-  background: #fff;
-  border-color: #d8e0ee;
-}
-
-.admin-date-picker .field-input:focus {
-  background: #fff;
-  border-color: #425aef;
-  box-shadow: none;
-}
-
-.dark .admin-date-picker .field-input,
-.dark .admin-date-picker .field-input:hover,
-.dark .admin-date-picker .field-input:focus {
-  color: #e2e8f0;
-  background: #0f172a;
-  border-color: #334155;
-}
-
-.dark .admin-date-picker .field-input:focus {
-  border-color: var(--theme-accent);
+@container (max-width: 270px) {
+  .admin-trend h3 { font-size: 14px; gap: 5px; }
+  .admin-trend .admin-list-select .admin-list-control { padding-inline: 8px; }
 }
 
 .admin-overview-item {

@@ -38,7 +38,7 @@ export function ModelRanking({ items }: { items: ModelUsageItem[] }) {
               aria-pressed={metric === key}
               onClick={() => setMetric(key)}
               className={cn(
-                'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]',
+                'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)]',
                 metric === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900',
               )}
             >
@@ -65,7 +65,7 @@ export function ModelRanking({ items }: { items: ModelUsageItem[] }) {
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
-              className="mt-5 flex w-full items-center justify-center gap-1 border-t border-slate-100 pt-4 text-sm text-slate-500 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] dark:border-white/10"
+              className="mt-5 flex w-full items-center justify-center gap-1 border-t border-slate-100 pt-4 text-sm text-slate-500 hover:text-slate-900 focus-visible:ring-1 focus-visible:ring-[var(--theme-accent)] dark:border-white/10"
             >
               {expanded ? t('dashboard.charts.collapse') : t('dashboard.charts.showAll', { count: items.length })}
               <ChevronDown size={15} className={expanded ? 'rotate-180' : ''} aria-hidden />

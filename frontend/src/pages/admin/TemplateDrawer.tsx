@@ -1,4 +1,4 @@
-import { lazy, Suspense, useDeferredValue, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlignLeft, Braces, Check, CircleAlert, CircleCheck, Eye, FileText, Monitor,
@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import type { AdminCategory, AdminTemplateInput, AdminTemplateItem } from '../../types/admin';
 import type { ResumeData, ThemeLibraryEntry } from '../../types/resume';
-import { useConfirm } from '../../components/common/ConfirmModal';
+import { useDrawerClose } from './useDrawerClose';
 import { AdminButton, AdminFormDrawer, AdminInput } from './adminStyles';
 import { ListSelect } from './AdminListControls';
 import { LayoutGlyph, TemplateStatus } from './TemplateTable';
@@ -64,8 +64,6 @@ export function TemplateDrawer({
   onChange, saving, onSave, onClose, onExited,
 }: DrawerProps) {
   const { t } = useTranslation('admin', { keyPrefix: 'templatesAdmin' });
-  const { confirm } = useConfirm();
-  const confirming = useRef(false);
   const [panel, setPanel] = useState<typeof panels[number][0]>('settings');
   const [categoryName, setCategoryName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -81,25 +79,10 @@ export function TemplateDrawer({
   const available = categories.filter(category => category.status === 'enabled' || form.category_ids.includes(category.id));
   const update = <K extends keyof TemplateForm>(key: K, value: TemplateForm[K]) => onChange({ ...form, [key]: value });
   const title = t(item ? 'form.editTitle' : 'form.createTitle');
-  const close = async () => {
-    if (busy || confirming.current) return;
-    if (categoryName.trim() || hasChanges(form, initialForm)) {
-      confirming.current = true;
-      try {
-        const discard = await confirm({
-          title: t('discard.title'),
-          message: t('discard.message'),
-          cancelText: t('discard.cancel'),
-          confirmText: t('discard.confirm'),
-          confirmVariant: 'danger',
-        });
-        if (!discard) return;
-      } finally {
-        confirming.current = false;
-      }
-    }
-    onClose();
-  };
+  const close = useDrawerClose({
+    busy, dirty: Boolean(categoryName.trim()) || hasChanges(form, initialForm),
+    message: t('discard.message'), onClose,
+  });
   const createCategory = async () => {
     const name = categoryName.trim();
     if (!name || busy) return;

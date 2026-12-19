@@ -1,16 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Eye, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Compass, Copyright, Eye, Link2, Monitor, Plus, Save, Share2, Smartphone, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { fetchFooterSettings, updateFooterSettings } from '../../api/footer';
 import { useToast } from '../../components/common/Toast';
 import { FooterContent } from '../../components/home/Footer';
 import { builtInFooterLabels, githubUsername, isFooterUrl, type FooterLink, type FooterSettings } from '../../config/siteSettings';
 import { getErrorMessage } from '../../utils/errors';
+import { AdminSegments } from './AdminListControls';
 import { AdminButton, AdminCard, AdminIconButton, AdminInput, AdminPage, AdminPageHeader } from './adminStyles';
 
 const sections = ['explore', 'social', 'info'] as const;
 type Section = typeof sections[number];
 type TextField = Exclude<keyof FooterSettings, 'explore_links'>;
+
+const sectionIcons = { explore: Compass, social: Share2, info: Copyright };
 
 export default function FooterPage() {
   const { t } = useTranslation('admin', { keyPrefix: 'footerAdmin' });
@@ -21,6 +24,7 @@ export default function FooterPage() {
   const [draft, setDraft] = useState<FooterSettings | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<'wide' | 'narrow'>('wide');
 
   useEffect(() => {
     if (loadFailed) return;
@@ -35,25 +39,33 @@ export default function FooterPage() {
     return () => { active = false; };
   }, [loadFailed]);
 
-  if (!draft) {
+  if (!draft || !saved) {
     return (
-      <AdminPage>
-        <AdminPageHeader title={t('title')} />
+      <AdminPage className="admin-workspace footer-admin">
+        <AdminPageHeader title={t('title')} description={t('subtitle')} />
         {loadFailed ? (
-          <AdminCard className="flex items-center justify-between gap-4 p-5">
-            <p role="alert" className="text-sm">{t('loadFailed')}</p>
+          <AdminCard className="admin-list footer-load-error">
+            <p role="alert">{t('loadFailed')}</p>
             <AdminButton onClick={() => setLoadFailed(false)}>{t('retry')}</AdminButton>
           </AdminCard>
-        ) : <div className="h-72 animate-pulse rounded-2xl bg-slate-100 dark:bg-white/5" />}
+        ) : <div className="admin-list-empty h-72 animate-pulse" role="status" />}
       </AdminPage>
     );
   }
 
   const links = draft.explore_links;
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const SectionIcon = sectionIcons[section];
   const updateLink = (index: number, change: Partial<FooterLink>) => {
     setDraft({ ...draft, explore_links: links.map((link, i) => i === index ? { ...link, ...change } : link) });
   };
-  const dirty = draft !== saved;
+  const moveLink = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= links.length) return;
+    const reordered = [...links];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    setDraft({ ...draft, explore_links: reordered });
+  };
   const save = async (event: FormEvent) => {
     event.preventDefault();
     if (!dirty || saving) return;
@@ -96,7 +108,7 @@ export default function FooterPage() {
 
   const field = (name: TextField, maxLength: number, placeholder?: string) => (
     <label className="block min-w-0">
-      <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">{t(`fields.${name}`)}</span>
+      <span className="admin-label">{t(`fields.${name}`)}</span>
       <AdminInput
         type={name.endsWith('_url') ? 'url' : name === 'email' ? 'email' : 'text'}
         inputMode={name === 'qq_group_number' ? 'numeric' : undefined}
@@ -109,10 +121,11 @@ export default function FooterPage() {
   );
 
   return (
-    <AdminPage>
+    <AdminPage className="admin-workspace footer-admin">
       <AdminPageHeader
         title={t('title')}
         description={t('subtitle')}
+        meta={<span className={`admin-pill ${dirty ? 'is-amber' : 'is-green'}`}>{dirty ? t('changed') : t('unchanged')}</span>}
         actions={<>
           <AdminButton disabled={!dirty || saving} onClick={() => setDraft(saved)}>{t('discard')}</AdminButton>
           <AdminButton variant="primary" type="submit" form="footer-form" disabled={!dirty || saving}>
@@ -121,59 +134,53 @@ export default function FooterPage() {
         </>}
       />
 
-      <AdminCard>
-        <div className="flex flex-wrap gap-1 border-b border-gray-100 p-3 dark:border-white/10">
-          {sections.map(key => (
-            <button
-              type="button" key={key} aria-pressed={section === key} onClick={() => setSection(key)}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${section === key
-                ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                : 'text-slate-500 hover:bg-gray-50 dark:text-slate-400 dark:hover:bg-white/5'}`}
-            >
-              {t(`sections.${key}`)}
-            </button>
-          ))}
+      <AdminCard className="admin-list footer-editor">
+        <div className="footer-editor-header">
+          <AdminSegments label={t('title')} value={section} onChange={setSection}
+            options={sections.map(key => [key, t(`sections.${key}`), sectionIcons[key]])} />
+          <span className="admin-caption">{t('defaultTitle')}</span>
         </div>
         <form id="footer-form" onSubmit={save} noValidate>
-          <fieldset disabled={saving} className="min-w-0 space-y-4 p-4 sm:p-6">
-            <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">{t(`hints.${section}`)}</p>
+          <fieldset disabled={saving} className="admin-form footer-fields">
+            <div className="footer-section-heading">
+              <div><span className="admin-record-icon"><SectionIcon size={17} /></span><div><h3>{t(`sections.${section}`)}</h3><p>{t(`hints.${section}`)}</p></div></div>
+              {section === 'explore' && <span className="admin-pill">{links.length} / 10</span>}
+            </div>
             {section === 'explore' && <>
-              {field('explore_title', 60, home('footer.exploreTitle'))}
-              {links.map(({ label, url }, index) => {
-                const labelKey = url.startsWith('/') && builtInFooterLabels[url];
-                return (
-                  <div key={index} className="flex items-center gap-2">
-                    <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[2fr_3fr]">
-                      <AdminInput
-                        aria-label={t('linkLabel', { index: index + 1 })}
-                        placeholder={labelKey ? home(labelKey) : t('namePlaceholder')}
-                        maxLength={60} value={label}
-                        onChange={event => updateLink(index, { label: event.target.value })}
-                      />
-                      <AdminInput
-                        aria-label={t('linkUrl', { index: index + 1 })}
-                        placeholder="/about" maxLength={2048} value={url}
-                        onChange={event => updateLink(index, { url: event.target.value })}
-                      />
+              <label className="block min-w-0"><span className="admin-label">{t('fields.explore_title')}</span>
+                <AdminInput value={draft.explore_title} placeholder={home('footer.exploreTitle')} maxLength={60}
+                  onChange={event => setDraft({ ...draft, explore_title: event.target.value })} />
+              </label>
+              <div className="footer-link-table" role="list" aria-label={t('links')}>
+                <div className="footer-link-table-head" aria-hidden>
+                  <span>{t('order')}</span><span>{t('name')}</span><span>{t('address')}</span><span>{t('actions')}</span>
+                </div>
+                {links.map(({ label, url }, index) => {
+                  const labelKey = url.startsWith('/') && builtInFooterLabels[url];
+                  return (
+                    <div className="footer-link-row" role="listitem" key={index}>
+                      <span className="footer-link-order">{index + 1}</span>
+                      <AdminInput aria-label={t('linkLabel', { index: index + 1 })} placeholder={labelKey ? home(labelKey) : t('namePlaceholder')}
+                        maxLength={60} value={label} onChange={event => updateLink(index, { label: event.target.value })} />
+                      <div className="footer-address-field">
+                        <AdminInput aria-label={t('linkUrl', { index: index + 1 })} placeholder="/about" maxLength={2048} value={url}
+                          onChange={event => updateLink(index, { url: event.target.value })} />
+                        {isFooterUrl(url, true) && <Link2 size={14} aria-hidden />}
+                      </div>
+                      <div className="footer-link-actions">
+                        <AdminIconButton type="button" aria-label={t('moveUp', { index: index + 1 })} disabled={index === 0} onClick={() => moveLink(index, -1)}><ArrowUp size={15} /></AdminIconButton>
+                        <AdminIconButton type="button" aria-label={t('moveDown', { index: index + 1 })} disabled={index === links.length - 1} onClick={() => moveLink(index, 1)}><ArrowDown size={15} /></AdminIconButton>
+                        <AdminIconButton type="button" tone="danger" aria-label={t('removeLink', { index: index + 1 })} onClick={() => setDraft({ ...draft, explore_links: links.filter((_, i) => i !== index) })}><Trash2 size={15} /></AdminIconButton>
+                      </div>
                     </div>
-                    <AdminIconButton
-                      type="button" tone="danger" aria-label={t('removeLink', { index: index + 1 })}
-                      onClick={() => setDraft({ ...draft, explore_links: links.filter((_, i) => i !== index) })}
-                    >
-                      <Trash2 size={16} />
-                    </AdminIconButton>
-                  </div>
-                );
-              })}
-              <AdminButton
-                type="button" disabled={links.length >= 10}
-                onClick={() => setDraft({ ...draft, explore_links: [...links, { label: '', url: '' }] })}
-              >
-                <Plus size={16} />{t('addLink')}
-              </AdminButton>
+                  );
+                })}
+                {!links.length && <p className="footer-link-empty">{t('noLinks')}</p>}
+              </div>
+              <AdminButton type="button" disabled={links.length >= 10} onClick={() => setDraft({ ...draft, explore_links: [...links, { label: '', url: '' }] })}><Plus size={16} />{t('addLink')}</AdminButton>
             </>}
             {section === 'social' && <>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="footer-form-grid">
                 {field('social_title', 60, home('footer.socialTitle'))}
                 {field('email', 254, 'contact@example.com')}
                 {field('github_name', 60, githubUsername(draft.github_url))}
@@ -183,7 +190,7 @@ export default function FooterPage() {
             </>}
             {section === 'info' && <>
               {field('info_title', 60, home('footer.infoTitle'))}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="footer-form-grid">
                 {field('icp_number', 100)}
                 {field('icp_url', 2048, 'https://beian.miit.gov.cn/')}
                 {field('police_number', 100)}
@@ -195,16 +202,15 @@ export default function FooterPage() {
         </form>
       </AdminCard>
 
-      <section>
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-          <Eye size={16} />{t('preview')}
-        </h3>
-        <div
-          className="homepage-root rounded-2xl border border-gray-100 bg-[var(--homepage-paper)] dark:border-white/10"
-          onClickCapture={event => { if ((event.target as Element).closest('a')) event.preventDefault(); }}
-        >
+      <section className="footer-preview-section">
+        <div className="footer-preview-heading">
+          <div><Eye size={16} /><h3>{t('preview')}</h3></div>
+          <AdminSegments label={t('devices')} value={previewDevice} onChange={setPreviewDevice}
+            options={[['wide', t('wide'), Monitor], ['narrow', t('narrow'), Smartphone]]} />
+        </div>
+        <div className={`homepage-root footer-viewport footer-preview-canvas is-${previewDevice}`} onClickCapture={event => { if ((event.target as Element).closest('a')) event.preventDefault(); }}>
           <FooterContent settings={draft} />
-          <p className="hidden p-8 text-center text-sm text-slate-500 only:block dark:text-slate-400">{t('empty')}</p>
+          <p className="footer-preview-empty">{t('empty')}</p>
         </div>
       </section>
     </AdminPage>

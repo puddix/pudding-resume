@@ -25,6 +25,21 @@ function renderPage() {
 }
 
 describe('FooterPage', () => {
+  it('reorders navigation links in the preview and clears the dirty state when the order is restored', async () => {
+    const user = renderPage();
+    await user.click(await screen.findByRole('button', { name: '下移链接 1' }));
+    expect(screen.getByLabelText('链接 1 地址')).toHaveValue('/templates');
+    expect(screen.getAllByRole('link')[0]).toHaveAttribute('href', '/templates');
+    const save = screen.getByRole('button', { name: '保存更改' });
+    expect(save).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: '手机' }));
+    expect(screen.getByRole('button', { name: '手机' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: '上移链接 2' }));
+    expect(screen.getAllByRole('link')[0]).toHaveAttribute('href', '/resumes');
+    expect(save).toBeDisabled();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it('previews changes across sections and saves one complete footer', async () => {
     const user = renderPage();
     const save = await screen.findByRole('button', { name: '保存更改' });

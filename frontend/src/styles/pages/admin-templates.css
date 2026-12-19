@@ -247,11 +247,6 @@
   font-weight: 400;
   box-shadow: 0 1px 3px rgb(15 23 42 / 4%);
 }
-.template-fields .admin-input:focus, .template-code textarea:focus {
-  outline: none;
-  border-color: var(--list-accent);
-  box-shadow: 0 0 0 3px var(--list-soft);
-}
 .template-fields .admin-list-dropdown { min-width: 0; width: 100%; }
 .template-fields .admin-list-dropdown [role="option"] { font-size: 13px; }
 .template-chips { flex-wrap: wrap; gap: 7px; }

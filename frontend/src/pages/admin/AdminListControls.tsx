@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, Columns3, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Columns3, Search, X, type LucideIcon } from 'lucide-react';
 import { AppPagination } from '../../components/common/AppPagination';
 import { useOutsideClick } from '../../hooks/useOutsideClick';
 
@@ -189,7 +189,7 @@ export function ListPagination({ page, size, total, scope, onChange }: {
   page: number;
   size: number;
   total: number;
-  scope: 'users' | 'templatesAdmin';
+  scope: 'users' | 'templatesAdmin' | 'notificationsAdmin';
   onChange: (changes: { page?: number; size?: number }) => void;
 }) {
   const { t } = useTranslation('admin', { keyPrefix: `${scope}.pagination` });
@@ -218,6 +218,47 @@ export function ListPagination({ page, size, total, scope, onChange }: {
         jumpLabel={t('label')}
         pageLabel={target => t('pageAria', { page: target })}
       />
+    </div>
+  );
+}
+
+export function AdminSegments<T extends string>({ label, options, value, onChange }: {
+  label: string;
+  options: [T, string, LucideIcon][];
+  value: T;
+  onChange: (key: T) => void;
+}) {
+  return (
+    <div className="admin-segments" role="group" aria-label={label}>
+      {options.map(([key, title, Icon]) => (
+        <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)}>
+          <Icon size={15} aria-hidden />{title}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function RecordHeading({ icon, title, badge, subtitle, onClose, disabled }: {
+  icon: ReactNode;
+  title: string;
+  badge?: ReactNode;
+  subtitle: string;
+  onClose: () => void;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation('common');
+  return (
+    <div className="admin-record-heading">
+      {icon}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <h2 title={title}>{title}</h2>
+          {badge}
+        </div>
+        <p>{subtitle}</p>
+      </div>
+      <button type="button" disabled={disabled} aria-label={t('button.close')} onClick={onClose}><X size={18} /></button>
     </div>
   );
 }

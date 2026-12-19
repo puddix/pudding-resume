@@ -1,0 +1,123 @@
+.admin-date-picker > div { position: relative; }
+.admin-date-picker input.admin-input {
+  padding-right: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-date-picker > div > button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--list-muted);
+  background: var(--list-subtle);
+  border-radius: 0 7px 7px 0;
+}
+.admin-date-picker > div > button:is(:hover, [aria-expanded="true"]) {
+  color: var(--list-accent);
+  background: var(--list-soft);
+}
+.admin-date-picker input[aria-expanded="true"] { border-color: var(--list-accent); }
+
+.admin-calendar {
+  position: fixed;
+  z-index: 10000;
+  width: min(294px, 100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--list-surface);
+  border: 1px solid var(--list-line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 10%);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dark .admin-calendar { box-shadow: 0 12px 32px rgb(0 0 0 / 28%); }
+.admin-calendar header, .admin-calendar footer, .admin-calendar-clock, .admin-calendar-clock > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-calendar header {
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--list-line);
+}
+.admin-calendar :where(header, footer, .admin-calendar-grid) button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--list-muted);
+  transition: color 120ms, background-color 120ms;
+}
+.admin-calendar :where(header, footer, .admin-calendar-grid) button:enabled:hover { background: var(--list-subtle); color: var(--text-primary); }
+.admin-calendar header button { min-width: 32px; }
+.admin-calendar header button:nth-child(2) {
+  color: var(--text-primary);
+  padding-inline: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.admin-calendar header button:nth-child(2) svg { color: var(--list-muted); }
+.admin-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+  min-height: 240px;
+  padding: 10px 12px;
+  color: var(--list-muted);
+}
+.admin-calendar-grid.is-days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 22px repeat(6, 31px);
+  gap: 2px;
+}
+.admin-calendar-grid span { text-align: center; font-size: 11px; }
+.admin-calendar-grid button { height: 60px; color: var(--text-secondary); }
+.admin-calendar-grid.is-days button { height: 31px; font-size: 12px; }
+.admin-calendar-grid button.is-neighbor { opacity: .48; }
+.admin-calendar-grid button[aria-current="date"] { background: var(--list-soft); color: var(--list-accent); }
+.admin-calendar-grid button[aria-pressed="true"], .admin-calendar footer button:last-child {
+  color: var(--theme-accent-foreground);
+  background: var(--theme-accent);
+  font-weight: 600;
+}
+.admin-calendar-grid button[aria-pressed="true"]:hover, .admin-calendar footer button:last-child:hover {
+  color: var(--theme-accent-foreground);
+  background: var(--theme-accent);
+  opacity: .9;
+}
+.admin-calendar-clock, .admin-calendar footer {
+  border-top: 1px solid var(--list-line);
+  padding: 9px 12px;
+  color: var(--list-muted);
+  font-size: 12px;
+}
+.admin-calendar-clock > span { margin-right: auto; }
+.admin-calendar-clock .admin-list-control { height: 30px; min-width: 64px; padding-inline: 9px; }
+.admin-calendar-clock .admin-list-dropdown {
+  width: 80px;
+  min-width: 80px;
+  max-height: min(174px, var(--menu-space));
+  left: auto;
+  right: 0;
+  scrollbar-width: thin;
+}
+.admin-calendar-clock [role="option"] { font-size: 13px; }
+.admin-calendar > p { color: #ef4444; padding: 0 12px 8px; font-size: 12px; }
+.admin-calendar footer button { padding-inline: 6px; }
+.admin-calendar footer button:first-child { margin-right: auto; color: var(--list-accent); }
+.admin-calendar footer button:nth-child(2):hover { color: #ef4444; }
+.admin-calendar footer button:last-child { padding-inline: 13px; }
+@media (max-height: 450px) {
+  .admin-calendar-grid { min-height: 0; padding-block: 4px; }
+  .admin-calendar-grid button { height: 50px; }
+  .admin-calendar-grid.is-days { grid-template-rows: 18px repeat(6, 24px); }
+  .admin-calendar-grid.is-days button { height: 24px; }
+  .admin-calendar header, .admin-calendar footer, .admin-calendar-clock { padding-block: 5px; }
+}

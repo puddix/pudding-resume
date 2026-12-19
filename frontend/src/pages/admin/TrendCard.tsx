@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, UserPlus, Zap } from 'lucide-react';
+import { UserPlus, Zap } from 'lucide-react';
 import {
   Area, Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { AdminChartCard, adminTokens } from './adminStyles';
+import { ListSelect } from './AdminListControls';
 import { dateTicks, formatDateAxisTick, formatTokens, type DashboardDay } from './dateChartUtils';
 
 interface TrendCardProps {
@@ -20,6 +21,7 @@ export function TrendCard({ days, metric }: TrendCardProps) {
   const color = isUsers ? adminTokens.chartUsers : adminTokens.chartTokens;
   const Icon = isUsers ? UserPlus : Zap;
   const title = t(isUsers ? 'dashboard.charts.newUsersTrend' : 'dashboard.charts.tokenTrend');
+  const period = t('dashboard.charts.period', { title });
   const legend = t(isUsers ? 'dashboard.charts.dailyUsers' : 'dashboard.charts.dailyTokens');
   const series = days.slice(-range);
   const values = series.map(day => day[metric]);
@@ -31,22 +33,12 @@ export function TrendCard({ days, metric }: TrendCardProps) {
 
   return (
     <AdminChartCard
+      className="admin-list admin-trend"
       title={title}
       icon={<Icon color={color} size={18} aria-hidden />}
       actions={
-        <div className="relative">
-          <select
-            aria-label={t('dashboard.charts.period', { title })}
-            value={range}
-            onChange={event => setRange(Number(event.target.value))}
-            className="h-8 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-transparent pl-2.5 pr-7 text-xs font-medium text-slate-600 transition-colors hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
-          >
-            {[7, 14, 30].map(value => (
-              <option key={value} value={value}>{t('dashboard.charts.lastDays', { count: value })}</option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2 top-2.5 text-slate-500" size={13} aria-hidden />
-        </div>
+        <ListSelect label={period} buttonLabel={period} value={range} onChange={setRange}
+          options={[7, 14, 30].map(count => [count, t('dashboard.charts.lastDays', { count })])} />
       }
     >
       <div className="mb-4 mt-3 flex flex-wrap items-baseline gap-x-2 tabular-nums" aria-live="polite">
