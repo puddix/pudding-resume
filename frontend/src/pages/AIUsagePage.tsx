@@ -15,6 +15,7 @@ import {
   type AIUsageResponse,
 } from '../api/usage';
 import { FloatingHeader } from '../components/common/FloatingHeader';
+import { PageHeading } from '../components/common/PageHeading';
 import { useToast } from '../components/common/Toast';
 import { useAuth } from '../context/AuthContext';
 
@@ -545,14 +546,6 @@ function Metric({ label, value }: { label: string; value: number }) {
   );
 }
 
-function UsagePageHeader({ t }: { t: (key: string) => string }) {
-  return (
-    <div className="mb-7 sm:mb-8">
-      <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">{t('aiUsage.title')}</h1>
-    </div>
-  );
-}
-
 export default function AIUsagePage() {
   const navigate = useNavigate();
   const { t } = useTranslation('resume');
@@ -605,9 +598,7 @@ export default function AIUsagePage() {
 
       <main className="app-content ai-usage-content pb-16">
         <div className="page-content">
-          <UsagePageHeader
-            t={t}
-          />
+          <PageHeading title={t('aiUsage.title')} description={t('aiUsage.description')} />
 
           <div className="space-y-5">
 

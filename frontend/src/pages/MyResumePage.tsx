@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, AlertCircle, HardDrive, Plus } from 'lucide-react';
 import { FloatingHeader } from '../components/common/FloatingHeader';
+import { PageHeading } from '../components/common/PageHeading';
 import { useAuth, isLocalStorageEnabled } from '../context/AuthContext';
 import { ImportButton } from '../components/import/ImportButton';
 import { CreateResumeModal } from '../components/resume/CreateResumeModal';
@@ -104,7 +105,7 @@ export default function MyResumePage() {
             <div className="flex-shrink-0">
               {/* Local Storage Hint Card 鈥?only for non-logged-in users without local storage */}
               {showHintCard && (
-                <div className="page-content">
+                <div className="page-content mb-4">
                   <div className="rounded-xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50/60 px-4 py-2.5 flex items-center gap-3">
                     <HardDrive className="w-4 h-4 text-orange-400 flex-shrink-0" />
                     <span className="flex-1 text-xs text-gray-600 truncate">{t('list.localStorageHint')}</span>
@@ -118,29 +119,21 @@ export default function MyResumePage() {
                 </div>
               )}
               <div className="page-content">
-                <div
-                  className={`mb-7 flex w-full flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between ${showHintCard ? 'mt-4' : ''}`}
+                <PageHeading
+                  title={t('list.allResumes')}
+                  countLabel={t('list.resumeCount', { count: totalResumeCount })}
+                  description={t('list.pageDescription')}
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <h1 className="whitespace-nowrap text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
-                      {t('list.allResumes')}
-                    </h1>
-                    <span className="inline-flex h-6 flex-shrink-0 items-center rounded-full bg-[var(--theme-accent)] px-[9px] text-xs font-semibold text-[var(--theme-accent-foreground)]">
-                      {t('list.resumeCount', { count: totalResumeCount })}
-                    </span>
-                  </div>
-                  <div className="flex w-full flex-shrink-0 items-center gap-2 sm:w-auto">
-                    <ImportButton onImportComplete={refreshList} />
-                    <button
-                      type="button"
-                      onClick={handleNewResume}
-                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--theme-accent)] bg-[var(--theme-accent)] px-4 text-sm font-medium text-[var(--theme-accent-foreground)] transition-opacity hover:opacity-90 active:scale-[0.98] sm:w-auto"
-                    >
-                      <Plus className="h-4 w-4" />
-                      <span>{t('list.newResume')}</span>
-                    </button>
-                  </div>
-                </div>
+                  <ImportButton onImportComplete={refreshList} />
+                  <button
+                    type="button"
+                    onClick={handleNewResume}
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--theme-accent)] bg-[var(--theme-accent)] px-4 text-sm font-medium text-[var(--theme-accent-foreground)] transition-opacity hover:opacity-90 active:scale-[0.98] sm:w-auto"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>{t('list.newResume')}</span>
+                  </button>
+                </PageHeading>
               </div>
             </div>
 

@@ -257,7 +257,7 @@
     "myResumes": "My Resumes",
     "allResumes": "All Resumes",
     "resumeCount": "{{count}} resumes",
-    "pageDescription": "Manage, create, and maintain your resumes",
+    "pageDescription": "Create or import a resume and tailor it to each role.",
     "selectedResume": "Selected: {{name}}",
     "selectOneResume": "Select a resume",
     "unnamedResume": "Untitled resume",
@@ -356,7 +356,7 @@
   "aiUsage": {
     "title": "AI Usage",
     "back": "Back",
-    "description": "Track your AI token consumption, request count, and recent call history.",
+    "description": "Review your AI requests and track daily usage.",
     "monthlyTrend": "Monthly Token Consumption Trend",
     "monthlyTrendDesc": "Daily token consumption stacked by model for the current month.",
     "noTrendData": "No trend data available",
@@ -440,7 +440,7 @@
   "templatesPage": {
     "title": "Resume Templates",
     "count": "{{count}} templates",
-    "description": "Choose the right template and create your resume in minutes",
+    "description": "Filter templates by role or career stage to quickly create your resume.",
     "categories": {
       "all": "All",
       "互联网通用": "General",

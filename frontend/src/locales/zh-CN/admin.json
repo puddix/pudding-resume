@@ -1,7 +1,7 @@
 {
   "layout": {
     "title": "后台管理",
-    "subtitle": "布丁简历 · 管理模块",
+    "subtitle": "查看站点数据，管理用户、模板和通知",
     "backToSite": "返回前台",
     "logout": "退出登录"
   },

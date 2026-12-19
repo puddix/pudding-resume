@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { FloatingHeader } from '../components/common/FloatingHeader';
+import { PageHeading } from '../components/common/PageHeading';
 import { SettingsContent } from '../components/settings/SettingsContent';
 import {
   getSettingsSectionFromHash,
@@ -189,12 +190,7 @@ export default function SettingsPage() {
           ================================================================ */}
       <main ref={contentRef} className="pb-24">
         <div className="app-content page-content">
-          {/* ---- Page header ---- */}
-          <div className="mb-7 sm:mb-8">
-            <div className="min-w-0">
-              <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">{t('page.title')}</h1>
-            </div>
-          </div>
+          <PageHeading title={t('page.title')} description={t('page.subtitle')} />
 
           {/* ================================================================
               Mobile: horizontal tab bar

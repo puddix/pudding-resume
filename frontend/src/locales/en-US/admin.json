@@ -1,7 +1,7 @@
 {
   "layout": {
     "title": "Admin Console",
-    "subtitle": "Pudding Resume · Administration",
+    "subtitle": "View site activity and manage users, templates, and notifications.",
     "backToSite": "Back to Site",
     "logout": "Log Out"
   },

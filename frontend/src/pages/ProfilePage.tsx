@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
 import { useConfirm } from '../components/common/ConfirmModal';
 import { FloatingHeader } from '../components/common/FloatingHeader';
+import { PageHeading } from '../components/common/PageHeading';
 
 import { EditProfileModal } from './profile/EditProfileModal';
 import { ChangePasswordModal } from './profile/ChangePasswordModal';
@@ -18,7 +19,7 @@ export default function ProfilePage() {
   const { isLoggedIn, profile, profileLoading, sessionLoading, setProfile, refreshProfile, logout } = useAuth();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-  const { t, i18n } = useTranslation('auth');
+  const { t } = useTranslation('auth');
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
@@ -56,11 +57,7 @@ export default function ProfilePage() {
       {/* ========== Main Content ========== */}
       <main className="app-content pb-16">
         <div className="page-content" data-global-toolbar-content>
-          <div className="mb-7 sm:mb-9">
-            <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
-              {i18n.language?.startsWith('en') ? 'Profile' : '个人中心'}
-            </h1>
-          </div>
+          <PageHeading title={t('profile.title')} description={t('profile.manageProfile')} />
 
           {/* Loading state */}
           {profileLoading && !profile && (

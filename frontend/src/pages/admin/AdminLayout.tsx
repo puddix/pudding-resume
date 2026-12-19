@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Bell, FileStack, LayoutDashboard, PanelBottom, RefreshCw, ScrollText, Users } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { FloatingHeader } from '../../components/common/FloatingHeader';
+import { PageHeading } from '../../components/common/PageHeading';
 import { useAuth } from '../../context/AuthContext';
 
 const navItems = [
@@ -42,11 +43,7 @@ export default function AdminLayout() {
 
       <main className="pb-24">
         <div className="app-content page-content">
-          <div className="mb-7 sm:mb-8">
-            <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
-              {t('layout.title')}
-            </h1>
-          </div>
+          <PageHeading title={t('layout.title')} description={t('layout.subtitle')} />
 
           <nav className="mb-8 flex flex-wrap gap-1.5 lg:hidden" aria-label={t('layout.title')}>
             {navItems.map(({ to, icon: Icon, key, end }) => (

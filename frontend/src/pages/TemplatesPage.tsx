@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Eye, Loader2 } from 'lucide-react';
 import { FloatingHeader } from '../components/common/FloatingHeader';
+import { PageHeading } from '../components/common/PageHeading';
 import {
   LazyResumeCardPreview,
 } from '../components/preview/ResumeCardPreview';
@@ -99,18 +100,13 @@ export default function TemplatesPage() {
         ) : (
           <div className="flex flex-col flex-auto">
             <div className="flex-shrink-0">
-              <div className="page-content pb-4">
-                <div className="mb-7 min-w-0 sm:mb-8">
-                  <div className="flex items-center gap-2.5">
-                    <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
-                      {t('templatesPage.title')}
-                    </h1>
-                    <span className="inline-flex h-6 flex-shrink-0 items-center rounded-full bg-[var(--theme-accent)] px-[9px] text-xs font-semibold text-[var(--theme-accent-foreground)]">
-                      {t('templatesPage.count', { count: total })}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-2 pb-1">
+              <div className="page-content">
+                <PageHeading
+                  title={t('templatesPage.title')}
+                  countLabel={t('templatesPage.count', { count: total })}
+                  description={t('templatesPage.description')}
+                />
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
                   {categories.map((cat) => (
                     <button
                       key={cat}
