@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Settings, HardDrive, Sparkles, Command, Info } from 'lucide-react';
+import { Settings, HardDrive, Sparkles, Command } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
@@ -16,7 +16,6 @@ const navigation = [
   { id: 'storage', icon: HardDrive, label: 'nav.localStorage' },
   { id: 'ai-service', icon: Sparkles, label: 'nav.aiService' },
   { id: 'shortcuts', icon: Command, label: 'nav.shortcuts' },
-  { id: 'about', icon: Info, label: 'nav.about' },
 ] as const;
 
 const SCROLL_STORAGE_KEY = 'settings-scroll-y';

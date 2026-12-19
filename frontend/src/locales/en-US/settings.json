@@ -9,8 +9,7 @@
     "preferences": "Preferences",
     "localStorage": "Local Storage",
     "aiService": "AI Service",
-    "shortcuts": "Shortcuts",
-    "about": "About"
+    "shortcuts": "Shortcuts"
   },
   "sync": {
     "title": "Local settings found",
@@ -102,13 +101,5 @@
     "closeOrCancel": "Close dialog / cancel editing",
     "moveCanvas": "Hold and drag canvas",
     "moveCanvasKey": "Space + Left Click"
-  },
-  "about": {
-    "title": "About",
-    "desc": "Version and related information for this app",
-    "version": "App version",
-    "versionDesc": "Currently installed version",
-    "techStack": "Tech stack",
-    "techStackDesc": "Frontend uses React + Tailwind CSS; backend uses Go"
   }
 }

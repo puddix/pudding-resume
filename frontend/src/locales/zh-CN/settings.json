@@ -9,8 +9,7 @@
     "preferences": "偏好设置",
     "localStorage": "本地存储",
     "aiService": "AI 服务商",
-    "shortcuts": "快捷键",
-    "about": "关于"
+    "shortcuts": "快捷键"
   },
   "sync": {
     "title": "检测到本地配置",
@@ -102,13 +101,5 @@
     "closeOrCancel": "关闭弹窗 / 取消编辑",
     "moveCanvas": "按住拖动画布",
     "moveCanvasKey": "Space + 鼠标左键"
-  },
-  "about": {
-    "title": "关于",
-    "desc": "关于本应用的版本和相关信息",
-    "version": "应用版本",
-    "versionDesc": "当前安装的版本号",
-    "techStack": "技术栈",
-    "techStackDesc": "前端使用 React + Tailwind CSS，后端使用 Go"
   }
 }

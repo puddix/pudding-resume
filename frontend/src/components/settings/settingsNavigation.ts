@@ -3,7 +3,6 @@ export const SETTINGS_SECTION_IDS = [
   'storage',
   'ai-service',
   'shortcuts',
-  'about',
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number];
