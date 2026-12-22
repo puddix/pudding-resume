@@ -39,6 +39,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
           <button
             className="pudding-login-password-toggle"
             type="button"
+            tabIndex={-1}
             disabled={input.disabled}
             onClick={() => setVisible(value => !value)}
             aria-controls={id}

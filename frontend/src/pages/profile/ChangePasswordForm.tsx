@@ -78,6 +78,7 @@ export function ChangePasswordForm({ onSuccess }: { onSuccess: () => Promise<voi
           />
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => setVisibleField(visible ? null : id)}
             className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-lg text-[var(--list-muted)] hover:text-[var(--list-accent)]"
             aria-controls={id}
