@@ -80,20 +80,21 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {([
-            { id: 'pdf', icon: FileText, color: 'text-red-400', title: t('export.pdf'), description: t('export.options.pdf') },
-            { id: 'png', icon: Image, color: 'text-purple-400', title: t('export.png'), description: t('export.options.png') },
-            { id: 'md', icon: FileCode2, color: 'text-green-500', title: t('export.markdown'), description: t('export.options.markdown') },
-            { id: 'json', icon: FileJson, color: 'text-amber-500', title: t('export.json'), description: t('export.options.json') },
-          ] as const).map(({ id, icon: Icon, color, title, description }) => (
+            { id: 'pdf', icon: FileText, color: 'text-red-400', badge: 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-300', extension: '.pdf', title: t('export.pdf'), description: t('export.options.pdf') },
+            { id: 'png', icon: Image, color: 'text-purple-400', badge: 'bg-purple-50 text-purple-500 dark:bg-purple-500/10 dark:text-purple-300', extension: '.png', title: t('export.png'), description: t('export.options.png') },
+            { id: 'md', icon: FileCode2, color: 'text-green-500', badge: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300', extension: '.md / .markdown', title: t('export.markdown'), description: t('export.options.markdown') },
+            { id: 'json', icon: FileJson, color: 'text-amber-500', badge: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300', extension: '.json', title: t('export.json'), description: t('export.options.json') },
+          ] as const).map(({ id, icon: Icon, color, badge, extension, title, description }) => (
             <button
               key={id}
               type="button"
               onClick={() => handleOption(id)}
               className="rounded-xl border border-slate-200 p-3.5 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] dark:border-slate-700"
             >
-              <span className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <Icon size={18} className={color} />
                 {title}
+                <span className={`rounded-md px-2 py-1 text-xs font-medium ${badge}`}>{extension}</span>
               </span>
               <span className="mt-2 block text-xs leading-5 text-slate-500 dark:text-slate-400">{description}</span>
             </button>

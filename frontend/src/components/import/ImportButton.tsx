@@ -9,7 +9,7 @@ import { createResume } from '../../api/resumes';
 import { generateLocalId, saveResumeToLocal } from '../../utils/localStorage';
 import { isLocalStorageEnabled } from '../../context/AuthContext';
 import type { ImportProgressUpdate, ImportResult } from '../../utils/importResume';
-import { ModalActions, StandardModal } from '../common/StandardModal';
+import { StandardModal } from '../common/StandardModal';
 
 interface ImportButtonProps {
   onImportComplete: () => void;
@@ -243,7 +243,6 @@ export function ImportButton({ onImportComplete }: ImportButtonProps) {
         title={t('import.dialogTitle')}
         description={t('import.dialogDescription')}
         className="max-w-[600px]"
-        footer={<ModalActions onCancel={() => setOpen(false)} />}
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {formats.map(({ id, accept, icon: Icon, color }) => (
