@@ -704,6 +704,14 @@
   },
   "export": {
     "action": "导出",
+    "dialogTitle": "选择导出格式",
+    "dialogDescription": "选择一种格式导出当前简历。",
+    "options": {
+      "pdf": "适合打印和投递的高保真 PDF 文件。",
+      "png": "将当前简历页面导出为图片文件。",
+      "markdown": "导出便于编辑和复用的 Markdown 文本。",
+      "json": "导出简历备份文件，可用于之后导入。"
+    },
     "exporting": "导出中...",
     "pdf": "导出 PDF",
     "png": "导出 PNG",

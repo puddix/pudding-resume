@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText, Image, FileCode2, FileJson } from 'lucide-react';
-import { useOutsideClick } from '../../hooks/useOutsideClick';
+import { ModalActions, StandardModal } from '../common/StandardModal';
 
 interface ExportDropdownProps {
   isExportingPDF: boolean;
@@ -18,23 +18,9 @@ interface ExportDropdownProps {
 export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, isExportingJSON, onExportPDF, onExportPNG, onExportMD, onExportJSON, compact = false }: ExportDropdownProps) {
   const { t } = useTranslation('editor');
   const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const isExporting = isExportingPDF || isExportingPNG || isExportingMD || isExportingJSON;
 
-  useOutsideClick({ open, refs: [containerRef], onOutsideClick: () => setOpen(false) });
-
-  // Close dropdown on Escape
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [open]);
-
-  // Close dropdown when export starts
   useEffect(() => {
     if (isExporting) setOpen(false);
   }, [isExporting]);
@@ -48,7 +34,7 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
   };
 
   return (
-    <div ref={containerRef} className="relative inline-flex">
+    <div className="relative inline-flex">
       {/* Main button */}
       <button
         onClick={() => setOpen(!open)}
@@ -85,60 +71,36 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
         )}
       </button>
 
-      {/* Dropdown menu */}
-      {open && (
-        <div
-          className="anheyu-glass-popover absolute right-0 top-full mt-1 rounded-[14px] p-1.5 z-50 min-w-[188px]"
-          style={{ animation: 'dropdown-appear 0.15s ease-out' }}
-        >
-          <style>{`
-            @keyframes dropdown-appear {
-              from { opacity: 0; transform: translateY(-4px); }
-              to { opacity: 1; transform: translateY(0); }
-            }
-          `}</style>
-
-          <button
-            onClick={() => handleOption('pdf')}
-            className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:!bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200"
-          >
-            <FileText className="w-4 h-4 text-red-400 transition-colors group-hover/menu:text-red-500 dark:group-hover/menu:text-red-300" />
-            <div className="text-left">
-              <div className="font-medium whitespace-nowrap">{t('export.pdf')}</div>
-            </div>
-          </button>
-
-          <button
-            onClick={() => handleOption('png')}
-            className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:!bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200"
-          >
-            <Image className="w-4 h-4 text-purple-400 transition-colors group-hover/menu:text-purple-500 dark:group-hover/menu:text-purple-300" />
-            <div className="text-left">
-              <div className="font-medium whitespace-nowrap">{t('export.png')}</div>
-            </div>
-          </button>
-
-          <button
-            onClick={() => handleOption('md')}
-            className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:!bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200"
-          >
-            <FileCode2 className="w-4 h-4 text-green-500 transition-colors group-hover/menu:text-green-600 dark:group-hover/menu:text-green-300" />
-            <div className="text-left">
-              <div className="font-medium whitespace-nowrap">{t('export.markdown')}</div>
-            </div>
-          </button>
-
-          <button
-            onClick={() => handleOption('json')}
-            className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:!bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200"
-          >
-            <FileJson className="w-4 h-4 text-amber-500 transition-colors group-hover/menu:text-amber-600 dark:group-hover/menu:text-amber-300" />
-            <div className="text-left">
-              <div className="font-medium whitespace-nowrap">{t('export.json')}</div>
-            </div>
-          </button>
+      <StandardModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t('export.dialogTitle')}
+        description={t('export.dialogDescription')}
+        className="max-w-[600px]"
+        footer={<ModalActions onCancel={() => setOpen(false)} />}
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            { id: 'pdf', icon: FileText, color: 'text-red-400', title: t('export.pdf'), description: t('export.options.pdf') },
+            { id: 'png', icon: Image, color: 'text-purple-400', title: t('export.png'), description: t('export.options.png') },
+            { id: 'md', icon: FileCode2, color: 'text-green-500', title: t('export.markdown'), description: t('export.options.markdown') },
+            { id: 'json', icon: FileJson, color: 'text-amber-500', title: t('export.json'), description: t('export.options.json') },
+          ] as const).map(({ id, icon: Icon, color, title, description }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleOption(id)}
+              className="rounded-xl border border-slate-200 p-3.5 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] dark:border-slate-700"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <Icon size={18} className={color} />
+                {title}
+              </span>
+              <span className="mt-2 block text-xs leading-5 text-slate-500 dark:text-slate-400">{description}</span>
+            </button>
+          ))}
         </div>
-      )}
+      </StandardModal>
     </div>
   );
 }

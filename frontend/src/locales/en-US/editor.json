@@ -777,6 +777,14 @@
   },
   "export": {
     "action": "Export",
+    "dialogTitle": "Choose export format",
+    "dialogDescription": "Choose a format to export the current resume.",
+    "options": {
+      "pdf": "A high-fidelity PDF file for printing and applications.",
+      "png": "Export the current resume page as an image file.",
+      "markdown": "Export editable and reusable Markdown text.",
+      "json": "Export a resume backup that can be imported later."
+    },
     "exporting": "Exporting...",
     "pdf": "Export PDF",
     "png": "Export PNG",
