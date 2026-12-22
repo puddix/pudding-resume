@@ -43,14 +43,18 @@ function ControlCenterGlyph({ open }: { open: boolean }) {
  * - Opens login from the profile icon for signed-out visitors
  */
 function ProfileAvatarButton({
+  avatar,
   username,
   onClick,
   active,
 }: {
+  avatar?: string;
   username: string | null | undefined;
   onClick: () => void;
   active: boolean;
 }) {
+  const [failedUrl, setFailedUrl] = useState('');
+  const src = avatar && !avatar.startsWith('http') ? `${import.meta.env.VITE_API_BASE || ''}${avatar}` : avatar;
   return (
     <button
       type="button"
@@ -65,7 +69,11 @@ function ProfileAvatarButton({
         active ? '' : 'text-gray-600 dark:!text-white'
       }`}
     >
-      <User className="h-5 w-5" strokeWidth={3.6} />
+      {src && src !== failedUrl ? (
+        <img src={src} alt="" className="h-full w-full rounded-full object-cover" onError={() => setFailedUrl(src)} />
+      ) : (
+        (avatar !== undefined && username && Array.from(username.trim())[0]?.toUpperCase()) || <User className="h-5 w-5" strokeWidth={3.6} />
+      )}
     </button>
   );
 }
@@ -287,7 +295,7 @@ function ControlCenterMenu({
 }
 
 export function NavbarAuth({ settingsShortcut }: NavbarAuthProps) {
-  const { isLoggedIn, username, role, sessionLoading } = useAuth();
+  const { isLoggedIn, profile, username, role, sessionLoading } = useAuth();
   const { t, i18n } = useTranslation('auth');
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -324,6 +332,7 @@ export function NavbarAuth({ settingsShortcut }: NavbarAuthProps) {
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <NotificationCenter />
       <ProfileAvatarButton
+        avatar={isLoggedIn ? profile?.avatar : undefined}
         username={username || t('login.title')}
         onClick={isLoggedIn ? () => navigate('/profile') : openLogin}
         active={isProfileActive}

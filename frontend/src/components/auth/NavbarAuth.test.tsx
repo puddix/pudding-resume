@@ -9,6 +9,7 @@ const authState = vi.hoisted(() => ({
   role: 'user',
   sessionLoading: false,
   profile: null as null | {
+    avatar?: string;
     max_resumes: number;
     used_resumes: number;
     export_count: number;
@@ -67,6 +68,25 @@ describe('NavbarAuth', () => {
     authState.profileLoading = false;
     authState.refreshProfile.mockReset();
     toastMocks.showToast.mockReset();
+  });
+
+  it('shows the account avatar and falls back to the initial on error', () => {
+    authState.isLoggedIn = true;
+    authState.username = 'alex';
+    authState.profile = {
+      avatar: '/api/avatars/test.jpg',
+      max_resumes: 10,
+      used_resumes: 0,
+      export_count: 0,
+      daily_limit_tokens: 0,
+      monthly_limit_tokens: 0,
+    };
+    renderNavbar();
+    const button = screen.getByRole('button', { name: 'alex' });
+    const image = button.querySelector('img')!;
+    expect(image.src.endsWith('/api/avatars/test.jpg')).toBe(true);
+    fireEvent.error(image);
+    expect(button.textContent).toBe('A');
   });
 
   it('shows icon navigation instead of login and register buttons when logged out', () => {

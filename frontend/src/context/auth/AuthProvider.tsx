@@ -1,6 +1,7 @@
 import React,{ createContext,useCallback,useContext,useEffect,useState } from 'react';
 import { removeCloudDiagnosisCaches } from '../../hooks/useDiagnosis';
 import type {
+  AvatarResponse,
   AuthResponse,
   LoginRequest,
   PublicConfigResponse,
@@ -240,6 +241,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Only run on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const accountId = profile?.id;
+  const avatar = profile?.avatar;
+  useEffect(() => {
+    if (!isLoggedIn || !accountId || avatar) return;
+    let active = true;
+    void api.post<AvatarResponse>('/api/user/avatar/import', {}).then(({ avatar_url }) => {
+      if (!active || !avatar_url) return;
+      setProfileState(current => current?.id === accountId && !current.avatar
+        ? { ...current, avatar: avatar_url }
+        : current);
+    }).catch(() => {
+      // Keep the initial when an avatar service is unavailable.
+    });
+    return () => { active = false; };
+  }, [accountId, avatar, isLoggedIn]);
 
   // Auto-fetch profile when token becomes available
   useEffect(() => {

@@ -79,7 +79,7 @@ export function AvatarSection({
             onError={() => setFailedUrl(avatarUrl)}
           />
         ) : (
-          <UserRound size={30} aria-hidden />
+          Array.from(profile.username.trim())[0]?.toUpperCase() || <UserRound size={30} aria-hidden />
         )}
         <span aria-hidden>
           {previewUrl ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}

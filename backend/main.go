@@ -268,6 +268,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			user.PUT("/profile", handlers.UpdateProfile)
 			user.PUT("/password", handlers.ChangePassword)
 			user.DELETE("/account", handlers.DeactivateAccount(cfg))
+			user.POST("/avatar/import", middleware.AvatarRateLimit(), handlers.ImportEmailAvatar(avatarDir))
 			user.POST("/avatar", middleware.AvatarRateLimit(), handlers.UploadAvatar(cfg))
 			user.DELETE("/avatar", handlers.DeleteAvatar(cfg))
 			user.GET("/preferences", handlers.GetPreferences)
