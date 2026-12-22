@@ -203,15 +203,12 @@ describe('ProfilePage', () => {
     expect(revoke).toHaveBeenCalledTimes(2);
   });
 
-  it('requires confirmation for logout and a password for deactivation', async () => {
+  it('offers deactivation instead of logout and requires the current password', async () => {
     const deactivate = vi.spyOn(api, 'del').mockResolvedValue({});
     const user = userEvent.setup();
     renderProfile();
     await user.click(screen.getByRole('tab', { name: '安全设置' }));
-    await user.click(screen.getByRole('button', { name: '退出登录' }));
-    const dialog = screen.getByRole('alertdialog');
-    await user.click(within(dialog).getByRole('button', { name: '取消' }));
-    expect(auth.logout).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: '退出登录' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '注销账号' }));
     const modal = screen.getByRole('dialog', { name: '注销账号' });
     await user.click(screen.getByRole('button', { name: '确认注销' }));
@@ -220,20 +217,9 @@ describe('ProfilePage', () => {
     expect(deactivate).not.toHaveBeenCalled();
     await user.type(within(modal).getByLabelText('原密码'), 'sample');
     await user.click(within(modal).getByRole('button', { name: '确认注销' }));
+    expect(auth.logout).toHaveBeenCalledTimes(1);
     expect(deactivate).toHaveBeenCalledWith('/api/user/account', { password: 'sample' });
     expect(await screen.findByText('首页')).toBeVisible();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-
-  it('shows only the logout confirmation after an intentional sign out', async () => {
-    const user = userEvent.setup();
-    renderProfile();
-    await user.click(screen.getByRole('tab', { name: '安全设置' }));
-    await user.click(screen.getByRole('button', { name: '退出登录' }));
-    await user.click(screen.getByRole('button', { name: '确定退出' }));
-    expect(auth.logout).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText('首页')).toBeVisible();
-    expect(screen.getByText('已退出登录')).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

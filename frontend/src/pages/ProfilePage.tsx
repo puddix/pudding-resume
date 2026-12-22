@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
-import { LogoutDialog } from '../components/auth/LogoutDialog';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { buildAuthPath } from '../utils/authNavigation';
@@ -26,14 +25,13 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const { isLoggedIn, profile, profileLoading, sessionLoading, setProfile, refreshProfile, logout } = useAuth();
   const { showToast } = useToast();
-  const [logoutOpen, setLogoutOpen] = useState(false);
   const { t, i18n } = useTranslation('auth');
   const [tab, setTab] = useState<typeof tabs[number]['id']>('overview');
   const [editOpen, setEditOpen] = useState(false);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const endingSession = useRef(false);
 
-  const endSession = async (reason: 'password' | 'logout' | 'deactivate') => {
+  const endSession = async (reason: 'password' | 'deactivate') => {
     // Auth state can update before the router commits the intentional redirect.
     endingSession.current = true;
     try {
@@ -47,7 +45,6 @@ export default function ProfilePage() {
       navigate(buildAuthPath(normalizeLanguage(i18n.language), 'login'), { replace: true });
       return;
     }
-    if (reason === 'logout') showToast(t('logoutSuccess'), 'info');
     navigate('/', { replace: true });
   };
 
@@ -127,7 +124,6 @@ export default function ProfilePage() {
                   <AccountSecurity
                     profile={profile}
                     onPasswordChanged={() => endSession('password')}
-                    onLogout={() => setLogoutOpen(true)}
                     onDeactivate={() => setDeactivateOpen(true)}
                   />
                 )}
@@ -156,15 +152,6 @@ export default function ProfilePage() {
           onProfileUpdate={setProfile}
         />
       )}
-
-      <LogoutDialog
-        open={logoutOpen}
-        onClose={() => setLogoutOpen(false)}
-        onConfirm={() => {
-          setLogoutOpen(false);
-          void endSession('logout');
-        }}
-      />
 
       <DeactivateAccountModal
         open={deactivateOpen}
