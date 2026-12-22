@@ -95,6 +95,9 @@
   },
   "import": {
     "button": "导入简历",
+    "dialogTitle": "选择导入格式",
+    "dialogDescription": "选择文件格式，然后从设备中选取一份简历。",
+    "qualityHint": "除 JSON 外，简历文字会发送给 AI 解析。原排版可能发生变化，导入后请核对联系方式、经历和日期。",
     "storageRequired": "请先登录或配置本地存储目录后再导入",
     "failedRetry": "导入失败，请重试",
     "savedLocal": "「{{name}}」已保存到本地",
@@ -117,19 +120,19 @@
     "options": {
       "pdf": {
         "title": "PDF 导入",
-        "description": "智能识别简历内容"
+        "description": "请选择可复制文字的 PDF，扫描件可能无法识别。"
       },
       "json": {
         "title": "JSON 导入",
-        "description": "直接解析结构化数据"
+        "description": "直接读取布丁简历导出的备份文件。"
       },
       "word": {
         "title": "Word 导入",
-        "description": "支持 .doc / .docx 格式"
+        "description": "建议使用 .docx，旧版 .doc 请先另存为 .docx。"
       },
       "markdown": {
         "title": "Markdown 导入",
-        "description": "支持 .md / .markdown 格式"
+        "description": "用标题区分教育、工作等经历，方便识别。"
       }
     },
     "error": {

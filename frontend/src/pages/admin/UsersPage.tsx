@@ -249,76 +249,75 @@ export default function UsersPage() {
       <AdminModal
         open={quotaModal !== null}
         onClose={() => setQuotaModal(null)}
-        className="max-w-[420px]"
-      >
-        {quotaModal && (
+        title={t('users.quota.title')}
+        subject={quotaModal?.username}
+        footer={
           <>
-            <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-4">
-              {t('users.quota.title', { username: quotaModal.username })}
-            </h3>
-            <div className="space-y-3">
-              <QuotaField
-                label={t('users.quota.maxResumes')}
-                value={quotaForm.max_resumes}
-                onChange={v => setQuotaForm(p => ({ ...p, max_resumes: v }))}
-              />
-              <QuotaField
-                label={t('users.quota.exportCount')}
-                value={quotaForm.export_count}
-                onChange={v => setQuotaForm(p => ({ ...p, export_count: v }))}
-              />
-              <QuotaField
-                label={t('users.quota.dailyLimit')}
-                value={quotaForm.daily_limit}
-                onChange={v => setQuotaForm(p => ({ ...p, daily_limit: v }))}
-              />
-              <QuotaField
-                label={t('users.quota.monthlyLimit')}
-                value={quotaForm.monthly_limit}
-                onChange={v => setQuotaForm(p => ({ ...p, monthly_limit: v }))}
-              />
-            </div>
-            <div className="flex justify-end gap-3 mt-5">
-              <AdminButton onClick={() => setQuotaModal(null)}>
-                {t('users.quota.cancel')}
-              </AdminButton>
-              <AdminButton variant="primary" onClick={handleQuotaSave}>
-                {t('users.quota.save')}
-              </AdminButton>
-            </div>
+            <AdminButton onClick={() => setQuotaModal(null)}>
+              {t('users.quota.cancel')}
+            </AdminButton>
+            <AdminButton variant="primary" onClick={handleQuotaSave}>
+              {t('users.quota.save')}
+            </AdminButton>
           </>
-        )}
+        }
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <QuotaField
+            label={t('users.quota.maxResumes')}
+            value={quotaForm.max_resumes}
+            onChange={v => setQuotaForm(p => ({ ...p, max_resumes: v }))}
+          />
+          <QuotaField
+            label={t('users.quota.exportCount')}
+            value={quotaForm.export_count}
+            onChange={v => setQuotaForm(p => ({ ...p, export_count: v }))}
+          />
+        </div>
+        <div className="mt-5 rounded-[10px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <QuotaField
+              label={t('users.quota.dailyLimit')}
+              value={quotaForm.daily_limit}
+              onChange={v => setQuotaForm(p => ({ ...p, daily_limit: v }))}
+            />
+            <QuotaField
+              label={t('users.quota.monthlyLimit')}
+              value={quotaForm.monthly_limit}
+              onChange={v => setQuotaForm(p => ({ ...p, monthly_limit: v }))}
+            />
+          </div>
+          <p className="mt-2.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{t('users.quota.limitHint')}</p>
+        </div>
       </AdminModal>
 
       {/* ---- Password Reset Modal ---- */}
       <AdminModal
         open={passwordModal !== null}
         onClose={() => setPasswordModal(null)}
-        className="max-w-[420px]"
-      >
-        {passwordModal && (
+        title={t('users.password.title')}
+        subject={passwordModal?.username}
+        className="max-w-[440px]"
+        footer={
           <>
-            <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-4">
-              {t('users.password.title', { username: passwordModal.username })}
-            </h3>
-            <AdminInput
-              type="text"
-              placeholder={t('users.password.placeholder')}
-              value={newPassword}
-              onChange={e => setNewPassword(e.target.value)}
-              className="w-full"
-            />
-            <p className="text-xs text-slate-400 mt-1.5">{t('users.password.hint')}</p>
-            <div className="flex justify-end gap-3 mt-4">
-              <AdminButton onClick={() => setPasswordModal(null)}>
-                {t('users.password.cancel')}
-              </AdminButton>
-              <AdminButton variant="primary" onClick={handleResetPassword}>
-                {t('users.password.reset')}
-              </AdminButton>
-            </div>
+            <AdminButton onClick={() => setPasswordModal(null)}>
+              {t('users.password.cancel')}
+            </AdminButton>
+            <AdminButton variant="primary" onClick={handleResetPassword}>
+              {t('users.password.reset')}
+            </AdminButton>
           </>
-        )}
+        }
+      >
+        <AdminInput
+          type="text"
+          aria-label={t('users.password.placeholder')}
+          placeholder={t('users.password.placeholder')}
+          value={newPassword}
+          onChange={e => setNewPassword(e.target.value)}
+          className="w-full"
+        />
+        <p className="mt-2.5 text-xs leading-5 text-slate-500 dark:text-slate-400">{t('users.password.hint')}</p>
       </AdminModal>
     </AdminPage>
   );
@@ -336,7 +335,7 @@ function QuotaField({
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
+      <label htmlFor={id} className="mb-2 block text-[13px] font-semibold text-slate-900 dark:text-slate-100">
         {label}
       </label>
       <AdminInput

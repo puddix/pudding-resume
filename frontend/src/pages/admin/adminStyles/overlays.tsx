@@ -1,9 +1,9 @@
 import { X } from 'lucide-react';
-import type { MouseEvent,ReactNode,TouchEvent as ReactTouchEvent } from 'react';
+import type { ReactNode,TouchEvent as ReactTouchEvent } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lockModalScroll } from '../../../utils/modalScrollLock';
-import { AdminIconButton } from './primitives';
+import { useTranslation } from 'react-i18next';
 import { cn } from './tokens';
 
 const ADMIN_DRAWER_GUTTER_BACKGROUND =
@@ -20,14 +20,71 @@ function useAdminOverlayScrollLock(
   }, [gutterBackground, open, preserveScrollbarGutter]);
 }
 
-export function AdminModal({ open, onClose, children, className }: { open: boolean; onClose: () => void; children: ReactNode; className?: string }) {
+export function AdminModal({
+  open, title, subject, onClose, children, footer, className,
+}: {
+  open: boolean;
+  title: string;
+  subject?: string | null;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+}) {
+  const { t } = useTranslation('common');
+  return (
+    <AdminFormModal open={open} onClose={onClose} ariaLabel={title} className={className}>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-5 dark:border-slate-700">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h3 className="shrink-0 text-lg font-semibold text-slate-950 dark:text-white">{title}</h3>
+          {subject && (
+            <span
+              title={subject}
+              className="max-w-[min(52vw,240px)] truncate rounded-md bg-indigo-50 px-2 py-1 text-sm font-medium text-indigo-700 ring-1 ring-inset ring-indigo-100 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/20"
+            >
+              {subject}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('close')}
+          className="-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
+        >
+          <X size={18} />
+        </button>
+      </div>
+      <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5">{children}</div>
+      {footer && (
+        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-4 py-3.5 sm:px-5 dark:border-slate-700 [&>button]:rounded-lg [&>button]:shadow-sm">
+          {footer}
+        </div>
+      )}
+    </AdminFormModal>
+  );
+}
+
+
+export function AdminFormModal({
+  ariaLabel,
+  open,
+  onClose,
+  children,
+  className,
+}: {
+  ariaLabel?: string;
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  className?: string;
+}) {
   useAdminOverlayScrollLock(open);
 
-  // Esc to close
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !e.isComposing) onClose();
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
@@ -42,109 +99,24 @@ export function AdminModal({ open, onClose, children, className }: { open: boole
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 animate-[adminFadeIn_180ms_ease-out]"
-        style={{
-          background: 'rgba(15, 23, 42, 0.34)',
-          backdropFilter: 'blur(6px)',
-          WebkitBackdropFilter: 'blur(6px)',
-        }}
-      />
-      {/* Content */}
-      <AdminModalShell className={cn('relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-[adminModalIn_200ms_ease-out]', className)} onClick={event => event.stopPropagation()}>
-        {children}
-      </AdminModalShell>
-    </div>,
-    document.body,
-  );
-}
-
-
-export function AdminModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
-  return (
-    <div className="mb-5 flex items-center justify-between gap-4">
-      <h3 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">{title}</h3>
-      <AdminIconButton onClick={onClose} aria-label="Close"><X size={18} /></AdminIconButton>
-    </div>
-  );
-}
-
-
-export function AdminModalShell({
-  children,
-  className,
-  onClick,
-}: {
-  children: ReactNode;
-  className?: string;
-  onClick?: (event: MouseEvent<HTMLDivElement>) => void;
-}) {
-  return (
-    <div
-      className={cn(
-        'rounded-[20px] border border-[#E6EAF2] bg-white p-6 shadow-[0_24px_70px_rgba(15,23,42,0.16)] dark:border-slate-800 dark:bg-slate-900',
-        className,
-      )}
-      onClick={onClick}
-    >
-      {children}
-    </div>
-  );
-}
-
-
-// ── AdminFormModal (desktop: centered dialog with fixed header/footer) ──
-export function AdminFormModal({
-  open,
-  onClose,
-  children,
-  className,
-}: {
-  open: boolean;
-  onClose: () => void;
-  children: ReactNode;
-  className?: string;
-}) {
-  useAdminOverlayScrollLock(open);
-
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-5"
-      onClick={onClose}
-    >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 animate-[adminFadeIn_180ms_ease-out]"
+        className="absolute inset-0 motion-safe:animate-[adminFadeIn_180ms_ease-out]"
         style={{
           background: 'rgba(15, 23, 42, 0.30)',
-          backdropFilter: 'blur(6px)',
-          WebkitBackdropFilter: 'blur(6px)',
+          backdropFilter: 'blur(4px)',
+          WebkitBackdropFilter: 'blur(4px)',
         }}
       />
       {/* Content */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
         className={cn(
-          'relative z-10 w-full animate-[adminModalIn_200ms_ease-out]',
-          'flex flex-col overflow-hidden',
-          'rounded-[20px] border border-[rgba(31,45,61,0.08)] bg-white',
-          'shadow-[0_24px_70px_rgba(15,23,42,0.16)]',
-          'dark:border-slate-800 dark:bg-slate-900',
-          className,
+          'admin-modal relative z-10 flex w-full max-h-[calc(100dvh-2rem)] flex-col overflow-hidden',
+          'rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900',
+          'motion-safe:animate-[adminModalIn_200ms_ease-out]',
+          className ?? 'max-w-[560px]',
         )}
-        style={{
-          width: 'min(560px, calc(100vw - 40px))',
-          maxHeight: 'min(760px, calc(100dvh - 48px))',
-        }}
         onClick={e => e.stopPropagation()}
       >
         {children}

@@ -178,16 +178,17 @@
       "pageAria": "Go to page {{page}}"
     },
     "quota": {
-      "title": "Edit Quota — {{username}}",
+      "title": "Edit Quota",
       "maxResumes": "Max Resumes",
       "exportCount": "Export Count",
-      "dailyLimit": "Daily Token Limit (0 = unlimited)",
-      "monthlyLimit": "Monthly Token Limit (0 = unlimited)",
+      "dailyLimit": "Daily Token Limit",
+      "monthlyLimit": "Monthly Token Limit",
+      "limitHint": "Set either limit to 0 for unlimited usage during that period.",
       "cancel": "Cancel",
       "save": "Save"
     },
     "password": {
-      "title": "Reset Password — {{username}}",
+      "title": "Reset Password",
       "placeholder": "Enter new password (at least 6 characters)",
       "hint": "All of this user's devices will be signed out after resetting",
       "cancel": "Cancel",

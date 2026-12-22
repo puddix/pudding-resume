@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +41,17 @@ describe('profile modals', () => {
     expect(document.activeElement).toBe(usernameInput);
   });
 
-  it('keeps the stable root gutter with a black backdrop for the edit profile modal', () => {
+  it('validates the username when saving from the footer', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<EditProfileModal open onClose={onClose} profile={profile} onProfileUpdate={vi.fn()} />);
+    await user.clear(screen.getByDisplayValue(profile.username));
+    await user.click(screen.getByRole('button', { name: '保存修改' }));
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps the stable root gutter with a matching backdrop for the edit profile modal', () => {
     vi.stubGlobal('CSS', { supports: () => true });
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000);
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(992);
@@ -50,7 +61,7 @@ describe('profile modals', () => {
     expect(document.documentElement.classList.contains('modal-scroll-lock')).toBe(true);
     expect(document.documentElement.classList.contains('modal-scroll-lock--no-gutter')).toBe(false);
     expect(document.body.style.paddingRight).toBe('');
-    expect(document.documentElement.style.getPropertyValue('--modal-scroll-gutter-background')).toContain('black 40%');
+    expect(document.documentElement.style.getPropertyValue('--modal-scroll-gutter-background')).toContain('rgb(2 6 23) 35%');
   });
 
   it('keeps the stable root gutter for the deactivate account modal', () => {

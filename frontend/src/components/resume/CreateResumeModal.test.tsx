@@ -1,4 +1,5 @@
-import { cleanup, render } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
@@ -21,6 +22,16 @@ afterEach(() => {
 });
 
 describe('CreateResumeModal', () => {
+  it('offers both actions and closes on Escape', () => {
+    const onClose = vi.fn();
+    render(<MemoryRouter><CreateResumeModal open onClose={onClose} /></MemoryRouter>);
+    expect(screen.getByRole('dialog', { name: '新建简历' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /立即创建/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: /选择模板/ })).toBeVisible();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the stable root gutter so opening the modal does not shift the resume list', () => {
     vi.stubGlobal('CSS', { supports: () => true });
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000);

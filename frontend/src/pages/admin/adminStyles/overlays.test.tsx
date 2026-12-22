@@ -80,7 +80,7 @@ describe('AdminFormDrawer', () => {
 
 describe('admin overlays', () => {
   it.each([
-    ['modal', <AdminModal open onClose={vi.fn()}><div>Modal</div></AdminModal>],
+    ['modal', <AdminModal title="Modal" open onClose={vi.fn()}><div>Modal</div></AdminModal>],
     ['form modal', <AdminFormModal open onClose={vi.fn()}><div>Form modal</div></AdminFormModal>],
     ['bottom sheet', <AdminBottomSheet open onClose={vi.fn()}><div>Sheet</div></AdminBottomSheet>],
   ])('removes the root scrollbar gutter for the %s', (_name, overlay) => {

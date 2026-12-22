@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
-import { useConfirm } from '../components/common/ConfirmModal';
+import { ModalActions, StandardModal } from '../components/common/StandardModal';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { buildAuthPath } from '../utils/authNavigation';
@@ -26,7 +26,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const { isLoggedIn, profile, profileLoading, sessionLoading, setProfile, refreshProfile, logout } = useAuth();
   const { showToast } = useToast();
-  const { confirm } = useConfirm();
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const { t, i18n } = useTranslation('auth');
   const [tab, setTab] = useState<typeof tabs[number]['id']>('overview');
   const [editOpen, setEditOpen] = useState(false);
@@ -49,16 +49,6 @@ export default function ProfilePage() {
     }
     if (reason === 'logout') showToast(t('logoutSuccess'), 'info');
     navigate('/', { replace: true });
-  };
-
-  const handleLogout = async () => {
-    const confirmed = await confirm({
-      title: t('common:dialog.logout.title'),
-      message: t('common:dialog.logout.message'),
-      confirmText: t('common:dialog.logout.confirm'),
-      confirmVariant: 'danger',
-    });
-    if (confirmed) await endSession('logout');
   };
 
   // Auth guard: redirect to home if not logged in
@@ -137,7 +127,7 @@ export default function ProfilePage() {
                   <AccountSecurity
                     profile={profile}
                     onPasswordChanged={() => endSession('password')}
-                    onLogout={handleLogout}
+                    onLogout={() => setLogoutOpen(true)}
                     onDeactivate={() => setDeactivateOpen(true)}
                   />
                 )}
@@ -166,6 +156,30 @@ export default function ProfilePage() {
           onProfileUpdate={setProfile}
         />
       )}
+
+      <StandardModal
+        open={logoutOpen}
+        role="alertdialog"
+        title={t('common:dialog.logout.title')}
+        onClose={() => setLogoutOpen(false)}
+        className="max-w-md"
+        footer={
+          <ModalActions onCancel={() => setLogoutOpen(false)}>
+            <button
+              type="button"
+              onClick={() => {
+                setLogoutOpen(false);
+                void endSession('logout');
+              }}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+            >
+              {t('common:dialog.logout.confirm')}
+            </button>
+          </ModalActions>
+        }
+      >
+        <p className="text-sm leading-6">{t('common:dialog.logout.message')}</p>
+      </StandardModal>
 
       <DeactivateAccountModal
         open={deactivateOpen}

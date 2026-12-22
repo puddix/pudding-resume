@@ -175,16 +175,17 @@
       "pageAria": "前往第 {{page}} 页"
     },
     "quota": {
-      "title": "修改配额 — {{username}}",
+      "title": "修改配额",
       "maxResumes": "最大简历数",
       "exportCount": "导出次数",
-      "dailyLimit": "每日 Token 限额 (0=不限)",
-      "monthlyLimit": "每月 Token 限额 (0=不限)",
+      "dailyLimit": "每日 Token 限额",
+      "monthlyLimit": "每月 Token 限额",
+      "limitHint": "每日和每月限额可分别设置，填 0 表示不限。",
       "cancel": "取消",
       "save": "保存"
     },
     "password": {
-      "title": "重置密码 — {{username}}",
+      "title": "重置密码",
       "placeholder": "输入新密码 (至少 6 位)",
       "hint": "重置后用户所有设备将退出登录",
       "cancel": "取消",

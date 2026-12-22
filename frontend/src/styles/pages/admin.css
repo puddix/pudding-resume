@@ -63,6 +63,21 @@
   }
 }
 
+.admin-modal .admin-input {
+  height: 38px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+}
+
+.admin-modal .admin-input:focus {
+  outline: none;
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px var(--theme-accent-soft);
+}
+
 /* Keep numeric fields visually consistent with text fields. */
 .admin-input[type="number"] {
   appearance: textfield;

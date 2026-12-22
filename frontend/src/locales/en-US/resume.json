@@ -95,6 +95,9 @@
   },
   "import": {
     "button": "Import resume",
+    "dialogTitle": "Choose an import format",
+    "dialogDescription": "Choose a format, then select a resume from your device.",
+    "qualityHint": "Except for JSON, resume text is sent to AI for parsing. Formatting may change. Review your contact details, experience and dates after import.",
     "storageRequired": "Log in or configure a local storage folder before importing.",
     "failedRetry": "Import failed. Please try again.",
     "savedLocal": "\"{{name}}\" saved locally",
@@ -117,19 +120,19 @@
     "options": {
       "pdf": {
         "title": "Import PDF",
-        "description": "Extract resume content with AI"
+        "description": "Use a PDF with selectable text. Scans may be unreadable."
       },
       "json": {
         "title": "Import JSON",
-        "description": "Parse structured resume data directly"
+        "description": "Restore a backup exported from Pudding Resume."
       },
       "word": {
         "title": "Import Word",
-        "description": "Supports .doc and .docx files"
+        "description": "Use .docx. Save older .doc files as .docx first."
       },
       "markdown": {
         "title": "Import Markdown",
-        "description": "Supports .md and .markdown files"
+        "description": "Use headings to separate education, work and other sections."
       }
     },
     "error": {

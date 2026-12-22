@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
@@ -18,15 +19,32 @@ import { ImportButton } from './ImportButton';
 describe('ImportButton', () => {
   afterEach(() => cleanup());
 
-  it('keeps the import menu inside the mobile content edge', () => {
+  it('explains parsing and restores focus after Escape', () => {
     render(<ImportButton onImportComplete={vi.fn()} />);
+    const trigger = screen.getByRole('button', { name: '导入简历' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog', { name: '选择导入格式' })).toBeVisible();
+    expect(screen.getByText(/扫描件/)).toBeVisible();
+    expect(screen.getByText(/AI 解析/)).toBeVisible();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: /\u5bfc\u5165\u7b80\u5386/ }));
-
-    const menu = screen.getByRole('button', { name: /PDF \u5bfc\u5165/ }).parentElement;
-    expect(menu?.classList.contains('left-0')).toBe(true);
-    expect(menu?.classList.contains('right-auto')).toBe(true);
-    expect(menu?.classList.contains('sm:left-auto')).toBe(true);
-    expect(menu?.classList.contains('sm:right-0')).toBe(true);
+  it.each([
+    ['PDF', '.pdf'],
+    ['JSON', '.json'],
+    ['Word', '.doc,.docx'],
+    ['Markdown', '.md,.markdown'],
+  ])('opens the %s file picker and keeps the dialog available on cancel', (label, accept) => {
+    const { container } = render(<ImportButton onImportComplete={vi.fn()} />);
+    const input = container.querySelector<HTMLInputElement>(`input[accept="${accept}"]`)!;
+    const click = vi.spyOn(input, 'click').mockImplementation(() => {});
+    fireEvent.click(screen.getByRole('button', { name: '导入简历' }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(label + ' 导入') }));
+    expect(click).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: '取消' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

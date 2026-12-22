@@ -26,7 +26,7 @@ export function lockModalScroll({
     body.classList.contains('admin-route-fullscreen') ||
     body.classList.contains('resume-route-fullscreen');
   const canPreserveScrollbarGutter = preserveScrollbarGutter &&
-    typeof CSS !== 'undefined' &&
+    typeof globalThis.CSS?.supports === 'function' &&
     CSS.supports('scrollbar-gutter: stable');
   // Measure before locking. A classic scrollbar or `scrollbar-gutter: stable`
   // occupies this part of the viewport, and fixed overlays cannot paint it.

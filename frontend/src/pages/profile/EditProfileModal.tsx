@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, AlertCircle, X } from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
 import { useToast } from '../../components/common/Toast';
 import { api } from '../../utils/api';
-import { lockModalScroll } from '../../utils/modalScrollLock';
+import { ModalActions, StandardModal } from '../../components/common/StandardModal';
 import type { UserProfile } from '../../types/auth';
 
 // ========================
@@ -34,16 +34,9 @@ export function EditProfileModal({
     }
   }, [open, profile.username]);
 
-  useEffect(() => {
-    if (!open) return;
-    return lockModalScroll({
-      preserveScrollbarGutter: true,
-      gutterBackground: 'color-mix(in srgb, var(--bg-page) 60%, black 40%)',
-    });
-  }, [open]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setError('');
 
     // Frontend validation
@@ -81,99 +74,69 @@ export function EditProfileModal({
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-    >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-
-      {/* Modal */}
-      <div
-        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden animate-fadeIn"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-bold text-gray-900">{t('profile.editProfile')}</h3>
+    <StandardModal
+      open={open}
+      onClose={onClose}
+      closeDisabled={saving}
+      title={t('profile.editProfile')}
+      className="max-w-md"
+      footer={
+        <ModalActions onCancel={onClose} disabled={saving}>
           <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            type="submit"
+            form="edit-profile-form"
+            disabled={saving}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 py-2 text-sm font-medium text-[var(--theme-accent-foreground)] hover:opacity-90 disabled:opacity-50"
           >
-            <X className="w-5 h-5" />
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            {saving ? t('profile.saving') : t('profile.saveChanges')}
           </button>
+        </ModalActions>
+      }
+    >
+      <form id="edit-profile-form" onSubmit={handleSubmit} className="space-y-5">
+        {/* Username field */}
+        <div>
+          <label htmlFor="edit-username" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
+            {t('profile.username')}
+          </label>
+          <input
+            id="edit-username"
+            type="text"
+            disabled={saving}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="settings-input w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-sm text-slate-900 dark:bg-slate-950 dark:text-white transition-colors focus:border-[var(--theme-accent)] focus:outline-none focus:ring-0"
+            placeholder={t('profile.usernamePlaceholder')}
+            maxLength={10}
+          />
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{t('profile.usernameHint')}</p>
         </div>
 
-        {/* Body */}
-        <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
-          {/* Username field */}
-          <div>
-            <label htmlFor="edit-username" className="block text-sm font-medium text-gray-700 mb-1.5">
-              {t('profile.username')}
-            </label>
-            <input
-              id="edit-username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="settings-input w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[var(--theme-accent)] focus:outline-none focus:ring-0"
-              placeholder={t('profile.usernamePlaceholder')}
-              maxLength={10}
-            />
-            <p className="text-xs text-gray-400 mt-1">{t('profile.usernameHint')}</p>
-          </div>
+        {/* Email (read-only) */}
+        <div>
+          <label htmlFor="edit-email" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
+            {t('profile.email')}
+          </label>
+          <input
+            id="edit-email"
+            type="email"
+            value={profile.email}
+            disabled
+            className="settings-input w-full cursor-not-allowed rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm text-gray-400"
+          />
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{t('profile.emailReadonly')}</p>
+        </div>
 
-          {/* Email (read-only) */}
-          <div>
-            <label htmlFor="edit-email" className="block text-sm font-medium text-gray-700 mb-1.5">
-              {t('profile.email')}
-            </label>
-            <input
-              id="edit-email"
-              type="email"
-              value={profile.email}
-              disabled
-              className="settings-input w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-400"
-            />
-            <p className="text-xs text-gray-400 mt-1">{t('profile.emailReadonly')}</p>
+        {/* Error message */}
+        {error && (
+          <div role="alert" className="flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-100">
+            <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+            <p className="text-sm text-red-600">{error}</p>
           </div>
-
-          {/* Error message */}
-          {error && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-100">
-              <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
-              <p className="text-sm text-red-600">{error}</p>
-            </div>
-          )}
-
-          {/* Actions */}
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-colors"
-            >
-              {t('common:button.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--theme-accent)] px-4 py-2.5 text-sm font-medium text-[var(--theme-accent-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t('profile.saving')}
-                </>
-              ) : (
-                t('profile.saveChanges')
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        )}
+      </form>
+    </StandardModal>
   );
 }

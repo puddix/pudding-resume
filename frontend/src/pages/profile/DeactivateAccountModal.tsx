@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../utils/api';
 import { getErrorMessage } from '../../utils/errors';
-import { lockModalScroll } from '../../utils/modalScrollLock';
+import { ModalActions, StandardModal } from '../../components/common/StandardModal';
 
 export function DeactivateAccountModal({
   open,
@@ -27,14 +26,8 @@ export function DeactivateAccountModal({
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    return lockModalScroll({ preserveScrollbarGutter: true });
-  }, [open]);
-
-  if (!open) return null;
-
   const submit = async () => {
+    if (submitting) return;
     if (!password) {
       setError(t('profile.deactivatePasswordRequired'));
       return;
@@ -51,33 +44,45 @@ export function DeactivateAccountModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-      <button className="absolute inset-0 bg-slate-950/35 backdrop-blur-sm" onClick={onClose} aria-label={t('profile.deactivateCancel')} />
-      <div role="dialog" aria-modal="true" aria-labelledby="confirm-deactivate-title"
-        className="relative w-full max-w-md rounded-2xl border border-red-100 bg-white p-6 shadow-2xl dark:border-red-500/20 dark:bg-slate-900">
-        <button onClick={onClose} aria-label={t('common:close')} className="absolute right-4 top-4 text-slate-400 hover:text-slate-600"><X size={19} /></button>
-        <h2 id="confirm-deactivate-title" className="text-lg font-semibold text-slate-900 dark:text-white">{t('profile.deactivateTitle')}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{t('profile.deactivateDescription')}</p>
-        <label className="mt-5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-          {t('profile.oldPassword')}
-          <input
-            autoFocus
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') submit(); }}
-            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-red-400 dark:border-slate-700 dark:bg-slate-950"
-          />
-        </label>
-        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-        <div className="mt-6 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-sm dark:border-slate-700">{t('profile.deactivateCancel')}</button>
-          <button disabled={submitting} onClick={submit} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
+    <StandardModal
+      open={open}
+      onClose={onClose}
+      closeDisabled={submitting}
+      title={t('profile.deactivateTitle')}
+      danger
+      className="max-w-md"
+      footer={
+        <ModalActions disabled={submitting} onCancel={onClose} cancelLabel={t('profile.deactivateCancel')}>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={submit}
+            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+          >
             {submitting ? t('profile.deactivating') : t('profile.deactivateConfirm')}
           </button>
-        </div>
-      </div>
-    </div>
+        </ModalActions>
+      }
+    >
+      <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm leading-6 text-red-800 dark:bg-red-500/10 dark:text-red-200">
+        {t('profile.deactivateDescription')}
+      </p>
+      <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+        {t('profile.oldPassword')}
+        <input
+          data-initial-focus
+          disabled={submitting}
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.repeat) void submit();
+          }}
+          className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-red-400 dark:border-slate-700 dark:bg-slate-950"
+        />
+      </label>
+      {error && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+    </StandardModal>
   );
 }
