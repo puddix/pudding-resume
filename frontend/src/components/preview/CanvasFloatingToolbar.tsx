@@ -177,7 +177,10 @@ export function CanvasFloatingToolbar({
 }: CanvasFloatingToolbarProps) {
   const { t } = useTranslation('editor');
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
   const toolbarDragRef = useRef<ToolbarDrag | null>(null);
+  const dropOriginRef = useRef<Point | null>(null);
+  const dropAnimationRef = useRef<Animation | null>(null);
   const suppressDragClickRef = useRef(false);
   const positionRef = useRef<Point>({ x: 0, y: 0 });
   const hasResolvedInitialPositionRef = useRef(false);
@@ -292,7 +295,27 @@ export function CanvasFloatingToolbar({
         y: clamp(collapsedBtnY, MOBILE_SAFE_TOP, maxY),
       });
     } else {
-      setToolbarPosition(getAnchor(effectiveDock, viewportSize, size));
+      const anchor = getAnchor(effectiveDock, viewportSize, size);
+      setToolbarPosition(anchor);
+
+      const origin = dropOriginRef.current;
+      dropOriginRef.current = null;
+      const glass = glassRef.current;
+      if (origin && glass?.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        // Animate relative to the final layout so CSS centering stays in control.
+        const insetX = (size.width - DRAG_PREVIEW_SIZE.width) / 2;
+        const insetY = (size.height - DRAG_PREVIEW_SIZE.height) / 2;
+        const dx = origin.x - anchor.x - insetX;
+        const dy = origin.y - anchor.y - insetY;
+        // Clipping an ancestor would isolate the glass from the canvas backdrop.
+        dropAnimationRef.current = glass.animate([
+          {
+            translate: `${dx}px ${dy}px`,
+            clipPath: `inset(${insetY}px ${insetX}px round 24px)`,
+          },
+          { translate: '0px 0px', clipPath: 'inset(-32px -32px round 24px)' },
+        ], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      }
     }
 
     if (!hasResolvedInitialPositionRef.current) {
@@ -447,6 +470,7 @@ export function CanvasFloatingToolbar({
       drag.captureTarget.setPointerCapture(event.pointerId);
       drag.moved = true;
       suppressDragClickRef.current = true;
+      dropAnimationRef.current?.cancel();
       setIsDragging(true);
     }
 
@@ -467,6 +491,9 @@ export function CanvasFloatingToolbar({
         ? ['left', 'right']
         : getAvailableDocks(next.viewportSize);
       const { dock } = getNearestDock(next.position, next.viewportSize, DRAG_PREVIEW_SIZE, docks);
+      dropOriginRef.current = next.position;
+      // Avoid a second transform transition when docking to a side.
+      setMotionEnabled(false);
       setPreferredDock(dock);
       window.localStorage.setItem(dockStorageKey, dock);
     }
@@ -479,6 +506,10 @@ export function CanvasFloatingToolbar({
     if (event.type === 'lostpointercapture' && event.target !== drag.captureTarget) return;
 
     toolbarDragRef.current = null;
+    if (drag.moved) {
+      dropOriginRef.current = positionRef.current;
+      setMotionEnabled(false);
+    }
     setIsDragging(false);
   };
 
@@ -570,6 +601,7 @@ export function CanvasFloatingToolbar({
         ) : (
           <>
             <div
+              ref={glassRef}
               onPointerDown={handleToolbarPointerDown}
               className={[
                 'editor-floating-glass canvas-floating-toolbar touch-none cursor-grab items-center text-gray-700 dark:text-[color:var(--text-primary)]',

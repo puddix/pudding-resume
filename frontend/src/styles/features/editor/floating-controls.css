@@ -11,19 +11,25 @@
 }
 
 /* Paint the glass separately from the border that preserves the controls' layout. */
-.editor-floating-glass::after {
+.editor-floating-glass:not(.canvas-floating-toolbar)::after {
   content: '';
   position: absolute;
   z-index: -1;
   inset: calc(-1 * var(--editor-floating-border-width));
   border-radius: inherit;
   pointer-events: none;
+}
+
+/* The toolbar's animated clip and backdrop filter must share a layer. */
+.editor-floating-glass.canvas-floating-toolbar,
+.editor-floating-glass:not(.canvas-floating-toolbar)::after {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62));
   -webkit-backdrop-filter: blur(24px) saturate(1.35);
   backdrop-filter: blur(24px) saturate(1.35);
 }
 
-.dark .editor-floating-glass::after {
+.dark .editor-floating-glass.canvas-floating-toolbar,
+.dark .editor-floating-glass:not(.canvas-floating-toolbar)::after {
   background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
 }
 

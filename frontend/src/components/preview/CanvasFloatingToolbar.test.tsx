@@ -92,13 +92,52 @@ describe('CanvasFloatingToolbar', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('unfolds from the release point even when returning to the centered bottom dock', () => {
+    const { toolbar, dock } = renderToolbar();
+    const cancel = vi.fn();
+    const animate = vi.fn(() => ({ cancel }));
+    Object.assign(toolbar, { animate });
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    fireEvent.pointerDown(toolbar, { clientX: 460, clientY: 560 });
+    fireEvent.pointerMove(toolbar, { clientX: 420, clientY: 480 });
+    expect(animate).not.toHaveBeenCalled();
+    fireEvent.pointerUp(dock, { clientX: 440, clientY: 490 });
+
+    expect(dock.dataset.dock).toBe('bottom');
+    expect(animate).toHaveBeenCalledWith([
+      { translate: '-60px -68px', clipPath: 'inset(2px 68px round 24px)' },
+      expect.objectContaining({ translate: '0px 0px' }),
+    ], expect.any(Object));
+
+    fireEvent.pointerDown(toolbar, { clientX: 460, clientY: 560 });
+    fireEvent.pointerMove(toolbar, { clientX: 60, clientY: 300 });
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it('skips the drop animation for reduced motion', () => {
+    const { toolbar, dock } = renderToolbar();
+    const animate = vi.fn();
+    Object.assign(toolbar, { animate });
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    fireEvent.pointerDown(toolbar, { clientX: 460, clientY: 560 });
+    fireEvent.pointerMove(toolbar, { clientX: 60, clientY: 300 });
+    fireEvent.pointerUp(dock, { clientX: 60, clientY: 300 });
+    expect(dock.dataset.dock).toBe('left');
+    expect(animate).not.toHaveBeenCalled();
+  });
+
   it('returns to the original dock if the pointer is cancelled', () => {
     const { toolbar, button, dock } = renderToolbar();
+    const animate = vi.fn();
+    Object.assign(toolbar, { animate });
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
 
     fireEvent.pointerDown(button, { clientX: 460, clientY: 560 });
     fireEvent.pointerMove(button, { clientX: 60, clientY: 300 });
     fireEvent.pointerCancel(dock);
 
+    expect(animate).toHaveBeenCalledOnce();
     expect(toolbar.classList.contains('hidden')).toBe(false);
     expect(dock.getAttribute('data-dock')).toBe('bottom');
     expect(localStorage.getItem(storageKey)).toBeNull();
