@@ -6,16 +6,11 @@ import { TopNavLinks } from './TopNavLinks';
 interface FloatingHeaderProps {
   homePath?: string;
   variant?: 'landing' | 'content';
-  settingsShortcut?: {
-    label: string;
-    onClick: () => void;
-  };
 }
 
 export function FloatingHeader({
   homePath = '/',
   variant = 'content',
-  settingsShortcut,
 }: FloatingHeaderProps) {
   const navigate = useNavigate();
 
@@ -26,7 +21,7 @@ export function FloatingHeader({
       >
         <LogoIcon asBrand onClick={() => navigate(homePath)} />
         <TopNavLinks />
-        <NavbarAuth settingsShortcut={settingsShortcut} />
+        <NavbarAuth />
       </div>
     </header>
   );

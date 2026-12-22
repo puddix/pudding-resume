@@ -61,7 +61,6 @@ vi.mock('./my-resume/useResumeActions', () => ({
     handleRenameCancel: vi.fn(),
     handleRenameSubmit: vi.fn(),
     handleNewResume: vi.fn(),
-    openSettings: vi.fn(),
   }),
 }));
 vi.mock('./my-resume/ResumeActionsMenu', () => ({ ResumeActionsMenu: () => null }));

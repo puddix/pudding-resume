@@ -10,15 +10,8 @@ const authState = vi.hoisted(() => ({
   sessionLoading: false,
   profile: null as null | {
     avatar?: string;
-    max_resumes: number;
-    used_resumes: number;
-    export_count: number;
-    daily_limit_tokens: number;
-    monthly_limit_tokens: number;
   },
-  profileLoading: false,
   logout: vi.fn(),
-  refreshProfile: vi.fn(),
 }));
 
 const toastMocks = vi.hoisted(() => ({
@@ -46,13 +39,10 @@ function LocationProbe() {
   return <output data-testid="location">{location.pathname}</output>;
 }
 
-function renderNavbar(
-  initialEntry = '/',
-  settingsShortcut?: { label: string; onClick: () => void },
-) {
+function renderNavbar(initialEntry = '/') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <NavbarAuth settingsShortcut={settingsShortcut} />
+      <NavbarAuth />
       <Routes>
         <Route path="*" element={<LocationProbe />} />
       </Routes>
@@ -62,7 +52,6 @@ function renderNavbar(
 
 describe('NavbarAuth', () => {
   afterEach(() => {
-    vi.useRealTimers();
     cleanup();
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
@@ -74,9 +63,7 @@ describe('NavbarAuth', () => {
     authState.role = 'user';
     authState.sessionLoading = false;
     authState.profile = null;
-    authState.profileLoading = false;
     authState.logout.mockReset();
-    authState.refreshProfile.mockReset();
     toastMocks.showToast.mockReset();
   });
 
@@ -117,13 +104,9 @@ describe('NavbarAuth', () => {
     authState.username = 'alex';
     authState.profile = {
       avatar: '/api/avatars/test.jpg',
-      max_resumes: 10,
-      used_resumes: 0,
-      export_count: 0,
-      daily_limit_tokens: 0,
-      monthly_limit_tokens: 0,
     };
     renderNavbar();
+    expect(screen.queryByRole('button', { name: '中控台' })).toBeNull();
     const button = screen.getByRole('button', { name: 'alex' });
     const image = button.querySelector('img')!;
     expect(image.src.endsWith('/api/avatars/test.jpg')).toBe(true);
@@ -201,113 +184,4 @@ describe('NavbarAuth', () => {
     expect(screen.getByTestId('location').textContent).toBe('/login');
   });
 
-  it('opens AI usage after the mobile menu closes and marks the active page', () => {
-    vi.useFakeTimers();
-    authState.isLoggedIn = true;
-    renderNavbar();
-
-    const trigger = screen.getByRole('button', { name: '中控台' });
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'AI 用量统计' }));
-    expect(screen.getByTestId('location').textContent).toBe('/');
-
-    act(() => vi.advanceTimersByTime(500));
-    expect(screen.queryByRole('menu')).toBeNull();
-    expect(screen.getByTestId('location').textContent).toBe('/ai-usage');
-
-    fireEvent.click(trigger);
-    expect(screen.getByRole('menuitem', { name: 'AI 用量统计' }).getAttribute('aria-current')).toBe('page');
-  });
-
-  it('prompts for login when a logged-out user selects AI usage in the mobile menu', () => {
-    vi.useFakeTimers();
-    renderNavbar();
-
-    fireEvent.click(screen.getByRole('button', { name: '中控台' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'AI 用量统计' }));
-    act(() => vi.advanceTimersByTime(500));
-
-    expect(toastMocks.showToast).toHaveBeenCalledWith('未登录，请先登录', 'info');
-    expect(screen.getByTestId('location').textContent).toBe('/login');
-  });
-
-  it('uses the three-piece control-center glyph and exposes its open state', () => {
-    renderNavbar();
-
-    const trigger = screen.getByRole('button', { name: '\u4e2d\u63a7\u53f0' });
-    const glyph = trigger.querySelector('.control-center-glyph');
-
-    expect(glyph?.querySelectorAll('.control-center-glyph__block')).toHaveLength(3);
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
-
-    fireEvent.click(trigger);
-
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    expect(glyph?.getAttribute('data-open')).toBe('true');
-    const menu = screen.getByRole('menu', { name: '\u4e2d\u63a7\u53f0' });
-    expect(menu).not.toBeNull();
-    expect(menu.classList.contains('mobile-control-center__panel')).toBe(true);
-    expect(screen.getByText('\u529f\u80fd')).not.toBeNull();
-    expect(screen.getByText('\u9875\u9762')).not.toBeNull();
-    expect(screen.getByRole('menuitem', { name: '\u6df1\u8272\u6a21\u5f0f' })).not.toBeNull();
-    expect(screen.getByRole('menuitem', { name: '\u6211\u7684\u7b80\u5386' })).not.toBeNull();
-    expect(screen.getByRole('menuitem', { name: '\u7b80\u5386\u6a21\u677f' })).not.toBeNull();
-    expect(screen.getByRole('menuitem', { name: '\u8bbe\u7f6e' })).not.toBeNull();
-  });
-
-  it('shows profile usage metrics at the top of the mobile control center', () => {
-    authState.isLoggedIn = true;
-    authState.profile = {
-      max_resumes: 10,
-      used_resumes: 3,
-      export_count: 18,
-      daily_limit_tokens: 2_000,
-      monthly_limit_tokens: 50_000,
-    };
-    renderNavbar();
-
-    fireEvent.click(screen.getByRole('button', { name: '\u4e2d\u63a7\u53f0' }));
-
-    const stats = screen.getByLabelText('\u8d26\u6237\u7528\u91cf');
-    expect(stats.textContent).toContain('\u6211\u7684\u7b80\u53863');
-    expect(stats.textContent).toContain('\u5269\u4f59\u540d\u989d7');
-    expect(stats.textContent).toContain('\u5269\u4f59\u5bfc\u51fa18');
-    expect(stats.textContent).toContain('AI \u989d\u5ea65\u4e07');
-    expect(authState.refreshProfile).toHaveBeenCalledTimes(1);
-  });
-
-  it('finishes the sidebar exit animation before navigating to a selected page', () => {
-    vi.useFakeTimers();
-    renderNavbar('/');
-
-    fireEvent.click(screen.getByRole('button', { name: '\u4e2d\u63a7\u53f0' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: '\u6211\u7684\u7b80\u5386' }));
-
-    expect(document.querySelector('.mobile-control-center')?.classList.contains('is-closing')).toBe(true);
-    expect(screen.getByTestId('location').textContent).toBe('/');
-
-    act(() => vi.advanceTimersByTime(499));
-    expect(screen.getByTestId('location').textContent).toBe('/');
-
-    act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByTestId('location').textContent).toBe('/resumes');
-    expect(screen.queryByRole('menu', { name: '\u4e2d\u63a7\u53f0' })).toBeNull();
-  });
-
-  it('finishes the exit animation before running the settings shortcut', () => {
-    vi.useFakeTimers();
-    const openSettings = vi.fn();
-    renderNavbar('/resumes', { label: '\u8bbe\u7f6e', onClick: openSettings });
-
-    fireEvent.click(screen.getByRole('button', { name: '\u4e2d\u63a7\u53f0' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: '\u8bbe\u7f6e' }));
-
-    expect(openSettings).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(499));
-    expect(openSettings).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(1));
-    expect(openSettings).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('location').textContent).toBe('/resumes');
-  });
 });

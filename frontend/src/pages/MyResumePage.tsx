@@ -52,7 +52,7 @@ export default function MyResumePage() {
   const {
     showCreateModal, setShowCreateModal, handleCardPreviewClick, handleDeleteClick,
     handleCopy, handleUploadToCloud, handleRenameStart, handleRenameCancel,
-    handleRenameSubmit, handleNewResume, openSettings,
+    handleRenameSubmit, handleNewResume,
   } = actions;
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export default function MyResumePage() {
 
   return (
     <div className="app-layout bg-[var(--bg-page)] text-gray-900 theme-color-transition">
-      <FloatingHeader settingsShortcut={{ label: t('list.settings'), onClick: openSettings }} />
+      <FloatingHeader />
 
       {/* ========== Main Content ========== */}
       <main className="app-content flex flex-col">

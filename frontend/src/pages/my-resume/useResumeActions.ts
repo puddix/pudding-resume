@@ -220,14 +220,9 @@ export function useResumeActions({
     setShowCreateModal(true);
   }, [setMenuOpenId, setRenamingId]);
 
-  const openSettings = useCallback(() => {
-    navigate('/settings');
-  }, [navigate]);
-
-
   return {
     showCreateModal, setShowCreateModal, handleCardPreviewClick, handleDeleteClick,
     handleCopy, handleUploadToCloud, handleRenameStart, handleRenameCancel,
-    handleRenameSubmit, handleNewResume, openSettings,
+    handleRenameSubmit, handleNewResume,
   };
 }

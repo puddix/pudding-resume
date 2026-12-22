@@ -83,7 +83,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
       {open && isLoggedIn && (
         <div
           id={panelId}
-          className="absolute -right-10 top-full z-50 mt-3 max-h-[calc(100dvh-5rem)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 text-left text-sm text-slate-900 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 md:right-0"
+          className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-5rem)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 text-left text-sm text-slate-900 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           <div className="mb-1 flex items-center gap-3 border-b border-slate-200 px-3 py-3 dark:border-slate-700">
             <div aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-50 text-lg font-semibold text-blue-600 dark:bg-blue-950 dark:text-blue-300">{portrait}</div>
