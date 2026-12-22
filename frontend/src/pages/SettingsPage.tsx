@@ -40,7 +40,7 @@ export default function SettingsPage() {
 
   // ---- Scroll-spy ----
   const setCurrentSection = useCallback((id: string) => {
-    setActiveSection(id);
+    setActiveSection((current) => current === id ? current : id);
     sessionStorage.setItem(ACTIVE_SECTION_STORAGE_KEY, id);
   }, []);
 
@@ -78,8 +78,24 @@ export default function SettingsPage() {
     setCurrentSection(currentId);
   }, [setCurrentSection]);
 
+  const finishManualScroll = useCallback(() => {
+    if (manualScrollTimer.current) clearTimeout(manualScrollTimer.current);
+    manualScrollTimer.current = setTimeout(() => {
+      manualScrollTimer.current = null;
+      updateActiveSection();
+    }, 120);
+  }, [updateActiveSection]);
+
   useEffect(() => {
-    const handleScroll = () => updateActiveSection();
+    const handleScroll = () => {
+      if (manualScrollTimer.current) {
+        // Smooth scrolling can outlast a fixed timeout. Keep the selected
+        // destination until scrolling has actually settled.
+        finishManualScroll();
+        return;
+      }
+      updateActiveSection();
+    };
     const frame = requestAnimationFrame(updateActiveSection);
 
     const content = contentRef.current;
@@ -92,7 +108,7 @@ export default function SettingsPage() {
       window.removeEventListener('resize', handleScroll);
       if (manualScrollTimer.current) clearTimeout(manualScrollTimer.current);
     };
-  }, [updateActiveSection]);
+  }, [finishManualScroll, updateActiveSection]);
 
   useLayoutEffect(() => {
     // 禁用浏览器原生滚动恢复，改为手动控制，避免刷新时短暂看到页面顶部
@@ -108,7 +124,8 @@ export default function SettingsPage() {
       if (manualScrollTimer.current) clearTimeout(manualScrollTimer.current);
       manualScrollTimer.current = setTimeout(() => {
         manualScrollTimer.current = null;
-      }, 800);
+        updateActiveSection();
+      }, 1200);
       scrollFrame = requestAnimationFrame(() => {
         document.getElementById(requestedSection)?.scrollIntoView({
           behavior: 'smooth',
@@ -161,7 +178,8 @@ export default function SettingsPage() {
     if (manualScrollTimer.current) clearTimeout(manualScrollTimer.current);
     manualScrollTimer.current = setTimeout(() => {
       manualScrollTimer.current = null;
-    }, 800);
+      updateActiveSection();
+    }, 1200);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
