@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText, Image, FileCode2, FileJson } from 'lucide-react';
-import { ModalActions, StandardModal } from '../common/StandardModal';
+import { StandardModal } from '../common/StandardModal';
 
 interface ExportDropdownProps {
   isExportingPDF: boolean;
@@ -77,7 +77,6 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
         title={t('export.dialogTitle')}
         description={t('export.dialogDescription')}
         className="max-w-[600px]"
-        footer={<ModalActions onCancel={() => setOpen(false)} />}
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {([
