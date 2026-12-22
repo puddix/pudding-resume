@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, ChevronRight, LogOut, Shield, User } from 'lucide-react';
+import { Bell, BarChart3, ChevronRight, LogOut, Shield, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
+import { useNotifications } from '../../hooks/useNotifications';
+import { NotificationDialog } from '../common/NotificationCenter';
 import { LogoutDialog } from './LogoutDialog';
 
 export function AccountMenu({ openLogin }: { openLogin: () => void }) {
@@ -13,6 +15,9 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notices = useNotifications(isLoggedIn);
+  const { unreadCount } = notices;
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [failedUrl, setFailedUrl] = useState('');
   const root = useRef<HTMLDivElement>(null);
@@ -93,15 +98,40 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
             </div>
           </div>
           {links.map(({ path, label, icon: Icon }) => (
-            <Link
-              key={path}
-              to={path}
-              onClick={() => setOpen(false)}
-              aria-current={pathname.startsWith(path) ? 'page' : undefined}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-100 aria-[current=page]:text-blue-600 dark:hover:bg-slate-800 dark:aria-[current=page]:text-blue-300"
-            >
-              <Icon size={17} aria-hidden />{label}<ChevronRight size={15} aria-hidden className="ml-auto text-slate-400" />
-            </Link>
+            <Fragment key={path}>
+              <Link
+                to={path}
+                onClick={() => setOpen(false)}
+                aria-current={pathname.startsWith(path) ? 'page' : undefined}
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-100 aria-[current=page]:text-blue-600 dark:hover:bg-slate-800 dark:aria-[current=page]:text-blue-300"
+              >
+                <Icon size={17} aria-hidden />{label}<ChevronRight size={15} aria-hidden className="ml-auto text-slate-400" />
+              </Link>
+              {path === '/profile' && (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    setOpen(false);
+                    trigger.current?.focus();
+                    setNotificationsOpen(true);
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <Bell size={17} aria-hidden />
+                  {t('notifications.center')}
+                  <span className="ml-auto flex items-center gap-2">
+                    {unreadCount > 0 && (
+                      <>
+                        <span aria-hidden className="h-2 w-2 rounded-full bg-rose-500" />
+                        <span className="sr-only">{t('notifications.unread', { count: unreadCount })}</span>
+                      </>
+                    )}
+                    <ChevronRight size={15} aria-hidden className="text-slate-400" />
+                  </span>
+                </button>
+              )}
+            </Fragment>
           ))}
           <div className="mt-1 border-t border-slate-200 pt-1 dark:border-slate-700">
             <button
@@ -117,6 +147,9 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
             </button>
           </div>
         </div>
+      )}
+      {notificationsOpen && isLoggedIn && (
+        <NotificationDialog state={notices} onClose={() => setNotificationsOpen(false)} />
       )}
       {logoutOpen && <LogoutDialog open onClose={() => setLogoutOpen(false)} onConfirm={signOut} />}
     </div>

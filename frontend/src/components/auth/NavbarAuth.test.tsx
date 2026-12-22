@@ -33,6 +33,12 @@ vi.mock('../common/Toast', () => ({
   useToast: () => toastMocks,
 }));
 
+vi.mock('../../api/notifications', () => ({
+  fetchPublishedNotifications: vi.fn().mockResolvedValue([]),
+  markNotificationsRead: vi.fn(async (ids: string[]) => ids),
+}));
+
+import { fetchPublishedNotifications, markNotificationsRead } from '../../api/notifications';
 import { NavbarAuth } from './NavbarAuth';
 
 function LocationProbe() {
@@ -58,6 +64,8 @@ describe('NavbarAuth', () => {
   afterEach(() => {
     vi.useRealTimers();
     cleanup();
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
   });
 
   beforeEach(() => {
@@ -70,6 +78,38 @@ describe('NavbarAuth', () => {
     authState.logout.mockReset();
     authState.refreshProfile.mockReset();
     toastMocks.showToast.mockReset();
+  });
+
+  it('only shows the unread dot inside the account panel and clears it after reading', async () => {
+    authState.isLoggedIn = true;
+    authState.username = 'Alex';
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+    vi.mocked(fetchPublishedNotifications).mockResolvedValueOnce([{
+      id: 'n1', title: '系统通知', content: '更新内容', category: 'notice', status: 'published',
+      created_at: '2026-12-01', updated_at: '2026-12-01', published_at: '2026-12-01',
+    }]);
+    await act(async () => { renderNavbar(); });
+    expect(document.querySelector('.lucide-bell, .bg-rose-500')).toBeNull();
+    const avatar = screen.getByRole('button', { name: 'Alex' });
+    fireEvent.click(avatar);
+    const center = screen.getByRole('button', { name: /通知中心.*1 条未读/ });
+    expect(center.querySelector('.bg-rose-500')).not.toBeNull();
+    expect(avatar.querySelector('.bg-rose-500')).toBeNull();
+    fireEvent.click(center);
+    expect(avatar.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByRole('dialog', { name: '公告' }).getAttribute('aria-modal')).toBe('true');
+    expect(markNotificationsRead).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /系统通知.*未读/ }));
+    expect(markNotificationsRead).toHaveBeenCalledWith(['n1']);
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(avatar);
+    expect(screen.getByRole('button', { name: '通知中心' })).toBeTruthy();
+    expect(document.querySelector('.bg-rose-500')).toBeNull();
   });
 
   it('shows the account avatar and falls back to the initial on error', () => {
