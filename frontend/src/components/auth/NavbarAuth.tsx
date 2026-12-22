@@ -2,13 +2,14 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, FileText, LayoutTemplate, Moon, Settings, Shield, Sun, User } from 'lucide-react';
+import { BarChart3, FileText, LayoutTemplate, Moon, Settings, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getLocaleFromPath } from '../../utils/localePath';
 import { normalizeLanguage } from '../../utils/localSettings';
 import { buildAuthPath } from '../../utils/authNavigation';
 import { lockModalScroll } from '../../utils/modalScrollLock';
 import { useToast } from '../common/Toast';
+import { AccountMenu } from './AccountMenu';
 import { NotificationCenter } from '../common/NotificationCenter';
 import {
   applyThemeMode,
@@ -34,47 +35,6 @@ function ControlCenterGlyph({ open }: { open: boolean }) {
       <i className="control-center-glyph__block control-center-glyph__block--center" />
       <i className="control-center-glyph__block control-center-glyph__block--right" />
     </span>
-  );
-}
-
-/**
- * Reusable navbar account section:
- * - Always renders the icon-based navigation
- * - Opens login from the profile icon for signed-out visitors
- */
-function ProfileAvatarButton({
-  avatar,
-  username,
-  onClick,
-  active,
-}: {
-  avatar?: string;
-  username: string | null | undefined;
-  onClick: () => void;
-  active: boolean;
-}) {
-  const [failedUrl, setFailedUrl] = useState('');
-  const src = avatar && !avatar.startsWith('http') ? `${import.meta.env.VITE_API_BASE || ''}${avatar}` : avatar;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={username || 'Account'}
-      aria-current={active ? 'page' : undefined}
-      style={active ? {
-        backgroundColor: 'var(--theme-accent)',
-        color: 'var(--theme-accent-foreground)',
-      } : undefined}
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-        active ? '' : 'text-gray-600 dark:!text-white'
-      }`}
-    >
-      {src && src !== failedUrl ? (
-        <img src={src} alt="" className="h-full w-full rounded-full object-cover" onError={() => setFailedUrl(src)} />
-      ) : (
-        (avatar !== undefined && username && Array.from(username.trim())[0]?.toUpperCase()) || <User className="h-5 w-5" strokeWidth={3.6} />
-      )}
-    </button>
   );
 }
 
@@ -295,7 +255,7 @@ function ControlCenterMenu({
 }
 
 export function NavbarAuth({ settingsShortcut }: NavbarAuthProps) {
-  const { isLoggedIn, profile, username, role, sessionLoading } = useAuth();
+  const { isLoggedIn, sessionLoading } = useAuth();
   const { t, i18n } = useTranslation('auth');
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -323,50 +283,22 @@ export function NavbarAuth({ settingsShortcut }: NavbarAuthProps) {
   }
 
   const usageLabel = t('usageInfo', { defaultValue: '用量信息' });
-  const adminLabel = t('admin:layout.title');
-  const isProfileActive = isLoggedIn && location.pathname.startsWith('/profile');
   const isUsageActive = location.pathname.startsWith('/ai-usage');
-  const isAdminActive = location.pathname.startsWith('/admin');
+
 
   return (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <NotificationCenter />
-      <ProfileAvatarButton
-        avatar={isLoggedIn ? profile?.avatar : undefined}
-        username={username || t('login.title')}
-        onClick={isLoggedIn ? () => navigate('/profile') : openLogin}
-        active={isProfileActive}
-      />
-      <button
-        type="button"
-        onClick={openUsage}
-        aria-label={usageLabel}
-        aria-current={isUsageActive ? 'page' : undefined}
-        style={isUsageActive ? {
-          backgroundColor: 'var(--theme-accent)',
-          color: 'var(--theme-accent-foreground)',
-        } : undefined}
-        className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] md:inline-flex ${
-          isUsageActive ? '' : 'text-gray-600 dark:!text-white'
-        }`}
-      >
-        <BarChart3 className="h-5 w-5" strokeWidth={3.6} />
-      </button>
-      {isLoggedIn && role === 'admin' && (
+      <AccountMenu key={location.key} openLogin={openLogin} />
+      {!isLoggedIn && (
         <button
           type="button"
-          onClick={() => navigate('/admin')}
-          aria-label={adminLabel}
-          aria-current={isAdminActive ? 'page' : undefined}
-          style={isAdminActive ? {
-            backgroundColor: 'var(--theme-accent)',
-            color: 'var(--theme-accent-foreground)',
-          } : undefined}
-          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] ${
-            isAdminActive ? '' : 'text-gray-600 dark:!text-white'
-          }`}
+          onClick={openUsage}
+          aria-label={usageLabel}
+          aria-current={isUsageActive ? 'page' : undefined}
+          className="hidden h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-foreground)] dark:text-white md:inline-flex"
         >
-          <Shield className="h-5 w-5" strokeWidth={3.6} />
+          <BarChart3 className="h-5 w-5" strokeWidth={3.6} />
         </button>
       )}
       <ControlCenterMenu settingsShortcut={settingsShortcut} onOpenUsage={openUsage} />

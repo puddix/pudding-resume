@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
-import { ModalActions, StandardModal } from '../components/common/StandardModal';
+import { LogoutDialog } from '../components/auth/LogoutDialog';
 import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { buildAuthPath } from '../utils/authNavigation';
@@ -157,29 +157,14 @@ export default function ProfilePage() {
         />
       )}
 
-      <StandardModal
+      <LogoutDialog
         open={logoutOpen}
-        role="alertdialog"
-        title={t('common:dialog.logout.title')}
         onClose={() => setLogoutOpen(false)}
-        className="max-w-md"
-        footer={
-          <ModalActions onCancel={() => setLogoutOpen(false)}>
-            <button
-              type="button"
-              onClick={() => {
-                setLogoutOpen(false);
-                void endSession('logout');
-              }}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-            >
-              {t('common:dialog.logout.confirm')}
-            </button>
-          </ModalActions>
-        }
-      >
-        <p className="text-sm leading-6">{t('common:dialog.logout.message')}</p>
-      </StandardModal>
+        onConfirm={() => {
+          setLogoutOpen(false);
+          void endSession('logout');
+        }}
+      />
 
       <DeactivateAccountModal
         open={deactivateOpen}

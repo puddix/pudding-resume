@@ -17,6 +17,7 @@ const authState = vi.hoisted(() => ({
     monthly_limit_tokens: number;
   },
   profileLoading: false,
+  logout: vi.fn(),
   refreshProfile: vi.fn(),
 }));
 
@@ -66,6 +67,7 @@ describe('NavbarAuth', () => {
     authState.sessionLoading = false;
     authState.profile = null;
     authState.profileLoading = false;
+    authState.logout.mockReset();
     authState.refreshProfile.mockReset();
     toastMocks.showToast.mockReset();
   });
@@ -87,6 +89,9 @@ describe('NavbarAuth', () => {
     expect(image.src.endsWith('/api/avatars/test.jpg')).toBe(true);
     fireEvent.error(image);
     expect(button.textContent).toBe('A');
+    fireEvent.click(button);
+    expect(screen.queryByText('我的简历')).toBeNull();
+    expect(screen.queryByText('剩余导出')).toBeNull();
   });
 
   it('shows icon navigation instead of login and register buttons when logged out', () => {
@@ -105,14 +110,46 @@ describe('NavbarAuth', () => {
     expect(screen.getByTestId('location').textContent).toBe('/login');
   });
 
-  it('opens the profile page when a logged-in user clicks the profile icon', () => {
+  it('opens the profile from the account panel without exposing admin links', () => {
     authState.isLoggedIn = true;
     authState.username = 'Pudding';
     renderNavbar();
-
     fireEvent.click(screen.getByRole('button', { name: 'Pudding' }));
-
+    expect(screen.queryByRole('link', { name: '后台管理' })).toBeNull();
+    fireEvent.click(screen.getByRole('link', { name: '个人中心' }));
     expect(screen.getByTestId('location').textContent).toBe('/profile');
+  });
+
+  it('opens AI usage and admin from the avatar and dismisses on Escape or outside press', () => {
+    authState.isLoggedIn = true;
+    authState.role = 'admin';
+    authState.username = 'Alex';
+    renderNavbar();
+    const toggle = () => fireEvent.click(screen.getByRole('button', { name: 'Alex' }));
+    toggle();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Alex' }));
+    toggle();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('link', { name: '后台管理' })).toBeNull();
+    toggle();
+    fireEvent.click(screen.getByRole('link', { name: 'AI 用量统计' }));
+    expect(screen.getByTestId('location').textContent).toBe('/ai-usage');
+    toggle();
+    fireEvent.click(screen.getByRole('link', { name: '后台管理' }));
+    expect(screen.getByTestId('location').textContent).toBe('/admin');
+  });
+
+  it('requires confirmation before signing out from the avatar', async () => {
+    authState.isLoggedIn = true;
+    authState.username = 'Alex';
+    renderNavbar('/templates');
+    fireEvent.click(screen.getByRole('button', { name: 'Alex' }));
+    fireEvent.click(screen.getByRole('button', { name: '退出登录' }));
+    expect(authState.logout).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '确定退出' })); });
+    expect(authState.logout).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('location').textContent).toBe('/');
   });
 
   it('shows a hint and opens login without rendering the usage page when logged out', () => {
@@ -152,30 +189,6 @@ describe('NavbarAuth', () => {
 
     expect(toastMocks.showToast).toHaveBeenCalledWith('未登录，请先登录', 'info');
     expect(screen.getByTestId('location').textContent).toBe('/login');
-  });
-
-  it('uses the same heavier visual weight and dark-mode color for navbar actions', () => {
-    authState.isLoggedIn = true;
-    authState.role = 'admin';
-    renderNavbar();
-
-    const profileIcon = document.querySelector('svg.lucide-user');
-    const usageButton = document.querySelector('svg.lucide-chart-column')?.closest('button');
-    const adminButton = document.querySelector('svg.lucide-shield')?.closest('button');
-    const actionIcons = [
-      profileIcon,
-      usageButton?.querySelector('svg'),
-      adminButton?.querySelector('svg'),
-    ];
-
-    expect(usageButton?.classList.contains('hidden')).toBe(true);
-    expect(usageButton?.classList.contains('md:inline-flex')).toBe(true);
-    expect(usageButton?.classList.contains('dark:!text-white')).toBe(true);
-    expect(adminButton?.classList.contains('dark:!text-white')).toBe(true);
-    actionIcons.forEach((icon) => {
-      expect(icon?.classList.contains('h-5')).toBe(true);
-      expect(icon?.getAttribute('stroke-width')).toBe('3.6');
-    });
   });
 
   it('uses the three-piece control-center glyph and exposes its open state', () => {
