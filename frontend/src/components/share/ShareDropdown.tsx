@@ -1,15 +1,12 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, QrCode, Shield } from 'lucide-react';
 import {
   getShareSettings,
   updateShareSettings,
   type ShareSettings,
 } from '../../api/share';
 import { useToast } from '../common/Toast';
-import { QRCodePopover } from './QRCodeModal.js';
 import { ShareSettingsModal } from './ShareSettingsModal.js';
-import { useOutsideClick } from '../../hooks/useOutsideClick';
 
 interface ShareDropdownProps {
   resumeId: string | null;
@@ -17,166 +14,47 @@ interface ShareDropdownProps {
 }
 
 export function ShareDropdown({ resumeId, compact = false }: ShareDropdownProps) {
-  const [open, setOpen] = useState(false);
+  return <ShareButton key={resumeId} resumeId={resumeId} compact={compact} />;
+}
+
+function ShareButton({ resumeId, compact }: ShareDropdownProps) {
   const [shareState, setShareState] = useState<ShareSettings | null>(null);
-  const [shareLoadedResumeId, setShareLoadedResumeId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [showQRPopover, setShowQRPopover] = useState(false);
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
   const { t } = useTranslation('resume');
-  const isLocal = resumeId?.startsWith('local-') ?? false;
-  const isDisabled = !resumeId || loading;
-  const hasLoadedShare = !!resumeId && shareLoadedResumeId === resumeId;
 
-  // Reset cached share settings when switching resumes. Settings are loaded on
-  // demand so opening the editor does not issue an extra request.
-  useEffect(() => {
-    setShareState(null);
-    setShareLoadedResumeId(null);
-    setLoading(false);
-  }, [resumeId]);
-
-  const loadShareSettings = async (): Promise<ShareSettings | null | undefined> => {
-    if (!resumeId || isLocal) return null;
-    if (hasLoadedShare) return shareState;
+  const handleOpenShare = async () => {
+    if (!resumeId || loading) return;
+    if (resumeId.startsWith('local-')) {
+      showToast(t('share.localResumeCannotShare'), 'info');
+      return;
+    }
 
     setLoading(true);
     try {
-      const res = await getShareSettings(resumeId);
-      setShareState(res.share);
-      setShareLoadedResumeId(resumeId);
-      return res.share;
-    } catch (err) {
-      console.error('Failed to load share settings:', err);
-      setShareState(null);
-      return undefined;
+      const { share } = await getShareSettings(resumeId);
+      setShareState(share ?? (await updateShareSettings(resumeId, {
+        permission: 'self_only',
+        access_level: 'view',
+        desensitized: false,
+      })).share);
+    } catch {
+      showToast(t('share.createFailed'), 'error');
     } finally {
       setLoading(false);
     }
   };
 
-  // Reload share settings when settings modal opens, to ensure fresh data
-  useEffect(() => {
-    if (!showSettingsModal || !resumeId) return;
-    getShareSettings(resumeId)
-      .then((res) => {
-        setShareState(res.share);
-        setShareLoadedResumeId(resumeId);
-      })
-      .catch(() => {});
-  }, [showSettingsModal, resumeId]);
-
-  useOutsideClick({
-    open: open || showQRPopover,
-    refs: [containerRef],
-    onOutsideClick: () => {
-      setOpen(false);
-      setShowQRPopover(false);
-    },
-  });
-
-  // Close dropdown/popover on Escape
-  useEffect(() => {
-    if (!open && !showQRPopover) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        setShowQRPopover(false);
-      }
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [open, showQRPopover]);
-
-  // Ensure share settings exist, creating with defaults if needed
-  const ensureShare = async (): Promise<ShareSettings | null> => {
-    if (!resumeId) return null;
-    if (isLocal) {
-      showToast(t('share.localResumeCannotShare'), 'info');
-      return null;
-    }
-    const existingShare = await loadShareSettings();
-    if (existingShare === undefined) {
-      showToast(t('share.createFailed'), 'error');
-      return null;
-    }
-    if (existingShare) return existingShare;
-
-    try {
-      const res = await updateShareSettings(resumeId, {
-        permission: 'self_only',
-        access_level: 'view',
-        desensitized: false,
-      });
-      setShareState(res.share);
-      setShareLoadedResumeId(resumeId);
-      return res.share;
-    } catch {
-      showToast(t('share.createFailed'), 'error');
-      return null;
-    }
-  };
-
-  const handleCopyLink = async () => {
-    setOpen(false);
-    if (isLocal) {
-      showToast(t('share.localResumeCannotCopyLink'), 'info');
-      return;
-    }
-    const share = await ensureShare();
-    if (!share) return;
-
-    const url = `${window.location.origin}/resume/${share.resume_id}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast(t('share.linkCopied'), 'success');
-    } catch {
-      showToast(t('share.copyFailed'), 'error');
-    }
-  };
-
-  const handleQRCode = async () => {
-    setOpen(false);
-    if (isLocal) {
-      showToast(t('share.localResumeCannotShowQrCode'), 'info');
-      return;
-    }
-    const share = await ensureShare();
-    if (!share) return;
-    setShowQRPopover(true);
-  };
-
-  const handleSettings = () => {
-    setOpen(false);
-    if (isLocal) {
-      showToast(t('share.localResumeCannotConfigurePermissions'), 'info');
-      return;
-    }
-    setShowSettingsModal(true);
-  };
-
-  const handleSettingsSaved = (updated: ShareSettings) => {
-    setShareState(updated);
-  };
-
   return (
-    <div ref={containerRef} className="relative inline-flex">
-      {/* Main button */}
+    <div className="relative inline-flex">
       <button
-        onClick={() => {
-          if (isDisabled) return;
-          setShowQRPopover(false);
-          const nextOpen = !open;
-          setOpen(nextOpen);
-          if (nextOpen) {
-            void loadShareSettings();
-          }
-        }}
+        type="button"
+        onClick={handleOpenShare}
         disabled={!resumeId}
-        aria-disabled={isDisabled}
-        data-open={(open || showQRPopover || showSettingsModal) ? 'true' : undefined}
+        aria-disabled={!resumeId || loading}
+        aria-busy={loading}
+        aria-haspopup="dialog"
+        data-open={shareState ? 'true' : undefined}
         aria-label={t('share.title')}
         className={[
           'share-dropdown-trigger editor-action-button editor-action-button--secondary',
@@ -217,65 +95,12 @@ export function ShareDropdown({ resumeId, compact = false }: ShareDropdownProps)
         )}
       </button>
 
-      {/* Dropdown menu */}
-      {open && (
-        <div
-          className="anheyu-glass-popover absolute right-0 top-full mt-1 rounded-[14px] p-1.5 z-50 min-w-[150px]"
-          style={{ animation: 'dropdown-appear 0.15s ease-out' }}
-        >
-          <style>{`
-            @keyframes dropdown-appear {
-              from { opacity: 0; transform: translateY(-4px); }
-              to { opacity: 1; transform: translateY(0); }
-            }
-          `}</style>
-
-          <button
-            onClick={handleCopyLink}
-            className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:!bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200"
-          >
-            <Link className="w-4 h-4 text-blue-400 transition-colors group-hover/menu:text-blue-500 dark:group-hover/menu:text-blue-300" />
-            <div className="text-left">
-              <div className="font-medium">{t('share.copyLink')}</div>
-            </div>
-          </button>
-
-          <button
-            onClick={handleQRCode}
-            className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:!bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200"
-          >
-            <QrCode className="w-4 h-4 text-purple-400 transition-colors group-hover/menu:text-purple-500 dark:group-hover/menu:text-purple-300" />
-            <div className="text-left">
-              <div className="font-medium">{t('share.qrCode')}</div>
-            </div>
-          </button>
-
-          <button
-            onClick={handleSettings}
-            className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:!bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200"
-          >
-            <Shield className="w-4 h-4 text-amber-500 transition-colors group-hover/menu:text-amber-600 dark:group-hover/menu:text-amber-300" />
-            <div className="text-left">
-              <div className="font-medium">{t('share.permissionSettings')}</div>
-            </div>
-          </button>
-        </div>
+      {shareState && (
+        <ShareSettingsModal
+          shareState={shareState}
+          onClose={() => setShareState(null)}
+        />
       )}
-
-      {/* QR Code Popover */}
-      <QRCodePopover
-        open={showQRPopover}
-        shareState={shareState}
-      />
-
-      {/* Settings Modal */}
-      <ShareSettingsModal
-        open={showSettingsModal}
-        resumeId={resumeId}
-        shareState={shareState}
-        onClose={() => setShowSettingsModal(false)}
-        onSaved={handleSettingsSaved}
-      />
     </div>
   );
 }

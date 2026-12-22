@@ -2,9 +2,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 import { ShareSettingsModal } from './ShareSettingsModal';
-import { updateShareSettings, type ShareSettings } from '../../api/share';
+import { ShareDropdown } from './ShareDropdown';
+import { getShareSettings, updateShareSettings, type ShareSettings } from '../../api/share';
 
-vi.mock('../../api/share', () => ({ updateShareSettings: vi.fn() }));
+vi.mock('../../api/share', () => ({ getShareSettings: vi.fn(), updateShareSettings: vi.fn() }));
 vi.mock('../common/Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 
 const share: ShareSettings = {
@@ -15,10 +16,38 @@ const share: ShareSettings = {
 
 function openSettings(state = share) {
   vi.mocked(updateShareSettings).mockResolvedValue({ share: state });
-  render(<ShareSettingsModal open resumeId="resume" shareState={state} onClose={vi.fn()} onSaved={vi.fn()} />);
+  render(<ShareSettingsModal shareState={state} onClose={vi.fn()} />);
 }
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+describe('share dialog', () => {
+  it('shows the QR code and permissions together and copies the resume URL', async () => {
+    vi.mocked(getShareSettings).mockResolvedValue({ share });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    try {
+      render(<ShareDropdown resumeId="resume" />);
+      fireEvent.click(screen.getByRole('button', { name: '分享' }));
+      await screen.findByRole('dialog', { name: '分享简历' });
+      expect(screen.getByTitle('分享二维码')).toBeTruthy();
+      expect(screen.getByRole('switch', { name: '允许导出' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: '复制链接' }));
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/resume/resume`);
+      expect(getShareSettings).toHaveBeenCalledTimes(1);
+      expect(updateShareSettings).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps local resumes offline', () => {
+    render(<ShareDropdown resumeId="local-resume" compact />);
+    fireEvent.click(screen.getByRole('button', { name: '分享' }));
+    expect(getShareSettings).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
 
 describe('share expiration', () => {
   it('preserves the deadline when only other permissions change', async () => {
