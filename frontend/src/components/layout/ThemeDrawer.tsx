@@ -111,7 +111,7 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
               {t('document.resumeTheme.title')}
             </h2>
             <span className="inline-flex h-6 flex-shrink-0 items-center rounded-full bg-[var(--theme-accent)] px-2.5 text-xs font-semibold text-[var(--theme-accent-foreground)]">
-              {t('themePicker.count', { count: entries.length })}
+              {t('themePicker.count', { count: filteredEntries.length })}
             </span>
           </div>
         </div>

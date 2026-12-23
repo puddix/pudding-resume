@@ -1,4 +1,6 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
+import { ThemeDrawer } from './ThemeDrawer';
+import { getThemeLibraries } from '../../api/templates';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ALL_THEME_CATEGORY,
@@ -12,9 +14,12 @@ import { createEmptyResumeData } from '../../utils/resumeDraft';
 vi.mock('react-i18next', async (importOriginal) => ({
   ...await importOriginal<typeof import('react-i18next')>(),
   useTranslation: () => ({
-    t: (key: string, options?: { name?: string }) => options?.name ?? key,
+    t: (key: string, options?: { name?: string; count?: number }) =>
+      key === 'themePicker.count' ? `${options?.count} 款` : options?.name ?? key,
   }),
 }));
+
+vi.mock('../../api/templates', () => ({ getThemeLibraries: vi.fn() }));
 
 vi.stubGlobal('ResizeObserver', class {
   observe() {}
@@ -28,6 +33,23 @@ const entry: ThemeLibraryEntry = {
   layoutId: 'classic-horizontal',
   categories: ['简约', '商务'],
 };
+
+it('updates the theme count when filtering and returning to all themes', async () => {
+  vi.mocked(getThemeLibraries).mockResolvedValueOnce([
+    entry,
+    { id: 'azure-sidebar', layoutId: 'azure-sidebar', name: '侧栏', categories: ['现代'] },
+  ]);
+  const view = render(
+    <ThemeDrawer open onClose={vi.fn()} currentLayoutId={entry.layoutId}
+      content={createEmptyResumeData()} onApply={vi.fn()} />,
+  );
+  await view.findByText('2 款');
+  fireEvent.click(view.getByText('商务'));
+  expect(view.getByText('1 款')).toBeTruthy();
+  fireEvent.click(view.getByText('themePicker.all'));
+  expect(view.getByText('2 款')).toBeTruthy();
+  view.unmount();
+});
 
 describe('ResumeThemeCards', () => {
   it('shows the blank-resume skeleton when the current resume is empty', () => {

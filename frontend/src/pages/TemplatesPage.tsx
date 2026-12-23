@@ -79,7 +79,7 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="app-layout bg-[var(--bg-page)] text-gray-900 theme-color-transition">
+    <div className="app-layout templates-page bg-[var(--bg-page)] text-gray-900 theme-color-transition">
       <FloatingHeader />
 
       <main ref={scrollContainerRef} className="app-content flex flex-col">
