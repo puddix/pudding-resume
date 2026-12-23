@@ -18,9 +18,10 @@ type AtsAnalysisRequest struct {
 	JobDescription string          `json:"job_description" binding:"required"`
 	Language       string          `json:"language,omitempty"`
 	// Optional AI config for unauthenticated users (guest mode)
-	ApiUrl string `json:"api_url,omitempty"`
-	ApiKey string `json:"api_key,omitempty"`
-	Model  string `json:"model,omitempty"`
+	Pudding *puddingQuote `json:"pudding,omitempty"`
+	ApiUrl  string        `json:"api_url,omitempty"`
+	ApiKey  string        `json:"api_key,omitempty"`
+	Model   string        `json:"model,omitempty"`
 }
 
 type AtsIssue struct {
@@ -178,6 +179,10 @@ func parseAtsAnalysisResult(content []byte) (AtsAnalysisResponse, error) {
 		return AtsAnalysisResponse{}, err
 	}
 
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(jsonContent, &fields) != nil || len(fields["score"]) == 0 || string(fields["score"]) == "null" {
+		return AtsAnalysisResponse{}, fmt.Errorf("missing score")
+	}
 	var response AtsAnalysisResponse
 	if err := json.Unmarshal(jsonContent, &response); err != nil {
 		return AtsAnalysisResponse{}, err
@@ -216,11 +221,23 @@ func AnalyzeATS(c *gin.Context) {
 		return
 	}
 
-	cfg, err := extractAIConfig(c, req.ApiUrl, req.ApiKey, req.Model)
-	if err != nil {
-		respondError(c, http.StatusBadRequest, err.Error())
+	// A portrait is irrelevant to ATS analysis and may exceed the model context by itself.
+	var resume map[string]json.RawMessage
+	if json.Unmarshal(req.ResumeData, &resume) != nil || resume == nil {
+		respondError(c, 400, "Resume JSON must be an object")
 		return
 	}
+	var personal map[string]json.RawMessage
+	if json.Unmarshal(resume["personalInfo"], &personal) == nil && personal != nil {
+		delete(personal, "photoUrl")
+		resume["personalInfo"], _ = json.Marshal(personal)
+		req.ResumeData, _ = json.Marshal(resume)
+	}
+	cfg, payment := beginAI(c, "ats", req.Pudding, req.ApiUrl, req.ApiKey, req.Model, len(req.ResumeData)+len(req.JobDescription))
+	if payment == nil {
+		return
+	}
+	defer payment.settle(false)
 
 	var compact bytes.Buffer
 	if err := json.Compact(&compact, req.ResumeData); err != nil {
@@ -304,6 +321,7 @@ func AnalyzeATS(c *gin.Context) {
 			})
 		},
 	)
+	err = payment.publicError(err)
 	recordAIUsage(c, "ats", cfg, result.Usage, err == nil, err, time.Since(startedAt))
 	if err != nil {
 		log.Printf("[ats] failed provider=%s model=%s duration_ms=%d err=%v", cfg.Provider, cfg.Model, time.Since(startedAt).Milliseconds(), err)
@@ -322,6 +340,10 @@ func AnalyzeATS(c *gin.Context) {
 	}
 
 	log.Printf("[ats] complete provider=%s model=%s duration_ms=%d score=%d", cfg.Provider, cfg.Model, time.Since(startedAt).Milliseconds(), response.Score)
+	if !payment.complete(c) {
+		sendSSE("error", gin.H{"message": "布丁结算失败，请重试"})
+		return
+	}
 	sendSSE("result", gin.H{
 		"stage":  "complete",
 		"result": response,

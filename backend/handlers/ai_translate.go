@@ -32,12 +32,6 @@ func TranslateResumeToEnglish(c *gin.Context) {
 		return
 	}
 
-	cfg, err := extractAIConfig(c, req.ApiUrl, req.ApiKey, req.Model)
-	if err != nil {
-		respondError(c, http.StatusBadRequest, err.Error())
-		return
-	}
-
 	translationProjection, err := buildResumeTranslationProjection(req.ResumeData)
 	if err != nil {
 		respondError(c, http.StatusBadRequest, "简历 JSON 结构无效")
@@ -49,6 +43,12 @@ func TranslateResumeToEnglish(c *gin.Context) {
 		respondError(c, http.StatusBadRequest, "简历 JSON 格式无效")
 		return
 	}
+
+	cfg, payment := beginAI(c, "translate", req.Pudding, req.ApiUrl, req.ApiKey, req.Model, compact.Len())
+	if payment == nil {
+		return
+	}
+	defer payment.settle(false)
 
 	startedAt := time.Now()
 	c.Writer.Header().Set("Content-Type", "text/event-stream")
@@ -158,6 +158,7 @@ func TranslateResumeToEnglish(c *gin.Context) {
 			})
 		},
 	)
+	err = payment.publicError(err)
 	recordAIUsage(c, "translate", cfg, result.Usage, err == nil, err, time.Since(startedAt))
 	if err != nil {
 		// 如果客户端已断开，不要再尝试写 SSE（否则会报 connection aborted）
@@ -184,6 +185,10 @@ func TranslateResumeToEnglish(c *gin.Context) {
 		return
 	}
 
+	if !payment.complete(c) {
+		sendError("布丁结算失败，请重试")
+		return
+	}
 	sendSSE("result", translateResumeStreamEvent{
 		Stage:      "complete",
 		Progress:   100,

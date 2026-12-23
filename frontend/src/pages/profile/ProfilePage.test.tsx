@@ -2,10 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 import { uploadAvatar } from '../../api/resumes';
+import { checkInPudding } from '../../api/pudding';
 import { fetchUserActivity } from '../../api/usage';
 import { api } from '../../utils/api';
 import { ConfirmProvider } from '../../components/common/ConfirmModal';
@@ -13,6 +14,7 @@ import { ToastProvider } from '../../components/common/Toast';
 import ProfilePage from '../ProfilePage';
 
 const profile = {
+  id: 'alice',
   username: 'Pudding',
   email: 'pudding@example.com',
   created_at: '2026-06-21 21:30',
@@ -50,11 +52,18 @@ vi.mock('../../api/resumes', () => ({ uploadAvatar: vi.fn() }));
 vi.mock('../../api/usage', () => ({ fetchUserActivity: vi.fn() }));
 vi.mock('../../components/common/FloatingHeader', () => ({ FloatingHeader: () => null }));
 
-function renderProfile(overrides: Partial<typeof profile> = {}) {
+function RouteProbe() {
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  return <button data-testid="route" onClick={() => navigate(-1)}>{search}</button>;
+}
+
+function renderProfile(overrides: Partial<typeof profile> = {}, initial = '/profile') {
   vi.stubGlobal('CSS', { supports: () => true });
   auth.profile = { ...profile, ...overrides };
   render(
-    <MemoryRouter initialEntries={['/profile']}>
+    <MemoryRouter initialEntries={[initial]}>
+      <RouteProbe />
       <ToastProvider>
         <ConfirmProvider>
           <Routes>
@@ -132,6 +141,68 @@ describe('ProfilePage', () => {
     expect(screen.getByText('每月 Token 上限').nextElementSibling).toHaveTextContent('10,000,000');
   });
 
+  it('refreshes the open wallet and its history when the avatar check-in completes', async () => {
+    const initial = { wallet: { balance: 10, frozen: 0 }, prices: {}, entries: [], official: false };
+    vi.spyOn(api, 'get').mockResolvedValueOnce(initial).mockResolvedValue({
+      ...initial, wallet: { balance: 11, frozen: 0 },
+      entries: [{ id: 'a', feature: 'checkin', amount: 1, status: 'completed', created_at: '2026-12-23T07:30:00Z' }],
+    });
+    vi.spyOn(api, 'post').mockResolvedValue({ balance: 11, checked_in: true, awarded: 1 });
+    renderProfile({}, '/profile?tab=redeem');
+    const panel = within(screen.getByRole('tabpanel', { name: '布丁钱包' }));
+    await panel.findByText('10');
+    expect(panel.queryByRole('checkbox')).not.toBeInTheDocument();
+    const history = within(panel.getByRole('region', { name: '布丁收支明细' }));
+    expect(history.getByText('暂无收支记录')).toBeVisible();
+    expect(panel.queryByText('文本润色')).not.toBeInTheDocument();
+    await act(async () => { await checkInPudding(); });
+    expect(await panel.findByText('11')).toBeVisible();
+    expect(history.getByText('每日签到')).toBeVisible();
+    expect(history.getByText('+1')).toBeVisible();
+  });
+
+  it('shows earnings and spending in one paginated card below the balance', async () => {
+    const user = userEvent.setup();
+    const base = { wallet: { balance: 12, frozen: 0 }, prices: {}, official: true };
+    const entry = { id: 'a', status: 'completed', created_at: '2026-12-23T07:30:00Z' };
+    const get = vi.spyOn(api, 'get')
+      .mockResolvedValueOnce({ ...base, more: true, entries: [
+        { ...entry, feature: 'polish', amount: -1 },
+        { ...entry, id: 'b', feature: 'grant', amount: 3 },
+        { ...entry, id: 'c', feature: 'ats', amount: -3, status: 'refunded' },
+      ] })
+      .mockResolvedValueOnce({ ...base, entries: [{ ...entry, feature: 'welcome', amount: 10 }] });
+    renderProfile({}, '/profile?tab=redeem');
+    const card = screen.getByRole('region', { name: '布丁收支明细' });
+    const history = within(card);
+    expect(await history.findByText('文本润色')).toBeVisible();
+    expect(card.previousElementSibling).toHaveTextContent('可用布丁');
+    expect(history.getByText('-1')).toHaveClass('text-red-600', 'dark:text-red-400');
+    expect(history.getByText('+3')).toHaveClass('text-emerald-700');
+    expect(history.getByText('已退还')).toBeVisible();
+    expect(history.getByText('0')).not.toHaveClass('text-red-600');
+    await user.click(history.getByText('下一页'));
+    expect(await history.findByText('+10')).toBeVisible();
+    expect(get).toHaveBeenCalledWith('/api/user/pudding?page=2');
+    expect(history.queryByText('文本润色')).toBeNull();
+  });
+
+  it('restores the wallet from a direct URL and follows tab history', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({
+      wallet: { balance: 11, frozen: 0 }, prices: {}, entries: [], official: false,
+    });
+    const user = userEvent.setup();
+    renderProfile({}, '/profile?tab=redeem');
+    expect(screen.getByRole('tab', { name: '布丁钱包', selected: true })).toBeVisible();
+    await screen.findByText('11');
+    await user.click(screen.getByRole('tab', { name: '安全设置' }));
+    expect(screen.getByTestId('route')).toHaveTextContent('?tab=security');
+    await user.click(screen.getByTestId('route'));
+    expect(screen.getByRole('tab', { name: '布丁钱包', selected: true })).toBeVisible();
+    await user.click(screen.getByRole('tab', { name: '账号概览' }));
+    expect(screen.getByTestId('route')).toHaveTextContent('?tab=overview');
+  });
+
   it('opens profile editing and switches to the inline password form using the keyboard', async () => {
     const user = userEvent.setup();
     renderProfile();
@@ -140,7 +211,7 @@ describe('ProfilePage', () => {
     await user.click(screen.getByRole('button', { name: '取消' }));
     const overview = screen.getByRole('tab', { name: '账号概览', selected: true });
     await user.click(overview);
-    await user.keyboard('{ArrowRight}');
+    await user.keyboard('{End}');
     expect(screen.getByRole('tab', { name: '安全设置', selected: true })).toHaveFocus();
     expect(document.documentElement).not.toHaveClass('modal-scroll-lock');
     const form = screen.getByRole('form', { name: '修改密码' });

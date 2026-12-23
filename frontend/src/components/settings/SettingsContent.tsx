@@ -12,7 +12,7 @@ export function SettingsContent({ isLoggedIn, profile }: { isLoggedIn: boolean; 
     <>
       <PreferencesSection settings={settings} />
       <StorageSection settings={settings} />
-      <AIServiceSection settings={settings} />
+      <AIServiceSection key={profile?.id} settings={settings} accountId={isLoggedIn ? profile?.id : undefined} />
       <ShortcutsSection settings={settings} />
     </>
   );

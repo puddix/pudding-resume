@@ -31,7 +31,10 @@ func recordAIUsage(c *gin.Context, feature string, cfg resolvedAIConfig, usage A
 		}
 	}
 
+	// Paid requests share an ID with their ledger entry for cost reconciliation.
+	// Custom-key requests receive an independent ID from the UUID callback.
 	logEntry := models.AIUsageLog{
+		ID:               models.UUID(cfg.PuddingTransactionID),
 		UserID:           models.UUID(userID),
 		Feature:          feature,
 		Provider:         cfg.Provider,

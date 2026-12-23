@@ -11,9 +11,10 @@ import (
 type AiServiceRequest struct {
 	Prompt string `json:"prompt" binding:"required"`
 	// Optional AI config for unauthenticated users (guest mode)
-	ApiUrl string `json:"api_url,omitempty"`
-	ApiKey string `json:"api_key,omitempty"`
-	Model  string `json:"model,omitempty"`
+	Pudding *puddingQuote `json:"pudding,omitempty"`
+	ApiUrl  string        `json:"api_url,omitempty"`
+	ApiKey  string        `json:"api_key,omitempty"`
+	Model   string        `json:"model,omitempty"`
 }
 
 type AiServiceResponse struct {
@@ -23,9 +24,10 @@ type AiServiceResponse struct {
 type TranslateResumeRequest struct {
 	ResumeData json.RawMessage `json:"resume_data" binding:"required"`
 	// Optional AI config for unauthenticated users (guest mode)
-	ApiUrl string `json:"api_url,omitempty"`
-	ApiKey string `json:"api_key,omitempty"`
-	Model  string `json:"model,omitempty"`
+	Pudding *puddingQuote `json:"pudding,omitempty"`
+	ApiUrl  string        `json:"api_url,omitempty"`
+	ApiKey  string        `json:"api_key,omitempty"`
+	Model   string        `json:"model,omitempty"`
 }
 
 type translateResumeStreamEvent struct {
@@ -38,11 +40,12 @@ type translateResumeStreamEvent struct {
 }
 
 type resolvedAIConfig struct {
-	ApiURL       string
-	ApiKey       string
-	Model        string
-	SystemPrompt string
-	Provider     string
+	PuddingTransactionID string
+	ApiURL               string
+	ApiKey               string
+	Model                string
+	SystemPrompt         string
+	Provider             string
 }
 
 const defaultSystemPrompt = "你是一位专业的简历撰写顾问。请根据用户提供的信息，生成一份结构完整、内容详实的 JSON 格式简历数据。"

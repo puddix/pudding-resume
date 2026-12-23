@@ -264,6 +264,9 @@ func Register(cfg *config.Config, emailCodes ...EmailCodeService) gin.HandlerFun
 				return err
 			}
 
+			if err := createPuddingWallet(tx, user.ID); err != nil {
+				return err
+			}
 			pref := models.UserPreference{
 				UserID:    user.ID,
 				ThemeMode: "system",

@@ -7,6 +7,10 @@
   .profile-tabs button { flex: 1; padding-inline: 6px; font-size: 13px; }
 }
 
+@container (max-width: 360px) {
+  .profile-tabs button svg { display: none; }
+}
+
 .profile-info {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;

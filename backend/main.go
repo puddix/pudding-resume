@@ -274,6 +274,9 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			user.GET("/preferences", handlers.GetPreferences)
 			user.PUT("/preferences", handlers.UpdatePreferences)
 			user.GET("/ai-usage", handlers.GetAIUsage)
+			user.GET("/pudding", handlers.GetPudding)
+			user.GET("/pudding/summary", handlers.PuddingSummary)
+			user.POST("/pudding/check-in", handlers.CheckInPudding)
 			user.GET("/activity", handlers.GetUserActivity)
 		}
 
@@ -357,6 +360,8 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 			// User management
 			admin.GET("/users", handlers.ListUsers)
 			admin.PUT("/users/:id/quota", handlers.UpdateUserQuota)
+			admin.POST("/users/:id/pudding", handlers.GrantPudding)
+			admin.PUT("/pudding/prices", handlers.SetPuddingPrices)
 			admin.PUT("/users/:id/reset-password", handlers.ResetUserPassword(cfg))
 			admin.DELETE("/users/:id", handlers.DeleteUser)
 			admin.POST("/users/:id/restore", handlers.RestoreUser)

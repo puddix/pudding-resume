@@ -44,7 +44,7 @@ describe('ImportButton', () => {
     fireEvent.click(screen.getByRole('button', { name: '导入简历' }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(label + ' 导入') }));
     expect(click).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: '取消' }));
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

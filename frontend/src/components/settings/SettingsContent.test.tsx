@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 import { loadSettings } from '../../utils/localSettings';
+import { usesOfficialAI } from '../../api/pudding';
+import type { UserProfile } from '../../types/auth';
 import { ToastProvider } from '../common/Toast';
 import { SettingsContent } from './SettingsContent';
 import { SETTINGS_SECTION_IDS } from './settingsNavigation';
@@ -22,6 +24,33 @@ function renderSettings() {
 }
 
 describe('SettingsContent', () => {
+  it('switches between official and custom AI without clearing the saved key', async () => {
+    const user = userEvent.setup();
+    const profile = { id: 'alice' } as UserProfile;
+    const view = <ToastProvider><SettingsContent isLoggedIn profile={profile} /></ToastProvider>;
+    const { unmount } = render(view);
+    const toggle = screen.getByRole('switch', { name: '启用自定义 AI 服务商' });
+    const fields = [
+      screen.getByLabelText('接口地址'), screen.getByLabelText('API Key'), screen.getByLabelText('模型名称'),
+      screen.getByRole('button', { name: '选择 AI 服务商' }), screen.getByRole('button', { name: '获取模型' }),
+    ];
+    expect(toggle).not.toBeChecked();
+    expect(usesOfficialAI('alice')).toBe(true);
+    fields.forEach(field => expect(field).toBeDisabled());
+    await user.click(toggle);
+    fields.forEach(field => expect(field).toBeEnabled());
+    expect(usesOfficialAI('alice')).toBe(false);
+    await user.type(screen.getByLabelText('API Key'), 'test-value');
+    await user.click(toggle);
+    fields.forEach(field => expect(field).toBeDisabled());
+    expect(usesOfficialAI('alice')).toBe(true);
+    unmount();
+    render(view);
+    expect(screen.getByLabelText('API Key')).toBeDisabled();
+    await user.click(screen.getByRole('switch', { name: '启用自定义 AI 服务商' }));
+    expect(screen.getByLabelText('API Key')).toHaveValue('test-value');
+  });
+
   it('keeps the named sections in navigation order and saves interval and export preferences', async () => {
     const user = renderSettings();
     expect(screen.getAllByRole('region').map(section => section.id)).toEqual(SETTINGS_SECTION_IDS);

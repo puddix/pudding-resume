@@ -74,6 +74,9 @@
   },
   "aiService": {
     "title": "AI Service",
+    "custom": "Use a custom AI provider",
+    "customHint": "Use your own API key without spending Pudding. Turning this off keeps your settings.",
+    "officialHint": "Official AI is selected. You’ll confirm the Pudding cost before each request.",
     "desc": "Configure AI features for resume optimization and suggestions",
     "configIncomplete": "AI configuration is incomplete",
     "noModelsFetched": "No models were found",

@@ -18,6 +18,7 @@ import { useFloatingEditor, registerFloatingEditorComplete } from '../../context
 import { useConfirm } from '../common/ConfirmModal';
 import { useToast } from '../common/Toast';
 import { Tooltip } from '../common/Tooltip';
+import { usesOfficialAI } from '../../api/pudding';
 import { aiPolish } from '../../api/ai';
 import { getAIConfig, validateAIConfig } from '../../utils/aiConfig';
 import { AiOptimizePanel, type OptimizeStatus, type OptimizeTab } from './AiOptimizePanel';
@@ -477,7 +478,7 @@ export function FloatingContentEditor() {
 
   const handleAiAction = useCallback(async () => {
     const aiConfigValidation = validateAIConfig(getAIConfig());
-    if (!aiConfigValidation.ok) {
+    if (!usesOfficialAI() && !aiConfigValidation.ok) {
       showToast(t('longTextEditor.toast.aiConfigMissing'), 'error');
       return;
     }

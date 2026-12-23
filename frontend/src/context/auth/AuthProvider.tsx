@@ -1,3 +1,4 @@
+import { setPuddingAccount } from '../../api/pudding';
 import React,{ createContext,useCallback,useContext,useEffect,useState } from 'react';
 import { removeCloudDiagnosisCaches } from '../../hooks/useDiagnosis';
 import type {
@@ -243,6 +244,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const accountId = profile?.id;
+  useEffect(() => {
+    setPuddingAccount(isLoggedIn ? accountId : undefined);
+    return () => setPuddingAccount(undefined);
+  }, [accountId, isLoggedIn]);
   const avatar = profile?.avatar;
   useEffect(() => {
     if (!isLoggedIn || !accountId || avatar) return;

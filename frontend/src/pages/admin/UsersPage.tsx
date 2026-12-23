@@ -11,6 +11,7 @@ import { RefreshCw, Users } from 'lucide-react';
 import { AdminButton, AdminCard, AdminInput, AdminModal, AdminPage, AdminPageHeader } from './adminStyles';
 import { UserTable, type UserAction, type UserColumn } from './UserTable';
 import { ListPagination } from './AdminListControls';
+import { GrantPudding, PuddingPrices } from './PuddingControls';
 import { UserListToolbar } from './UserListControls';
 import { getErrorMessage } from '../../utils/errors';
 
@@ -197,6 +198,7 @@ export default function UsersPage() {
         )}
         description={t('users.subtitle')}
       />
+      <PuddingPrices />
       <AdminCard className="admin-list admin-users p-3 sm:p-4">
         <UserListToolbar
           query={query}
@@ -262,6 +264,7 @@ export default function UsersPage() {
           </>
         }
       >
+        {quotaModal && <GrantPudding key={quotaModal.id} id={quotaModal.id} username={quotaModal.username} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <QuotaField
             label={t('users.quota.maxResumes')}

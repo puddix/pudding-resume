@@ -12,9 +12,10 @@ type PolishRequest struct {
 	Text          string `json:"text" binding:"required"`
 	SectionModule string `json:"section_module,omitempty"`
 	// Optional AI config for unauthenticated users (guest mode)
-	ApiUrl string `json:"api_url,omitempty"`
-	ApiKey string `json:"api_key,omitempty"`
-	Model  string `json:"model,omitempty"`
+	Pudding *puddingQuote `json:"pudding,omitempty"`
+	ApiUrl  string        `json:"api_url,omitempty"`
+	ApiKey  string        `json:"api_key,omitempty"`
+	Model   string        `json:"model,omitempty"`
 }
 
 type PolishResponse struct {
@@ -59,11 +60,11 @@ func PolishText(c *gin.Context) {
 	}
 
 	// 润色场景使用专用 system prompt，忽略 extractAIConfig 返回的用户自定义 prompt
-	cfg, err := extractAIConfig(c, req.ApiUrl, req.ApiKey, req.Model)
-	if err != nil {
-		respondError(c, http.StatusBadRequest, err.Error())
+	cfg, payment := beginAI(c, "polish", req.Pudding, req.ApiUrl, req.ApiKey, req.Model, len(req.Text)+len(req.SectionModule))
+	if payment == nil {
 		return
 	}
+	defer payment.settle(false)
 
 	// 构造用户消息：附带模块类型上下文
 	userMessage := "请优化以下简历文本：\n\n" + req.Text
@@ -74,6 +75,7 @@ func PolishText(c *gin.Context) {
 	// 调用 AI（润色文本可能较长，超时设为 60 秒）
 	startedAt := time.Now()
 	result, err := callAiApi(cfg.ApiURL, cfg.ApiKey, cfg.Model, polishSystemPrompt, userMessage, 60)
+	err = payment.publicError(err)
 	recordAIUsage(c, "polish", cfg, result.Usage, err == nil, err, time.Since(startedAt))
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, fmt.Sprintf("AI 润色失败: %v", err))
@@ -92,5 +94,9 @@ func PolishText(c *gin.Context) {
 		polishedText = strings.TrimSpace(req.Text)
 	}
 
+	if !payment.complete(c) {
+		respondError(c, 500, "布丁结算失败，请重试")
+		return
+	}
 	c.JSON(http.StatusOK, PolishResponse{Text: polishedText})
 }

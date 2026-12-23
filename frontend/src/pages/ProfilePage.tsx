@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
+import { Loader2, RefreshCw, ShieldCheck, UserRound, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
 import { FloatingHeader } from '../components/common/FloatingHeader';
@@ -13,11 +13,13 @@ import { EditProfileModal } from './profile/EditProfileModal';
 import { QuotaPanel } from './profile/QuotaPanel';
 import { ResumeActivityHeatmap } from './profile/ResumeActivityHeatmap';
 import { ProfileInfo } from './profile/ProfileInfo';
+import { PuddingWallet } from '../components/PuddingWallet';
 import { AccountSecurity } from './profile/AccountSecurity';
 import { DeactivateAccountModal } from './profile/DeactivateAccountModal';
 
 const tabs = [
   { id: 'overview', icon: UserRound },
+  { id: 'redeem', icon: Wallet },
   { id: 'security', icon: ShieldCheck },
 ] as const;
 
@@ -26,7 +28,14 @@ export default function ProfilePage() {
   const { isLoggedIn, profile, profileLoading, sessionLoading, setProfile, refreshProfile, logout } = useAuth();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation('auth');
-  const [tab, setTab] = useState<typeof tabs[number]['id']>('overview');
+  const [params, setParams] = useSearchParams();
+  const tab = tabs.find(item => item.id === params.get('tab'))?.id ?? 'overview';
+  const setTab = (id: typeof tabs[number]['id']) => {
+    if (params.get('tab') === id) return;
+    const next = new URLSearchParams(params);
+    next.set('tab', id);
+    setParams(next, { preventScrollReset: true });
+  };
   const [editOpen, setEditOpen] = useState(false);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const endingSession = useRef(false);
@@ -117,6 +126,10 @@ export default function ProfilePage() {
                 />
                 <QuotaPanel profile={profile} />
                 <ResumeActivityHeatmap />
+              </div>
+              <div id="profile-panel-redeem" role="tabpanel" aria-labelledby="profile-tab-redeem"
+                hidden={tab !== 'redeem'}>
+                {tab === 'redeem' && <PuddingWallet />}
               </div>
               <div id="profile-panel-security" role="tabpanel" aria-labelledby="profile-tab-security"
                 hidden={tab !== 'security'}>

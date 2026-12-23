@@ -14,9 +14,10 @@ type DiagnoseRequest struct {
 	Content  string `json:"content" binding:"required"`
 	Language string `json:"language,omitempty"` // "zh-CN" or "en-US"
 	// Optional AI config for unauthenticated users (guest mode)
-	ApiUrl string `json:"api_url,omitempty"`
-	ApiKey string `json:"api_key,omitempty"`
-	Model  string `json:"model,omitempty"`
+	Pudding *puddingQuote `json:"pudding,omitempty"`
+	ApiUrl  string        `json:"api_url,omitempty"`
+	ApiKey  string        `json:"api_key,omitempty"`
+	Model   string        `json:"model,omitempty"`
 }
 
 type DiagnoseItem struct {
@@ -151,11 +152,11 @@ func DiagnoseResume(c *gin.Context) {
 		return
 	}
 
-	cfg, err := extractAIConfig(c, req.ApiUrl, req.ApiKey, req.Model)
-	if err != nil {
-		respondError(c, http.StatusBadRequest, err.Error())
+	cfg, payment := beginAI(c, "diagnose", req.Pudding, req.ApiUrl, req.ApiKey, req.Model, len(req.Content))
+	if payment == nil {
 		return
 	}
+	defer payment.settle(false)
 
 	// Setup SSE response
 	c.Writer.Header().Set("Content-Type", "text/event-stream")
@@ -228,6 +229,7 @@ func DiagnoseResume(c *gin.Context) {
 		},
 	)
 
+	err = payment.publicError(err)
 	recordAIUsage(c, "diagnose", cfg, result.Usage, err == nil, err, time.Since(startedAt))
 
 	if err != nil {
@@ -239,7 +241,10 @@ func DiagnoseResume(c *gin.Context) {
 	}
 
 	var items []DiagnoseItem
-	if err := json.Unmarshal(result.Content, &items); err != nil {
+	if err := json.Unmarshal(result.Content, &items); err != nil || items == nil {
+		if err == nil {
+			err = fmt.Errorf("invalid diagnosis")
+		}
 		sendError(diagnoseParseErrorMessage(req.Language, err))
 		return
 	}
@@ -258,6 +263,10 @@ func DiagnoseResume(c *gin.Context) {
 	}
 
 	// 发送最终结果
+	if !payment.complete(c) {
+		sendError("布丁结算失败，请重试")
+		return
+	}
 	sendSSE("result", DiagnoseResponse{Items: replaceableItems})
 }
 

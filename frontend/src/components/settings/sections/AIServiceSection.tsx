@@ -1,10 +1,11 @@
-import { useRef } from 'react';
-import { Boxes, Check, ChevronDown, KeyRound, Link2, Loader2, RefreshCw, Sparkles } from 'lucide-react';
-import { SettingsSection } from '../SettingsSection';
+import { useRef, useState } from 'react';
+import { Boxes, Check, ChevronDown, KeyRound, Link2, Loader2, Plug, RefreshCw, Sparkles } from 'lucide-react';
+import { selectOfficialAI, usesOfficialAI } from '../../../api/pudding';
+import { SettingsRow, SettingsSection } from '../SettingsSection';
 import { AI_PROVIDER_OPTIONS } from '../settingsConstants';
 import type { SettingsPreferences } from '../useSettingsPreferences';
 
-export function AIServiceSection({ settings }: { settings: SettingsPreferences }) {
+export function AIServiceSection({ settings, accountId }: { settings: SettingsPreferences; accountId?: string }) {
   const {
     t, modelDropdownRef, apiUrlRef, handleApiUrlChange, handleApiKeyChange, handleModelChange,
     handleFetchModels, handleSelectModel, aiServiceApiUrl, aiServiceApiKey, aiServiceModel,
@@ -13,10 +14,29 @@ export function AIServiceSection({ settings }: { settings: SettingsPreferences }
   } = settings;
   const providerButton = useRef<HTMLButtonElement>(null);
   const fetchButton = useRef<HTMLButtonElement>(null);
+  const [custom, setCustom] = useState(() => !settings.isLoggedIn || (!!accountId && !usesOfficialAI(accountId)));
+
+  function toggleCustom() {
+    if (!accountId) return;
+    const enabled = !custom;
+    selectOfficialAI(accountId, !enabled);
+    setCustom(enabled);
+    setApiUrlDropdownOpen(false);
+    setModelDropdownOpen(false);
+  }
 
   return (
     <SettingsSection id="ai-service" icon={Sparkles} title={t('aiService.title')} description={t('aiService.desc')}>
-      <div className="admin-form settings-ai-form">
+      {settings.isLoggedIn && (
+        <SettingsRow icon={Plug} title={t('aiService.custom')} description={t(custom ? 'aiService.customHint' : 'aiService.officialHint')}>
+          <button type="button" role="switch" className="settings-switch"
+            aria-label={t('aiService.custom')} aria-checked={custom} aria-controls="ai-custom-fields"
+            disabled={!accountId} onClick={toggleCustom}>
+            <span aria-hidden />
+          </button>
+        </SettingsRow>
+      )}
+      <fieldset id="ai-custom-fields" disabled={!custom} className="admin-form settings-ai-form">
         <div className="min-w-0">
           <label htmlFor="ai-api-url" className="admin-label">
             <Link2 size={14} aria-hidden />{t('aiService.apiUrl')}
@@ -136,7 +156,7 @@ export function AIServiceSection({ settings }: { settings: SettingsPreferences }
               {fetchingModels ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
               {t('aiService.fetchModels')}
             </button>
-            {modelDropdownOpen && (
+            {custom && modelDropdownOpen && (
               <div className="admin-list-dropdown">
                 {availableModels.map((model, index) => (
                   <button
@@ -157,7 +177,7 @@ export function AIServiceSection({ settings }: { settings: SettingsPreferences }
             )}
           </div>
         </div>
-      </div>
+      </fieldset>
     </SettingsSection>
   );
 }

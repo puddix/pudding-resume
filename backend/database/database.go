@@ -62,6 +62,7 @@ func Init(cfg *config.Config) {
 	if err := DB.AutoMigrate(
 		&models.User{}, &models.UserPreference{},
 		&models.AIUsageLog{},
+		&models.PuddingWallet{}, &models.PuddingTransaction{}, &models.PuddingPrice{},
 		&models.Resume{}, &models.ResumeShare{},
 		&models.ThemeCategory{}, &models.TemplateCategory{}, &models.TemplateCategoryAlias{},
 		&models.ThemeLibrary{}, &models.TemplateLibrary{},

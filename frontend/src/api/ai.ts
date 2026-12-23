@@ -2,6 +2,7 @@
  * AI service API client.
  * Covers AI generation, diagnosis, model listing.
  */
+import { confirmPudding, usesOfficialAI, type Feature } from './pudding';
 import { api, apiAssetUrl, getAuthToken } from '../utils/api';
 import { assertAIConfig, getAIConfig, type AIConfigValidationOptions } from '../utils/aiConfig';
 import i18n from '../utils/i18n';
@@ -24,9 +25,14 @@ function withAIConfig(
   };
 }
 
+async function aiBody(feature: Feature, body: Record<string, unknown>) {
+  if (!usesOfficialAI()) return withAIConfig(body);
+  return { ...body, pudding: await confirmPudding(feature) };
+}
+
 /** AI service: POST /api/ai/service with optional guest AI config */
-export function aiService(prompt: string): Promise<{ resume_data: ResumeData }> {
-  const body = withAIConfig({ prompt });
+export async function aiService(prompt: string): Promise<{ resume_data: ResumeData }> {
+  const body = await aiBody('service', { prompt });
   return api.post('/api/ai/service', body);
 }
 
@@ -74,7 +80,7 @@ export async function translateResumeToEnglish(
   callbacks: TranslationStreamCallbacks = {},
   signal?: AbortSignal,
 ): Promise<{ resume_data: ResumeData }> {
-  const body = withAIConfig({ resume_data: resumeData });
+  const body = await aiBody('translate', { resume_data: resumeData });
   const url = apiAssetUrl('/api/ai/translate-resume');
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -170,7 +176,7 @@ export async function aiDiagnoseStream(
   language = i18n.language,
 ): Promise<void> {
   const normalizedLanguage = language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en-US';
-  const body = withAIConfig({ content, language: normalizedLanguage });
+  const body = await aiBody('diagnose', { content, language: normalizedLanguage });
   const url = apiAssetUrl('/api/ai/diagnose');
 
   const headers: Record<string, string> = {
@@ -263,12 +269,12 @@ export async function aiDiagnoseStream(
 }
 
 /** AI 文本润色：POST /api/ai/polish with optional guest AI config */
-export function aiPolish(text: string, sectionModule?: string): Promise<{ text: string }> {
-  const body = withAIConfig({ text, section_module: sectionModule });
+export async function aiPolish(text: string, sectionModule?: string): Promise<{ text: string }> {
+  const body = await aiBody('polish', { text, section_module: sectionModule });
   return api.post('/api/ai/polish', body);
 }
 
-export function analyzeAts(
+export async function analyzeAts(
   resumeData: ResumeData,
   jobDescription: string,
   language = i18n.language,
@@ -276,7 +282,7 @@ export function analyzeAts(
   signal?: AbortSignal,
 ): Promise<AtsAnalysisResult> {
   const normalizedLanguage = language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en-US';
-  const body = withAIConfig({
+  const body = await aiBody('ats', {
     resume_data: resumeData,
     job_description: jobDescription,
     language: normalizedLanguage,

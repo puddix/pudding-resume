@@ -40,25 +40,33 @@ func AiService(c *gin.Context) {
 		return
 	}
 
-	cfg, err := extractAIConfig(c, req.ApiUrl, req.ApiKey, req.Model)
-	if err != nil {
-		respondError(c, http.StatusBadRequest, err.Error())
+	cfg, payment := beginAI(c, "service", req.Pudding, req.ApiUrl, req.ApiKey, req.Model, len(req.Prompt))
+	if payment == nil {
 		return
 	}
+	defer payment.settle(false)
 
 	startedAt := time.Now()
 	result, err := generateResumeJSON(cfg, req.Prompt, callAiApiWithMaxTokens)
+	err = payment.publicError(err)
 	recordAIUsage(c, "service", cfg, result.Usage, err == nil, err, time.Since(startedAt))
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, fmt.Sprintf("AI 调用失败: %v", err))
 		return
 	}
 
-	if !json.Valid(result.Content) {
+	var resume struct {
+		PersonalInfo map[string]json.RawMessage
+	}
+	if json.Unmarshal(result.Content, &resume) != nil || resume.PersonalInfo == nil {
 		respondError(c, http.StatusInternalServerError, "AI 返回的数据格式无效，请重试")
 		return
 	}
 
+	if !payment.complete(c) {
+		respondError(c, 500, "布丁结算失败，请重试")
+		return
+	}
 	c.JSON(http.StatusOK, AiServiceResponse{
 		ResumeData: json.RawMessage(result.Content),
 	})

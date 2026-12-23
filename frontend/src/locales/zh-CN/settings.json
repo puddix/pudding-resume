@@ -74,6 +74,9 @@
   },
   "aiService": {
     "title": "AI 服务商",
+    "custom": "启用自定义 AI 服务商",
+    "customHint": "使用自己的 API Key，不消耗布丁。关闭后保留已填配置。",
+    "officialHint": "当前使用官方 AI，调用前会提示并确认布丁用量。",
     "desc": "配置 AI 相关能力，用于优化简历内容和生成建议",
     "configIncomplete": "AI 配置不完整",
     "noModelsFetched": "未获取到可用模型",

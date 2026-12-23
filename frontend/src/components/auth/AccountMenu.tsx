@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
 import { useNotifications } from '../../hooks/useNotifications';
 import { NotificationDialog } from '../common/NotificationCenter';
+import { PuddingSummaryCard } from './PuddingSummaryCard';
 import { LogoutDialog } from './LogoutDialog';
 
 export function AccountMenu({ openLogin }: { openLogin: () => void }) {
@@ -97,6 +98,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
               <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400" title={profile?.email}>{profile?.email}</p>
             </div>
           </div>
+          <PuddingSummaryCard key={profile?.id} onDetails={() => setOpen(false)} />
           {links.map(({ path, label, icon: Icon }) => (
             <Fragment key={path}>
               <Link

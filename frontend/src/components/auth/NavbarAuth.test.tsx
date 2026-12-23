@@ -26,6 +26,11 @@ vi.mock('../common/Toast', () => ({
   useToast: () => toastMocks,
 }));
 
+vi.mock('../../api/pudding', () => ({
+  fetchPuddingSummary: vi.fn().mockResolvedValue({ balance: 10, checked_in: false, awarded: 0, reset_in_ms: 60000 }),
+  checkInPudding: vi.fn().mockResolvedValue({ balance: 11, checked_in: true, awarded: 1, reset_in_ms: 60000 }),
+}));
+
 vi.mock('../../api/notifications', () => ({
   fetchPublishedNotifications: vi.fn().mockResolvedValue([]),
   markNotificationsRead: vi.fn(async (ids: string[]) => ids),
@@ -36,7 +41,7 @@ import { NavbarAuth } from './NavbarAuth';
 
 function LocationProbe() {
   const location = useLocation();
-  return <output data-testid="location">{location.pathname}</output>;
+  return <output data-testid="location">{location.pathname}{location.search}</output>;
 }
 
 function renderNavbar(initialEntry = '/') {
@@ -141,6 +146,20 @@ describe('NavbarAuth', () => {
     expect(screen.queryByRole('link', { name: '后台管理' })).toBeNull();
     fireEvent.click(screen.getByRole('link', { name: '个人中心' }));
     expect(screen.getByTestId('location').textContent).toBe('/profile');
+  });
+
+  it('checks in from the avatar and links to the wallet', async () => {
+    authState.isLoggedIn = true;
+    authState.username = 'Alex';
+    renderNavbar();
+    fireEvent.click(screen.getByRole('button', { name: 'Alex' }));
+    await screen.findByText('10');
+    expect(screen.queryByText('充值')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '签到 +1' }));
+    await screen.findByText('11');
+    expect(screen.getByRole('button', { name: '今日已签到' }).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('link', { name: '额度明细' }));
+    expect(screen.getByTestId('location').textContent).toBe('/profile?tab=redeem');
   });
 
   it('opens AI usage and admin from the avatar and dismisses on Escape or outside press', () => {

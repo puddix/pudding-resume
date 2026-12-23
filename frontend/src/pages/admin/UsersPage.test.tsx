@@ -152,7 +152,10 @@ describe('UsersPage', () => {
     const quota = within(screen.getByRole('dialog', { name: '修改配额' }));
     expect(quota.getByText('Alex')).toHaveClass('bg-indigo-50');
     expect(quota.getByLabelText('最大简历数')).toHaveValue(10);
-    expect(quota.getAllByRole('spinbutton')).toHaveLength(4);
+    expect(quota.getAllByRole('spinbutton')).toHaveLength(5);
+    expect(quota.getByRole('button', { name: '发放布丁' })).toBeDisabled();
+    await user.type(quota.getByRole('spinbutton', { name: '发放布丁' }), '12');
+    expect(quota.getByRole('button', { name: '发放布丁' })).toBeEnabled();
     await user.click(quota.getByRole('button', { name: '关闭' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     await user.click(table.getByRole('button', { name: '配额' }));
