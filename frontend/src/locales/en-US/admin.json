@@ -8,11 +8,16 @@
   "nav": {
     "dashboard": "Dashboard",
     "users": "Users",
+    "pudding": "Pudding & Billing",
     "templates": "Resume Templates",
     "notifications": "Notifications",
     "footer": "Homepage Footer",
     "fontSettings": "Font CDN",
     "logs": "Backend Logs"
+  },
+  "pudding": {
+    "title": "Pudding & Billing",
+    "subtitle": "Manage Pudding costs for AI features across the site."
   },
   "fontSettings": {
     "title": "Font CDN",

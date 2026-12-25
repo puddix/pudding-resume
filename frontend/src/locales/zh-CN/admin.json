@@ -8,11 +8,16 @@
   "nav": {
     "dashboard": "仪表盘",
     "users": "用户管理",
+    "pudding": "布丁与计费",
     "templates": "简历模板",
     "notifications": "通知管理",
     "footer": "首页页脚",
     "fontSettings": "字体 CDN",
     "logs": "后端日志"
+  },
+  "pudding": {
+    "title": "布丁与计费",
+    "subtitle": "管理全站 AI 功能的布丁消耗定价。"
   },
   "fontSettings": {
     "title": "字体 CDN",
