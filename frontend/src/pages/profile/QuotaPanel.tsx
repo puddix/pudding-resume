@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Download, FileText, Sparkles } from 'lucide-react';
+import { Download, FileText, Wallet } from 'lucide-react';
 import { workspaceCardClass } from '../../components/common/WorkspaceControls';
+import { fetchPuddingSummary } from '../../api/pudding';
 import type { UserProfile } from '../../types/auth';
 
 export function QuotaPanel({ profile }: { profile: UserProfile }) {
@@ -10,27 +12,35 @@ export function QuotaPanel({ profile }: { profile: UserProfile }) {
   const limit = profile.max_resumes ?? 0;
   const remaining = Math.max(0, limit - used);
   const percent = limit > 0 ? Math.min(100, Math.round(used / limit * 100)) : 0;
-  const daily = profile.daily_limit_tokens ?? 0;
-  const monthly = profile.monthly_limit_tokens ?? 0;
+  const [balance, setBalance] = useState<number | null>(null);
+
+  useEffect(() => {
+    let version = 0;
+    const refresh = async () => {
+      const request = ++version;
+      const summary = await fetchPuddingSummary().catch(() => null);
+      if (request === version && summary) setBalance(summary.balance);
+    };
+    void refresh();
+    window.addEventListener('pudding:updated', refresh);
+    return () => {
+      version++;
+      window.removeEventListener('pudding:updated', refresh);
+    };
+  }, []);
+
   const unlimited = t('controlCenterStats.unlimited');
+  const pudding = balance ?? profile.pudding_balance;
 
   const metrics = [
     { label: t('controlCenterStats.resumeCount'), value: format(used), icon: FileText, tone: 'blue' },
     { label: t('controlCenterStats.exportRemaining'), value: format(profile.export_count ?? 0), icon: Download, tone: 'teal' },
+    { label: t('controlCenterStats.puddingRemaining'), value: pudding == null ? '—' : format(pudding), icon: Wallet, tone: 'violet' },
   ];
-  if (daily > 0) {
-    metrics.push({ label: t('profile.dailyTokens'), value: format(daily), icon: Sparkles, tone: 'violet' });
-  }
-  if (monthly > 0) {
-    metrics.push({ label: t('profile.monthlyTokens'), value: format(monthly), icon: CalendarDays, tone: daily > 0 ? 'amber' : 'violet' });
-  }
-  if (daily <= 0 && monthly <= 0) {
-    metrics.push({ label: t('controlCenterStats.aiQuota'), value: unlimited, icon: Sparkles, tone: 'violet' });
-  }
 
   return (
     <section aria-label={t('profile.quota')} className={`admin-list profile-panel profile-quotas ${workspaceCardClass}`}>
-      <dl className="admin-overview-grid profile-metrics" data-limited={daily > 0 || monthly > 0}>
+      <dl className="admin-overview-grid profile-metrics">
         {metrics.map(({ label, value, icon: Icon, tone }) => (
           <div key={label} className="admin-overview-item" data-tone={tone}>
             <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-600 xl:gap-2 xl:text-sm">

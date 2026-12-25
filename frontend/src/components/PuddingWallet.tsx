@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarCheck, Gift, Receipt, RefreshCw, Sparkles, WalletCards } from 'lucide-react';
+import { CalendarCheck, Gift, Receipt, Sparkles, WalletCards } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { workspaceCardClass } from './common/WorkspaceControls';
 import { featureLabels, fetchWallet, type Wallet } from '../api/pudding';
@@ -13,32 +13,10 @@ export function PuddingWallet() {
 }
 
 function WalletPanel() {
-  const { i18n } = useTranslation();
-  const zh = i18n.language.startsWith('zh');
   const history = useHistoryPage();
-  const { data } = history;
-  const retry = zh ? '刷新钱包' : 'Refresh wallet';
 
   return (
-    <div className="grid min-w-0 gap-4 sm:gap-6">
-      <section className={panel}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 font-semibold">
-            🍮 {zh ? '可用布丁' : 'Pudding'} <span className="text-2xl tabular-nums text-[var(--list-accent)]">{data?.wallet.balance ?? '—'}</span>
-            {!!data?.wallet.frozen && <span>({zh ? '冻结' : 'Held'} {data.wallet.frozen})</span>}
-            <button type="button" onClick={() => window.dispatchEvent(new Event('pudding:updated'))} aria-label={retry} title={retry} className="rounded-lg p-2 text-[var(--list-muted)] hover:bg-[var(--list-subtle)] hover:text-[var(--list-accent)]"><RefreshCw size={15} /></button>
-          </h2>
-        </div>
-        {data && (
-          <p className="mt-1 text-xs text-[var(--list-muted)]">
-            {!data.official && (zh ? '官方 AI 尚未启用。' : 'Official AI is unavailable. ')}
-            {zh ? '自定义模型不扣布丁。官方 AI 按次收费，失败自动退还。' : 'Custom models use no Pudding. Official AI charges per task with refunds on failure.'}
-          </p>
-        )}
-      </section>
-
-      <HistoryCard history={history} />
-    </div>
+    <HistoryCard history={history} />
   );
 }
 
@@ -73,7 +51,7 @@ function HistoryCard({ history }: { history: ReturnType<typeof useHistoryPage> }
     : { earned: 'Credited', completed: 'Charged', pending: 'Held', refunded: 'Refunded' };
 
   return (
-    <section className={panel} aria-labelledby="pudding-history">
+    <section className={`${panel} min-h-[420px]`} aria-labelledby="pudding-history">
       <header className="admin-record-heading">
         <span className="admin-record-icon" aria-hidden><Receipt size={19} /></span>
         <h2 id="pudding-history">{zh ? '布丁收支明细' : 'Pudding transactions'}</h2>
@@ -123,12 +101,12 @@ function HistoryCard({ history }: { history: ReturnType<typeof useHistoryPage> }
 function Pagination({ data, page, setPage }: ReturnType<typeof useHistoryPage>) {
   const { i18n } = useTranslation();
   const zh = i18n.language.startsWith('zh');
-  if (!data || (page === 1 && !data.more)) return null;
+  if (!data) return null;
   return (
-    <div className="mt-4 flex justify-end gap-4 border-t border-[var(--list-line)] pt-4">
-      <button type="button" disabled={page === 1} className="disabled:opacity-40" onClick={() => setPage(page - 1)}>{zh ? '上一页' : 'Previous'}</button>
-      {page}
-      <button type="button" disabled={!data.more} className="disabled:opacity-40" onClick={() => setPage(page + 1)}>{zh ? '下一页' : 'Next'}</button>
-    </div>
+    <nav aria-label={zh ? '收支明细分页' : 'Transaction pagination'} className="mt-4 flex items-center justify-end gap-3 border-t border-[var(--list-line)] pt-4">
+      <span className="text-sm text-[var(--list-muted)]">{zh ? `第 ${page} 页` : `Page ${page}`}</span>
+      <button type="button" disabled={page === 1} className="rounded-lg border border-[var(--list-line)] px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40" onClick={() => setPage(page - 1)}>{zh ? '上一页' : 'Previous'}</button>
+      <button type="button" disabled={!data.more} className="rounded-lg border border-[var(--list-line)] px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40" onClick={() => setPage(page + 1)}>{zh ? '下一页' : 'Next'}</button>
+    </nav>
   );
 }

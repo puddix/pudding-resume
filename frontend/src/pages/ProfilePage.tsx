@@ -124,7 +124,7 @@ export default function ProfilePage() {
                   onAvatarUpdate={setProfile}
                   onEdit={() => setEditOpen(true)}
                 />
-                <QuotaPanel profile={profile} />
+                {tab === 'overview' && <QuotaPanel key={profile.id} profile={profile} />}
                 <ResumeActivityHeatmap />
               </div>
               <div id="profile-panel-redeem" role="tabpanel" aria-labelledby="profile-tab-redeem"

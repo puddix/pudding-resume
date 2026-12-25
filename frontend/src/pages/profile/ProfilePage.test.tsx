@@ -23,8 +23,7 @@ const profile = {
   used_resumes: 171,
   max_resumes: 10,
   export_count: 100,
-  daily_limit_tokens: 0,
-  monthly_limit_tokens: 0,
+  pudding_balance: 0,
 };
 
 const auth = {
@@ -86,6 +85,7 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  vi.spyOn(api, 'get').mockResolvedValue({ balance: 0 });
   vi.mocked(fetchUserActivity).mockResolvedValue({ heatmap: [], total_edits: 0, active_days: 0 });
 });
 
@@ -96,7 +96,9 @@ describe('ProfilePage', () => {
     expect(screen.getByRole('progressbar', { name: '简历额度' })).toHaveAttribute('aria-valuenow', '100');
     expect(screen.getByText('已使用 171 / 10 份')).toBeInTheDocument();
     expect(screen.getByText('剩余 0 份')).toBeInTheDocument();
-    expect(screen.getByText('不限')).toBeInTheDocument();
+    expect(screen.queryByText('不限')).toBeNull();
+    expect(screen.queryByText('AI 额度')).toBeNull();
+    expect(screen.getByText('剩余布丁').nextElementSibling).toHaveTextContent(/^0$/);
     expect(screen.queryByText('AI 用量趋势')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '查看详情' })).not.toBeInTheDocument();
   });
@@ -134,11 +136,17 @@ describe('ProfilePage', () => {
     expect(fetchUserActivity).toHaveBeenCalledTimes(1);
   });
 
-  it('distinguishes the daily and monthly limits and hides progress for unlimited resumes', async () => {
-    renderProfile({ max_resumes: 0, daily_limit_tokens: 200000, monthly_limit_tokens: 10000000 });
+  it('refreshes Pudding after check-in and keeps unlimited resumes separate', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({ balance: 999 }).mockResolvedValue({ balance: 1000 });
+    vi.spyOn(api, 'post').mockResolvedValue({ balance: 1000, checked_in: true, awarded: 1 });
+    renderProfile({ max_resumes: 0, pudding_balance: 998 });
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(screen.getByText('每日 Token 上限').nextElementSibling).toHaveTextContent('200,000');
-    expect(screen.getByText('每月 Token 上限').nextElementSibling).toHaveTextContent('10,000,000');
+    expect(screen.getByText('不限')).toBeVisible();
+    const balance = screen.getByText('剩余布丁').nextElementSibling;
+    expect(balance).toHaveTextContent(/^998$/);
+    expect(balance).toContainElement(await screen.findByText('999'));
+    await act(async () => { await checkInPudding(); });
+    expect(balance).toContainElement(await screen.findByText('1,000'));
   });
 
   it('refreshes the open wallet and its history when the avatar check-in completes', async () => {
@@ -150,13 +158,11 @@ describe('ProfilePage', () => {
     vi.spyOn(api, 'post').mockResolvedValue({ balance: 11, checked_in: true, awarded: 1 });
     renderProfile({}, '/profile?tab=redeem');
     const panel = within(screen.getByRole('tabpanel', { name: '布丁钱包' }));
-    await panel.findByText('10');
     expect(panel.queryByRole('checkbox')).not.toBeInTheDocument();
     const history = within(panel.getByRole('region', { name: '布丁收支明细' }));
-    expect(history.getByText('暂无收支记录')).toBeVisible();
+    expect(await history.findByText('暂无收支记录')).toBeVisible();
     expect(panel.queryByText('文本润色')).not.toBeInTheDocument();
     await act(async () => { await checkInPudding(); });
-    expect(await panel.findByText('11')).toBeVisible();
     expect(history.getByText('每日签到')).toBeVisible();
     expect(history.getByText('+1')).toBeVisible();
   });
@@ -176,7 +182,6 @@ describe('ProfilePage', () => {
     const card = screen.getByRole('region', { name: '布丁收支明细' });
     const history = within(card);
     expect(await history.findByText('文本润色')).toBeVisible();
-    expect(card.previousElementSibling).toHaveTextContent('可用布丁');
     expect(history.getByText('-1')).toHaveClass('text-red-600', 'dark:text-red-400');
     expect(history.getByText('+3')).toHaveClass('text-emerald-700');
     expect(history.getByText('已退还')).toBeVisible();
@@ -194,7 +199,7 @@ describe('ProfilePage', () => {
     const user = userEvent.setup();
     renderProfile({}, '/profile?tab=redeem');
     expect(screen.getByRole('tab', { name: '布丁钱包', selected: true })).toBeVisible();
-    await screen.findByText('11');
+    await screen.findByText('布丁钱包');
     await user.click(screen.getByRole('tab', { name: '安全设置' }));
     expect(screen.getByTestId('route')).toHaveTextContent('?tab=security');
     await user.click(screen.getByTestId('route'));

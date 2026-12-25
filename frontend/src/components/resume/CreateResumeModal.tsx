@@ -122,8 +122,26 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
   }
 
   const options = [
-    { icon: FileText, title: t('create.blank.title'), description: t('create.blank.description'), action: t('create.createNow'), onClick: handleCreate },
-    { icon: LayoutTemplate, title: t('create.fromTemplate.title'), description: t('create.fromTemplate.description'), action: t('create.fromTemplate.browse'), onClick: handleBrowseTemplates },
+    {
+      icon: FileText,
+      title: t('create.blank.title'),
+      description: t('create.blank.description'),
+      action: t('create.createNow'),
+      onClick: handleCreate,
+      accent: 'text-blue-600 dark:text-blue-400',
+      surface: 'bg-blue-50 text-blue-600 dark:bg-blue-400/10 dark:text-blue-300',
+      hover: 'hover:border-blue-300 hover:bg-blue-50/60 dark:hover:border-blue-400/40 dark:hover:bg-blue-400/10',
+    },
+    {
+      icon: LayoutTemplate,
+      title: t('create.fromTemplate.title'),
+      description: t('create.fromTemplate.description'),
+      action: t('create.fromTemplate.browse'),
+      onClick: handleBrowseTemplates,
+      accent: 'text-violet-600 dark:text-violet-400',
+      surface: 'bg-violet-50 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300',
+      hover: 'hover:border-violet-300 hover:bg-violet-50/60 dark:hover:border-violet-400/40 dark:hover:bg-violet-400/10',
+    },
   ];
 
   return (
@@ -135,21 +153,21 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
       className="max-w-[640px]"
     >
       <div className="space-y-3">
-        {options.map(({ icon: Icon, title, description, action, onClick }) => (
+        {options.map(({ icon: Icon, title, description, action, onClick, accent, surface, hover }) => (
           <button
             key={title}
             type="button"
             onClick={onClick}
-            className="group flex w-full flex-wrap items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] dark:border-slate-700"
+            className={`group flex w-full flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors ${hover} dark:border-slate-700 dark:bg-slate-900`}
           >
-            <span className="grid h-10 w-10 place-items-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
+            <span className={`grid h-10 w-10 place-items-center rounded-lg ${surface}`}>
               <Icon size={21} />
             </span>
             <span className="min-w-[120px] flex-1">
               <span className="block text-sm font-semibold">{title}</span>
               <span className="mt-1 block text-sm leading-5 text-slate-500 dark:text-slate-400">{description}</span>
             </span>
-            <span className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-[var(--theme-accent)]">
+            <span className={`ml-auto inline-flex items-center gap-1.5 text-sm font-medium ${accent}`}>
               {action}
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
             </span>

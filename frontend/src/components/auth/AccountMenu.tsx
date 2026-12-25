@@ -77,7 +77,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
         aria-expanded={isLoggedIn ? open : undefined}
         aria-controls={open ? panelId : undefined}
         onClick={isLoggedIn ? () => setOpen(!open) : openLogin}
-        className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-gray-600 outline-offset-2 transition-shadow hover:ring-2 aria-expanded:ring-2 ring-[var(--theme-accent)] ring-offset-2 dark:text-white dark:ring-offset-slate-900"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-gray-600 outline-offset-2 transition-shadow hover:ring-2 aria-expanded:ring-2 ring-[var(--theme-accent)] ring-offset-2 dark:text-white dark:ring-offset-slate-900"
       >
         {portrait}
       </button>
@@ -87,7 +87,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
           className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-5rem)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 text-left text-sm text-slate-900 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           <div className="mb-1 flex items-center gap-3 border-b border-slate-200 px-3 py-3 dark:border-slate-700">
-            <div aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-50 text-lg font-semibold text-blue-600 dark:bg-blue-950 dark:text-blue-300">{portrait}</div>
+            <div aria-hidden className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-blue-50 text-lg font-semibold text-blue-600 dark:bg-blue-950 dark:text-blue-300">{portrait}</div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <strong className="truncate" title={name || undefined}>{name}</strong>

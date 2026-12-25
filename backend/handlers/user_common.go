@@ -19,8 +19,7 @@ type UserProfileResponse struct {
 	MaxResumes             int    `json:"max_resumes"`
 	UsedResumes            int64  `json:"used_resumes"`
 	ExportCount            int    `json:"export_count"`
-	DailyLimitTokens       int    `json:"daily_limit_tokens"`
-	MonthlyLimitTokens     int    `json:"monthly_limit_tokens"`
+	PuddingBalance         *int64 `json:"pudding_balance"`
 	AutoSaveInterval       int    `json:"auto_save_interval"`
 	AiPolishEnabled        bool   `json:"ai_polish_enabled"`
 	ThemeMode              string `json:"theme_mode"`
@@ -98,6 +97,14 @@ func formatUserProfile(user *models.User) UserProfileResponse {
 	var quota models.UserQuota
 	database.DB.Where("user_id = ?", user.ID).First(&quota)
 
+	// Leave the snapshot unavailable if a legacy account has no wallet yet.
+	var wallet models.PuddingWallet
+	var balance *int64
+	result := database.DB.Select("balance").Where("user_id = ?", user.ID).Find(&wallet)
+	if result.Error == nil && result.RowsAffected > 0 {
+		balance = &wallet.Balance
+	}
+
 	// Fetch preference data
 	var pref models.UserPreference
 	database.DB.Where("user_id = ?", user.ID).First(&pref)
@@ -111,8 +118,7 @@ func formatUserProfile(user *models.User) UserProfileResponse {
 		MaxResumes:             quota.MaxResumes,
 		UsedResumes:            usedResumes,
 		ExportCount:            quota.ExportCount,
-		DailyLimitTokens:       quota.DailyLimitTokens,
-		MonthlyLimitTokens:     quota.MonthlyLimitTokens,
+		PuddingBalance:         balance,
 		AutoSaveInterval:       pref.AutoSaveInterval,
 		AiPolishEnabled:        pref.AiPolishEnabled,
 		ThemeMode:              normalizeThemeMode(pref.ThemeMode),

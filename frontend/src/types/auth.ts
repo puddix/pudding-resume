@@ -47,8 +47,7 @@ export interface UserProfile {
   max_resumes: number;         // maximum number of resumes the user can create
   used_resumes: number;        // current number of resumes created
   export_count: number;        // remaining export quota
-  daily_limit_tokens: number;   // daily AI token quota, 0 = unlimited
-  monthly_limit_tokens: number; // monthly AI token quota, 0 = unlimited
+  pudding_balance: number | null;
 	auto_save_interval: number;        // auto-save interval in seconds, 0 = disabled
 	ai_polish_enabled: boolean;        // whether AI polish is enabled
   theme_mode: 'light' | 'dark' | 'system'; // UI theme mode
