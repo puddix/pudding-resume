@@ -1,18 +1,15 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BarChart3 } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getLocaleFromPath } from '../../utils/localePath';
 import { normalizeLanguage } from '../../utils/localSettings';
 import { buildAuthPath } from '../../utils/authNavigation';
-import { useToast } from '../common/Toast';
 import { AccountMenu } from './AccountMenu';
-import { NotificationCenter } from '../common/NotificationCenter';
 
 export function NavbarAuth() {
   const { isLoggedIn, sessionLoading } = useAuth();
   const { t, i18n } = useTranslation('auth');
-  const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -24,35 +21,20 @@ export function NavbarAuth() {
     navigate(buildAuthPath(authLocale, 'login'), { state: { returnTo: currentPath } });
   };
 
-  const openUsage = () => {
-    if (!isLoggedIn) {
-      showToast(t('notLoggedIn'), 'info');
-      openLogin();
-      return;
-    }
-    navigate('/ai-usage');
-  };
-
   if (sessionLoading) {
     return null;
   }
 
-  const usageLabel = t('usageInfo', { defaultValue: '用量信息' });
-  const isUsageActive = location.pathname.startsWith('/ai-usage');
-
   return (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-      {!isLoggedIn && <NotificationCenter />}
-      <AccountMenu key={location.key} openLogin={openLogin} />
-      {!isLoggedIn && (
+      {isLoggedIn ? <AccountMenu key={location.key} openLogin={openLogin} /> : (
         <button
           type="button"
-          onClick={openUsage}
-          aria-label={usageLabel}
-          aria-current={isUsageActive ? 'page' : undefined}
-          className="hidden h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-foreground)] dark:text-white md:inline-flex"
+          onClick={openLogin}
+          className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 text-sm font-semibold text-[var(--theme-accent-foreground)] transition-opacity hover:opacity-85"
         >
-          <BarChart3 className="h-5 w-5" strokeWidth={3.6} />
+          <LogIn className="h-4 w-4" aria-hidden="true" />
+          {t('login.title')}
         </button>
       )}
     </div>

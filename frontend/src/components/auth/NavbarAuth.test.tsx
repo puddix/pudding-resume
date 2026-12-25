@@ -122,12 +122,12 @@ describe('NavbarAuth', () => {
     expect(screen.queryByText('剩余导出')).toBeNull();
   });
 
-  it('shows icon navigation instead of login and register buttons when logged out', () => {
+  it('shows only a login button when logged out', () => {
     renderNavbar();
 
     expect(screen.queryByRole('button', { name: /\u6ce8\u518c/ })).toBeNull();
     expect(screen.getByRole('button', { name: /\u767b\u5f55/ })).not.toBeNull();
-    expect(document.querySelector('svg.lucide-chart-column')).not.toBeNull();
+    expect(document.querySelector('.lucide-bell, .lucide-chart-column')).toBeNull();
   });
 
   it('opens the localized login page when a logged-out user clicks the profile icon', () => {
@@ -192,15 +192,6 @@ describe('NavbarAuth', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: '确定退出' })); });
     expect(authState.logout).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('location').textContent).toBe('/');
-  });
-
-  it('shows a hint and opens login without rendering the usage page when logged out', () => {
-    renderNavbar('/');
-
-    fireEvent.click(screen.getByRole('button', { name: /\u7528\u91cf\u4fe1\u606f/ }));
-
-    expect(toastMocks.showToast).toHaveBeenCalledWith('\u672a\u767b\u5f55\uff0c\u8bf7\u5148\u767b\u5f55', 'info');
-    expect(screen.getByTestId('location').textContent).toBe('/login');
   });
 
 });
