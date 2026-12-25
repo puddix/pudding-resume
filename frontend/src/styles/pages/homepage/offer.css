@@ -1,7 +1,6 @@
 .offer-section {
   position: relative;
   color: var(--homepage-ink);
-  scroll-margin-top: var(--app-header-height);
 }
 
 .offer-section::before {

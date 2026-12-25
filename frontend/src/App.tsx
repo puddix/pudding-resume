@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { FloatingHeader } from './components/common/FloatingHeader';
 import { RouteScrollReset } from './components/common/RouteScrollReset';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, parsePath, useLocation, useNavigate } from 'react-router-dom';
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -76,6 +77,24 @@ function LegacyLocaleRedirect() {
   return <Navigate to={replaceLocaleInUrl(location.pathname, location.search, location.hash, locale)} state={location.state} replace />;
 }
 
+function MainLayout() {
+  const { pathname } = useLocation();
+  const home = isPublicLocalePath(pathname);
+  const locale = getLocaleFromPath(pathname) || DEFAULT_LOCALE;
+  const pageStyle = home
+    ? 'homepage-root bg-[var(--homepage-paper)] text-gray-950 transition-colors duration-300 dark:text-slate-50'
+    : 'bg-[var(--bg-page)] text-gray-900 theme-color-transition';
+
+  return (
+    <div className={`app-layout ${pageStyle}`}>
+      <FloatingHeader homePath={getDefaultLocalePath(locale)} />
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Outlet />
+      </Suspense>
+    </div>
+  );
+}
+
 function LocalePublicLayout() {
   const location = useLocation();
   const locale = getLocaleFromPath(location.pathname) || DEFAULT_LOCALE;
@@ -151,28 +170,30 @@ function App() {
           <AuthProvider>
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
-                <Route path="/" element={<LocalePublicLayout />}>
-                  <Route index element={null} />
-                  <Route path="login" element={<LocaleAuthModal mode="login" />} />
-                  <Route path="register" element={<LocaleAuthModal mode="register" />} />
+                <Route element={<MainLayout />}>
+                  <Route path="/" element={<LocalePublicLayout />}>
+                    <Route index element={null} />
+                    <Route path="login" element={<LocaleAuthModal mode="login" />} />
+                    <Route path="register" element={<LocaleAuthModal mode="register" />} />
+                  </Route>
+                  <Route path="/en" element={<LocalePublicLayout />}>
+                    <Route index element={null} />
+                    <Route path="login" element={<LocaleAuthModal mode="login" />} />
+                    <Route path="register" element={<LocaleAuthModal mode="register" />} />
+                  </Route>
+                  <Route path="/zh-CN/*" element={<LegacyLocaleRedirect />} />
+                  <Route path="/en-US/*" element={<LegacyLocaleRedirect />} />
+                  <Route path="/resumes" element={<MyResumePage />} />
+                  <Route path="/resumes/page/:page" element={<MyResumePage />} />
+                  <Route path="/templates" element={<TemplatesPage />} />
+                  <Route path="/templates/page/:page" element={<TemplatesPage />} />
+                  <Route path="/templates/category/:slug" element={<TemplatesPage />} />
+                  <Route path="/templates/category/:slug/page/:page" element={<TemplatesPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
                 </Route>
-                <Route path="/en" element={<LocalePublicLayout />}>
-                  <Route index element={null} />
-                  <Route path="login" element={<LocaleAuthModal mode="login" />} />
-                  <Route path="register" element={<LocaleAuthModal mode="register" />} />
-                </Route>
-                <Route path="/zh-CN/*" element={<LegacyLocaleRedirect />} />
-                <Route path="/en-US/*" element={<LegacyLocaleRedirect />} />
-                <Route path="/resumes" element={<MyResumePage />} />
-                <Route path="/resumes/page/:page" element={<MyResumePage />} />
-                <Route path="/templates" element={<TemplatesPage />} />
-                <Route path="/templates/page/:page" element={<TemplatesPage />} />
-                <Route path="/templates/category/:slug" element={<TemplatesPage />} />
-                <Route path="/templates/category/:slug/page/:page" element={<TemplatesPage />} />
                 <Route path="/templates/:templateId/preview" element={<TemplatePreviewPage />} />
                 <Route path="/resume/:resumeId?" element={<ResumePage />} />
                 <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/ai-usage" element={<AIUsagePage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/admin" element={<AdminLayout />}>

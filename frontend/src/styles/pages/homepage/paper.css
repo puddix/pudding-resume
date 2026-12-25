@@ -5,14 +5,6 @@
   --header-surface: var(--homepage-paper);
 }
 
-@supports (animation-timeline: scroll(root)) and (animation-range: 0px 40px) {
-  .homepage-root .app-floating-header::before {
-    animation: app-header-reveal linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0px 40px;
-  }
-}
-
 .paper-hero {
   display: block;
   min-height: 100vh;
@@ -189,7 +181,6 @@
   transform: translate(-50%, 2px);
   box-shadow: 1px 1px var(--paper-button-shadow);
 }
-#capabilities-section { scroll-margin-top: var(--app-header-height); }
 .homepage-root .homepage-step-card { border: 2px solid #171b27; border-radius: 8px; box-shadow: 4px 5px #171b27; }
 @media (max-width: 780px), (max-height: 580px) {
   .paper-stage { padding: 16px 10px 80px; }

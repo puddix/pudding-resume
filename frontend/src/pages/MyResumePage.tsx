@@ -2,7 +2,6 @@ import { useCallback, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, AlertCircle, HardDrive, Plus } from 'lucide-react';
-import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { useAuth, isLocalStorageEnabled } from '../context/AuthContext';
 import { ImportButton } from '../components/import/ImportButton';
@@ -68,9 +67,7 @@ export default function MyResumePage() {
   };
 
   return (
-    <div className="app-layout bg-[var(--bg-page)] text-gray-900 theme-color-transition">
-      <FloatingHeader />
-
+    <>
       {/* ========== Main Content ========== */}
       <main className="app-content flex flex-col">
         {initialLoading ? (
@@ -206,6 +203,6 @@ export default function MyResumePage() {
         onClose={() => setShowCreateModal(false)}
       />
 
-    </div>
+    </>
   );
 }

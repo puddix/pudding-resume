@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Settings, HardDrive, Sparkles, Command } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { SettingsContent } from '../components/settings/SettingsContent';
 import {
@@ -184,32 +183,29 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="settings-page app-layout bg-[var(--bg-page)]">
-      <FloatingHeader />
-      <main ref={contentRef} className="pb-24">
-        <div className="app-content page-content">
-          <PageHeading title={t('page.title')} description={t('page.subtitle')} />
-          <div className="lg:flex lg:items-start lg:gap-10">
-            <nav className="settings-nav app-sidebar" aria-label={t('page.title')}>
-              {navigation.map(({ id, icon: Icon, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-current={activeSection === id ? 'location' : undefined}
-                  aria-controls={id}
-                  onClick={() => handleNavClick(id)}
-                >
-                  <Icon size={16} aria-hidden />
-                  {t(label)}
-                </button>
-              ))}
-            </nav>
-            <div className="min-w-0 flex-1 space-y-5 sm:space-y-6">
-              <SettingsContent isLoggedIn={isLoggedIn} profile={profile} />
-            </div>
+    <main ref={contentRef} className="settings-page pb-24">
+      <div className="app-content page-content">
+        <PageHeading title={t('page.title')} description={t('page.subtitle')} />
+        <div className="lg:flex lg:items-start lg:gap-10">
+          <nav className="settings-nav app-sidebar" aria-label={t('page.title')}>
+            {navigation.map(({ id, icon: Icon, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={activeSection === id ? 'location' : undefined}
+                aria-controls={id}
+                onClick={() => handleNavClick(id)}
+              >
+                <Icon size={16} aria-hidden />
+                {t(label)}
+              </button>
+            ))}
+          </nav>
+          <div className="min-w-0 flex-1 space-y-5 sm:space-y-6">
+            <SettingsContent isLoggedIn={isLoggedIn} profile={profile} />
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

@@ -41,7 +41,7 @@ html.modal-scroll-lock .app-layout > main {
   overflow: hidden;
 }
 
-.settings-page.app-layout section[id] {
+.app-layout > .settings-page section[id] {
   scroll-margin-top: min(var(--app-content-gap), 24px);
 }
 
