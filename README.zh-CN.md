@@ -87,9 +87,11 @@ curl http://localhost:8080/api/health
 |------|-----------|
 | `frontend` | Node.js 24 和 pnpm 构建前端，Nginx 1.30 Alpine 提供静态文件和单页路由，代理同源 `/api/` 请求并实时转发 AI 与导出进度流。 |
 | `backend` | Go 1.26 编译 Gin 服务。Debian 13 Slim 的软件源直接提供 Chromium、中文字体和时区数据。chromedp 通过 `/usr/bin/chromium` 访问同一容器内的临时页面，宿主机无需安装浏览器或桌面。 |
-| `database` | 使用后端默认支持的 PostgreSQL 17。官方镜像在空卷上创建数据库，后端启动时自动建表、迁移并初始化数据。 |
+| `database` | 使用后端默认支持的 PostgreSQL 18。官方镜像在空卷上创建数据库，后端启动时自动建表、迁移并初始化数据。 |
 
-数据库、头像和字体缓存分别保存在 `postgres_data`、`uploads`、`fonts` 命名卷。指定字体首次导出时会从运行时字体 CDN 下载并缓存。管理员可在后台的“字体 CDN”页面修改地址，无需重新构建前端。`VITE_FONT_BASE_URL` 和 `FONT_CDN_BASE_URL` 仅作为初始值和回退值。离线环境可将地址留空并提前将对应的 WOFF2 文件放进字体卷。
+> **升级提醒**　PostgreSQL 18 将新卷 `postgres_data_v18` 挂载到 `/var/lib/postgresql`。切换镜像不会自动迁移旧卷 `postgres_data` 中的 PostgreSQL 17 数据。请先备份旧库，在新卷中恢复并核对数据后再启动后端。
+
+数据库、头像和字体缓存分别保存在 `postgres_data_v18`、`uploads`、`fonts` 命名卷。指定字体首次导出时会从运行时字体 CDN 下载并缓存。管理员可在后台的“字体 CDN”页面修改地址，无需重新构建前端。`VITE_FONT_BASE_URL` 和 `FONT_CDN_BASE_URL` 仅作为初始值和回退值。离线环境可将地址留空并提前将对应的 WOFF2 文件放进字体卷。
 
 ### 可选服务
 

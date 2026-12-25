@@ -87,9 +87,11 @@ Open [http://localhost:8080](http://localhost:8080). The example uses local HTTP
 |---------|----------------|
 | `frontend` | Node.js 24 and pnpm build the app. Nginx 1.30 Alpine serves the SPA and proxies same-origin `/api/` requests, including AI streams and export progress. |
 | `backend` | Go 1.26 builds the Gin API. Debian 13 Slim provides Chromium, CJK fonts and time zone data through apt. Chromedp uses `/usr/bin/chromium` to open temporary pages inside the same container. The host needs no browser or graphical desktop. |
-| `database` | PostgreSQL 17 matches the backend's default driver. The official image creates the database on an empty volume. The API migrates and seeds it on startup. |
+| `database` | PostgreSQL 18 matches the backend's default driver. The official image creates the database on an empty volume. The API migrates and seeds it on startup. |
 
-Named volumes preserve PostgreSQL data (`postgres_data`), avatars (`uploads`) and cached fonts (`fonts`). Exports download missing WOFF2 files from the runtime font CDN on first use. The administrator can change this address from the `Font CDN` page without rebuilding the frontend. `VITE_FONT_BASE_URL` and `FONT_CDN_BASE_URL` provide the initial fallback value. For offline use, leave the address empty and prepopulate the fonts volume with the required files.
+> **Upgrade warning** PostgreSQL 18 mounts a new volume, `postgres_data_v18`, at `/var/lib/postgresql`. Switching images does not migrate PostgreSQL 17 data from `postgres_data`. Back up the old database first, then restore and verify the data on the new volume before starting the backend.
+
+Named volumes preserve PostgreSQL data (`postgres_data_v18`), avatars (`uploads`) and cached fonts (`fonts`). Exports download missing WOFF2 files from the runtime font CDN on first use. The administrator can change this address from the `Font CDN` page without rebuilding the frontend. `VITE_FONT_BASE_URL` and `FONT_CDN_BASE_URL` provide the initial fallback value. For offline use, leave the address empty and prepopulate the fonts volume with the required files.
 
 ### Optional services
 

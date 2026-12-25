@@ -8,4 +8,4 @@ services:
       database: !reset null
 
 volumes:
-  postgres_data: !reset null
+  postgres_data_v18: !reset null
