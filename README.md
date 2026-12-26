@@ -321,6 +321,14 @@ Redis stores short-lived verification codes, registration tickets, rate-limit co
 - Enable TLS for connections over public networks and configure `REDIS_TLS_SERVER_NAME`.
 - Use different `REDIS_KEY_PREFIX` values for development, testing, and production.
 
+### AI prompt management
+
+Admins can edit prompts at `/admin/ai-prompts` for polishing, translation, diagnosis, ATS analysis, import and generation. The backend creates the tables on startup and uses built-in defaults until publication. Upgrade the backend first so it can supply the schema for the updated import client.
+
+- Drafts leave live requests unchanged. Publishing takes effect immediately for both official and user-configured providers. Keep secrets and personal data out of prompts.
+- Load the default and publish to resume using the built-in prompt. Rolling back creates a new version. History covers editable instructions only. Fixed format rules always come from the running backend.
+- Test with anonymized samples using the official model when enabled or the model in personal settings. Comparisons make two calls. Providers may charge for tests even though they consume no Pudding. Format checks cannot verify factual accuracy.
+
 ### Frontend (`frontend/.env.development` / `.env.production`)
 
 | Variable | Description | Default |

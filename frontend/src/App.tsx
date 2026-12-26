@@ -14,6 +14,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const DashboardPage = lazy(() => import('./pages/admin/DashboardPage'));
 const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
+const AdminPromptsPage = lazy(() => import('./pages/admin/AIPromptsPage'));
 const AdminPuddingPage = lazy(() => import('./pages/admin/PuddingPage'));
 const AdminTemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
 const AdminLogsPage = lazy(() => import('./pages/admin/LogsPage'));
@@ -200,6 +201,7 @@ function App() {
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<DashboardPage />} />
                   <Route path="users" element={<UsersPage />} />
+                  <Route path="ai-prompts" element={<AdminPromptsPage />} />
                   <Route path="pudding" element={<AdminPuddingPage />} />
                   <Route path="templates" element={<AdminTemplatesPage />} />
                   <Route path="logs" element={<AdminLogsPage />} />

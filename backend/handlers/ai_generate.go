@@ -22,12 +22,31 @@ func generateResumeJSON(cfg resolvedAIConfig, prompt string, caller resumeGenera
 		cfg.ApiKey,
 		cfg.Model,
 		cfg.SystemPrompt,
-		"请根据以下描述生成简历 JSON：\n"+prompt,
+		prompt,
 		resumeGenerationTimeoutSeconds,
 		resumeGenerationMaxTokens,
 	)
 }
 
+func resumeUserMessage(key, content string) string {
+	switch key {
+	case "import-en":
+		return "Resume text:\n" + content
+	case "import-zh":
+		return "简历文本内容：\n" + content
+	default:
+		return "请根据以下描述生成简历 JSON：\n" + content
+	}
+}
+
+func validGeneratedResume(raw []byte) bool {
+	var resume struct {
+		PersonalInfo map[string]json.RawMessage `json:"personalInfo"`
+	}
+	return json.Unmarshal(raw, &resume) == nil && resume.PersonalInfo != nil
+}
+
+// AiService handles generation and text import with the same billing code.
 func AiService(c *gin.Context) {
 	var req AiServiceRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -40,14 +59,22 @@ func AiService(c *gin.Context) {
 		return
 	}
 
+	key := "generate"
+	if req.Task == "import" {
+		key = localizedPromptKey("import", req.Language)
+	} else if req.Task != "" && req.Task != "generate" {
+		respondError(c, 400, "未知简历任务")
+		return
+	}
 	cfg, payment := beginAI(c, "service", req.Pudding, req.ApiUrl, req.ApiKey, req.Model, len(req.Prompt))
 	if payment == nil {
 		return
 	}
 	defer payment.settle(false)
 
+	cfg.SystemPrompt = livePrompt(key)
 	startedAt := time.Now()
-	result, err := generateResumeJSON(cfg, req.Prompt, callAiApiWithMaxTokens)
+	result, err := generateResumeJSON(cfg, resumeUserMessage(key, req.Prompt), callAiApiWithMaxTokens)
 	err = payment.publicError(err)
 	recordAIUsage(c, "service", cfg, result.Usage, err == nil, err, time.Since(startedAt))
 	if err != nil {
@@ -55,10 +82,7 @@ func AiService(c *gin.Context) {
 		return
 	}
 
-	var resume struct {
-		PersonalInfo map[string]json.RawMessage
-	}
-	if json.Unmarshal(result.Content, &resume) != nil || resume.PersonalInfo == nil {
+	if !validGeneratedResume(result.Content) {
 		respondError(c, http.StatusInternalServerError, "AI 返回的数据格式无效，请重试")
 		return
 	}

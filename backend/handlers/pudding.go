@@ -273,7 +273,7 @@ func officialConfig() (resolvedAIConfig, bool) {
 	if url == "" || key == "" || model == "" {
 		return resolvedAIConfig{}, false
 	}
-	return resolvedAIConfig{ApiURL: url, ApiKey: key, Model: model, SystemPrompt: defaultSystemPrompt, Provider: detectAIProvider(url, model)}, true
+	return resolvedAIConfig{ApiURL: url, ApiKey: key, Model: model, Provider: detectAIProvider(url, model)}, true
 }
 
 type aiPayment struct {

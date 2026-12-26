@@ -144,8 +144,7 @@
       "markdownEmpty": "The Markdown file is empty.",
       "aiParseFailed": "AI parsing failed",
       "smartParseFailed": "Smart parsing failed: {{message}}"
-    },
-    "aiParsePrompt": "Extract the following resume text into structured JSON resume data.\n\nRequirements:\n1. Extract personal information (name, phone, email, job-search status, target role, preferred location, etc.)\n2. Extract education history (school, major, degree, dates, details, and achievements)\n3. Extract work experience (company, position, location, dates, and description)\n4. Extract project experience (project name, role, dates, link, and description)\n5. Extract skills into the skills string\n6. Extract honors when available\n7. Extract the professional summary or self-evaluation into the summary field\n8. If a field is missing from the source text, return an empty string or empty array for that field\n\nResume text:\n{{text}}\n\nReturn only a valid JSON object. Do not include markdown code fences or explanatory text."
+    }
   },
   "export": {
     "defaultFileName": "Resume",

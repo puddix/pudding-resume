@@ -31,8 +31,8 @@ async function aiBody(feature: Feature, body: Record<string, unknown>) {
 }
 
 /** AI service: POST /api/ai/service with optional guest AI config */
-export async function aiService(prompt: string): Promise<{ resume_data: ResumeData }> {
-  const body = await aiBody('service', { prompt });
+export async function aiService(prompt: string, importLanguage?: string): Promise<{ resume_data: ResumeData }> {
+  const body = await aiBody('service', importLanguage === undefined ? { prompt } : { prompt, task: 'import', language: importLanguage });
   return api.post('/api/ai/service', body);
 }
 

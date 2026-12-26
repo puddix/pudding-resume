@@ -10,6 +10,10 @@ import (
 	"time"
 )
 
+func translationUserMessage(projection string) string {
+	return "请将以下简历可见文本 JSON 翻译为英文。必须逐字段返回完全相同的 JSON 结构：\n" + projection
+}
+
 func TranslateResumeToEnglish(c *gin.Context) {
 	var req TranslateResumeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -122,8 +126,8 @@ func TranslateResumeToEnglish(c *gin.Context) {
 		cfg.ApiURL,
 		cfg.ApiKey,
 		cfg.Model,
-		translateResumeSystemPrompt,
-		"请将以下简历可见文本 JSON 翻译为英文。必须逐字段返回完全相同的 JSON 结构：\n"+compact.String(),
+		livePrompt("translate"),
+		translationUserMessage(compact.String()),
 		120,
 		func(accumulated string) {
 			receivedChars := len(accumulated)

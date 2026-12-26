@@ -61,7 +61,7 @@ func Init(cfg *config.Config) {
 	// Note: the database itself must be created manually beforehand.
 	if err := DB.AutoMigrate(
 		&models.User{}, &models.UserPreference{},
-		&models.AIUsageLog{},
+		&models.AIUsageLog{}, &models.AIPrompt{}, &models.AIPromptVersion{},
 		&models.PuddingWallet{}, &models.PuddingTransaction{}, &models.PuddingPrice{},
 		&models.Resume{}, &models.ResumeShare{},
 		&models.ThemeCategory{}, &models.TemplateCategory{}, &models.TemplateCategoryAlias{},
