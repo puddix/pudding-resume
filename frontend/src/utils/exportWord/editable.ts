@@ -3,26 +3,28 @@ import {
   HeadingLevel, ImageRun, LineRuleType, Packer, Paragraph, Table, TableBorders, TableCell,
   TableLayoutType, TableRow, TextRun, WidthType, type ParagraphChild,
 } from 'docx';
+import { ShapeRun } from 'docx/shapes';
 import { getFontStack } from '../../config/fonts';
 import { resolveThemeColor, type ThemeSettings } from '../../types/resume';
 import { removeDiagnosisMarks, removeExportExcluded } from '../exportHTML/domStyles';
 import { isSafeLinkUrl } from '../markdown/editableHtml';
-import { a4Size, portrait, renderIcons, watermarkHeader } from './images';
+import { a4Size, pageHeader, portrait, renderIcons, sidebarWidthMm } from './images';
 
 type Block = Paragraph | Table;
-type Column = { width: number; children: Block[]; fill?: string; inset?: number };
+type Column = { width: number; children: Block[]; fill?: string; inset?: number; right?: number };
 
-function columns(cells: Column[]) {
+function columns(cells: Column[], keepTogether = false) {
   return new Table({
     layout: TableLayoutType.FIXED,
     width: { size: cells.reduce((sum, c) => sum + c.width, 0), type: WidthType.DXA },
     columnWidths: cells.map(c => c.width),
     borders: TableBorders.NONE,
     rows: [new TableRow({
-      children: cells.map(({ width, children, fill, inset = 0 }) => new TableCell({
+      cantSplit: keepTogether,
+      children: cells.map(({ width, children, fill, inset = 0, right = inset }) => new TableCell({
         width: { size: width, type: WidthType.DXA },
         shading: fill ? { fill } : undefined,
-        margins: { left: inset, right: inset, top: 0, bottom: 0 },
+        margins: { left: inset, right, top: 0, bottom: 0 },
         children: children.length ? children : [new Paragraph('')],
       })),
     })],
@@ -38,6 +40,23 @@ function color(value: string) {
 
 const twips = (pixels: string) => Math.max(0, Math.round((parseFloat(pixels) || 0) * 15));
 
+// The preview uses grid gaps and wrapper margins which disappear when its
+// contents are flattened into Word paragraphs.
+function sidebarSpacing(el: HTMLElement, title: boolean, entryField: boolean) {
+  const block = el.matches('h2') && el.closest('.left-sidebar-two-column-sidebar-block, .azure-sidebar-block');
+  const section = title && el.closest('[data-page-section]');
+  const group = el.matches('li:last-child') && el.closest('[data-page-entry]');
+  const row = entryField && el.closest('.entry-title-row');
+  return {
+    before: Math.max(
+      block ? twips(getComputedStyle(block).marginTop) : 0,
+      !entryField && el.previousElementSibling && el.parentElement ? twips(getComputedStyle(el.parentElement).rowGap) : 0,
+      section && section.closest('[data-animated-section]')?.previousElementSibling ? twips(getComputedStyle(section).marginBottom) : 0,
+    ),
+    after: group ? twips(getComputedStyle(group).marginBottom) : row ? twips(getComputedStyle(row).marginBottom) : 0,
+  };
+}
+
 export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettings) {
   // Each clipped page contains the same complete flow translated to its page offset.
   // Use it once, allowing Word to paginate when the user edits their text.
@@ -51,12 +70,20 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
   const sidebar = flow.querySelector<HTMLElement>('aside');
   const main = flow.querySelector<HTMLElement>('main');
   const accent = resolveThemeColor(theme).slice(1);
+  const lightSidebar = theme.layoutId === 'left-sidebar-two-column';
+  const sidebarFill = sidebar && main ? (lightSidebar ? 'EEF3FB' : accent) : undefined;
+  const vertical = mm(theme.pageMargin);
+  const sideInset = sidebar ? twips(getComputedStyle(sidebar).paddingLeft) || mm(6.5) : 0;
   const font = getFontStack(theme.typography.fontFamily).split(',')[0].replace(/'/g, '');
   const [icons, photo, headers] = await Promise.all([
     renderIcons(paper),
     flow.querySelector('[data-page-section="personal"]') ? portrait(paper) : undefined,
-    watermarkHeader(theme.watermark),
+    pageHeader(theme.watermark, sidebarFill),
   ]);
+  // Word applies the tallest cell's top margin to the entire row. Keep the
+  // sidebar's extra space on its first paragraph so the main column stays put.
+  const sideTop = photo ? Math.round(photo.y * 15) : sidebar ? twips(getComputedStyle(sidebar).paddingTop) : 0;
+  const sideBefore = Math.max(0, sideTop - vertical);
 
   function text(value: string, el: Element) {
     const style = getComputedStyle(el);
@@ -105,6 +132,20 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
     const alignment = align ?? (style.justifyContent === 'center' || style.textAlign === 'center'
       ? 'center' : style.justifyContent === 'flex-end' || style.textAlign === 'right' ? 'right' : 'left');
     const runs = inline(el);
+    const inSidebar = sidebar?.contains(el);
+    const barTitle = lightSidebar && title && main?.contains(el);
+    if (barTitle) {
+      runs.unshift(new ShapeRun({
+        type: 'roundedRectangle', adjustments: { cornerRadius: 50 },
+        transformation: { width: 96 / 25.4, height: 5.2 * 96 / 25.4 },
+        fill: accent, line: 'none', run: { position: '-3pt' },
+      }), text('  ', el));
+    }
+    const sideRule = inSidebar && lightSidebar && (title || el.matches('h2'));
+    const underline = sideRule || (title && !fill && !barTitle);
+    const gaps = sidebar ? sidebarSpacing(el, title, !!align) : { before: 0, after: 0 };
+    const startGap = inSidebar && name && !photo ? sideBefore : 0;
+    const listIndent = sidebar && el.matches('ul.list-disc > li') ? { left: mm(4), hanging: mm(3) } : undefined;
     if (el.matches('ol > li')) {
       const number = Array.from(el.parentElement!.children).indexOf(el) + 1;
       runs.unshift(text(number + '. ', el));
@@ -117,10 +158,15 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
       keepNext: heading || name,
       bullet: el.matches('ul.list-disc > li') ? { level: 0 } : undefined,
       shading: fill ? { fill } : undefined,
-      border: title && !fill ? { bottom: { style: BorderStyle.SINGLE, size: 6, color: accent, space: 2 } } : undefined,
+      indent: sideRule || (inSidebar && lightSidebar && !el.closest('[data-page-section="personal"]'))
+        ? { ...listIndent, right: mm(8) } : listIndent,
+      border: underline ? { bottom: {
+        style: BorderStyle.SINGLE, size: sideRule ? 9 : 6, color: accent,
+        space: sidebar ? Math.round(twips(style.paddingBottom) / 20) : 2,
+      } } : undefined,
       spacing: {
-        before: Math.max(twips(style.marginTop), heading ? 100 : 0),
-        after: Math.max(twips(style.marginBottom), heading ? 70 : 20),
+        before: Math.max(twips(style.marginTop), gaps.before, startGap, heading && !sidebar ? 100 : 0),
+        after: Math.max(twips(style.marginBottom), gaps.after, heading ? 70 : 20) + (sidebar && underline ? twips(style.paddingBottom) : 0),
         line: line || Math.round(theme.typography.lineSpacing * 240),
         lineRule: line ? LineRuleType.AT_LEAST : LineRuleType.AUTO,
       },
@@ -130,20 +176,35 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
   function entry(el: HTMLElement, width: number) {
     const fields = Array.from(el.children) as HTMLElement[];
     const third = Math.round(width / 3);
-    const dateWidth = fields.length === 3 ? third : Math.min(Math.round(width * 0.42), mm(49));
-    return columns(fields.map((field, i) => {
-      const last = i === fields.length - 1;
-      const parts = last && field.childElementCount ? Array.from(field.children) as HTMLElement[] : [field];
-      return {
-        width: last ? dateWidth : i === 1 ? third : width - dateWidth - (fields.length === 3 ? third : 0),
-        children: parts.map(part => paragraph(part, last ? 'right' : i ? 'center' : 'left')),
-      };
+    const date = fields.pop()!;
+    const measured = sidebar && date.getBoundingClientRect().width;
+    const dateWidth = fields.length === 2 ? third : Math.min(
+      Math.round(width * 0.42), measured ? Math.round(measured * 15) + mm(4) : mm(49),
+    );
+    const parts = date.childElementCount ? Array.from(date.children) as HTMLElement[] : [date];
+    const dateCell = { width: dateWidth, children: parts.map(part => paragraph(part, 'right')) };
+    // The compact preview wraps a long employer, keeping the role and
+    // dates alongside its first line. Give the role its own cell in this case.
+    const primary = fields[0]?.querySelector<HTMLElement>('[data-entry-title-primary]');
+    const secondary = fields[0]?.querySelector<HTMLElement>('[data-entry-title-secondary]');
+    if (sidebar && fields.length === 1 && primary && secondary && primary.offsetHeight > secondary.offsetHeight * 1.5) {
+      const roleWidth = Math.min(Math.round(secondary.offsetWidth * 15) + mm(3), Math.round((width - dateWidth) * 0.6));
+      return columns([
+        { width: width - roleWidth - dateWidth, right: mm(2), children: [paragraph(primary, 'left')] },
+        { width: roleWidth, children: [paragraph(secondary, 'left')] },
+        dateCell,
+      ], true);
+    }
+    const cells = fields.map((field, i) => ({
+      width: i === 1 ? third : width - dateWidth - (fields.length === 2 ? third : 0),
+      children: [paragraph(field, i ? 'center' : 'left')],
     }));
+    return columns([...cells, dateCell], !!sidebar);
   }
 
   function blocks(el: HTMLElement, width: number): Block[] {
     if (el.matches('.personal-photo, img, [aria-hidden="true"]') || getComputedStyle(el).display === 'none') return [];
-    if (el.matches('.entry-title-row, [data-section="honors"][data-page-entry]')) return [entry(el, width)];
+    if (el.matches('.entry-title-row, [data-section="honors"][data-page-entry]')) return el.childElementCount ? [entry(el, width)] : [];
     const row = el.matches('.section-header, h1, h2, [data-page-atom], .flex-wrap, .azure-sidebar-contact-item, .left-sidebar-two-column-contact-item');
     const children = Array.from(el.children).filter((child): child is HTMLElement => child instanceof HTMLElement);
     if (row || !children.some(child => child.matches('div, ul, ol, li, p, h1, h2, [data-page-atom]'))) {
@@ -159,8 +220,12 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
       if (!photo && !banner) return blocks(section, width);
       const inset = banner ? mm(3) : 0;
       const picWidth = photo ? Math.min(Math.round(photo.w * 15), sidebar ? width : Math.round(width / 3)) : 0;
+      const photoSlot = section.querySelector('.azure-sidebar-photo, .left-sidebar-two-column-photo');
       const pic = photo && new Paragraph({
-        alignment: AlignmentType.CENTER,
+        alignment: sidebar ? AlignmentType.LEFT : AlignmentType.CENTER,
+        indent: sidebar ? { left: Math.max(0, Math.min(width - picWidth, Math.round(photo.x * 15) - sideInset)) } : undefined,
+        spacing: sidebar ? { before: sideBefore, after: photoSlot ? twips(getComputedStyle(photoSlot).marginBottom) : mm(7) } : undefined,
+        keepNext: !!sidebar,
         children: [new ImageRun({
           type: 'png', data: photo.data,
           transformation: { width: picWidth / 15, height: picWidth / 15 * photo.h / photo.w },
@@ -175,12 +240,20 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
     });
   }
 
-  const vertical = mm(theme.pageMargin);
   const horizontal = sidebar ? 0 : vertical;
-  const children = sidebar && main ? [columns([
-    { width: mm(52), inset: mm(4), fill: theme.layoutId === 'azure-sidebar' ? accent : 'EEF3FB', children: sectionBlocks(sidebar, mm(44)) },
-    { width: mm(158), inset: mm(9), children: sectionBlocks(main, mm(140)) },
-  ])] : sectionBlocks(flow, mm(210) - 2 * horizontal);
+  function sidebarTable(side: HTMLElement, body: HTMLElement) {
+    const width = mm(sidebarWidthMm);
+    const mainWidth = a4Size.width - width;
+    const style = getComputedStyle(body);
+    const inset = twips(style.paddingLeft) || mm(9);
+    const right = twips(style.paddingRight) || mm(lightSidebar ? 11 : 8);
+    return columns([
+      { width, inset: sideInset, right: 0, fill: sidebarFill,
+        children: sectionBlocks(side, width - sideInset) },
+      { width: mainWidth, inset, right, children: sectionBlocks(body, mainWidth - inset - right) },
+    ]);
+  }
+  const children = sidebar && main ? [sidebarTable(sidebar, main)] : sectionBlocks(flow, mm(210) - 2 * horizontal);
 
   return new Document({
     sections: [{

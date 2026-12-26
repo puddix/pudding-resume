@@ -1,9 +1,11 @@
 import { convertMillimetersToTwip, Header, HorizontalPositionRelativeFrom, ImageRun, LineRuleType, Paragraph, VerticalPositionRelativeFrom } from 'docx';
+import { ShapeRun } from 'docx/shapes';
 import type { WatermarkSettings } from '../../types/resume';
 
 const width = 210 * 96 / 25.4;
 const height = 297 * 96 / 25.4;
 export const a4Size = { width: convertMillimetersToTwip(210), height: convertMillimetersToTwip(297) };
+export const sidebarWidthMm = 52;
 
 export function fixedPage(data: Uint8Array, pageNumber: number) {
   // Inline full-page images leave space for a baseline and may add a blank page.
@@ -38,7 +40,30 @@ function drawing(w: number, h: number) {
   return ctx;
 }
 
-export async function watermarkHeader(settings: WatermarkSettings) {
+export async function pageHeader(settings: WatermarkSettings, sidebarFill?: string) {
+  const children: Paragraph[] = [];
+  if (sidebarFill) {
+    // A table's shading stops at the last row and cannot cover page margins.
+    // Anchor the strip to the paper so it repeats when Word repaginates.
+    children.push(new Paragraph({
+      spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT },
+      children: [new ShapeRun({
+        type: 'rectangle', fill: sidebarFill, line: 'none',
+        transformation: { width: sidebarWidthMm * 96 / 25.4, height },
+        floating: {
+          horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 },
+          verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 0 },
+          behindDocument: true, allowOverlap: true, zIndex: 1,
+        },
+      })],
+    }));
+  }
+  const watermark = await watermarkLayer(settings);
+  if (watermark) children.push(watermark);
+  return children.length ? { default: new Header({ children }) } : undefined;
+}
+
+async function watermarkLayer(settings: WatermarkSettings) {
   if (!settings.enabled || !settings.content.trim()) return undefined;
   const ctx = drawing(width, height);
   const [cols, rows] = { low: [3, 3], medium: [4, 4], high: [5, 6] }[settings.density];
@@ -56,7 +81,7 @@ export async function watermarkHeader(settings: WatermarkSettings) {
       ctx.restore();
     }
   }
-  return { default: new Header({ children: [fixedPage(await pngBytes(ctx.canvas), 1)] }) };
+  return fixedPage(await pngBytes(ctx.canvas), 1);
 }
 
 export async function portrait(paper: HTMLElement) {
@@ -77,8 +102,10 @@ export async function portrait(paper: HTMLElement) {
   ctx.roundRect(0, 0, w, h, radius.endsWith('%') ? Math.min(w, h) / 2 : parseFloat(radius) || 0);
   ctx.clip();
   ctx.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh);
-  const left = frame.getBoundingClientRect().left - paper.getBoundingClientRect().left < paper.offsetWidth / 2;
-  return { data: await pngBytes(ctx.canvas), w, h, left };
+  const rect = frame.getBoundingClientRect();
+  const page = paper.getBoundingClientRect();
+  const x = rect.left - page.left;
+  return { data: await pngBytes(ctx.canvas), w, h, left: x < paper.offsetWidth / 2, x, y: rect.top - page.top };
 }
 
 function contactIconOffset(svg: SVGSVGElement, height: number) {

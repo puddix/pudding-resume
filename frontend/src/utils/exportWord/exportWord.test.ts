@@ -95,6 +95,52 @@ describe('Word resume export', () => {
     expect(text).toBe('SQLCompanyRole2025Achievement');
   });
 
+  it.each([
+    { layoutId: 'left-sidebar-two-column', fill: 'EEF3FB', bar: true },
+    { layoutId: 'azure-sidebar', fill: '248F83', bar: false },
+  ])('repeats a full-height strip and uses the correct heading decoration for $layoutId', async ({ layoutId, fill, bar }) => {
+    const snapshot = preview(`
+      <aside style="padding: 72px 0 0 24px">
+        <div data-page-section="personal"><h1>姓名</h1><h2>联系方式</h2></div>
+      </aside>
+      <main><div data-page-section="education"><div class="section-header"><span class="section-header-bar"></span><span>教育经历</span></div></div></main>`);
+    const { xml, zip, text } = await unpack(await editableDocument(snapshot, {
+      ...theme, layoutId, pageMargin: 10, themeColor: '#248F83',
+    }));
+    expect(text.replace(/\s/g, '')).toBe('姓名联系方式教育经历');
+    const header = await zip.file('word/header1.xml')!.async('string');
+    expect(xml).toContain('<w:headerReference w:type="default"');
+    expect(header).toContain('behindDoc="1"');
+    expect(header.match(/relativeFrom="page"/g)).toHaveLength(2);
+    expect(header).toContain('<wp:extent cx="1872000" cy="10692000"/>');
+    expect(header).toContain(`<a:srgbClr val="${fill}"/>`);
+    expect(xml).toContain('<w:left w:type="dxa" w:w="360"/>');
+    expect(xml).not.toMatch(/<w:tcMar><w:top [^>]*w:w="[1-9]/);
+    const paragraphs = xml.match(/<w:p>.*?<\/w:p>/g)!;
+    const contact = paragraphs.find(p => p.includes('联系方式'))!;
+    const education = paragraphs.find(p => p.includes('教育经历'))!;
+    expect(contact.includes('<w:pBdr>')).toBe(bar);
+    expect(education.includes('prst="roundRect"')).toBe(bar);
+    expect(education.includes('<w:pBdr>')).toBe(!bar);
+  });
+
+  it('keeps a wrapping employer, role and dates together without locking the full sidebar row', async () => {
+    const snapshot = preview(`
+      <aside></aside><main><div data-page-section="work"><div data-page-entry style="margin-bottom:12px">
+        <div class="entry-title-row"><div><span data-entry-title-primary>公司</span><span data-entry-title-secondary>岗位</span></div><span>2026</span></div>
+        <ul><li data-page-atom>工作内容</li></ul>
+      </div></div></main>`);
+    const primary = snapshot.querySelector('[data-entry-title-primary]')!;
+    const secondary = snapshot.querySelector('[data-entry-title-secondary]')!;
+    Object.defineProperty(primary, 'offsetHeight', { value: 40 });
+    Object.defineProperties(secondary, { offsetHeight: { value: 20 }, offsetWidth: { value: 120 } });
+    const { xml, text } = await unpack(await editableDocument(snapshot, { ...theme, layoutId: 'azure-sidebar' }));
+    expect(text).toBe('公司岗位2026工作内容');
+    expect(xml.match(/<w:tc>/g)).toHaveLength(5);
+    expect(xml.match(/<w:cantSplit\/>/g)).toHaveLength(1);
+    expect(xml).toContain('w:after="180"');
+  });
+
   it('anchors one image per sheet with no trailing page break', async () => {
     const pages = [1, 2].map(n => fixedPage(Uint8Array.of(n), n));
     const { xml, text } = await unpack(new Document({ sections: [{ children: pages }] }));
