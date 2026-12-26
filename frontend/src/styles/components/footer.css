@@ -1,3 +1,25 @@
+/* Local subsets for the built-in footer. Custom text can fall back to system fonts. */
+@font-face {
+  font-family: 'Footer Inter';
+  src: url('/fonts/footer/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pudding Footer SC';
+  src: url('/fonts/footer/zh.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Subset of Douyin Sans Bold. */
+@font-face {
+  font-family: 'Pudding Footer Heading';
+  src: url('/fonts/footer/heading.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
 .footer-viewport {
   container: footer / inline-size;
 }
@@ -8,7 +30,9 @@
   padding: 32px 40px 30px;
   overflow-wrap: anywhere;
   color: #525d71;
-  font-size: 15px;
+  font-family: 'Footer Inter', 'Pudding Footer SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-feature-settings: 'ss01', 'ss02', 'ss03';
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -33,9 +57,10 @@
 }
 
 .footer-columns h2 {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   color: var(--homepage-ink);
-  font-size: 17px;
+  font-family: 'Pudding Footer Heading', 'Footer Inter', system-ui, sans-serif;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -43,15 +68,15 @@
 .footer-link {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-height: 36px;
+  gap: 8px;
+  min-height: 32px;
   overflow-wrap: anywhere;
 }
 
 .footer-link > svg,
 .footer-columns li > svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   flex: none;
 }
 
@@ -72,17 +97,16 @@
 }
 
 .footer-copyright {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .footer-columns + .footer-copyright {
-  margin-top: 44px;
+  margin-top: 36px;
 }
 
 @container footer (width < 640px) {
   .footer-root {
     padding: 24px 20px;
-    font-size: 14px;
   }
 
   .footer-columns {
@@ -101,6 +125,12 @@
     gap: 7px;
   }
 
+  .footer-link > svg,
+  .footer-columns li > svg {
+    width: 17px;
+    height: 17px;
+  }
+
   .footer-columns:has(> .footer-info:nth-child(2)) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -111,9 +141,5 @@
 
   .footer-columns + .footer-copyright {
     margin-top: 28px;
-  }
-
-  .footer-copyright {
-    font-size: 13px;
   }
 }
