@@ -1,5 +1,5 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { beforeAll,beforeEach,describe,expect,it,vi } from 'vitest';
+import { cleanup,fireEvent,render,screen } from '@testing-library/react';
+import { afterEach,beforeAll,describe,expect,it,vi } from 'vitest';
 import { DEFAULT_THEME } from '../../types/resume';
 import { createEmptyResumeData } from '../../utils/resumeDraft';
 import { FloatingPersonalPhoto } from './FloatingPersonalPhoto';
@@ -41,7 +41,9 @@ beforeAll(() => {
 });
 
 describe('FloatingPersonalPhoto', () => {
-  beforeEach(() => {
+  afterEach(cleanup);
+
+  function renderSelectedPhoto(layoutId = 'skyveil', pageMargin = DEFAULT_THEME.pageMargin) {
     const data = createEmptyResumeData();
     mockedResume.data = {
       ...data,
@@ -52,19 +54,17 @@ describe('FloatingPersonalPhoto', () => {
     };
     mockedResume.theme = {
       ...DEFAULT_THEME,
-      layoutId: 'skyveil',
+      layoutId,
+      pageMargin,
       personalHeader: {
         ...DEFAULT_THEME.personalHeader,
         photoStyle: { width: 90, height: 120, borderRadius: 8 },
         photoStyleCustomized: true,
         photoPlacement: 'floating',
-        photoPosition: { x: 620, y: 60, pageIndex: 0, layoutId: 'skyveil' },
+        photoPosition: { x: 620, y: 60, pageIndex: 0, layoutId },
       },
     };
     mockedResume.uiDispatch.mockClear();
-  });
-
-  function renderSelectedPhoto() {
     return render(
       <PhotoInteractionProvider
         enabled
@@ -78,6 +78,39 @@ describe('FloatingPersonalPhoto', () => {
       </PhotoInteractionProvider>,
     );
   }
+
+  it.each([
+    ['azure-sidebar', 10, 30.24],
+    ['left-sidebar-two-column', 20, 41.57],
+  ] as const)('snaps to column padding and vertical page margins for %s', (layoutId, margin, rightInset) => {
+    const { container } = renderSelectedPhoto(layoutId, margin);
+    const paper = container.querySelector<HTMLElement>('.resume-paper')!;
+    const photo = container.querySelector<HTMLElement>('[data-floating-personal-photo]')!;
+    Object.defineProperties(paper, {
+      offsetWidth: { value: 794 },
+      offsetHeight: { value: 1123 },
+    });
+    paper.insertAdjacentHTML('beforeend', `
+      <aside class="left-sidebar-two-column-sidebar" style="padding-left:24.57px"></aside>
+      <main class="left-sidebar-two-column-main" style="padding-right:${rightInset}px"></main>
+    `);
+    photo.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(photo, { button: 0, pointerId: 1, clientX: 620, clientY: 60 });
+    const top = Math.round(margin * 96 / 25.4);
+    const dragTo = (clientX: number) =>
+      fireEvent.pointerMove(photo, { pointerId: 1, clientX, clientY: top + 2 });
+    dragTo(28);
+    expect(photo.style.left).toBe('25px');
+    expect(photo.style.top).toBe(`${top}px`);
+    expect(document.querySelector('[data-photo-alignment="left"]')).not.toBeNull();
+    dragTo(350);
+    expect(photo.style.left).toBe('352px');
+    const right = 794 - rightInset;
+    dragTo(Math.round(right) - 93);
+    expect(photo.style.left).toBe(`${Math.round(right) - 90}px`);
+    const guide = document.querySelector<HTMLElement>('[data-photo-alignment="right"]')!;
+    expect(parseFloat(guide.style.left) + 0.5).toBeCloseTo(right);
+  });
 
   it('shows proportional resize handles at both selected corners', () => {
     const { container } = renderSelectedPhoto();

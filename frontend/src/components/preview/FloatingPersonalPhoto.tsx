@@ -143,6 +143,19 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
     const pageMargin = Math.max(0, ui.theme.pageMargin * MM_TO_PX);
     const horizontalMargin = Math.min(pageMargin, paper.offsetWidth / 2);
     const verticalMargin = Math.min(pageMargin, paper.offsetHeight / 2);
+    let leftInset = horizontalMargin;
+    let rightInset = horizontalMargin;
+    if (layout.contentMode === 'sidebar') {
+      // The two columns span the paper and set their own horizontal text insets.
+      const sidebar = paper.querySelector('.left-sidebar-two-column-sidebar');
+      const main = paper.querySelector('.left-sidebar-two-column-main');
+      if (sidebar && main) {
+        const left = parseFloat(getComputedStyle(sidebar).paddingLeft);
+        const right = parseFloat(getComputedStyle(main).paddingRight);
+        if (Number.isFinite(left)) leftInset = left;
+        if (Number.isFinite(right)) rightInset = right;
+      }
+    }
     dragStartRef.current = {
       pointerId: event.pointerId,
       clientX: event.clientX,
@@ -153,9 +166,9 @@ export function FloatingPersonalPhoto({ pageIndex }: { pageIndex: number }) {
       paperHeight: paper.offsetHeight,
       paper,
       snapBounds: {
-        left: horizontalMargin,
+        left: leftInset,
         top: verticalMargin,
-        right: paper.offsetWidth - horizontalMargin,
+        right: paper.offsetWidth - rightInset,
         bottom: paper.offsetHeight - verticalMargin,
       },
     };

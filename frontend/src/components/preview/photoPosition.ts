@@ -198,7 +198,7 @@ export function resizePhotoFromCorner(
 }
 
 /**
- * Snaps the portrait to the configured page-margin bounds or their centre.
+ * Snaps the portrait to the content edges or the paper centre.
  * The threshold and bounds use unscaled paper coordinates.
  */
 export function snapPhotoPosition(
@@ -213,11 +213,11 @@ export function snapPhotoPosition(
   const top = Math.min(paper.height, Math.max(0, bounds.top));
   const right = Math.min(paper.width, Math.max(left, bounds.right));
   const bottom = Math.min(paper.height, Math.max(top, bounds.bottom));
-  const contentCenterX = (left + right) / 2;
+  const paperCenterX = paper.width / 2;
   const contentCenterY = (top + bottom) / 2;
   const horizontalSnap = findSnapCandidate(clamped.x, [
     { value: left, guidePosition: left, alignment: 'left' },
-    { value: contentCenterX - photo.width / 2, guidePosition: contentCenterX, alignment: 'center' },
+    { value: paperCenterX - photo.width / 2, guidePosition: paperCenterX, alignment: 'center' },
     { value: right - photo.width, guidePosition: right, alignment: 'right' },
   ] satisfies SnapCandidate<PhotoHorizontalAlignment>[], threshold);
   const verticalSnap = findSnapCandidate(clamped.y, [
