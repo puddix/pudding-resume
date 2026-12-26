@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { renderMarkdownContent } from '../markdown/render';
 import { DEFAULT_THEME } from '../../types/resume';
 import { editableDocument } from './editable';
-import { fixedPage } from './images';
+import * as images from './images';
 
 async function unpack(doc: Document) {
   const zip = await JSZip.loadAsync(await Packer.toBuffer(doc));
@@ -24,6 +24,105 @@ function preview(body: string) {
 const theme = { ...DEFAULT_THEME, watermark: { ...DEFAULT_THEME.watermark, enabled: false } };
 
 describe('Word resume export', () => {
+  it.each([true, false])('places the centerline divider below the entire profile (photo: %s)', async withPhoto => {
+    const snapshot = preview(`
+      <div data-page-section="personal"><h1>Name</h1></div>
+      <div data-page-section="education"><div class="section-header">Education</div></div>`);
+    const portrait = vi.spyOn(images, 'portrait').mockResolvedValue(withPhoto ? {
+      data: new Uint8Array([1]), w: 90, h: 120, left: false, x: 600, y: 0,
+    } : undefined);
+    try {
+      const { parsed } = await unpack(await editableDocument(snapshot, {
+        ...theme, layoutId: 'centerline', themeColor: '#248F83',
+      }));
+      const [profile, divider, heading] = parsed.getElementsByTagName('w:body')[0].children;
+      expect(profile.localName).toBe(withPhoto ? 'tbl' : 'p');
+      expect(profile.textContent).toContain('Name');
+      expect(divider.localName).toBe('p');
+      const border = divider.getElementsByTagName('w:bottom')[0];
+      expect(border?.getAttribute('w:sz')).toBe('12');
+      expect(border.getAttribute('w:color')).toBe('248F83');
+      expect(heading.textContent).toBe('Education');
+    } finally {
+      portrait.mockRestore();
+    }
+  });
+
+
+  it('exports the teal ribbon wave with centered portrait and compact editable section ribbons', async () => {
+    const snapshot = preview(`
+      <div data-page-section="personal">
+        <div class="personal-photo"><img src="portrait.png"></div>
+        <h1>郭亚婷</h1><div class="flex-wrap" style="font-size:14px;line-height:18px"><span>手机</span><span>邮箱</span></div><div class="flex-wrap" style="font-size:14px;line-height:18px"><span>电话</span><span>地址</span></div>
+      </div>
+      <div data-page-section="education"><div class="section-header"><span>教育经历</span></div></div>`);
+    const portrait = vi.spyOn(images, 'portrait').mockResolvedValue({
+      data: new Uint8Array([1]), w: 90, h: 90, left: false, x: 600, y: 20,
+    });
+    const context = {
+      scale: vi.fn(), rect: vi.fn(), ellipse: vi.fn(), fill: vi.fn(),
+      moveTo: vi.fn(), lineTo: vi.fn(), fillRect: vi.fn(),
+    };
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as unknown as CanvasRenderingContext2D);
+    const png = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(cb => cb({ arrayBuffer: async () => new ArrayBuffer(1) } as Blob));
+    Object.assign(context, { canvas: document.createElement('canvas') });
+    try {
+      const { parsed, text } = await unpack(await editableDocument(snapshot, {
+        ...theme, layoutId: 'teal-ribbon-wave', themeColor: '#248F83',
+      }));
+      expect(text).toContain('郭亚婷');
+      expect(text).toContain('教育经历');
+      const [wave, photo, ribbon] = parsed.getElementsByTagName('wp:anchor');
+      expect(wave.getElementsByTagName('wp:posOffset')[0].textContent).toBe('0');
+      expect(Number(wave.getElementsByTagName('wp:extent')[0].getAttribute('cy'))).toBeCloseTo(24 * 36000, -1);
+      expect(photo.getElementsByTagName('wp:posOffset')[1].textContent).toBe(String(20 * 9525));
+      expect(ribbon.getElementsByTagName('wp:positionV')[0].getAttribute('relativeFrom')).toBe('line');
+      const spacing = Array.from(parsed.getElementsByTagName('w:p')).find(p => p.textContent?.includes('教育经历'))!.getElementsByTagName('w:spacing')[0];
+      expect(Number(ribbon.getElementsByTagName('wp:posOffset')[1].textContent)).toBe(Number(spacing.getAttribute('w:before')) * 635);
+      expect(parsed.getElementsByTagName('w:keepNext')).toHaveLength(0);
+      const contactParagraphs = Array.from(parsed.getElementsByTagName('w:p'))
+        .filter(p => /手机|电话/.test(p.textContent ?? ''));
+      expect(contactParagraphs).toHaveLength(2);
+      for (const contact of contactParagraphs) {
+        const pPr = contact.getElementsByTagName('w:pPr')[0];
+        const indent = pPr.getElementsByTagName('w:ind')[0];
+        const rowSpacing = pPr.getElementsByTagName('w:spacing')[0];
+        expect(Number(indent.getAttribute('w:left'))).toBeGreaterThan(0);
+        expect(Number(indent.getAttribute('w:right'))).toBeGreaterThan(0);
+        expect(Number(rowSpacing.getAttribute('w:line'))).toBeGreaterThan(300);
+        expect(Number(rowSpacing.getAttribute('w:after'))).toBeGreaterThan(0);
+      }
+      expect(context.ellipse).toHaveBeenCalledOnce();
+      expect(context.lineTo).toHaveBeenCalledTimes(3);
+    } finally {
+      portrait.mockRestore();
+      canvas.mockRestore();
+      png.mockRestore();
+    }
+  });
+
+  it('exports the monochrome section title background and accent bar', async () => {
+    const snapshot = preview(`
+      <div data-page-section="education">
+        <div class="section-header" style="background:transparent;color:#000">
+          <span class="section-header-bar" style="display:block;width:4px;height:24px;background:#000"></span>
+          <span>教育经历</span>
+        </div>
+      </div>`);
+    const { parsed } = await unpack(await editableDocument(snapshot, {
+      ...theme, layoutId: 'monochrome-rings', themeColor: '#000000',
+    }));
+    const row = parsed.getElementsByTagName('w:tr')[0];
+    const cells = row.getElementsByTagName('w:tc');
+    expect(cells).toHaveLength(3);
+    expect(cells[0].getElementsByTagName('w:shd')[0]?.getAttribute('w:fill')).toBe('000000');
+    expect(cells[0].getElementsByTagName('w:tcW')[0]?.getAttribute('w:w')).toBe('62');
+    expect(cells[1].getElementsByTagName('w:shd')[0]?.getAttribute('w:fill')).toBe('E8E8E8');
+    expect(cells[2].getElementsByTagName('w:shd')[0]?.getAttribute('w:fill')).toBe('E8E8E8');
+    expect(cells[2].textContent).toContain('教育经历');
+    expect(parsed.getElementsByTagName('wp:anchor').length).toBe(0);
+  });
+
   it.each(['MiSans', 'Microsoft YaHei'])('chooses the available local font %s for editable text', async available => {
     vi.stubGlobal('FontFace', class {
       constructor(_name: string, private source: string) {}
@@ -200,7 +299,7 @@ describe('Word resume export', () => {
   });
 
   it('anchors one image per sheet with no trailing page break', async () => {
-    const pages = [1, 2].map(n => fixedPage(Uint8Array.of(n), n));
+    const pages = [1, 2].map(n => images.fixedPage(Uint8Array.of(n), n));
     const { xml, text } = await unpack(new Document({ sections: [{ children: pages }] }));
     expect(xml.match(/<wp:anchor /g)).toHaveLength(2);
     expect(xml.match(/relativeFrom="page"/g)).toHaveLength(4);

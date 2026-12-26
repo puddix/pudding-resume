@@ -21,8 +21,12 @@ describe('tealRibbonWaveLayout', () => {
     expect(tealRibbonWaveLayout.css).not.toContain('.personal-photo img {');
     expect(tealRibbonWaveLayout.defaultPhotoStyle).toEqual({ width: 100, height: 100, borderRadius: 999 });
     expect(tealRibbonWaveLayout.css).toContain('top: calc(5mm - var(--resume-page-margin)) !important');
-    expect(tealRibbonWaveLayout.css).toContain('padding: calc(var(--personal-photo-width) + 12mm - var(--resume-page-margin)) 24mm 0 !important');
     expect(tealRibbonWaveLayout.css).toContain('data-animated-section="personal"');
+  });
+
+  it('keeps the same clearance below the wave and portrait in floating mode', () => {
+    expect(tealRibbonWaveLayout.css).not.toMatch(/\[data-floating-photo="true"\][^{]*\.flex-1\s*\{/);
+    expect(tealRibbonWaveLayout.css).toContain('padding: max(0px, max(28mm, var(--personal-photo-height) + 12mm) - var(--resume-page-margin)) 24mm 0 !important');
   });
 
   it('extends the first-page clipping viewport into the top margin', () => {

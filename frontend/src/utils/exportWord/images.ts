@@ -40,6 +40,49 @@ function drawing(w: number, h: number) {
   return ctx;
 }
 
+const pxPerMm = 96 / 25.4;
+
+export async function tealWave(fill: string) {
+  // Clip the CSS rounded bottom corners before export. Word processors
+  // may move an oversized floating ellipse back inside the page.
+  const h = 24 * pxPerMm;
+  const ctx = drawing(width, h);
+  const ry = 52 * 0.28 * pxPerMm;
+  ctx.fillStyle = '#' + fill;
+  ctx.rect(0, 0, width, h - ry);
+  ctx.ellipse(width / 2, h - ry, 123 * pxPerMm, ry, 0, 0, Math.PI);
+  ctx.fill();
+  return new ImageRun({
+    type: 'png', data: await pngBytes(ctx.canvas), transformation: { width, height: h },
+    floating: {
+      horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 },
+      verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 0 },
+      behindDocument: true, allowOverlap: true,
+    },
+  });
+}
+
+export async function tealRibbon(fill: string, w: number, labelWidth: number, h: number, beforeTwips: number) {
+  const ctx = drawing(w, h);
+  ctx.fillStyle = '#' + fill;
+  ctx.moveTo(0, 0);
+  ctx.lineTo(labelWidth - 3.2 * pxPerMm, 0);
+  ctx.lineTo(labelWidth, h);
+  ctx.lineTo(0, h);
+  ctx.fill();
+  ctx.globalAlpha = 0.18;
+  ctx.fillRect(labelWidth, h / 2 - 0.5, w - labelWidth, 1);
+  return new ImageRun({
+    type: 'png', data: await pngBytes(ctx.canvas), transformation: { width: w, height: h },
+    floating: {
+      horizontalPosition: { relative: HorizontalPositionRelativeFrom.COLUMN, offset: 0 },
+      // Word measures from the line box before paragraph spacing.
+      verticalPosition: { relative: VerticalPositionRelativeFrom.LINE, offset: beforeTwips * 635 },
+      behindDocument: true, allowOverlap: true,
+    },
+  });
+}
+
 export async function pageHeader(settings: WatermarkSettings, sidebarFill?: string) {
   const children: Paragraph[] = [];
   if (sidebarFill) {

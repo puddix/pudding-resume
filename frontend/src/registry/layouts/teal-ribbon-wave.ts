@@ -59,7 +59,8 @@ export const tealRibbonWaveLayout: LayoutDefinition = {
 
     .resume-paper[data-layout="teal-ribbon-wave"] [data-page-section="personal"] .flex-1 {
       width: 100% !important;
-      padding: calc(var(--personal-photo-width) + 12mm - var(--resume-page-margin)) 24mm 0 !important;
+      /* Reserve the portrait slot even when dragging, and clear the 24mm wave. */
+      padding: max(0px, max(28mm, var(--personal-photo-height) + 12mm) - var(--resume-page-margin)) 24mm 0 !important;
       text-align: center !important;
     }
 
@@ -125,10 +126,6 @@ export const tealRibbonWaveLayout: LayoutDefinition = {
     .resume-paper[data-layout="teal-ribbon-wave"][data-floating-photo="true"] [data-page-section="personal"],
     .resume-paper[data-layout="teal-ribbon-wave"][data-floating-photo="true"] [data-page-section="personal"] > div {
       min-height: 0 !important;
-    }
-
-    .resume-paper[data-layout="teal-ribbon-wave"][data-floating-photo="true"] [data-page-section="personal"] .flex-1 {
-      padding: 12mm 24mm 0 !important;
     }
 
     .resume-paper[data-layout="teal-ribbon-wave"] [data-floating-personal-photo="true"] .personal-photo {
@@ -241,6 +238,6 @@ export const tealRibbonWaveLayout: LayoutDefinition = {
   supportsFloatingPhoto: true,
   headerMode: 'bar',
   signature: { layout: 'single-column', headerDecoration: 'wave', sectionStyle: 'filled-title' },
-  previewVersion: '3',
+  previewVersion: '4',
   personalInfoClass: 'teal-ribbon-wave-contact-icon',
 };
