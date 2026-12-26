@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExportProgressDock } from '../components/common/ExportProgressDock';
 import { ResumeProvider, AppProvider, HistoryProvider, useResume, useAppUI } from '../context/ResumeContext';
-import { useExportPDF } from '../hooks/useExportPDF';
+import { useDocumentExport } from '../hooks/useDocumentExport';
 import { useExportPNG } from '../hooks/useExportPNG';
 import { useExportMarkdown } from '../hooks/useExportMarkdown';
 import { useExportJSON } from '../hooks/useExportJSON';
@@ -28,7 +28,7 @@ import { useAutoFitResume } from './editor/useAutoFitResume';
 
 function EditorContent({ resumeId }: { resumeId?: string }) {
   const navigate = useNavigate();
-  const { previewRef, exportPDF, isExporting, exportProgress: pdfExportProgress } = useExportPDF();
+  const { previewRef, exportPDF, exportWord, isExporting, exportProgress: documentProgress } = useDocumentExport();
   const { exportPNG, isExportingPNG, exportProgress: pngExportProgress } = useExportPNG(previewRef);
   const { exportMarkdown, isExportingMD } = useExportMarkdown();
   const { exportJSON, isExportingJSON } = useExportJSON();
@@ -151,6 +151,7 @@ function EditorContent({ resumeId }: { resumeId?: string }) {
               isExportingMD={isExportingMD}
               isExportingJSON={isExportingJSON}
               exportPDF={exportPDF}
+              exportWord={exportWord}
               exportPNG={exportPNG}
               exportMarkdown={exportMarkdown}
               exportJSON={exportJSON}
@@ -186,7 +187,7 @@ function EditorContent({ resumeId }: { resumeId?: string }) {
         onClose={() => setShowRegister(false)}
         onSwitchToLogin={() => { setShowRegister(false); setShowLogin(true); }}
       />
-      <ExportProgressDock progress={pdfExportProgress ?? pngExportProgress} />
+      <ExportProgressDock progress={isExportingPNG ? pngExportProgress : documentProgress ?? pngExportProgress} />
     </div>
   );
 }

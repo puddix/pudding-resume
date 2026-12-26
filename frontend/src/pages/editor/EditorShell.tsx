@@ -1,3 +1,4 @@
+import type { WordMode } from '../../types/export';
 import { useEffect, useRef, useState, useCallback, useMemo, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -134,6 +135,7 @@ interface EditorReadyLayoutProps {
   isExportingMD: boolean;
   isExportingJSON: boolean;
   exportPDF: () => void;
+  exportWord: (mode: WordMode) => void;
   exportPNG: () => void;
   exportMarkdown: () => void;
   exportJSON: () => void;
@@ -157,6 +159,7 @@ export function EditorReadyLayout({
   isExportingMD,
   isExportingJSON,
   exportPDF,
+  exportWord,
   exportPNG,
   exportMarkdown,
   exportJSON,
@@ -427,6 +430,7 @@ export function EditorReadyLayout({
       isExportingMD={isExportingMD}
       isExportingJSON={isExportingJSON}
       onExportPDF={() => { void guardedExportPDF(); }}
+      onExportWord={async mode => { if (await confirmAtsBeforeExport()) exportWord(mode); }}
       onExportPNG={() => { void guardedExportPNG(); }}
       onExportMD={exportMarkdown}
       onExportJSON={exportJSON}

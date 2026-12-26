@@ -1,3 +1,4 @@
+import type { WordMode } from '../../types/export';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Hand, Minus, Plus, Maximize2, Download, FileText, Image, FileCode2, FileJson } from 'lucide-react';
@@ -7,7 +8,7 @@ import { ResumeCardPreviewProvider } from '../preview/ResumeCardPreviewProvider'
 import { useOutsideClick } from '../../hooks/useOutsideClick';
 import type { SharedResumeResponse } from '../../api/share';
 import { normalizeThemeSettings, type ThemeSettings } from '../../types/resume';
-import { useExportPDF } from '../../hooks/useExportPDF';
+import { useDocumentExport } from '../../hooks/useDocumentExport';
 import { useExportPNG } from '../../hooks/useExportPNG';
 import { useExportMarkdown } from '../../hooks/useExportMarkdown';
 import { useExportJSON } from '../../hooks/useExportJSON';
@@ -99,7 +100,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
   }, []);
 
   // ---- Export hooks (now inside ResumeCardPreviewProvider) ----
-  const { previewRef: exportRef, exportPDF, isExporting: isExportingPDF, exportProgress: pdfExportProgress } = useExportPDF();
+  const { previewRef: exportRef, exportPDF, exportWord, isExporting: isExportingPDF, exportProgress: documentProgress } = useDocumentExport();
   const { exportPNG, isExportingPNG, exportProgress: pngExportProgress } = useExportPNG(exportRef);
   const { exportMarkdown, isExportingMD } = useExportMarkdown();
   const { exportJSON, isExportingJSON } = useExportJSON();
@@ -132,14 +133,15 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
   }, [isExporting]);
 
   const handleExportOption = useCallback(
-    (format: 'pdf' | 'png' | 'md' | 'json') => {
+    (format: WordMode | 'pdf' | 'png' | 'md' | 'json') => {
       setShowExportMenu(false);
       if (format === 'pdf') exportPDF(data.resume.id);
       else if (format === 'png') exportPNG(data.resume.id);
+      else if (format === 'wordFixed' || format === 'wordEditable') exportWord(format, data.resume.id);
       else if (format === 'md') exportMarkdown();
       else exportJSON();
     },
-    [exportPDF, exportPNG, exportMarkdown, exportJSON, data.resume.id],
+    [exportPDF, exportPNG, exportWord, exportMarkdown, exportJSON, data.resume.id],
   );
 
   const bottomGap = isMobile ? 104 : 72;
@@ -612,7 +614,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
                   <div
                     ref={exportMenuRef}
                     className={[
-                      'absolute bottom-full mb-2 right-0',
+                      'absolute bottom-full mb-2 right-0 max-h-[70dvh] overflow-y-auto',
                       'bg-white border border-gray-200 rounded-[14px] shadow-[0_10px_28px_rgba(15,23,42,0.10)] p-1.5 z-50 min-w-[188px] dark:bg-slate-950 dark:border-slate-800',
                     ].join(' ')}
                     style={{ animation: 'dropdown-appear 0.15s ease-out' }}
@@ -631,6 +633,13 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
                       <Image className="w-4 h-4 text-purple-400 transition-colors group-hover/menu:text-purple-500 dark:group-hover/menu:text-purple-300" />
                       <div className="text-left"><div className="font-medium">{t('editor:exportPNG')}</div></div>
                     </button>
+                    {(['wordFixed', 'wordEditable'] as const).map(mode => (
+                      <button key={mode} onClick={() => handleExportOption(mode)} title={t('editor:export.options.' + mode)}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[rgba(34,72,255,0.06)] dark:text-slate-200 dark:hover:bg-[rgba(34,72,255,0.14)]">
+                        <FileText className="w-4 h-4 text-blue-500" />
+                        <span className="font-medium whitespace-nowrap">{t('editor:export.' + mode)}</span>
+                      </button>
+                    ))}
                     <button onClick={() => handleExportOption('md')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[rgba(34,72,255,0.06)] transition-colors dark:text-slate-200 dark:hover:bg-[rgba(34,72,255,0.14)]">
                       <FileCode2 className="w-4 h-4 text-green-500 transition-colors group-hover/menu:text-green-600 dark:group-hover/menu:text-green-300" />
                       <div className="text-left"><div className="font-medium">{t('editor:exportMarkdown')}</div></div>
@@ -647,7 +656,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
         </CanvasFloatingToolbar>
       </div>
 
-      <ExportProgressDock progress={pdfExportProgress ?? pngExportProgress} />
+      <ExportProgressDock progress={isExportingPNG ? pngExportProgress : documentProgress ?? pngExportProgress} />
 
     </div>
   );

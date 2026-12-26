@@ -782,6 +782,8 @@
     "options": {
       "pdf": "A high-fidelity PDF file for printing and applications.",
       "png": "Export the current resume page as an image file.",
+      "wordFixed": "Preserve each page as a high-resolution image. Text cannot be edited or copied.",
+      "wordEditable": "Edit text and tables in Word. Fonts, decorations and page breaks may differ.",
       "markdown": "Export editable and reusable Markdown text.",
       "json": "Export a resume backup that can be imported later."
     },
@@ -791,6 +793,14 @@
     "markdown": "Export Markdown",
     "json": "Export JSON",
     "progressTitlePdf": "PDF Export",
+    "wordFixed": "Word (High fidelity)",
+    "wordEditable": "Word (Editable)",
+    "suffix": { "wordFixed": "High-fidelity", "wordEditable": "Editable" },
+    "progressPrepareWord": "Preparing Word export",
+    "progressEditable": "Creating editable text and tables",
+    "progressFixed": "Rendering pages with the preview layout",
+    "progressCompleteWord": "Word export complete",
+    "wordFailed": "Word export failed. Please try again.",
     "progressTitlePng": "PNG Export",
     "progressPreparePdf": "Preparing PDF export",
     "progressPreparePng": "Preparing PNG export",

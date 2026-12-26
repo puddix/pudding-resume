@@ -31,6 +31,7 @@ Pudding Resume（布丁简历）是一个前后端分离的在线简历编辑与
 | 缓存与邮件队列 | Redis、SMTP |
 | 身份认证 | JWT、bcrypt |
 | PDF / PNG 导出 | Chromedp、Chrome / Chromium |
+| Word 导出 | 高保真版复用 PDF 渲染，在浏览器中将每页转成高清图片嵌入 DOCX。可编辑版在浏览器中生成原生文字和表格，字体、装饰和分页可能与预览不同。 |
 
 ## 📂 项目结构
 
@@ -126,7 +127,7 @@ docker compose -f compose.yaml -f compose.email.yaml up -d --build --wait
 | pnpm | ≥ 10（仓库通过 `package.json` 声明 11.17.0） |
 | 数据库（二选一） | PostgreSQL ≥ 14 或 MySQL ≥ 8.0 |
 | Redis | ≥ 6（启用注册邮箱验证时必需，推荐 Redis 7） |
-| Chrome/Chromium | 用于 PDF/PNG 导出（可不安装，导出功能将不可用） |
+| Chrome/Chromium | 用于 PDF、PNG 和高保真 Word 导出。可编辑 Word 导出不依赖服务端浏览器。 |
 
 ### 1. 克隆项目
 

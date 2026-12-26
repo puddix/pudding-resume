@@ -1,6 +1,7 @@
+import type { WordMode } from '../../types/export';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileText, Image, FileCode2, FileJson } from 'lucide-react';
+import { FileText, Image, FileCode2, FileJson, FilePenLine } from 'lucide-react';
 import { StandardModal } from '../common/StandardModal';
 
 interface ExportDropdownProps {
@@ -9,13 +10,14 @@ interface ExportDropdownProps {
   isExportingMD: boolean;
   isExportingJSON: boolean;
   onExportPDF: () => void;
+  onExportWord: (mode: WordMode) => void;
   onExportPNG: () => void;
   onExportMD: () => void;
   onExportJSON: () => void;
   compact?: boolean;
 }
 
-export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, isExportingJSON, onExportPDF, onExportPNG, onExportMD, onExportJSON, compact = false }: ExportDropdownProps) {
+export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, isExportingJSON, onExportPDF, onExportWord, onExportPNG, onExportMD, onExportJSON, compact = false }: ExportDropdownProps) {
   const { t } = useTranslation('editor');
   const [open, setOpen] = useState(false);
 
@@ -25,10 +27,11 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
     if (isExporting) setOpen(false);
   }, [isExporting]);
 
-  const handleOption = (format: 'pdf' | 'png' | 'md' | 'json') => {
+  const handleOption = (format: WordMode | 'pdf' | 'png' | 'md' | 'json') => {
     setOpen(false);
     if (format === 'pdf') onExportPDF();
     else if (format === 'png') onExportPNG();
+    else if (format === 'wordFixed' || format === 'wordEditable') onExportWord(format);
     else if (format === 'md') onExportMD();
     else onExportJSON();
   };
@@ -82,6 +85,8 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
           {([
             { id: 'pdf', icon: FileText, color: 'text-red-400', badge: 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-300', extension: '.pdf', title: t('export.pdf'), description: t('export.options.pdf') },
             { id: 'png', icon: Image, color: 'text-purple-400', badge: 'bg-purple-50 text-purple-500 dark:bg-purple-500/10 dark:text-purple-300', extension: '.png', title: t('export.png'), description: t('export.options.png') },
+            { id: 'wordFixed', icon: FileText, color: 'text-blue-500', badge: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300', extension: '.docx', title: t('export.wordFixed'), description: t('export.options.wordFixed') },
+            { id: 'wordEditable', icon: FilePenLine, color: 'text-blue-500', badge: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300', extension: '.docx', title: t('export.wordEditable'), description: t('export.options.wordEditable') },
             { id: 'md', icon: FileCode2, color: 'text-green-500', badge: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300', extension: '.md / .markdown', title: t('export.markdown'), description: t('export.options.markdown') },
             { id: 'json', icon: FileJson, color: 'text-amber-500', badge: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300', extension: '.json', title: t('export.json'), description: t('export.options.json') },
           ] as const).map(({ id, icon: Icon, color, badge, extension, title, description }) => (

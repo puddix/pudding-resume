@@ -709,6 +709,8 @@
     "options": {
       "pdf": "适合打印和投递的高保真 PDF 文件。",
       "png": "将当前简历页面导出为图片文件。",
+      "wordFixed": "每页为高清图片，保留预览排版，文字不可编辑或复制。",
+      "wordEditable": "可修改文字和表格，字体、装饰和分页可能与预览不同。",
       "markdown": "导出便于编辑和复用的 Markdown 文本。",
       "json": "导出简历备份文件，可用于之后导入。"
     },
@@ -718,6 +720,14 @@
     "markdown": "导出 Markdown",
     "json": "导出 JSON",
     "progressTitlePdf": "PDF 导出",
+    "wordFixed": "Word 高保真版",
+    "wordEditable": "Word 可编辑版",
+    "suffix": { "wordFixed": "高保真", "wordEditable": "可编辑" },
+    "progressPrepareWord": "准备 Word 导出",
+    "progressEditable": "生成可编辑的文字和表格",
+    "progressFixed": "按预览排版渲染简历页面",
+    "progressCompleteWord": "Word 导出完成",
+    "wordFailed": "Word 导出失败，请重试。",
     "progressTitlePng": "PNG 导出",
     "progressPreparePdf": "准备 PDF 导出",
     "progressPreparePng": "准备 PNG 导出",

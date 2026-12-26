@@ -31,6 +31,7 @@ The React frontend and Go backend run as separate services.
 | Caching and email delivery | Redis, SMTP |
 | Authentication | JWT, bcrypt |
 | PDF / PNG export | Chromedp, Chrome / Chromium |
+| Word export | High fidelity uses the PDF renderer and embeds a high-resolution image of each page in DOCX. Editable generates native text and tables in the browser. Fonts, decorations and pagination may vary. |
 
 ## 📂 Project Structure
 
@@ -126,7 +127,7 @@ To combine both options, pass all three files with `-f` before `up`. Keep the sa
 | pnpm | 10+ (`frontend/package.json` pins 11.17.0) |
 | Database (choose one) | PostgreSQL 14+ or MySQL 8.0+ |
 | Redis | 6+ when email verification is enabled, Redis 7 recommended |
-| Chrome / Chromium | Required for PDF / PNG export, optional for other features |
+| Chrome / Chromium | Required for PDF, PNG and high-fidelity Word export. Editable Word export runs in the client. |
 
 ### 1. Clone the Repository
 

@@ -1,3 +1,4 @@
+import type { WordMode } from '../../types/export';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Eye, PencilLine, Settings, Target } from 'lucide-react';
@@ -23,6 +24,7 @@ interface SplitLayoutProps {
   isExportingMD: boolean;
   isExportingJSON: boolean;
   onExportPDF: () => void;
+  onExportWord: (mode: WordMode) => void;
   onExportPNG: () => void;
   onExportMD: () => void;
   onExportJSON: () => void;
@@ -58,10 +60,13 @@ function useIsMobileLayout() {
   return isMobile;
 }
 
-export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExportingPNG, isExportingMD, isExportingJSON, onExportPDF, onExportPNG, onExportMD, onExportJSON, onPageCountChange, canvasToolbar }: SplitLayoutProps) {
+export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExportingPNG, isExportingMD, isExportingJSON, onExportPDF, onExportWord, onExportPNG, onExportMD, onExportJSON, onPageCountChange, canvasToolbar }: SplitLayoutProps) {
   const { ui, uiDispatch } = useAppUI();
   const { t } = useTranslation('editor');
   const isMobileLayout = useIsMobileLayout();
+  // A hidden mobile preview has no measurable height. Lay it out offscreen
+  // during document export without switching away from the current tab.
+  const previewVisible = ui.mobileDockMode === 'preview';
   const fallbackGoBack = useGoBack('/resumes');
   const goBack = onBack ?? fallbackGoBack;
   return (
@@ -121,6 +126,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
               <div className="global-editor-topbar__actions">
                 <ShareDropdown resumeId={resumeId ?? null} compact />
                 <ExportDropdown
+                  onExportWord={onExportWord}
                   isExportingPDF={isExporting}
                   isExportingPNG={isExportingPNG}
                   isExportingMD={isExportingMD}
@@ -154,8 +160,10 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
               </section>
 
               <section
-                className={ui.mobileDockMode === 'preview' ? 'h-full overflow-hidden' : 'hidden h-full overflow-hidden'}
-                aria-hidden={ui.mobileDockMode !== 'preview'}
+                className={previewVisible ? 'h-full overflow-hidden' : isExporting
+                  ? 'pointer-events-none absolute inset-0 -translate-x-[200%] overflow-hidden opacity-0'
+                  : 'hidden h-full overflow-hidden'}
+                aria-hidden={!previewVisible}
               >
                 <PreviewPanel
                   previewRef={previewRef}
@@ -171,7 +179,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                   onPageCountChange={onPageCountChange}
                   canvasToolbar={canvasToolbar}
                   isMobile
-                  isActive={ui.mobileDockMode === 'preview'}
+                  isActive={previewVisible || isExporting}
                 />
               </section>
 
@@ -249,6 +257,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
             <div className="global-editor-topbar__actions">
               <ShareDropdown resumeId={resumeId ?? null} />
               <ExportDropdown
+                onExportWord={onExportWord}
                 isExportingPDF={isExporting}
                 isExportingPNG={isExportingPNG}
                 isExportingMD={isExportingMD}

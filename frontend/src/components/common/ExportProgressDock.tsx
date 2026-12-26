@@ -7,8 +7,13 @@ export function ExportProgressDock({ progress }: { progress: ExportProgressState
 
   if (!progress?.active) return null;
 
-  const FormatIcon = progress.format === 'pdf' ? FileText : Image;
-  const title = progress.format === 'pdf' ? t('export.progressTitlePdf') : t('export.progressTitlePng');
+  const FormatIcon = progress.format === 'png' ? Image : FileText;
+  const title = t({
+    pdf: 'export.progressTitlePdf',
+    png: 'export.progressTitlePng',
+    wordFixed: 'export.wordFixed',
+    wordEditable: 'export.wordEditable',
+  }[progress.format]);
   const tone = progress.status === 'success'
     ? 'emerald'
     : progress.status === 'error'
