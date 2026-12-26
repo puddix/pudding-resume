@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Document, Packer } from 'docx';
 import JSZip from 'jszip';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { renderMarkdownContent } from '../markdown/render';
 import { DEFAULT_THEME } from '../../types/resume';
 import { editableDocument } from './editable';
 import { fixedPage } from './images';
@@ -10,7 +12,7 @@ async function unpack(doc: Document) {
   const xml = await zip.file('word/document.xml')!.async('string');
   const parsed = new DOMParser().parseFromString(xml, 'application/xml');
   expect(parsed.querySelector('parsererror')).toBeNull();
-  return { xml, zip, text: Array.from(parsed.getElementsByTagName('w:t'), node => node.textContent).join('') };
+  return { xml, zip, parsed, text: Array.from(parsed.getElementsByTagName('w:t'), node => node.textContent).join('') };
 }
 
 function preview(body: string) {
@@ -22,6 +24,62 @@ function preview(body: string) {
 const theme = { ...DEFAULT_THEME, watermark: { ...DEFAULT_THEME.watermark, enabled: false } };
 
 describe('Word resume export', () => {
+  it.each(['MiSans', 'Microsoft YaHei'])('chooses the available local font %s for editable text', async available => {
+    vi.stubGlobal('FontFace', class {
+      constructor(_name: string, private source: string) {}
+      async load() {
+        if (this.source !== `local("${available}")`) throw new Error('Missing font');
+      }
+    });
+    try {
+      const snapshot = preview(`<div data-page-section="education">
+        <div class="section-header" style="background-color:#dbeafe;padding:6px 12px;font-size:16px;line-height:19.2px"><span
+          class="section-header-bar"></span>教育经历</div></div>`);
+      const { xml } = await unpack(await editableDocument(snapshot, {
+        ...theme, typography: { ...theme.typography, fontFamily: 'misans' },
+      }));
+      expect(xml).toContain(`w:eastAsia="${available}"`);
+      expect(xml).toMatch(new RegExp(`<w:top [^>]*w:sz="${available === 'MiSans' ? 36 : 12}"`));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('exports the visible skyveil title bar before editable custom heading text', async () => {
+    const snapshot = preview(`
+      <div data-page-section="custom-example">
+        <div class="section-header" style="background-color:#dbeafe;padding:6px 12px;column-gap:8px;font-size:16px;line-height:19.2px"><span
+          class="section-header-bar" style="width:4px;height:18px;background-color:#3b82f6"></span><span
+          style="font-size:16px;font-weight:700;color:#3b82f6">自定义模块</span></div>
+      </div>`);
+    const { xml } = await unpack(await editableDocument(snapshot, { ...theme, layoutId: 'skyveil' }));
+    expect(xml.match(/prst="roundRect"/g)).toHaveLength(1);
+    expect(xml).toContain('<wp:extent cx="38100" cy="171450"');
+    expect(xml).toContain('<a:srgbClr val="3B82F6"');
+    expect(xml).toMatch(/prst="roundRect".*<w:tab\/>.*<w:b\/>.*<w:t[^>]*>自定义模块<\/w:t>/s);
+    expect(xml).toContain('w:firstLine="180"');
+    expect(xml).toContain('w:pos="360"');
+    for (const edge of ['top', 'bottom']) {
+      expect(xml).toMatch(new RegExp(`<w:${edge} (?=[^>]*w:sz="36")(?=[^>]*w:color="DBEAFE")`));
+    }
+  });
+
+  it('matches built-in bullets without adding Word list indentation', async () => {
+    const snapshot = preview(`
+      <div data-page-section="custom">
+        <ul class="list-none"><li data-page-atom><span class="resume-list-marker--bullet">• </span>Work</li></ul>
+        ${renderToStaticMarkup(renderMarkdownContent('- **Skills**'))}
+        <ol><li data-page-atom>Education</li></ol>
+      </div>`);
+    const { xml, text, parsed } = await unpack(await editableDocument(snapshot, theme));
+    expect(text).toBe('• Work• Skills1. Education');
+    expect(xml).not.toMatch(/<w:numPr|w:hanging=/);
+    const bullets = Array.from(parsed.getElementsByTagName('w:r')).filter(run => run.textContent === '• ');
+    expect(bullets).toHaveLength(2);
+    expect(bullets[1].isEqualNode(bullets[0])).toBe(true);
+    expect(xml).toContain('<w:b/>');
+  });
+
   it.each([
     { iconSize: 16, fontSize: 12, position: '-3pt' },
     { iconSize: 16, fontSize: 14, position: '-2.5pt' },
@@ -103,7 +161,7 @@ describe('Word resume export', () => {
       <aside style="padding: 72px 0 0 24px">
         <div data-page-section="personal"><h1>姓名</h1><h2>联系方式</h2></div>
       </aside>
-      <main><div data-page-section="education"><div class="section-header"><span class="section-header-bar"></span><span>教育经历</span></div></div></main>`);
+      <main><div data-page-section="education"><div class="section-header"><span class="section-header-bar" style="display:${bar ? 'inline-block' : 'none'}"></span><span>教育经历</span></div></div></main>`);
     const { xml, zip, text } = await unpack(await editableDocument(snapshot, {
       ...theme, layoutId, pageMargin: 10, themeColor: '#248F83',
     }));

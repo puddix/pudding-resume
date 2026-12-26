@@ -137,11 +137,13 @@ export function renderMarkdownContent(rawMarkdown: string): React.ReactNode {
       elements.push(
         React.createElement(
           'ul',
-          { key: `ul-${bi}`, className: 'list-disc list-inside space-y-0.5 pl-1', 'data-section-field': 'markdown-ul' },
+          { key: `ul-${bi}`, className: 'list-none space-y-0.5', 'data-section-field': 'markdown-ul' },
           lines.map((line, li) =>
             React.createElement(
               'li',
               { key: li, className: 'text-sm text-gray-700', 'data-page-atom': true },
+              // Keep the marker in the exported DOM, just like built-in sections.
+              React.createElement('span', { className: 'resume-list-marker resume-list-marker--bullet select-none whitespace-pre-wrap' }, '• '),
               renderInline(line.replace(/^[-*]\s*/, '')),
             ),
           ),

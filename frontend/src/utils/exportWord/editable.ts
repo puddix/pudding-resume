@@ -1,7 +1,7 @@
 import {
   AlignmentType, BorderStyle, convertMillimetersToTwip as mm, Document, ExternalHyperlink,
   HeadingLevel, ImageRun, LineRuleType, Packer, Paragraph, Table, TableBorders, TableCell,
-  TableLayoutType, TableRow, TextRun, WidthType, type ParagraphChild,
+  TableLayoutType, TableRow, Tab, TabStopType, TextRun, WidthType, type ParagraphChild,
 } from 'docx';
 import { ShapeRun } from 'docx/shapes';
 import { getFontStack } from '../../config/fonts';
@@ -40,6 +40,23 @@ function color(value: string) {
 
 const twips = (pixels: string) => Math.max(0, Math.round((parseFloat(pixels) || 0) * 15));
 
+// Word cannot use the preview's downloaded web fonts or a CSS fallback list.
+async function editableFont(id: string) {
+  const families = getFontStack(id).split(',').map(name => name.trim().replace(/'/g, ''));
+  if (typeof FontFace !== 'undefined') {
+    for (const family of families) {
+      if (family === 'sans-serif' || family === 'serif') break;
+      try {
+        await new FontFace('WordExportProbe', `local("${family}")`).load();
+        return family;
+      } catch {
+        // Local font access can also be limited by browser privacy settings.
+      }
+    }
+  }
+  return families[0];
+}
+
 // The preview uses grid gaps and wrapper margins which disappear when its
 // contents are flattened into Word paragraphs.
 function sidebarSpacing(el: HTMLElement, title: boolean, entryField: boolean) {
@@ -74,8 +91,8 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
   const sidebarFill = sidebar && main ? (lightSidebar ? 'EEF3FB' : accent) : undefined;
   const vertical = mm(theme.pageMargin);
   const sideInset = sidebar ? twips(getComputedStyle(sidebar).paddingLeft) || mm(6.5) : 0;
-  const font = getFontStack(theme.typography.fontFamily).split(',')[0].replace(/'/g, '');
-  const [icons, photo, headers] = await Promise.all([
+  const [font, icons, photo, headers] = await Promise.all([
+    editableFont(theme.typography.fontFamily),
     renderIcons(paper),
     flow.querySelector('[data-page-section="personal"]') ? portrait(paper) : undefined,
     pageHeader(theme.watermark, sidebarFill),
@@ -133,34 +150,51 @@ export async function editableDocument(snapshot: HTMLElement, theme: ThemeSettin
       ? 'center' : style.justifyContent === 'flex-end' || style.textAlign === 'right' ? 'right' : 'left');
     const runs = inline(el);
     const inSidebar = sidebar?.contains(el);
-    const barTitle = lightSidebar && title && main?.contains(el);
+    // The preview bar is an empty CSS box, so inline() has no text or SVG to copy.
+    const bar = title ? el.querySelector(':scope > .section-header-bar') : null;
+    const barStyle = bar && getComputedStyle(bar);
+    const barTitle = barStyle && barStyle.display !== 'none' && barStyle.visibility !== 'hidden';
+    const paddedBar = barTitle && fill && !inSidebar;
+    const inset = paddedBar ? twips(style.paddingLeft) : 0;
+    const gap = paddedBar ? twips(style.columnGap) : 0;
+    const barWidth = parseFloat(barStyle?.width ?? '') || 4;
+    const line = twips(style.lineHeight);
+    // Word's minimum line box for bold Microsoft YaHei is about 1.7em.
+    const extraLeading = font === 'Microsoft YaHei' && line
+      ? Math.max(0, twips(style.fontSize) * 1.7 - line) : 0;
+    // Word paragraph spacing sits outside the shading. Extend the fill with
+    // matching borders to keep the padding inside the heading background.
+    function paddingBorder(padding: string) {
+      const size = Math.round((twips(padding) - extraLeading / 2) * 8 / 20);
+      return size >= 2 ? { style: BorderStyle.SINGLE, size, color: fill, space: 0 } : undefined;
+    }
     if (barTitle) {
       runs.unshift(new ShapeRun({
         type: 'roundedRectangle', adjustments: { cornerRadius: 50 },
-        transformation: { width: 96 / 25.4, height: 5.2 * 96 / 25.4 },
-        fill: accent, line: 'none', run: { position: '-3pt' },
-      }), text('  ', el));
+        transformation: { width: barWidth, height: parseFloat(barStyle.height) || 18 },
+        fill: color(barStyle.backgroundColor) ?? accent, line: 'none', run: { position: '-3pt' },
+      }), gap ? new TextRun({ children: [new Tab()] }) : text('  ', el));
     }
     const sideRule = inSidebar && lightSidebar && (title || el.matches('h2'));
     const underline = sideRule || (title && !fill && !barTitle);
     const gaps = sidebar ? sidebarSpacing(el, title, !!align) : { before: 0, after: 0 };
     const startGap = inSidebar && name && !photo ? sideBefore : 0;
-    const listIndent = sidebar && el.matches('ul.list-disc > li') ? { left: mm(4), hanging: mm(3) } : undefined;
     if (el.matches('ol > li')) {
       const number = Array.from(el.parentElement!.children).indexOf(el) + 1;
       runs.unshift(text(number + '. ', el));
     }
-    const line = twips(style.lineHeight);
     return new Paragraph({
       children: runs,
       alignment,
       heading: name ? HeadingLevel.TITLE : heading ? HeadingLevel.HEADING_1 : undefined,
       keepNext: heading || name,
-      bullet: el.matches('ul.list-disc > li') ? { level: 0 } : undefined,
       shading: fill ? { fill } : undefined,
-      indent: sideRule || (inSidebar && lightSidebar && !el.closest('[data-page-section="personal"]'))
-        ? { ...listIndent, right: mm(8) } : listIndent,
-      border: underline ? { bottom: {
+      tabStops: gap ? [{ type: TabStopType.LEFT, position: inset + Math.round(barWidth * 15) + gap }] : undefined,
+      indent: inset ? { firstLine: inset } : sideRule || (inSidebar && lightSidebar && !el.closest('[data-page-section="personal"]'))
+        ? { right: mm(8) } : undefined,
+      border: paddedBar ? {
+        top: paddingBorder(style.paddingTop), bottom: paddingBorder(style.paddingBottom),
+      } : underline ? { bottom: {
         style: BorderStyle.SINGLE, size: sideRule ? 9 : 6, color: accent,
         space: sidebar ? Math.round(twips(style.paddingBottom) / 20) : 2,
       } } : undefined,
