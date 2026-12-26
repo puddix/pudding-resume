@@ -458,7 +458,10 @@ export function ResumePreview({ viewportWidth = 0, zoom = 1, formatPageLabel, on
       line-height: 1 !important;
       vertical-align: -0.03em !important;
     }
+    /* Match the &bull; glyph used by built-in sections without changing list semantics. */
     .resume-paper[data-layout] [data-section-field="markdown-ul"] > li::marker {
+      content: "• ";
+      font-family: inherit;
       color: #333333 !important;
       font-size: 1.18em !important;
       font-weight: 400 !important;
