@@ -48,6 +48,13 @@ export function AIServiceSection({ settings, accountId }: { settings: SettingsPr
               if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setApiUrlDropdownOpen(false);
             }}
             onKeyDown={event => {
+              if (apiUrlDropdownOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+                event.preventDefault();
+                const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('#ai-providers button'));
+                const index = options.findIndex(option => option === event.target);
+                const next = event.key === 'ArrowDown' ? (index + 1) % options.length : index <= 0 ? options.length - 1 : index - 1;
+                options[next]?.focus();
+              }
               if (apiUrlDropdownOpen && event.key === 'Escape') {
                 setApiUrlDropdownOpen(false);
                 if (event.target instanceof HTMLButtonElement) {
@@ -69,6 +76,7 @@ export function AIServiceSection({ settings, accountId }: { settings: SettingsPr
             />
             <button
               ref={providerButton}
+              tabIndex={-1}
               type="button"
               aria-label={t('aiService.providers')}
               aria-expanded={apiUrlDropdownOpen}
@@ -83,6 +91,7 @@ export function AIServiceSection({ settings, accountId }: { settings: SettingsPr
                 return (
                   <button
                     key={provider.name}
+                    tabIndex={-1}
                     type="button"
                     aria-pressed={selected}
                     onClick={() => {

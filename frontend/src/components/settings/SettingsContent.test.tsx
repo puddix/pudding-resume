@@ -67,6 +67,19 @@ describe('SettingsContent', () => {
     expect(loadSettings()).toMatchObject({ auto_save_interval: 60, export_json_with_settings: true });
   });
 
+  it('tabs directly from the API URL to the key and keeps providers accessible with arrow keys', async () => {
+    const user = renderSettings();
+    const url = screen.getByLabelText('接口地址');
+    await user.click(url);
+    await user.tab();
+    expect(screen.getByLabelText('API Key')).toHaveFocus();
+    expect(screen.getByRole('button', { name: '选择 AI 服务商' })).toHaveAttribute('aria-expanded', 'false');
+    await user.tab({ shift: true });
+    expect(url).toHaveFocus();
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(url).toHaveValue('https://api.deepseek.com/v1');
+  });
+
   it('allows selecting a provider and dismissing or choosing a fetched model', async () => {
     const user = renderSettings();
     const providers = screen.getByRole('button', { name: '选择 AI 服务商' });
