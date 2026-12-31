@@ -76,10 +76,48 @@ describe('PersonalInfoEditor photo settings', () => {
     const radiusButton = screen.getByRole('button', { name: 'photo.radius.rounded' });
     const ratioLockButton = screen.getByRole('button', { name: 'photo.lockRatio' });
 
-    for (const button of [aspectButton, radiusButton, ratioLockButton]) {
-      expect(button.classList.contains('bg-[var(--theme-accent-soft)]')).toBe(true);
+    expect(ratioLockButton.getAttribute('aria-pressed')).toBe('true');
+    expect(ratioLockButton.title).toBe('photo.unlockRatio');
+    expect(ratioLockButton.classList.contains('text-[var(--theme-accent)]')).toBe(true);
+    for (const button of [aspectButton, radiusButton]) {
+      expect(button.classList.contains('bg-white')).toBe(true);
       expect(button.classList.contains('text-[var(--theme-accent)]')).toBe(true);
     }
+  });
+
+  it('unlocks dimensions in free mode and locks them again for a preset', () => {
+    render(<PersonalInfoEditor />);
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    click('photo.adjust');
+    click('photo.lockRatio');
+    fireEvent.change(document.getElementById('photo-width')!, { target: { value: '120' } });
+    expect(mockedResume.uiDispatch.mock.lastCall?.[0].payload.photoStyle).toMatchObject({ width: 120, height: 133 });
+    click('4:3');
+    expect(screen.getByRole('button', { name: 'photo.lockRatio' }).getAttribute('aria-pressed')).toBe('true');
+    expect(mockedResume.uiDispatch.mock.lastCall?.[0].payload.photoStyle.height).toBe(75);
+  });
+
+  it('preserves the preset at the size limit and allows a custom radius', () => {
+    render(<PersonalInfoEditor />);
+    fireEvent.click(screen.getByRole('button', { name: 'photo.adjust' }));
+    fireEvent.change(document.getElementById('photo-width')!, { target: { value: '240' } });
+    expect(mockedResume.uiDispatch.mock.lastCall?.[0].payload.photoStyle).toMatchObject({ width: 180, height: 240 });
+    fireEvent.change(screen.getByRole('slider', { name: 'photo.cornerRadius' }), { target: { value: '15' } });
+    expect(mockedResume.uiDispatch.mock.lastCall?.[0].payload.photoStyle.borderRadius).toBe(15);
+  });
+
+  it('allows direct radius input, clamps it and restores a cleared field on blur', () => {
+    render(<PersonalInfoEditor />);
+    fireEvent.click(screen.getByRole('button', { name: 'photo.adjust' }));
+    const input = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'photo.cornerRadius' });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(mockedResume.uiDispatch).not.toHaveBeenCalled();
+    fireEvent.blur(input);
+    expect(input.value).toBe('6');
+    fireEvent.change(input, { target: { value: '12' } });
+    expect(mockedResume.uiDispatch.mock.lastCall?.[0].payload.photoStyle.borderRadius).toBe(12);
+    fireEvent.change(input, { target: { value: '90' } });
+    expect(mockedResume.uiDispatch.mock.lastCall?.[0].payload.photoStyle.borderRadius).toBe(50);
   });
 
   it('keeps a dimension input empty while the user replaces its value', () => {

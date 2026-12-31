@@ -282,6 +282,7 @@
     "size": "Size",
     "width": "Width",
     "height": "Height",
+    "shape": "Photo shape",
     "aspectRatio": "Aspect ratio",
     "originalRatio": "Original ratio",
     "original": "Original",

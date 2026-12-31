@@ -10,6 +10,47 @@
   -moz-appearance: textfield;
 }
 
+.photo-radius-slider {
+  --track: #e6eaf0;
+  appearance: none;
+  height: 28px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--theme-accent) var(--fill), var(--track) var(--fill))
+    center / 100% 4px no-repeat;
+  border: 0;
+  padding: 0;
+  border-radius: 4px;
+}
+
+.dark .photo-radius-slider {
+  --track: rgb(255 255 255 / 16%);
+}
+
+.photo-radius-slider:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.photo-radius-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 22%), 0 0 0 1px rgb(15 23 42 / 7%);
+}
+
+.photo-radius-slider::-moz-range-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 22%), 0 0 0 1px rgb(15 23 42 / 7%);
+}
+
 .avatar-settings-popover {
   -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
@@ -19,15 +60,15 @@
   inset: 0;
   content: '';
   background-image:
-    linear-gradient(rgba(31, 45, 61, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31, 45, 61, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(31, 45, 61, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 45, 61, 0.025) 1px, transparent 1px);
   background-size: 12px 12px;
 }
 
 .dark .avatar-preview-grid::before {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
 }
 
 /* ===== 未上传头像时的统一占位样式（仅编辑模式显示） ===== */

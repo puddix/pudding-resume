@@ -282,6 +282,7 @@
     "size": "尺寸",
     "width": "宽度",
     "height": "高度",
+    "shape": "头像形状",
     "aspectRatio": "头像比例",
     "originalRatio": "原图比例",
     "original": "原图",

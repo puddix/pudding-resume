@@ -1,6 +1,6 @@
 ﻿import { closestCenter,DndContext,DragEndEvent,PointerSensor,TouchSensor,useSensor,useSensors } from '@dnd-kit/core';
 import { arrayMove,SortableContext,verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Eye,EyeOff,Link,RotateCcw,Unlink,X } from 'lucide-react';
+import { Eye,EyeOff,Image as ImageIcon,Link,RotateCcw,Unlink,X } from 'lucide-react';
 import React,{ useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,8 @@ import { FieldCard } from '../FieldCard';
 import { Camera } from '../../icons';
 import {
 clampNumber,
+DEFAULT_PHOTO_STYLE,
+fitPhotoSize,
 normalizePersonalFieldOrder,
 normalizePhotoStyle,
 parseDimensionInput,
@@ -29,10 +31,61 @@ PHOTO_STYLE_LIMITS,
 PHOTO_STYLE_PANEL_WIDTH,
 PINNED_PERSONAL_FIELD,
 type PhotoAspectKey,
-type PhotoRadiusKey,
 } from '../photoStyle';
 import { StyledComboInput } from '../StyledInputs';
 
+
+function PhotoRadiusControl({ value, max, onChange }: {
+  value: number;
+  max: number;
+  onChange: (radius: number) => void;
+}) {
+  const { t } = useTranslation('editor');
+  const [draft, setDraft] = useState<string | null>(null);
+  const label = t('photo.cornerRadius');
+  const progress = (value - 1) / (max - 1);
+
+  return (
+    <div className="mt-4 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+      <label htmlFor="photo-radius">{label}</label>
+      <input
+        id="photo-radius"
+        type="range"
+        min={1}
+        max={max}
+        value={value}
+        aria-valuetext={`${value} px`}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+        className="photo-radius-slider min-w-0 flex-1"
+        style={{ '--fill': `calc(${progress * 100}% + ${7 - progress * 14}px)` } as React.CSSProperties}
+      />
+      <div className="relative w-16 shrink-0">
+        <input
+          type="number"
+          inputMode="numeric"
+          aria-label={label}
+          min={1}
+          max={max}
+          value={draft ?? value}
+          onChange={(event) => {
+            const { value: text, valueAsNumber } = event.target;
+            setDraft(text);
+            if (text && Number.isFinite(valueAsNumber)) onChange(clampNumber(valueAsNumber, 1, max));
+          }}
+          onBlur={() => setDraft(null)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+          className="photo-size-input h-8 w-full rounded-lg bg-[#f7f9fc] pl-1 pr-7 text-right text-[13px] tabular-nums text-[#344054] outline-none focus:ring-1 focus:ring-[var(--theme-accent)] dark:bg-white/[0.06] dark:text-white/90"
+        />
+        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#98a2b3]">px</span>
+      </div>
+    </div>
+  );
+}
 
 // Personal Info Editor
 export function PersonalInfoEditor() {
@@ -53,7 +106,6 @@ export function PersonalInfoEditor() {
   const [photoStyleOpen, setPhotoStyleOpen] = useState(false);
   const [originalPhotoRatio, setOriginalPhotoRatio] = useState<number | null>(null);
   const [selectedPhotoAspect, setSelectedPhotoAspect] = useState<PhotoAspectKey>('custom');
-  const [selectedPhotoRadius, setSelectedPhotoRadius] = useState<PhotoRadiusKey>('custom');
   const [photoRatioLocked, setPhotoRatioLocked] = useState(true);
   const [photoWidthInput, setPhotoWidthInput] = useState(() => String(photoStyle.width));
   const [photoHeightInput, setPhotoHeightInput] = useState(() => String(photoStyle.height));
@@ -90,11 +142,6 @@ export function PersonalInfoEditor() {
   }, []);
 
   useEffect(() => {
-    const matchedRadius = PHOTO_RADIUS_OPTIONS.find((option) => option.value === photoStyle.borderRadius);
-    setSelectedPhotoRadius(matchedRadius?.key ?? 'custom');
-  }, [photoStyle.borderRadius]);
-
-  useEffect(() => {
     setPhotoWidthInput(String(photoStyle.width));
   }, [photoStyle.width]);
 
@@ -120,7 +167,7 @@ export function PersonalInfoEditor() {
 
   useLayoutEffect(() => {
     if (photoStyleOpen) updatePhotoStylePanelPosition();
-  }, [photoStyleOpen, updatePhotoStylePanelPosition]);
+  }, [photoStyleOpen, photoStyle.borderRadius, updatePhotoStylePanelPosition]);
 
   useEffect(() => {
     if (!photoStyleOpen) return;
@@ -178,52 +225,53 @@ export function PersonalInfoEditor() {
     setPhotoStyleOpen(false);
   };
 
-  const handlePhotoWidthChange = (value: string) => {
-    setPhotoWidthInput(value);
-    const parsed = Number(value);
-    if (value.trim() === '' || !Number.isFinite(parsed) || parsed < PHOTO_STYLE_LIMITS.minSize) return;
-    const width = parseDimensionInput(value, photoStyle.width);
-    setSelectedPhotoAspect('custom');
-    applyPhotoStyle(photoRatioLocked
-      ? { width, height: clampNumber(width / (photoStyle.width / photoStyle.height), PHOTO_STYLE_LIMITS.minSize, PHOTO_STYLE_LIMITS.maxSize) }
-      : { width });
+  const matchesRatio = (ratio: number) =>
+    Math.round(photoStyle.width / ratio) === photoStyle.height
+    || Math.round(photoStyle.height * ratio) === photoStyle.width;
+  const preset = PHOTO_ASPECT_OPTIONS.find(({ ratio }) => matchesRatio(ratio));
+  const matchesOriginal = originalPhotoRatio !== null && matchesRatio(originalPhotoRatio);
+  const activePhotoAspect = !photoRatioLocked ? 'custom'
+    : selectedPhotoAspect === 'original' && matchesOriginal ? 'original'
+    : preset?.key ?? (matchesOriginal ? 'original' : 'custom');
+  const lockedRatio = activePhotoAspect === 'original' && originalPhotoRatio
+    ? originalPhotoRatio : preset?.ratio ?? photoStyle.width / photoStyle.height;
+  const activePhotoRadius = photoStyle.borderRadius === 0 ? 'square'
+    : photoStyle.borderRadius === PHOTO_STYLE_LIMITS.maxRadius ? 'circle' : 'rounded';
+  const maxRoundedRadius = Math.floor(Math.min(photoStyle.width, photoStyle.height) / 2);
+  const previewScale = Math.min(120 / photoStyle.width, 80 / photoStyle.height);
+
+  const resizePhoto = (size: Pick<PersonalPhotoStyle, 'width' | 'height'>) => {
+    if (size.width === photoStyle.width && size.height === photoStyle.height) return;
+    applyPhotoStyle(activePhotoRadius === 'circle' && size.width !== size.height
+      ? { ...size, borderRadius: DEFAULT_PHOTO_STYLE.borderRadius }
+      : size);
   };
 
-  const handlePhotoHeightChange = (value: string) => {
-    setPhotoHeightInput(value);
-    const parsed = Number(value);
-    if (value.trim() === '' || !Number.isFinite(parsed) || parsed < PHOTO_STYLE_LIMITS.minSize) return;
-    const height = parseDimensionInput(value, photoStyle.height);
-    setSelectedPhotoAspect('custom');
-    applyPhotoStyle(photoRatioLocked
-      ? { height, width: clampNumber(height * (photoStyle.width / photoStyle.height), PHOTO_STYLE_LIMITS.minSize, PHOTO_STYLE_LIMITS.maxSize) }
-      : { height });
-  };
-
-  const commitPhotoWidth = () => {
-    if (photoWidthInput.trim() === '' || !Number.isFinite(Number(photoWidthInput))) {
-      setPhotoWidthInput(String(photoStyle.width));
+  const changeDimension = (axis: 'width' | 'height', value: string, commit = false) => {
+    const setInput = axis === 'width' ? setPhotoWidthInput : setPhotoHeightInput;
+    if (!commit) setInput(value);
+    if (!value.trim() || !Number.isFinite(Number(value))) {
+      if (commit) setInput(String(photoStyle[axis]));
       return;
     }
-    handlePhotoWidthChange(String(parseDimensionInput(photoWidthInput, photoStyle.width)));
-  };
-
-  const commitPhotoHeight = () => {
-    if (photoHeightInput.trim() === '' || !Number.isFinite(Number(photoHeightInput))) {
-      setPhotoHeightInput(String(photoStyle.height));
-      return;
-    }
-    handlePhotoHeightChange(String(parseDimensionInput(photoHeightInput, photoStyle.height)));
+    if (!commit && Number(value) < PHOTO_STYLE_LIMITS.minSize) return;
+    const dimension = parseDimensionInput(value, photoStyle[axis]);
+    const size = photoRatioLocked
+      ? fitPhotoSize(axis === 'width' ? dimension : dimension * lockedRatio, lockedRatio)
+      : { width: photoStyle.width, height: photoStyle.height, [axis]: dimension };
+    if (commit) setInput(String(size[axis]));
+    resizePhoto(size);
   };
 
   const applyPhotoAspectRatio = (ratio: number, key: PhotoAspectKey) => {
     setSelectedPhotoAspect(key);
-    applyPhotoStyle({ height: clampNumber(photoStyle.width / ratio, PHOTO_STYLE_LIMITS.minSize, PHOTO_STYLE_LIMITS.maxSize) });
+    setPhotoRatioLocked(true);
+    resizePhoto(fitPhotoSize(photoStyle.width, ratio));
   };
 
   const resetPhotoStyle = () => {
     setSelectedPhotoAspect('custom');
-    setSelectedPhotoRadius('custom');
+    setPhotoRatioLocked(true);
     uiDispatch({
       type: 'SET_PERSONAL_HEADER',
       payload: {
@@ -237,7 +285,7 @@ export function PersonalInfoEditor() {
     && photoStyle.width === defaultPhotoStyle.width
     && photoStyle.height === defaultPhotoStyle.height
     && photoStyle.borderRadius === defaultPhotoStyle.borderRadius;
-  const isPhotoSettingsDefault = isPhotoStyleDefault;
+  const isPhotoSettingsDefault = isPhotoStyleDefault && photoRatioLocked;
 
   const { fieldConfig } = personalInfo;
   const hiddenFields = fieldConfig.hidden;
@@ -363,25 +411,12 @@ export function PersonalInfoEditor() {
     });
   };
 
-  const matchedAspect = PHOTO_ASPECT_OPTIONS.find((option) => {
-    if (!photoStyle.height) return false;
-    return Math.abs((photoStyle.width / photoStyle.height) - option.ratio) < 0.02;
-  });
-  const matchedOriginalAspect = originalPhotoRatio && photoStyle.height
-    ? Math.abs((photoStyle.width / photoStyle.height) - originalPhotoRatio) < 0.02
-    : false;
-  const activePhotoAspect = selectedPhotoAspect !== 'custom'
-    ? selectedPhotoAspect
-    : (matchedAspect?.key ?? (matchedOriginalAspect ? 'original' : 'custom'));
-  const activePhotoRadius = selectedPhotoRadius !== 'custom'
-    ? selectedPhotoRadius
-    : (PHOTO_RADIUS_OPTIONS.find((option) => option.value === photoStyle.borderRadius)?.key ?? 'custom');
-  const compactInputClass = 'photo-size-input h-10 w-full rounded-[10px] bg-[#f7f9fc] px-3 pr-8 text-sm text-[#344054] tabular-nums outline-none hover:bg-[#f7f9fc] focus:border-transparent focus:bg-[#f7f9fc] focus:outline-none focus:ring-0 dark:bg-white/[0.04] dark:text-white/90 dark:hover:bg-white/[0.04] dark:focus:bg-white/[0.04]';
+  const compactInputClass = 'photo-size-input h-9 w-full rounded-lg bg-[#f7f9fc] pl-3 pr-8 text-sm text-[#344054] tabular-nums outline-none focus:ring-1 focus:ring-[var(--theme-accent)] dark:bg-white/[0.04] dark:text-white/90';
   const optionButtonClass = (active: boolean) => [
-    'flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-[8px] px-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150',
+    'flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-1 text-xs font-medium whitespace-nowrap transition-colors duration-150',
     active
-      ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] shadow-sm'
-      : 'text-gray-500 hover:bg-white/60 hover:text-gray-700 dark:text-white/55 dark:hover:bg-white/[0.06] dark:hover:text-white/80',
+      ? 'bg-white text-[var(--theme-accent)] shadow-[0_1px_3px_rgba(15,23,42,0.12)] dark:bg-white/[0.12]'
+      : 'text-gray-500 hover:bg-black/[0.025] hover:text-gray-800 dark:text-white/55 dark:hover:bg-white/[0.035] dark:hover:text-white/80',
   ].join(' ');
 
   return (
@@ -466,11 +501,10 @@ export function PersonalInfoEditor() {
                   <div
                     ref={photoStylePanelRef}
                     style={{ position: 'fixed', top: photoStylePanelPos.top, left: photoStylePanelPos.left }}
-                    className="avatar-settings-popover field-more-menu-enter z-[9999] w-[312px] max-w-[calc(100vw-16px)] overflow-hidden rounded-[18px] border border-[rgba(31,45,61,0.08)] bg-white/[0.98] shadow-[0_16px_40px_rgba(15,23,42,0.14),0_3px_10px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[rgba(20,24,32,0.72)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.34),0_3px_10px_rgba(0,0,0,0.20)] dark:backdrop-blur-[18px] dark:backdrop-saturate-[1.4]"
+                    className="avatar-settings-popover field-more-menu-enter z-[9999] w-[312px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-80px)] overflow-y-auto rounded-[18px] border border-[rgba(31,45,61,0.08)] bg-white/[0.98] shadow-[0_16px_40px_rgba(15,23,42,0.14),0_3px_10px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[rgba(20,24,32,0.72)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.34),0_3px_10px_rgba(0,0,0,0.20)] dark:backdrop-blur-[18px] dark:backdrop-saturate-[1.4]"
                   >
-                    <div className="relative border-b border-gray-900/[0.05] px-[18px] pb-3.5 pt-[18px] dark:border-white/[0.07]">
+                    <div className="relative border-b border-gray-900/[0.05] px-[18px] py-4 dark:border-white/[0.07]">
                       <h3 className="pr-24 text-base font-semibold leading-5 text-gray-900 dark:text-white/90">{t('photo.adjust')}</h3>
-                      <p className="mt-1 text-xs leading-5 text-gray-400 dark:text-white/55">{t('photo.description')}</p>
                       <button
                         type="button"
                         onClick={resetPhotoStyle}
@@ -490,26 +524,22 @@ export function PersonalInfoEditor() {
                       </button>
                     </div>
 
-                    <div className="space-y-4 px-[18px] pb-[18px] pt-4">
+                    <div className="space-y-4 px-[18px] pb-5 pt-4">
                       <div className="avatar-preview-grid relative flex h-[104px] items-center justify-center overflow-hidden rounded-[13px] border border-gray-900/[0.04] bg-gray-50 dark:border-white/[0.07] dark:bg-white/[0.04]">
                         <img
                           src={personalInfo.photoUrl}
                           alt={t('photo.alt')}
                           className="relative z-[1] max-h-20 max-w-[120px] object-cover"
                           style={{
-                            width: `${Math.min(120, 80 * (photoStyle.width / photoStyle.height))}px`,
-                            height: `${Math.min(80, 120 * (photoStyle.height / photoStyle.width))}px`,
-                            borderRadius: `${photoStyle.borderRadius}px`,
+                            width: photoStyle.width * previewScale,
+                            height: photoStyle.height * previewScale,
+                            borderRadius: activePhotoRadius === 'circle' ? photoStyle.borderRadius : photoStyle.borderRadius * previewScale,
                           }}
                         />
-                        <span className="absolute bottom-2 right-2 z-[1] rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-gray-500 backdrop-blur-sm dark:bg-black/20 dark:text-white/55">
-                          {photoStyle.width} × {photoStyle.height} px
-                        </span>
                       </div>
 
                       <div>
-                        <span className="mb-2 block text-xs font-medium text-gray-500 dark:text-gray-400">{t('photo.size')}</span>
-                        <div className="grid grid-cols-[1fr_28px_1fr] items-end gap-1.5">
+                        <div className="grid grid-cols-[1fr_32px_1fr] items-end gap-1.5">
                           <label htmlFor="photo-width" className="block">
                             <span className="mb-1 block text-[11px] text-gray-400">{t('photo.width')}</span>
                             <div className="relative">
@@ -519,8 +549,8 @@ export function PersonalInfoEditor() {
                                 min={PHOTO_STYLE_LIMITS.minSize}
                                 max={PHOTO_STYLE_LIMITS.maxSize}
                                 value={photoWidthInput}
-                                onChange={(e) => handlePhotoWidthChange(e.target.value)}
-                                onBlur={commitPhotoWidth}
+                                onChange={(e) => changeDimension('width', e.target.value)}
+                                onBlur={() => changeDimension('width', photoWidthInput, true)}
                                 className={compactInputClass}
                               />
                               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#98a2b3]">px</span>
@@ -530,8 +560,9 @@ export function PersonalInfoEditor() {
                             type="button"
                             onClick={() => setPhotoRatioLocked((locked) => !locked)}
                             aria-label={t('photo.lockRatio')}
-                            title={t('photo.lockRatio')}
-                            className={`mb-1 flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${photoRatioLocked ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]' : 'bg-gray-100 text-gray-400 hover:bg-gray-200/70 dark:bg-white/[0.04] dark:text-white/40 dark:hover:bg-white/[0.06]'}`}
+                            aria-pressed={photoRatioLocked}
+                            title={t(photoRatioLocked ? 'photo.unlockRatio' : 'photo.lockRatio')}
+                            className={`mb-0.5 flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.06] ${photoRatioLocked ? 'text-[var(--theme-accent)]' : 'text-gray-400'}`}
                           >
                             {photoRatioLocked ? <Link className="h-3.5 w-3.5" /> : <Unlink className="h-3.5 w-3.5" />}
                           </button>
@@ -544,8 +575,8 @@ export function PersonalInfoEditor() {
                                 min={PHOTO_STYLE_LIMITS.minSize}
                                 max={PHOTO_STYLE_LIMITS.maxSize}
                                 value={photoHeightInput}
-                                onChange={(e) => handlePhotoHeightChange(e.target.value)}
-                                onBlur={commitPhotoHeight}
+                                onChange={(e) => changeDimension('height', e.target.value)}
+                                onBlur={() => changeDimension('height', photoHeightInput, true)}
                                 className={compactInputClass}
                               />
                               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#98a2b3]">px</span>
@@ -562,8 +593,14 @@ export function PersonalInfoEditor() {
                               key={option.key}
                               type="button"
                               onClick={() => applyPhotoAspectRatio(option.ratio, option.key)}
+                              aria-pressed={activePhotoAspect === option.key}
                               className={optionButtonClass(activePhotoAspect === option.key)}
                             >
+                              <span
+                                aria-hidden
+                                className="shrink-0 rounded-[2px] border border-current"
+                                style={{ width: option.ratio < 1 ? 10 : 13, height: option.ratio > 1 ? 10 : 13 }}
+                              />
                               {option.label}
                             </button>
                           ))}
@@ -571,35 +608,51 @@ export function PersonalInfoEditor() {
                             type="button"
                             onClick={() => originalPhotoRatio && applyPhotoAspectRatio(originalPhotoRatio, 'original')}
                             disabled={!originalPhotoRatio}
-                            className={`${optionButtonClass(activePhotoAspect === 'original')} disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-white disabled:text-gray-300 dark:disabled:border-gray-700 dark:disabled:bg-gray-900 dark:disabled:text-gray-600`}
+                            aria-pressed={activePhotoAspect === 'original'}
+                            title={t('photo.originalRatio')}
+                            className={`${optionButtonClass(activePhotoAspect === 'original')} disabled:cursor-not-allowed disabled:opacity-40`}
                           >
+                            <ImageIcon size={14} aria-hidden />
                             {t('photo.original')}
                           </button>
                         </div>
                       </div>
 
                       <div>
-                        <span className="mb-2 block text-xs font-medium text-gray-500 dark:text-gray-400">{t('photo.cornerRadius')}</span>
+                        <span className="mb-2 block text-xs font-medium text-gray-500 dark:text-gray-400">{t('photo.shape')}</span>
                         <div className="flex rounded-[10px] bg-gray-100 p-1 dark:bg-white/[0.04]">
                           {PHOTO_RADIUS_OPTIONS.map((option) => (
                             <button
                               key={option.key}
                               type="button"
                               onClick={() => {
-                                setSelectedPhotoRadius(option.key);
                                 if (option.key === 'circle') {
                                   setSelectedPhotoAspect('1:1');
+                                  setPhotoRatioLocked(true);
                                   applyPhotoStyle({ height: photoStyle.width, borderRadius: option.value });
                                   return;
                                 }
-                                applyPhotoStyle({ borderRadius: option.value });
+                                if (activePhotoRadius !== option.key) applyPhotoStyle({ borderRadius: option.value });
                               }}
+                              aria-pressed={activePhotoRadius === option.key}
                               className={optionButtonClass(activePhotoRadius === option.key)}
                             >
+                              <span
+                                aria-hidden
+                                className="h-[13px] w-[13px] shrink-0 border border-current"
+                                style={{ borderRadius: option.key === 'rounded' ? 4 : option.value || 1 }}
+                              />
                               {t(`photo.radius.${option.key}`)}
                             </button>
                           ))}
                         </div>
+                        {activePhotoRadius === 'rounded' && (
+                          <PhotoRadiusControl
+                            value={Math.min(photoStyle.borderRadius, maxRoundedRadius)}
+                            max={maxRoundedRadius}
+                            onChange={(borderRadius) => applyPhotoStyle({ borderRadius })}
+                          />
+                        )}
                       </div>
                     </div>
 

@@ -20,7 +20,15 @@ export const PHOTO_RADIUS_OPTIONS = [
   { key: 'rounded', value: DEFAULT_PHOTO_STYLE.borderRadius },
   { key: 'circle', value: PHOTO_STYLE_LIMITS.maxRadius },
 ] as const;
-export type PhotoRadiusKey = typeof PHOTO_RADIUS_OPTIONS[number]['key'] | 'custom';
+
+// Fit both edges before rounding so the size limits preserve the aspect ratio.
+export function fitPhotoSize(width: number, ratio: number) {
+  const { minSize, maxSize } = PHOTO_STYLE_LIMITS;
+  const boundedRatio = Math.min(maxSize / minSize, Math.max(minSize / maxSize, ratio));
+  const fittedWidth = Math.min(maxSize, maxSize * boundedRatio,
+    Math.max(minSize, minSize * boundedRatio, width));
+  return { width: Math.round(fittedWidth), height: Math.round(fittedWidth / boundedRatio) };
+}
 
 export function normalizePersonalFieldOrder(order: string[]): string[] {
   return [PINNED_PERSONAL_FIELD, ...order.filter((field) => field !== PINNED_PERSONAL_FIELD)];
