@@ -10,7 +10,7 @@ import { PuddingSummaryCard } from './PuddingSummaryCard';
 import { LogoutDialog } from './LogoutDialog';
 
 export function AccountMenu({ openLogin }: { openLogin: () => void }) {
-  const { isLoggedIn, username, profile, role, logout } = useAuth();
+  const { isLoggedIn, username, profile, avatarPending, role, logout } = useAuth();
   const { t } = useTranslation(['auth', 'admin', 'resume']);
   const { showToast } = useToast();
   const { pathname } = useLocation();
@@ -21,6 +21,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
   const { unreadCount } = notices;
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [failedUrl, setFailedUrl] = useState('');
+  const [loadedUrl, setLoadedUrl] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -56,9 +57,18 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
   const name = isLoggedIn ? profile?.username || username : null;
   const avatar = isLoggedIn && profile?.avatar;
   const src = avatar && !avatar.startsWith('http') ? `${import.meta.env.VITE_API_BASE || ''}${avatar}` : avatar;
-  const portrait = src && src !== failedUrl ? (
-    <img src={src} alt="" className="h-full w-full rounded-full object-cover" onError={() => setFailedUrl(src)} />
-  ) : (
+  const showImage = src && src !== failedUrl;
+  const loadingAvatar = avatarPending || (showImage && loadedUrl !== src);
+  const portrait = showImage ? (
+    <img
+      key={src}
+      src={src}
+      alt=""
+      className="h-full w-full rounded-full object-cover"
+      onLoad={() => setLoadedUrl(src)}
+      onError={() => setFailedUrl(src)}
+    />
+  ) : avatarPending ? null : (
     (name && Array.from(name.trim())[0]?.toUpperCase()) || <User size={20} strokeWidth={3.6} />
   );
   const admin = role === 'admin';
@@ -74,10 +84,13 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
         ref={trigger}
         type="button"
         aria-label={name || t('login.title')}
+        aria-busy={loadingAvatar || undefined}
         aria-expanded={isLoggedIn ? open : undefined}
         aria-controls={open ? panelId : undefined}
         onClick={isLoggedIn ? () => setOpen(!open) : openLogin}
-        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-gray-600 outline-offset-2 transition-shadow hover:ring-2 aria-expanded:ring-2 ring-[var(--theme-accent)] ring-offset-2 dark:text-white dark:ring-offset-slate-900"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-gray-600 aria-busy:bg-[var(--theme-accent-soft)] dark:text-white
+          motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:scale-105 motion-safe:active:scale-[0.96] motion-safe:aria-expanded:scale-100
+          focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent)]"
       >
         {portrait}
       </button>

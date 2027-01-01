@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { headerPlugin } from './build/headerPlugin'
 
 const vendorChunks = Object.entries({
   'react-vendor': ['react', 'react-dom', 'react-router-dom'],
@@ -13,7 +14,7 @@ const vendorChunks = Object.entries({
 })
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), headerPlugin],
   test: {
     environment: 'jsdom',
     coverage: {

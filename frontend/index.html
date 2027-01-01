@@ -37,9 +37,31 @@
         }
       })();
     </script>
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>
+    <!-- initial-header -->
     <div id="root"></div>
+    <script>
+      (function () {
+        var path = location.pathname;
+        if (!/^\/(resumes|templates|settings)(\/|$)/.test(path) || /^\/templates\/[^/]+\/preview\/?$/.test(path)) return;
+        var lang = 'zh-CN';
+        var pending = false;
+        try {
+          pending = !!(localStorage.getItem('pudding_resume_username') || localStorage.getItem('pudding_resume_role'));
+          var settings = JSON.parse(localStorage.getItem('pudding_resume_settings'));
+          if (settings && settings.language === 'en-US') lang = 'en-US';
+        } catch (e) {}
+        document.documentElement.lang = lang;
+        var header = document.getElementById('header-' + lang).content;
+        header.firstElementChild.inert = true;
+        header.querySelector(pending ? '[data-login]' : '[aria-busy]').remove();
+        var active = header.querySelector('[data-path="/' + path.split('/')[1] + '"]');
+        if (active) active.setAttribute('aria-current', 'page');
+        document.getElementById('root').appendChild(header);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

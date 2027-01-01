@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LogIn } from 'lucide-react';
+import { LoginButton, PendingAvatar } from '../common/HeaderView';
 import { useAuth } from '../../context/AuthContext';
 import { getLocaleFromPath } from '../../utils/localePath';
 import { normalizeLanguage } from '../../utils/localSettings';
@@ -22,20 +22,13 @@ export function NavbarAuth() {
   };
 
   if (sessionLoading) {
-    return null;
+    return <PendingAvatar />;
   }
 
   return (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       {isLoggedIn ? <AccountMenu key={location.key} openLogin={openLogin} /> : (
-        <button
-          type="button"
-          onClick={openLogin}
-          className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 text-sm font-semibold text-[var(--theme-accent-foreground)] transition-opacity hover:opacity-85"
-        >
-          <LogIn className="h-4 w-4" aria-hidden="true" />
-          {t('login.title')}
-        </button>
+        <LoginButton label={t('login.title')} onClick={openLogin} />
       )}
     </div>
   );

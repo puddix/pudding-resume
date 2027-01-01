@@ -10,6 +10,11 @@
   --paper-rule: rgb(255 246 230 / 16%);
   --paper-heart: #ff8d9e;
 }
+.app-floating-nav-shell .nav-link[aria-current="page"] {
+  background: var(--theme-accent);
+  color: var(--theme-accent-foreground);
+}
+
 .app-layout .page-heading h1 { color: var(--paper-ink); }
 .app-layout .page-heading p { color: var(--paper-muted); }
 

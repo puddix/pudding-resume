@@ -51,6 +51,8 @@ interface AuthContextType {
   profile: UserProfile | null;
   /** Whether the profile is being fetched */
   profileLoading: boolean;
+  /** Waiting for the initial profile or automatic avatar import. */
+  avatarPending: boolean;
   /** Whether we're checking for an existing session on mount */
   sessionLoading: boolean;
   /** Login with email + password */
@@ -96,7 +98,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     useState<'loading' | 'enabled' | 'disabled' | 'error'>('loading');
   const [profile, setProfileState] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
-  const [sessionLoading, setSessionLoading] = useState(true);
+  const [avatarFallbackReady, setAvatarFallbackReady] = useState(false);
+  const [sessionLoading, setSessionLoading] = useState(() => !!getAuthToken() || hasStoredSessionHint());
 
   const isLoggedIn = !!token && !!username;
   const registrationEmailCodeEnabled = registrationConfigStatus === 'enabled';
@@ -123,6 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUsername(null);
       setRole(null);
       setProfileState(null);
+      setAvatarFallbackReady(false);
     };
     window.addEventListener('auth:logout', handleForcedLogout);
     return () => window.removeEventListener('auth:logout', handleForcedLogout);
@@ -172,6 +176,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       markPreferencesMerged(data.id);
     } catch {
       // Profile fetch failed — token may be expired, handled by api.ts
+      if (getAuthToken() === currentToken) setAvatarFallbackReady(true);
     } finally {
       setProfileLoading(false);
     }
@@ -258,7 +263,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ? { ...current, avatar: avatar_url }
         : current);
     }).catch(() => {
-      // Keep the initial when an avatar service is unavailable.
+      // Import is optional. Use the initial if the service is unavailable.
+    }).finally(() => {
+      if (active) setAvatarFallbackReady(true);
     });
     return () => { active = false; };
   }, [accountId, avatar, isLoggedIn]);
@@ -328,6 +335,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUsername(null);
     setRole(null);
     setProfileState(null);
+    setAvatarFallbackReady(false);
   }, []);
 
   return (
@@ -339,6 +347,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role,
         profile,
         profileLoading,
+        avatarPending: isLoggedIn && !avatar && !avatarFallbackReady,
         sessionLoading,
         login,
         registrationEmailCodeEnabled,

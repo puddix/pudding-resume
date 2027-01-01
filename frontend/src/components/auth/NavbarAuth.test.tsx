@@ -8,6 +8,7 @@ const authState = vi.hoisted(() => ({
   username: null as string | null,
   role: 'user',
   sessionLoading: false,
+  avatarPending: false,
   profile: null as null | {
     avatar?: string;
   },
@@ -67,9 +68,17 @@ describe('NavbarAuth', () => {
     authState.username = null;
     authState.role = 'user';
     authState.sessionLoading = false;
+    authState.avatarPending = false;
     authState.profile = null;
     authState.logout.mockReset();
     toastMocks.showToast.mockReset();
+  });
+
+  it('reserves the avatar position without exposing account actions during session restore', () => {
+    authState.sessionLoading = true;
+    const { container } = renderNavbar();
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('only shows the unread dot inside the account panel and clears it after reading', async () => {
@@ -102,6 +111,35 @@ describe('NavbarAuth', () => {
     fireEvent.click(avatar);
     expect(screen.getByRole('button', { name: '通知中心' })).toBeTruthy();
     expect(document.querySelector('.bg-rose-500')).toBeNull();
+  });
+
+  it('keeps the initial hidden through profile lookup, import and image loading', () => {
+    authState.isLoggedIn = true;
+    authState.username = 'alex';
+    authState.avatarPending = true;
+    const { rerender } = renderNavbar();
+    const button = screen.getByRole('button', { name: 'alex' });
+    const update = () => rerender(<MemoryRouter><NavbarAuth /></MemoryRouter>);
+    expect(button.textContent).toBe('');
+    authState.profile = {};
+    update();
+    expect(button.textContent).toBe('');
+    authState.profile = { avatar: '/api/avatars/test.jpg' };
+    authState.avatarPending = false;
+    update();
+    expect(button.textContent).toBe('');
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    fireEvent.load(button.querySelector('img')!);
+    expect(button.hasAttribute('aria-busy')).toBe(false);
+    expect(button.textContent).toBe('');
+  });
+
+  it('shows the initial when no avatar is available after import', () => {
+    authState.isLoggedIn = true;
+    authState.username = 'alex';
+    authState.profile = {};
+    renderNavbar();
+    expect(screen.getByRole('button', { name: 'alex' }).textContent).toBe('A');
   });
 
   it('shows the account avatar and falls back to the initial on error', () => {
