@@ -86,10 +86,10 @@ export function HeaderActions({ label, children }: { label: string; children: Re
         rel="noopener noreferrer"
         title="GitHub"
         aria-label={label}
-        className="group inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-50/70 text-[13px] font-semibold text-amber-950 transition-colors hover:border-amber-500/50 hover:bg-amber-100 focus-visible:outline-amber-600 dark:border-amber-300/25 dark:bg-amber-300/10 dark:text-amber-100 dark:hover:bg-amber-300/20 lg:w-auto lg:px-3"
+        className="group inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-50/70 text-[13px] font-semibold text-amber-950 transition-colors hover:border-amber-500/50 hover:bg-amber-100 focus-visible:outline-amber-600 dark:border-amber-300/25 dark:bg-amber-300/10 dark:text-amber-100 dark:hover:bg-amber-300/20 whitespace-nowrap px-3 max-[400px]:gap-1 max-[400px]:px-2"
       >
         <Star aria-hidden="true" className="h-4 w-4 fill-amber-200 text-amber-600 group-hover:fill-amber-300 motion-safe:transition-transform motion-safe:group-hover:-rotate-12" />
-        <span className="hidden lg:inline">{label}</span>
+        <span>{label}</span>
       </a>
       <span aria-hidden="true" className="h-5 w-px bg-current opacity-15" />
       {children}
@@ -106,9 +106,9 @@ export function LoginButton({ label, onClick }: { label: string; onClick?: () =>
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 text-sm font-semibold text-[var(--theme-accent-foreground)] transition-opacity hover:opacity-85"
+      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 max-[400px]:px-2 text-sm font-semibold text-[var(--theme-accent-foreground)] transition-opacity hover:opacity-85"
     >
-      <LogIn className="h-4 w-4" aria-hidden="true" />
+      <LogIn className="h-4 w-4 max-[400px]:hidden" aria-hidden="true" />
       {label}
     </button>
   );

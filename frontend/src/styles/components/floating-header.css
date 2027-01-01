@@ -176,7 +176,24 @@ html.modal-scroll-lock .app-layout > main {
   }
 
   .app-floating-nav-shell > div:last-child {
-    transform: scale(0.9);
-    transform-origin: right center;
+    /* Include the scaled actions in the space reserved by flex layout. */
+    zoom: 0.9;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-floating-nav-shell:lang(en),
+  .app-floating-nav-shell:lang(en) > div:last-child {
+    gap: 4px;
+  }
+
+  .app-floating-nav-shell:lang(en) > button:first-child {
+    gap: 2px;
+    font-size: 14px;
+  }
+
+  .app-floating-nav-shell:lang(en) > button:first-child img {
+    width: 22px;
+    height: 22px;
   }
 }
