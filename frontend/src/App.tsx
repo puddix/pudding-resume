@@ -168,10 +168,6 @@ function LocaleAuthModal({ mode }: { mode: 'login' | 'register' }) {
 }
 
 function App() {
-  useEffect(() => {
-    delete document.documentElement.dataset.homeEntry;
-  }, []);
-
   return (
     <BrowserRouter>
       <ToastProvider>
@@ -235,7 +231,7 @@ function RouteLoadingFallback() {
     return <div className="fixed inset-0 z-[60] bg-[var(--homepage-paper)]" aria-busy="true" />;
   }
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-gray-950">
+    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)]" aria-busy="true">
       <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500 dark:border-gray-700 dark:border-t-blue-400" />
     </div>
   );
