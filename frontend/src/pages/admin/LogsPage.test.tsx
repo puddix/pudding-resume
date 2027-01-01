@@ -30,6 +30,34 @@ afterEach(() => {
 });
 
 describe('LogsPage', () => {
+  it('animates to the latest log even when the list grows during the jump', async () => {
+    vi.mocked(fetchAdminLogs).mockResolvedValue(snapshot);
+    render(<ToastProvider><LogsPage /></ToastProvider>);
+    const viewport = (await screen.findByRole('table')).querySelector('tbody')!;
+    let height = 1200;
+    Object.defineProperties(viewport, {
+      scrollHeight: { get: () => height },
+      clientHeight: { value: 200 },
+    });
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    let frame: FrameRequestCallback;
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frame = callback;
+      return 1;
+    });
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    fireEvent.scroll(viewport);
+    fireEvent.click(screen.getByRole('button', { name: '回到最新' }));
+    act(() => frame(160));
+    expect(viewport.scrollTop).toBeGreaterThan(0);
+    expect(viewport.scrollTop).toBeLessThan(1000);
+    fireEvent.scroll(viewport);
+    expect(screen.queryByText('回到最新')).not.toBeInTheDocument();
+    height += 100;
+    act(() => frame(460));
+    expect(viewport.scrollTop).toBe(1100);
+  });
+
   it('shows the request summary and copies the original log line from the drawer', async () => {
     const user = userEvent.setup();
     vi.mocked(fetchAdminLogs).mockResolvedValue(snapshot);

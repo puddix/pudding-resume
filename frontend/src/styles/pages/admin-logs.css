@@ -33,13 +33,11 @@
   border-radius: 10px;
   border: 1px solid var(--list-line);
 }
-.log-viewport {
+.log-table, .log-raw {
   max-height: clamp(288px, 100dvh - 480px, 850px);
-  overflow: auto;
-  scroll-padding-top: 40px;
-  scrollbar-width: thin;
 }
-.log-viewport .admin-list-empty { border: 0; }
+.log-viewport { overflow: auto; }
+.log-frame .admin-list-empty { border: 0; }
 .log-frame .log-jump {
   position: absolute;
   bottom: 12px;
@@ -49,12 +47,20 @@
   box-shadow: 0 4px 16px rgb(15 23 42 / 14%);
 }
 .log-frame button.log-jump:hover { background: var(--list-surface); }
-.log-table { border: 0; }
-.log-table th { position: sticky; top: 0; z-index: 1; box-shadow: 0 1px var(--list-line); }
-.log-table th:first-child { width: 124px; }
-.log-table th:nth-child(2) { width: 82px; }
-.log-table th:nth-child(3) { width: 78px; }
-.log-table th:last-child { width: 50px; }
+.log-table { display: flex; flex-direction: column; border: 0; }
+.log-table thead { flex: none; border-bottom: 1px solid var(--list-line); }
+.log-table tbody tr:first-child td { border-top: 0; }
+@container (width > 580px) {
+  .log-table thead, .log-table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .log-table tr > :first-child { width: 124px; }
+  .log-table tr > :nth-child(2) { width: 82px; }
+  .log-table tr > :nth-child(3) { width: 78px; }
+  .log-table tr > :last-child { width: 50px; }
+}
 .log-table tbody tr { cursor: pointer; }
 .log-table td { padding-block: 8px; }
 .log-table td, .log-level, .log-attributes, .log-detail-message {
@@ -128,8 +134,7 @@
   .log-viewer .admin-toolbar-tools { grid-column: 1 / -1; justify-content: space-between; margin: 0; }
   .log-viewer .admin-segments { width: 100%; }
   .log-viewer .admin-segments button { flex: 1; }
-  .log-viewport { max-height: 55dvh; scroll-padding-top: 0; }
-  .log-table, .log-table tbody { display: block; }
+  .log-table, .log-raw { max-height: 55dvh; }
   .log-table thead { display: none; }
   .log-table tbody tr {
     display: grid;

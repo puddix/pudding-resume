@@ -64,7 +64,8 @@ export default function LogsPage() {
   const [lastUpdatedAt, setLastUpdatedAt] = useState<Date | null>(null);
   const requestNumber = useRef(0);
   const cursor = useRef(0);
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLElement | null>(null);
+  const jumpFrame = useRef<number | null>(null);
   const inFlight = useRef(false);
   const followsTail = useRef(true);
   useEffect(() => {
@@ -125,7 +126,7 @@ export default function LogsPage() {
   }, [load, mode]);
 
   useEffect(() => {
-    if (mode !== 'live' || !followsTail.current || entries.length === 0) return;
+    if (mode !== 'live' || !followsTail.current || jumpFrame.current !== null || entries.length === 0) return;
     const viewport = viewportRef.current;
     if (viewport) viewport.scrollTop = viewport.scrollHeight;
   }, [entries, mode, display]);
@@ -164,11 +165,49 @@ export default function LogsPage() {
     setSearch('');
     setQuery('');
   };
+  const updateFollowState = (viewport: HTMLElement) => {
+    followsTail.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 60;
+    setAway(!followsTail.current);
+  };
   const jumpToLatest = () => {
     const viewport = viewportRef.current;
-    if (viewport) viewport.scrollTop = viewport.scrollHeight;
+    if (!viewport) return;
     followsTail.current = true;
     setAway(false);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      viewport.scrollTop = viewport.scrollHeight;
+      return;
+    }
+
+    const start = viewport.scrollTop;
+    const startedAt = performance.now();
+    let lastTop = start;
+    const step = (now: number) => {
+      jumpFrame.current = null;
+      // Let manual scrolling interrupt the jump.
+      if (viewport.scrollTop !== lastTop) {
+        updateFollowState(viewport);
+        return;
+      }
+      const progress = Math.min(1, Math.max(0, now - startedAt) / 380);
+      const bottom = viewport.scrollHeight - viewport.clientHeight;
+      viewport.scrollTop = start + (bottom - start) * (1 - (1 - progress) ** 3);
+      lastTop = viewport.scrollTop;
+      if (progress < 1) jumpFrame.current = requestAnimationFrame(step);
+    };
+    jumpFrame.current = requestAnimationFrame(step);
+  };
+
+  const scrollProps = {
+    ref: useCallback((node: HTMLElement | null) => {
+      if (jumpFrame.current !== null) cancelAnimationFrame(jumpFrame.current);
+      jumpFrame.current = null;
+      viewportRef.current = node;
+    }, []),
+    onScroll: (event: React.UIEvent<HTMLElement>) => {
+      if (jumpFrame.current !== null) return;
+      updateFollowState(event.currentTarget);
+    },
   };
 
   return (
@@ -205,36 +244,29 @@ export default function LogsPage() {
         </div>
         {error && <p role="alert" className="log-warning">{error}</p>}
         {dropped > 0 && <p className="log-warning">{t('logs.dropped', { count: dropped })}</p>}
-        <div className="log-frame">
-          <div className="log-viewport" ref={viewportRef} aria-busy={loading}
-            onScroll={event => {
-              const el = event.currentTarget;
-              followsTail.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
-              setAway(!followsTail.current);
-            }}>
-            {!rows.length ? (
-              <div className="admin-list-empty" role="status">
-                {loading ? <RefreshCw size={20} className="animate-spin" /> : <ScrollText size={26} />}
-                {t(loading ? 'logs.loading' : error ? 'logs.loadFailed' : 'logs.empty')}
-                {!loading && (error || source || query || level) && (
-                  <button type="button" className="admin-list-control" onClick={error ? () => void load() : reset}>
-                    {t(error ? 'users.retry' : 'logs.reset')}
-                  </button>
-                )}
-              </div>
-            ) : display === 'raw' ? <pre className="log-raw">{rows}</pre> : (
-              <table className="admin-grid log-table" aria-label={t('logs.title')}>
-                <thead><tr>
-                  <th scope="col">{t('logs.time')}</th>
-                  <th scope="col">{t('logs.levelTitle')}</th>
-                  <th scope="col">{t('logs.sourceTitle')}</th>
-                  <th scope="col">{t('logs.content')}</th>
-                  <th scope="col"><span className="sr-only">{t('logs.detail')}</span></th>
-                </tr></thead>
-                <tbody>{rows}</tbody>
-              </table>
-            )}
-          </div>
+        <div className="log-frame" aria-busy={loading}>
+          {!rows.length ? (
+            <div className="admin-list-empty" role="status">
+              {loading ? <RefreshCw size={20} className="animate-spin" /> : <ScrollText size={26} />}
+              {t(loading ? 'logs.loading' : error ? 'logs.loadFailed' : 'logs.empty')}
+              {!loading && (error || source || query || level) && (
+                <button type="button" className="admin-list-control" onClick={error ? () => void load() : reset}>
+                  {t(error ? 'users.retry' : 'logs.reset')}
+                </button>
+              )}
+            </div>
+          ) : display === 'raw' ? <pre className="log-raw log-viewport" {...scrollProps}>{rows}</pre> : (
+            <table className="admin-grid log-table" aria-label={t('logs.title')}>
+              <thead><tr>
+                <th scope="col">{t('logs.time')}</th>
+                <th scope="col">{t('logs.levelTitle')}</th>
+                <th scope="col">{t('logs.sourceTitle')}</th>
+                <th scope="col">{t('logs.content')}</th>
+                <th scope="col"><span className="sr-only">{t('logs.detail')}</span></th>
+              </tr></thead>
+              <tbody className="log-viewport" {...scrollProps}>{rows}</tbody>
+            </table>
+          )}
           {mode === 'live' && away && <button type="button" className="admin-list-control log-jump" onClick={jumpToLatest}>
             <ArrowDownToLine size={14} />{t('logs.latest')}
           </button>}
