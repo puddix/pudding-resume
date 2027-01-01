@@ -11,6 +11,8 @@ const authState = vi.hoisted(() => ({
   avatarPending: false,
   profile: null as null | {
     avatar?: string;
+    id?: string;
+    pudding_balance?: number;
   },
   logout: vi.fn(),
 }));
@@ -38,6 +40,7 @@ vi.mock('../../api/notifications', () => ({
 }));
 
 import { fetchPublishedNotifications, markNotificationsRead } from '../../api/notifications';
+import { fetchPuddingSummary, type PuddingSummary } from '../../api/pudding';
 import { NavbarAuth } from './NavbarAuth';
 
 function LocationProbe() {
@@ -58,12 +61,14 @@ function renderNavbar(initialEntry = '/') {
 
 describe('NavbarAuth', () => {
   afterEach(() => {
+    vi.useRealTimers();
     cleanup();
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
   });
 
   beforeEach(() => {
+    vi.mocked(fetchPuddingSummary).mockClear();
     authState.isLoggedIn = false;
     authState.username = null;
     authState.role = 'user';
@@ -184,6 +189,64 @@ describe('NavbarAuth', () => {
     expect(screen.queryByRole('link', { name: '后台管理' })).toBeNull();
     fireEvent.click(screen.getByRole('link', { name: '个人中心' }));
     expect(screen.getByTestId('location').textContent).toBe('/profile');
+  });
+
+  it('prefetches check-in status and keeps it through a failed refresh until reset', async () => {
+    vi.useFakeTimers();
+    authState.isLoggedIn = true;
+    authState.username = 'Alex';
+    authState.profile = { id: 'alex', pudding_balance: 35 };
+    vi.mocked(fetchPuddingSummary)
+      .mockResolvedValueOnce({ balance: 35, checked_in: true, awarded: 0, reset_in_ms: 60000 })
+      .mockRejectedValueOnce(new Error('offline'));
+    await act(async () => { renderNavbar(); });
+    const avatar = screen.getByRole('button', { name: 'Alex' });
+    fireEvent.click(avatar);
+    expect(screen.getByRole('button', { name: '今日已签到' })).toBeTruthy();
+    fireEvent.click(avatar);
+    vi.advanceTimersByTime(30000);
+    await act(async () => { fireEvent.click(avatar); });
+    expect(fetchPuddingSummary).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('35')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '今日已签到' })).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(31000); });
+    expect(screen.getByRole('button', { name: '签到 +1' }).hasAttribute('disabled')).toBe(false);
+  });
+
+  it('shares a slow request across opens and ignores stale results after check-in', async () => {
+    authState.isLoggedIn = true;
+    authState.username = 'Alex';
+    let resolve!: (summary: PuddingSummary) => void;
+    const delaySummary = () => vi.mocked(fetchPuddingSummary).mockImplementationOnce(
+      () => new Promise(done => { resolve = done; }),
+    );
+    const old = { balance: 10, checked_in: false, awarded: 0, reset_in_ms: 60000 };
+    delaySummary();
+    renderNavbar();
+    const toggle = () => fireEvent.click(screen.getByRole('button', { name: 'Alex' }));
+    toggle();
+    toggle();
+    toggle();
+    expect(fetchPuddingSummary).toHaveBeenCalledTimes(1);
+    await act(async () => resolve(old));
+    toggle();
+    toggle();
+    expect(fetchPuddingSummary).toHaveBeenCalledTimes(1);
+    toggle();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() + 30000);
+    delaySummary();
+    toggle();
+    expect(fetchPuddingSummary).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('10')).toBeTruthy();
+    const checkIn = screen.getByRole('button', { name: '签到 +1' });
+    expect(checkIn.hasAttribute('disabled')).toBe(false);
+    await act(async () => { fireEvent.click(checkIn); });
+    await act(async () => resolve(old));
+    toggle();
+    toggle();
+    expect(screen.getByText('11')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '今日已签到' }).hasAttribute('disabled')).toBe(true);
   });
 
   it('checks in from the avatar and links to the wallet', async () => {

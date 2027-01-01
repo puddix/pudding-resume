@@ -94,12 +94,13 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
       >
         {portrait}
       </button>
-      {open && isLoggedIn && (
+      {isLoggedIn && (
         <div
+          hidden={!open}
           id={panelId}
           className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-5rem)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain glass-panel rounded-2xl p-2 text-left text-sm text-slate-900 dark:text-slate-100"
         >
-          <div className="mb-1 flex items-center gap-3 border-b border-[var(--border-soft)] px-3 py-3">
+          {open && <div className="mb-1 flex items-center gap-3 border-b border-[var(--border-soft)] px-3 py-3">
             <div aria-hidden className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--theme-accent-soft)] text-lg font-semibold text-[var(--theme-accent)]">{portrait}</div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -110,9 +111,14 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
               </div>
               <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400" title={profile?.email}>{profile?.email}</p>
             </div>
-          </div>
-          <PuddingSummaryCard key={profile?.id} onDetails={() => setOpen(false)} />
-          {links.map(({ path, label, icon: Icon }) => (
+          </div>}
+          <PuddingSummaryCard
+            key={profile?.id ?? username}
+            open={open}
+            initialBalance={profile?.pudding_balance}
+            onDetails={() => setOpen(false)}
+          />
+          {open && links.map(({ path, label, icon: Icon }) => (
             <Fragment key={path}>
               <Link
                 to={path}
@@ -148,7 +154,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
               )}
             </Fragment>
           ))}
-          <div className="mt-1 border-t border-[var(--border-soft)] pt-1">
+          {open && <div className="mt-1 border-t border-[var(--border-soft)] pt-1">
             <button
               type="button"
               onClick={() => {
@@ -160,7 +166,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
             >
               <LogOut size={17} aria-hidden />{t('logout')}
             </button>
-          </div>
+          </div>}
         </div>
       )}
       {notificationsOpen && isLoggedIn && (
