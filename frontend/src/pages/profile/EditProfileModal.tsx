@@ -87,7 +87,7 @@ export function EditProfileModal({
             type="submit"
             form="edit-profile-form"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--theme-accent)] px-4 py-2 text-sm font-semibold text-[var(--theme-accent-foreground)] hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 py-2 text-sm font-semibold text-[var(--theme-accent-foreground)] hover:opacity-90 disabled:opacity-50"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {saving ? t('profile.saving') : t('profile.saveChanges')}
@@ -107,7 +107,7 @@ export function EditProfileModal({
             disabled={saving}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="settings-input w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-sm text-slate-900 dark:bg-slate-950 dark:text-white transition-colors focus:border-[var(--theme-accent)] focus:outline-none focus:ring-0"
+            className="settings-input glass-control w-full rounded-lg px-4 py-2.5 text-sm text-slate-900 dark:text-white transition-colors focus:border-[var(--theme-accent)] focus:outline-none focus:ring-0"
             placeholder={t('profile.usernamePlaceholder')}
             maxLength={10}
           />
@@ -124,7 +124,7 @@ export function EditProfileModal({
             type="email"
             value={profile.email}
             disabled
-            className="settings-input w-full cursor-not-allowed rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm text-gray-400"
+            className="settings-input glass-control w-full cursor-not-allowed rounded-lg px-4 py-2.5 text-sm"
           />
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{t('profile.emailReadonly')}</p>
         </div>

@@ -65,7 +65,7 @@ export function NotificationDialog({ state, onClose }: { state: Notifications; o
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-modal="true"
-      className="notification-dialog"
+      className="notification-dialog modal-panel"
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) close();

@@ -349,8 +349,9 @@ export default function AdminTemplatesPage() {
   return (
     <AdminPage className="template-admin">
       {draggingFiles && !templateActionBlocked && !importing && createPortal(
-        <div className="pointer-events-none fixed inset-0 z-[1000] grid place-items-center bg-slate-950/25 p-4">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-[color:var(--theme-accent)] bg-[var(--bg-card)] px-8 py-8 text-center shadow-xl sm:px-14">
+        <div className="pointer-events-none fixed inset-0 z-[1000] grid place-items-center p-4">
+          <div className="modal-backdrop absolute inset-0" />
+          <div className="modal-panel relative flex flex-col items-center gap-3 px-8 py-8 text-center sm:px-14">
             <Upload size={30} aria-hidden="true" className="text-[var(--theme-accent)]" />
             <p role="status" className="text-base font-semibold text-[var(--text-primary)]">{t('templatesAdmin.importDrop')}</p>
           </div>

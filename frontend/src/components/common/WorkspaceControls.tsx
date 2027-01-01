@@ -57,7 +57,7 @@ export function ListDropdown({ label, trigger, children, listboxId }: {
         {trigger}
       </button>
       {open && (
-        <div className={`admin-list-dropdown ${above ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}>
+        <div className={`admin-list-dropdown glass-panel ${above ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}>
           {children(close)}
         </div>
       )}

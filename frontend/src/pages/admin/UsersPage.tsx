@@ -276,7 +276,7 @@ export default function UsersPage() {
             onChange={v => setQuotaForm(p => ({ ...p, export_count: v }))}
           />
         </div>
-        <div className="mt-5 rounded-[10px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+        <div className="mt-5 glass-control rounded-[10px] p-3">
           <div className="grid gap-4 sm:grid-cols-2">
             <QuotaField
               label={t('users.quota.dailyLimit')}

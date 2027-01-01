@@ -1,37 +1,116 @@
-.modal-backdrop-blur {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+.modal-backdrop,
+.modal-panel::backdrop {
+  background: rgba(15, 23, 42, .38);
 }
 
-/* ===== ConfirmModal 动画 ===== */
+.dark .modal-backdrop,
+.dark .modal-panel::backdrop {
+  background: rgba(3, 7, 18, .32);
+}
+
+:root {
+  --glass-surface: #fff;
+  --glass-border: rgba(15, 23, 42, .08);
+  --glass-filter: none;
+}
+
+.dark {
+  --glass-surface: #141820;
+  --glass-border: rgba(255, 255, 255, .08);
+}
+
+:is(.modal-panel, .glass-panel) {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: 0 28px 80px rgba(15, 23, 42, .18), 0 8px 28px rgba(15, 23, 42, .08);
+}
+
+.dark :is(.modal-panel, .glass-panel) {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .38), 0 4px 16px rgba(0, 0, 0, .22);
+}
+
+.modal-panel { border-radius: 20px; }
+
+/* Keep control colors local to floating surfaces, including portaled forms. */
+:is(.glass-panel, .modal-panel) {
+  --glass-fill: rgba(255, 255, 255, .5);
+  --glass-hover: rgba(255, 255, 255, .8);
+  --glass-muted: rgba(15, 23, 42, .04);
+  --glass-line: rgba(15, 23, 42, .1);
+}
+
+.dark :is(.glass-panel, .modal-panel) {
+  --glass-fill: rgba(255, 255, 255, .035);
+  --glass-hover: rgba(255, 255, 255, .06);
+  --glass-muted: rgba(255, 255, 255, .025);
+  --glass-line: rgba(255, 255, 255, .08);
+}
+
+:is(.glass-panel, .modal-panel) {
+  --bg-control: var(--glass-fill);
+  --bg-input: var(--glass-fill);
+  --bg-hover: var(--glass-hover);
+  --border-default: var(--glass-line);
+  --border-soft: var(--glass-line);
+}
+
+.glass-control {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-line);
+}
+
+button.glass-control:enabled:hover, a.glass-control:hover {
+  background: var(--glass-hover);
+  border-color: var(--border-strong);
+}
+
+.glass-control:disabled {
+  --bg-input: var(--glass-muted);
+  background: var(--glass-muted);
+  color: var(--text-muted);
+}
+
+.modal-panel-danger { border-color: theme(colors.red.200); }
+.dark .modal-panel-danger { border-color: rgba(239, 68, 68, .25); }
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (update: slow)) {
+    .modal-backdrop,
+    .modal-panel::backdrop {
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    :root {
+      --glass-surface: rgba(255, 255, 255, .9);
+      --glass-filter: blur(20px) saturate(140%);
+    }
+
+    .dark {
+      --glass-surface: rgba(20, 24, 32, .78);
+    }
+  }
+}
+
 @keyframes modal-backdrop-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes modal-dialog-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -8px, 0) scale(0.95);
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-backdrop:not(.admin-drawer-backdrop),
+  .modal-panel::backdrop {
+    animation: modal-backdrop-enter 200ms ease-out;
   }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+
+  .modal-panel {
+    animation: modal-dialog-enter 210ms cubic-bezier(.2, .8, .2, 1);
   }
 }
-
-.modal-backdrop-enter {
-  animation: modal-backdrop-enter 0.2s ease-out;
-}
-
-.modal-dialog-enter {
-  animation: modal-dialog-enter 0.2s ease-out;
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-

@@ -93,7 +93,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             onClick={() => handleClose(false)}
           >
             {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/30 backdrop-blur-sm modal-backdrop-enter" />
+            <div className="modal-backdrop absolute inset-0" />
 
             {/* Dialog */}
             <div
@@ -101,7 +101,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               aria-modal="true"
               aria-label={state.title}
               aria-describedby={messageId}
-              className="relative bg-[var(--bg-card)] rounded-[22px] shadow-2xl p-6 w-[380px] max-w-[90vw] modal-dialog-enter"
+              className="modal-panel relative p-6 w-[380px] max-w-[90vw]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Title */}

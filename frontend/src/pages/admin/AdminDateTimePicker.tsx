@@ -140,7 +140,7 @@ export function AdminDateTimePicker({ label, value, onChange, invalid }: Props) 
     const valid = isLocalMinute(draft);
     return (
       <div ref={panel} id={id + '-panel'} role="dialog" tabIndex={-1} aria-label={label} data-list-scroll
-        className="admin-list admin-calendar field-more-menu-enter">
+        className="admin-list admin-calendar glass-panel field-more-menu-enter">
         <header>
           <button type="button" disabled={!inRange(move(-1))} aria-label={t(`${view}.previous`)}
             onClick={() => pick(move(-1))}><ChevronLeft size={16} /></button>

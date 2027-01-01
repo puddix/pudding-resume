@@ -106,7 +106,7 @@ export function GrantPudding({ id, username }: { id: string; username: string })
     <div className="mb-5 flex items-center gap-2">
       🍮 <AdminInput type="number" min="1" max="1000000" value={value} placeholder={zh ? '发放数量' : 'Amount'}
         disabled={busy} aria-label={title} onChange={e => { setValue(e.target.value); setRequestId(''); }} />
-      <AdminButton disabled={busy || !Number.isInteger(amount) || amount < 1 || amount > 1000000} onClick={grant}>{title}</AdminButton>
+      <AdminButton className="shrink-0 whitespace-nowrap" disabled={busy || !Number.isInteger(amount) || amount < 1 || amount > 1000000} onClick={grant}>{title}</AdminButton>
     </div>
   );
 }

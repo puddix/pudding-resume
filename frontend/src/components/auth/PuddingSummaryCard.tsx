@@ -47,7 +47,7 @@ export function PuddingSummaryCard({ onDetails }: { onDetails: () => void }) {
 
   const checked = data?.checked_in && !failed;
   return (
-    <section className="mx-1 my-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+    <section className="mx-1 my-2 glass-control rounded-xl p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm text-slate-600 dark:text-slate-300">🍮 {t('pudding.balance')}</span>
         <strong aria-live="polite" className="text-xl font-bold tabular-nums text-[var(--theme-accent)]">
@@ -62,7 +62,7 @@ export function PuddingSummaryCard({ onDetails }: { onDetails: () => void }) {
           {t(failed ? 'pudding.retry' : checked ? 'pudding.done' : 'pudding.checkIn')}
         </button>
         <Link to="/profile?tab=redeem" onClick={onDetails}
-          className="grid h-9 place-items-center rounded-lg border border-slate-200 bg-white hover:border-[var(--theme-accent)] dark:border-slate-600 dark:bg-slate-900">
+          className="grid h-9 place-items-center glass-control rounded-lg">
           {t('pudding.details')}
         </Link>
       </div>

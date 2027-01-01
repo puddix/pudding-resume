@@ -70,7 +70,7 @@ export function StandardModal({
         if (event.target === event.currentTarget && !closeDisabled) onClose();
       }}
     >
-      <div className="modal-backdrop-enter modal-backdrop-blur pointer-events-none absolute inset-0 bg-slate-950/35" />
+      <div className="modal-backdrop pointer-events-none absolute inset-0" />
       <section
         ref={panel}
         tabIndex={-1}
@@ -78,9 +78,9 @@ export function StandardModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? `${titleId}-description` : undefined}
-        className={`modal-dialog-enter relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-xl border bg-white text-slate-900 shadow-xl outline-none dark:bg-slate-900 dark:text-slate-100 ${danger ? 'border-red-200 dark:border-red-500/25' : 'border-slate-200 dark:border-slate-700'} ${className}`}
+        className={`modal-panel relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden text-slate-900 outline-none dark:text-slate-100 ${danger ? 'modal-panel-danger' : ''} ${className}`}
       >
-        <header className="mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 pb-4 pt-5 sm:mx-[22px] dark:border-slate-800">
+        <header className="mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--glass-line)] pb-4 pt-5 sm:mx-[22px]">
           <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
           <button
             type="button"
@@ -99,7 +99,7 @@ export function StandardModal({
           {children}
         </div>
         {footer && (
-          <footer className="flex shrink-0 justify-end gap-3 border-t border-slate-100 px-4 pb-[18px] pt-3.5 sm:px-[22px] dark:border-slate-800">
+          <footer className="flex shrink-0 justify-end gap-3 border-t border-[var(--glass-line)] px-4 pb-[18px] pt-3.5 sm:px-[22px]">
             {footer}
           </footer>
         )}
@@ -122,7 +122,7 @@ export function ModalActions({ onCancel, children, disabled, cancelLabel }: {
         type="button"
         disabled={disabled}
         onClick={onCancel}
-        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+        className="glass-control rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-colors disabled:opacity-50 dark:text-slate-300"
       >
         {cancelLabel ?? t('button.cancel')}
       </button>

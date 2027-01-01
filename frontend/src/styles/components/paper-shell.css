@@ -23,18 +23,49 @@
   margin-top: 10px;
   height: calc(var(--app-header-height) - 10px);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-header) 90%, transparent);
-  backdrop-filter: blur(18px);
-  border: 1px solid var(--border-soft);
-  box-shadow: 0 4px 18px #38260808;
+  z-index: 0;
+  border: 1px solid rgb(255 255 255 / 32%);
+  box-shadow: 0 6px 22px rgb(30 36 48 / 5%);
+}
+
+.dark .app-floating-header .app-floating-nav-shell {
+  border-color: rgb(255 255 255 / 6%);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 13%);
+}
+
+/* Filtering the shell itself prevents the avatar menu from blurring the page. */
+.app-floating-header .app-floating-nav-shell::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--glass-surface);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (update: slow)) {
+    .app-floating-header .app-floating-nav-shell::before {
+      background: linear-gradient(rgb(255 255 255 / 50%), rgb(255 255 255 / 72%));
+      box-shadow: inset 0 1px 1px rgb(255 255 255 / 22%);
+      -webkit-backdrop-filter: blur(9px) saturate(150%);
+      backdrop-filter: blur(9px) saturate(150%);
+    }
+
+    .dark .app-floating-header .app-floating-nav-shell::before {
+      background: linear-gradient(rgb(39 42 49 / 62%), rgb(24 27 34 / 76%));
+      box-shadow: inset 0 1px 1px rgb(255 255 255 / 3%);
+    }
+  }
 }
 
 :is(.app-layout, .shared-resume-view) > .app-floating-header .app-floating-nav-shell {
   margin-top: 14px;
   height: 56px;
   padding-inline: 22px 12px;
-  background: color-mix(in srgb, var(--paper-surface) 80%, transparent);
-  border-color: var(--paper-rule);
 }
 :is(.app-layout, .shared-resume-view) > .app-floating-header .app-floating-nav-shell button:has(.lucide-log-in) { border-radius: 32px; }
 

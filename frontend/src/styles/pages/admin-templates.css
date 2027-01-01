@@ -184,7 +184,7 @@
 }
 
 /* Template editing drawer */
-.template-drawer[role="dialog"] { max-width: 980px; background: var(--list-surface); }
+.template-drawer[role="dialog"] { max-width: 980px; }
 .template-drawer > header, .template-drawer > footer { flex: none; padding: 18px 24px; }
 .template-drawer > header { border-bottom: 1px solid var(--list-line); padding-bottom: 14px; }
 .template-heading, .template-tabs, .template-tabs button, .template-fields h3, .template-chips, .template-chips button,
@@ -365,7 +365,7 @@
   text-align: center;
 }
 .template-preview-empty > svg { color: var(--list-accent); }
-.template-categories[role="dialog"] { background: var(--list-surface); max-width: 620px; }
+.template-categories[role="dialog"] { max-width: 620px; }
 .template-categories .template-heading { padding: 16px 22px; border-bottom: 1px solid var(--list-line); gap: 10px; }
 .template-category-list:not(:has(> p)) { border: 1px solid var(--list-line); border-radius: 10px; overflow: hidden; }
 .template-category-line {

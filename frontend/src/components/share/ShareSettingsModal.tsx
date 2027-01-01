@@ -177,8 +177,8 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
 
   return createPortal(
     <div className="share-permission-layer" role="presentation">
-      <div className="share-permission-backdrop modal-backdrop-blur" onClick={() => !saving && onClose()} />
-      <div ref={dialogRef} className="share-permission-dialog" role="dialog" aria-modal="true" aria-labelledby="share-permission-title">
+      <div className="modal-backdrop absolute inset-0" onClick={() => !saving && onClose()} />
+      <div ref={dialogRef} className="share-permission-dialog modal-panel" role="dialog" aria-modal="true" aria-labelledby="share-permission-title">
         <div className="share-permission-drag-handle" aria-hidden="true"><span /></div>
         <header className="share-permission-header">
           <div className="min-w-0 pr-10">
@@ -289,8 +289,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
 
       <style>{`
         .share-permission-layer { position: fixed; inset: 0; z-index: 10040; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
-        .share-permission-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.38); animation: share-backdrop-in 200ms ease-out; }
-        .share-permission-dialog { position: relative; display: flex; width: min(720px, calc(100vw - 32px)); height: min(480px, calc(100dvh - 48px)); flex-direction: column; overflow: clip; border: 1px solid rgba(15,23,42,.08); border-radius: 20px; background: #fff; box-shadow: 0 28px 80px rgba(15,23,42,.18), 0 8px 28px rgba(15,23,42,.08); color: #1f2937; animation: share-dialog-in 210ms cubic-bezier(.2,.8,.2,1); }
+        .share-permission-dialog { position: relative; display: flex; width: min(720px, calc(100vw - 32px)); height: min(480px, calc(100dvh - 48px)); flex-direction: column; overflow: clip; color: #1f2937; }
         .share-permission-drag-handle { display: none; }
         .share-permission-header { position: relative; flex: none; padding: 20px 22px 16px; border-bottom: 1px solid rgba(31,45,61,.06); }
         .share-permission-header h3 { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
@@ -379,11 +378,8 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
         .share-permission-spinner { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px; border: 2px solid color-mix(in srgb, var(--theme-accent-foreground) 35%, transparent); border-top-color: var(--theme-accent-foreground); border-radius: 50%; animation: share-spin .7s linear infinite; }
         .share-permission-dialog :focus-visible { outline: 3px solid color-mix(in srgb, var(--theme-accent) 22%, transparent); outline-offset: 2px; }
         .share-permission-option:has(input:focus-visible) { outline: 3px solid color-mix(in srgb, var(--theme-accent) 22%, transparent); outline-offset: 2px; }
-        @keyframes share-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
-        @keyframes share-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes share-spin { to { transform: rotate(360deg); } }
-        .dark .share-permission-backdrop { background: rgba(3,7,18,.32); }
-        .dark .share-permission-dialog { border-color: rgba(255,255,255,.08); background: rgba(20,24,32,.78); color: rgba(255,255,255,.9); box-shadow: 0 24px 64px rgba(0,0,0,.38), 0 4px 16px rgba(0,0,0,.22); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
+        .dark .share-permission-dialog { color: rgba(255,255,255,.9); }
         .dark .share-permission-header, .dark .share-permission-footer { border-color: rgba(255,255,255,.07); }
         .dark .share-permission-header p, .dark .share-permission-description { color: rgba(255,255,255,.58); }
         .dark .share-permission-close { color: rgba(255,255,255,.52); }
@@ -424,7 +420,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
           .share-permission-save { width: auto; }
         }
         @keyframes share-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-        @media (prefers-reduced-motion: reduce) { .share-permission-backdrop, .share-permission-dialog, .share-permission-spinner { animation-duration: .01ms !important; } }
+        @media (prefers-reduced-motion: reduce) { .share-permission-spinner { animation-duration: .01ms !important; } }
       `}</style>
     </div>,
     document.body,

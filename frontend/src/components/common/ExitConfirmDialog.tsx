@@ -69,11 +69,11 @@ export function ExitConfirmProvider({ children }: { children: React.ReactNode })
             onClick={() => handleChoose('cancel')}
           >
             {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
+            <div className="modal-backdrop absolute inset-0" />
 
             {/* Dialog */}
             <div
-              className="relative bg-[var(--bg-card)] rounded-[22px] shadow-2xl p-6 w-[400px] max-w-[90vw]"
+              className="modal-panel relative p-6 w-[400px] max-w-[90vw]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Title */}

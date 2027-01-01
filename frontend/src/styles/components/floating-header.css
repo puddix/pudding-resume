@@ -80,13 +80,13 @@ html.modal-scroll-lock .app-layout > main {
 .app-floating-header::before {
   --blur-radius: 4px;
   --fade: linear-gradient(to bottom, black 60%, rgb(0 0 0 / 72%) 73%, rgb(0 0 0 / 14%) 90%, transparent);
-  background: color-mix(in srgb, var(--header-surface, var(--bg-page)) 46%, transparent);
+  background: color-mix(in srgb, var(--header-surface, var(--bg-page)) 24%, transparent);
 }
 
 .app-floating-header::after {
-  --blur-radius: 16px;
-  --fade: linear-gradient(to bottom, black 35%, rgb(0 0 0 / 65%) 54%, transparent 80%);
-  background: linear-gradient(to bottom, var(--header-surface, var(--bg-page)) 14px, transparent 70%);
+  --blur-radius: 8px;
+  --fade: linear-gradient(to bottom, black 12%, transparent 60%);
+  background: linear-gradient(to bottom, var(--header-surface, var(--bg-page)), transparent 50%);
 }
 
 @keyframes app-header-reveal {

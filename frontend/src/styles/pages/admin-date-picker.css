@@ -26,14 +26,10 @@
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--list-surface);
-  border: 1px solid var(--list-line);
   border-radius: 16px;
-  box-shadow: 0 12px 32px rgb(15 23 42 / 10%);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.dark .admin-calendar { box-shadow: 0 12px 32px rgb(0 0 0 / 28%); }
 .admin-calendar header, .admin-calendar footer, .admin-calendar-clock, .admin-calendar-clock > span {
   display: flex;
   align-items: center;

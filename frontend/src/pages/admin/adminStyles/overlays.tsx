@@ -34,7 +34,7 @@ export function AdminModal({
   const { t } = useTranslation('common');
   return (
     <AdminFormModal open={open} onClose={onClose} ariaLabel={title} className={className}>
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-5 dark:border-slate-700">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--glass-line)] px-4 py-4 sm:px-5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
           <h3 className="shrink-0 text-lg font-semibold text-slate-950 dark:text-white">{title}</h3>
           {subject && (
@@ -57,7 +57,7 @@ export function AdminModal({
       </div>
       <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5">{children}</div>
       {footer && (
-        <div className="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-4 py-3.5 sm:px-5 dark:border-slate-700 [&>button]:rounded-lg [&>button]:shadow-sm">
+        <div className="flex shrink-0 justify-end gap-3 border-t border-[var(--glass-line)] px-4 py-3.5 sm:px-5 [&>button]:rounded-lg [&>button]:shadow-sm">
           {footer}
         </div>
       )}
@@ -98,14 +98,7 @@ export function AdminFormModal({
       onClick={onClose}
     >
       {/* Backdrop */}
-      <div
-        className="absolute inset-0 motion-safe:animate-[adminFadeIn_180ms_ease-out]"
-        style={{
-          background: 'rgba(15, 23, 42, 0.30)',
-          backdropFilter: 'blur(4px)',
-          WebkitBackdropFilter: 'blur(4px)',
-        }}
-      />
+      <div className="modal-backdrop absolute inset-0" />
       {/* Content */}
       <div
         role="dialog"
@@ -113,8 +106,7 @@ export function AdminFormModal({
         aria-label={ariaLabel}
         className={cn(
           'admin-modal relative z-10 flex w-full max-h-[calc(100dvh-2rem)] flex-col overflow-hidden',
-          'rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900',
-          'motion-safe:animate-[adminModalIn_200ms_ease-out]',
+          'modal-panel',
           className ?? 'max-w-[560px]',
         )}
         onClick={e => e.stopPropagation()}
@@ -189,24 +181,15 @@ export function AdminFormDrawer({
       data-open={open}
       onClick={open && closeOnBackdrop ? onClose : undefined}
     >
-      <div
-        className="admin-drawer-backdrop absolute inset-0"
-        style={{
-          background: 'rgba(15, 23, 42, 0.26)',
-          backdropFilter: 'blur(3px)',
-          WebkitBackdropFilter: 'blur(3px)',
-        }}
-      />
+      <div className="admin-drawer-backdrop modal-backdrop absolute inset-0" />
       <div
         ref={panel}
         role="dialog"
         aria-label={ariaLabel}
         aria-modal="true"
         className={cn(
-          'relative z-10 flex h-full w-full flex-col overflow-hidden bg-white',
-          'border-l border-[rgba(31,45,61,0.08)] shadow-[-20px_0_60px_rgba(15,23,42,0.14)]',
+          'relative z-10 flex h-full w-full flex-col overflow-hidden glass-panel',
           'admin-drawer-panel',
-          'dark:border-slate-800 dark:bg-slate-900',
           'sm:max-w-[680px]',
           className,
         )}
@@ -251,7 +234,7 @@ export function AdminFormModalHeader({
           </button>
         )}
       </div>
-      <div className="mx-[22px] border-b border-[rgba(31,45,61,0.06)] dark:border-slate-800" />
+      <div className="mx-[22px] border-b border-[var(--glass-line)]" />
     </div>
   );
 }
@@ -268,7 +251,7 @@ export function AdminFormModalBody({ children, className }: { children: ReactNod
 
 export function AdminFormModalFooter({ children }: { children: ReactNode }) {
   return (
-    <div className="shrink-0 border-t border-[rgba(31,45,61,0.06)] bg-white/95 px-[22px] pt-[14px] pb-[18px] backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+    <div className="shrink-0 border-t border-[var(--glass-line)] px-[22px] pt-[14px] pb-[18px]">
       {children}
     </div>
   );
@@ -338,22 +321,13 @@ export function AdminBottomSheet({
       className="fixed inset-0 z-[9999] flex items-end justify-center"
       onClick={onClose}
     >
-      <div
-        className="absolute inset-0 animate-[adminFadeIn_180ms_ease-out]"
-        style={{
-          background: 'rgba(15, 23, 42, 0.30)',
-          backdropFilter: 'blur(6px)',
-          WebkitBackdropFilter: 'blur(6px)',
-        }}
-      />
+      <div className="modal-backdrop absolute inset-0" />
       <div
         ref={sheetRef}
         className={cn(
           'relative z-10 flex w-full flex-col overflow-hidden',
-          'rounded-t-[22px] border border-b-0 border-[rgba(31,45,61,0.08)] bg-white',
-          'shadow-[0_-8px_40px_rgba(15,23,42,0.12)]',
-          'dark:border-slate-800 dark:bg-slate-900',
-          'animate-[adminSheetUp_280ms_cubic-bezier(0.32,0.72,0,1)]',
+          'glass-panel admin-sheet rounded-t-[22px]',
+          'motion-safe:animate-[adminSheetUp_280ms_cubic-bezier(0.32,0.72,0,1)]',
         )}
         style={{
           maxHeight: 'calc(100dvh - 16px)',

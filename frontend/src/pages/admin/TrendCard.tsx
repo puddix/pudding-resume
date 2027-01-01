@@ -90,7 +90,7 @@ export function TrendCard({ days, metric, title: customTitle, initialRange = 30,
               isAnimationActive={false}
               cursor={isUsers ? { fill: color, fillOpacity: 0.08 } : { stroke: color, strokeDasharray: '4 4' }}
               content={({ active, label, payload }) => active && payload?.length ? (
-                <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs tabular-nums shadow-lg dark:border-slate-700">
+                <div className="glass-panel rounded-xl px-3 py-2 text-xs tabular-nums">
                   <div className="mb-1.5 text-slate-500">{label}</div>
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ background: color }} />

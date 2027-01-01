@@ -69,7 +69,7 @@ export function AdminSelect({
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-full z-30 mt-1.5 min-w-[132px] origin-top overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg shadow-gray-200/50 animate-in fade-in zoom-in-95 duration-150 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/20"
+          className="absolute left-0 right-0 top-full z-30 mt-1.5 min-w-[132px] origin-top overflow-hidden glass-panel rounded-xl py-1 animate-in fade-in zoom-in-95 duration-150"
         >
           {options.map((option) => {
             const isSelected = option.value === value;

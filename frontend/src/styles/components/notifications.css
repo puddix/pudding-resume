@@ -22,20 +22,12 @@
   --bg-card-muted: var(--bg-card);
   --notification-line: var(--border-soft);
   color: var(--text-primary);
-  background: var(--bg-card);
   width: min(820px, 100% - 24px);
   max-width: none;
   max-height: none;
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--notification-line);
-  border-radius: 22px;
-  @apply shadow-xl;
-}
-
-.notification-dialog::backdrop {
-  @apply bg-slate-950/35 backdrop-blur-[4px];
 }
 
 .notification-panel {
@@ -155,8 +147,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .notification-dialog[open] { animation: modal-dialog-enter 180ms ease-out; }
-  .notification-dialog::backdrop { animation: modal-backdrop-enter 180ms ease-out; }
   .notification-card { transition: border-color 160ms, background-color 160ms; }
   .notification-chevron { transition: transform 180ms ease-out, color 160ms; }
 }

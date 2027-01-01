@@ -156,7 +156,7 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
             key={title}
             type="button"
             onClick={onClick}
-            className="group flex w-full flex-wrap items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
+            className="group flex w-full flex-wrap items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-white/50 p-4 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-white/80 dark:border-white/[0.08] dark:bg-white/[0.035] dark:hover:border-white/[0.13] dark:hover:bg-white/[0.06]"
           >
             <span className={`grid h-10 w-10 place-items-center rounded-lg ${surface}`}>
               <Icon size={21} />
