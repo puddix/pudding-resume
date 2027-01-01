@@ -37,7 +37,6 @@
   border: 1px solid var(--paper-rule);
   box-shadow: 0 4px 18px #38260808;
 }
-.homepage-root .app-floating-nav-shell nav button { font-size: 14px; font-weight: 500; }
 .app-layout > .app-floating-header .app-floating-nav-shell button:has(.lucide-log-in) { border-radius: 32px; }
 
 @media (min-width: 641px) {
