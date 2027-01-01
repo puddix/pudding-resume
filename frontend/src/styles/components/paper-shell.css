@@ -29,23 +29,34 @@
   pointer-events: auto;
   border-radius: 999px;
   z-index: 0;
-  border: 1px solid rgb(255 255 255 / 32%);
-  box-shadow: 0 6px 22px rgb(30 36 48 / 5%);
 }
 
-.dark .app-nav-glass {
+.app-nav-glass,
+.resume-actions-glass {
+  border: 1px solid rgb(255 255 255 / 32%);
+  --nav-glass-shadow: 0 6px 22px rgb(30 36 48 / 5%);
+  box-shadow: var(--nav-glass-shadow);
+}
+
+.dark .app-nav-glass,
+.dark .resume-actions-glass {
   border-color: rgb(255 255 255 / 6%);
-  box-shadow: 0 6px 22px rgb(0 0 0 / 13%);
+  --nav-glass-shadow: 0 6px 22px rgb(0 0 0 / 13%);
 }
 
 /* Filtering the shell itself prevents the avatar menu from blurring the page. */
 .app-nav-glass::before {
+  --nav-glass-shadow: 0 0 transparent;
   content: '';
   position: absolute;
   inset: -1px;
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
+}
+
+.app-nav-glass::before,
+.resume-actions-glass {
   background: var(--glass-surface);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
@@ -53,16 +64,18 @@
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   @media (not (prefers-reduced-transparency: reduce)) and (not (update: slow)) {
-    .app-nav-glass::before {
+    .app-nav-glass::before,
+    .resume-actions-glass {
       background: linear-gradient(rgb(255 255 255 / 50%), rgb(255 255 255 / 72%));
-      box-shadow: inset 0 1px 1px rgb(255 255 255 / 22%);
+      box-shadow: var(--nav-glass-shadow), inset 0 1px 1px rgb(255 255 255 / 22%);
       -webkit-backdrop-filter: blur(9px) saturate(150%);
       backdrop-filter: blur(9px) saturate(150%);
     }
 
-    .dark .app-nav-glass::before {
+    .dark .app-nav-glass::before,
+    .dark .resume-actions-glass {
       background: linear-gradient(rgb(39 42 49 / 62%), rgb(24 27 34 / 76%));
-      box-shadow: inset 0 1px 1px rgb(255 255 255 / 3%);
+      box-shadow: var(--nav-glass-shadow), inset 0 1px 1px rgb(255 255 255 / 3%);
     }
   }
 }

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { ArrowDownUp, Eye, EyeOff, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { SectionKey } from '../../../types/resume';
 import { useDismissibleLayer } from '../../../hooks/useDismissibleLayer';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 export interface SectionMoreMenuProps {
   sectionKey: SectionKey;
@@ -34,6 +35,7 @@ export function SectionMoreMenu({
   onOpenChange,
 }: SectionMoreMenuProps) {
   const { t } = useTranslation('editor');
+  const mobile = useMediaQuery('(max-width: 768px)');
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -109,9 +111,13 @@ export function SectionMoreMenu({
         <div
           ref={menuRef}
           style={{ position: 'fixed', top: pos.top, right: pos.right, zIndex: 9999 }}
-          className="field-more-menu-enter"
         >
-          <div className="overflow-hidden rounded-[14px] border border-slate-200/70 bg-white/95 p-1.5 shadow-[0_10px_28px_rgba(15,23,42,0.10)] backdrop-blur-xl w-[148px] dark:bg-slate-950 dark:border-slate-800">
+          {/* Keep opacity animation and backdrop blur together so the parent doesn't isolate the backdrop. */}
+          <div className={`field-more-menu-enter w-[148px] overflow-hidden rounded-[14px] p-1.5 ${
+            mobile
+              ? 'resume-actions-glass'
+              : 'border border-slate-200/70 bg-white/95 shadow-[0_10px_28px_rgba(15,23,42,0.10)] backdrop-blur-xl dark:bg-slate-950 dark:border-slate-800'
+          }`}>
             {/* 重命名标签 */}
             {!isPersonal && (
               <button

@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Pencil, Trash2, Upload } from 'lucide-react';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import type { DisplayResume } from './useResumeLibrary';
 
 interface ResumeActionsMenuProps {
@@ -20,6 +21,7 @@ export function ResumeActionsMenu({
   menuOpenId, menuPos, menuRef, resumes, onClose, onCopy, onRename, onUpload, onDelete,
 }: ResumeActionsMenuProps) {
   const { t } = useTranslation(['resume', 'common']);
+  const mobile = useMediaQuery('(max-width: 768px)');
   if (!menuOpenId) return null;
 
   return (
@@ -34,7 +36,7 @@ createPortal(
             {/* Dropdown */}
             <div
               ref={menuRef}
-              className="anheyu-glass-popover resume-popover-enter fixed z-[101] w-[148px] overflow-hidden rounded-[14px] p-1.5"
+              className={`${mobile ? 'resume-actions-glass' : 'anheyu-glass-popover'} resume-popover-enter fixed z-[101] w-[148px] overflow-hidden rounded-[14px] p-1.5`}
               style={{ top: menuPos.top, left: menuPos.left }}
             >
               <button
