@@ -53,4 +53,7 @@
 @import "./styles/pages/admin-logs.css";
 @import "./styles/pages/profile.css";
 
+@import "./styles/components/paper-shell.css";
+@import "./styles/features/resume-library/paper.css";
+
 /* Ordered stylesheet entry point. See ./styles/README.md before adding global rules. */

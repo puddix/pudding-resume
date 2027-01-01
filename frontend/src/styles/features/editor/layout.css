@@ -60,18 +60,13 @@
     flex: 0 0 34px;
     align-items: center;
     justify-content: center;
-    border-radius: 9px;
+    border-radius: 50%;
     color: var(--text-secondary);
   }
 
   .global-editor-topbar__back:hover {
-    background: #2248ff;
-    color: #ffffff;
-  }
-
-  .dark .global-editor-topbar__back:hover {
-    background: #fbbf24;
-    color: #17191d;
+    background: var(--theme-accent);
+    color: var(--theme-accent-foreground);
   }
 
   .mobile-editor-topbar {

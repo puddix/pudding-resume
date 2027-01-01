@@ -1,0 +1,49 @@
+.app-layout {
+  --paper-serif: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', SimSun, serif;
+  --paper-ink: var(--text-primary);
+  --paper-muted: var(--text-secondary);
+  --paper-surface: var(--bg-card);
+  --paper-rule: rgb(57 42 24 / 13%);
+  --paper-heart: #b82a42;
+}
+.dark .app-layout {
+  --paper-rule: rgb(255 246 230 / 16%);
+  --paper-heart: #ff8d9e;
+}
+.app-layout .page-heading h1 { color: var(--paper-ink); }
+.app-layout .page-heading p { color: var(--paper-muted); }
+
+.app-layout .app-floating-header::before,
+.app-preview-layout .app-floating-context-header::before { display: none; }
+
+.app-preview-layout .app-floating-nav-shell--content {
+  height: calc(var(--app-header-height) - 10px);
+  margin-top: 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-header) 90%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 4px 18px #38260808;
+}
+
+.app-layout > .app-floating-header .app-floating-nav-shell {
+  margin-top: 14px;
+  width: min(100%, 1040px);
+  height: 56px;
+  padding-inline: 22px 12px;
+  border-radius: 40px;
+  background: color-mix(in srgb, var(--paper-surface) 80%, transparent);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--paper-rule);
+  box-shadow: 0 4px 18px #38260808;
+}
+.homepage-root .app-floating-nav-shell nav button { font-size: 14px; font-weight: 500; }
+.app-layout > .app-floating-header .app-floating-nav-shell button:has(.lucide-log-in) { border-radius: 32px; }
+
+@media (min-width: 641px) {
+  .app-layout { --app-header-height: 70px; }
+}
+
+@media (max-width: 640px) {
+  .app-layout > .app-floating-header .app-floating-nav-shell { margin-top: 10px; height: 50px; padding-inline: 14px 8px; }
+}

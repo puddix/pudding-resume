@@ -106,7 +106,7 @@ export default function ResumePage() {
     return (
       <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 text-[#3B82F6] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[var(--theme-accent)] animate-spin" />
           <span className="text-sm text-gray-500">{t('loadResume')}</span>
         </div>
       </div>

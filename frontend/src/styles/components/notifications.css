@@ -1,7 +1,7 @@
 .notification-dialog,
 .notification-card {
-  --notification-line: #e0e6ef;
-  --notification-surface: #fff;
+  --notification-line: var(--border-soft);
+  --notification-surface: var(--bg-card);
   color: var(--text-primary);
   background: var(--notification-surface);
 }
@@ -19,12 +19,12 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--notification-line);
-  border-radius: 16px;
-  box-shadow: 0 20px 64px -16px rgb(15 23 42 / 28%), 0 4px 12px rgb(15 23 42 / 8%);
+  border-radius: 22px;
+  box-shadow: 0 20px 64px -16px rgb(57 42 24 / 28%), 0 4px 12px rgb(57 42 24 / 8%);
 }
 
 .notification-dialog::backdrop {
-  background: rgb(15 23 42 / 34%);
+  background: rgb(57 42 24 / 34%);
   backdrop-filter: blur(5px);
 }
 
@@ -73,6 +73,7 @@
 
 .notification-card {
   --card-padding: 20px;
+  background: var(--bg-card-muted);
   border: 1px solid var(--notification-line);
   border-radius: 12px;
   scroll-margin-block: 16px;
@@ -100,9 +101,9 @@
   background: var(--notification-line);
 }
 
-.notification-status.is-unread { color: var(--theme-accent); }
+.notification-status.is-unread { color: var(--caramel); font-weight: 600; }
 .notification-status.is-unread::before { background: currentColor; }
-.notification-chevron { flex: none; color: #8090a6; }
+.notification-chevron { flex: none; color: var(--text-muted); }
 
 .notification-card[data-expanded="true"] {
   border-color: color-mix(in srgb, var(--theme-accent) 35%, var(--notification-line));

@@ -75,14 +75,14 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
   return (
     <ResumeCardPreviewProvider content={entry.content} theme={theme} suppressWatermark>
       <FontPreloader fontFamilyId={theme.typography.fontFamily ?? 'noto-sans-sc'} />
-      <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-slate-50 dark:bg-gray-900">
+      <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-[var(--canvas-bg)]">
         <header className="app-floating-context-header flex-shrink-0 pointer-events-none">
           <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-1 rounded-xl px-2 text-sm font-medium text-gray-600 transition-colors hover:bg-[#425aef] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2248ff]/30 dark:text-gray-300 dark:hover:!bg-[#fbbf24] dark:hover:!text-[#17191d] dark:focus-visible:ring-[#fbbf24]/30 sm:px-3"
+                className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] sm:px-3"
                 aria-label={t('resume:templatesPage.backToList')}
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -97,7 +97,7 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
             <button
               type="button"
               onClick={onUse}
-              className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[var(--theme-accent)] px-3.5 text-sm font-semibold text-[var(--theme-accent-foreground)] shadow-sm transition-[filter] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 active:brightness-95 dark:focus-visible:ring-offset-gray-800 sm:px-4"
+              className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--theme-accent)] px-3.5 text-sm font-semibold text-[var(--theme-accent-foreground)] shadow-sm transition-[filter] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 active:brightness-95 dark:focus-visible:ring-offset-gray-800 sm:px-4"
             >
               {t('resume:templatesPage.useThis')}
               <ArrowRight className="h-4 w-4" />
@@ -105,7 +105,7 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
           </div>
         </header>
 
-        <main className="relative min-h-0 flex-1 bg-gray-100 dark:bg-gray-900">
+        <main className="relative min-h-0 flex-1 bg-[var(--canvas-bg)]">
           <div
             ref={scrollContainerRef}
             className="app-floating-canvas-scroll theme-transition-stable absolute inset-0 overflow-auto px-3 pb-0 hide-scrollbar sm:px-8"
@@ -177,7 +177,7 @@ export default function TemplatePreviewPage() {
     return (
       <div className="flex h-screen items-center justify-center bg-[var(--bg-page)]">
         <div className="flex flex-col items-center gap-3 text-gray-500">
-          <Loader2 className="h-8 w-8 animate-spin text-[#3B82F6]" />
+          <Loader2 className="h-8 w-8 animate-spin text-[var(--theme-accent)]" />
           <span className="text-sm">
             {creatingLayoutId ? t('templatesPage.enteringEditor') : t('templatesPage.loading')}
           </span>

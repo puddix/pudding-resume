@@ -36,7 +36,7 @@ export function ResumeRenamePopover({
           if (event.key === 'Enter') onSubmit();
           if (event.key === 'Escape') onCancel();
         }}
-        className="rename-input mb-3 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm text-slate-800 transition-colors placeholder:text-slate-300 focus:border-[#425aef] focus:bg-white focus:outline-none focus:ring-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#ffc848] dark:focus:bg-slate-900 dark:focus:ring-0"
+        className="rename-input mb-3 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-sm text-slate-800 transition-colors placeholder:text-slate-300 focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none focus:ring-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:bg-slate-900 dark:focus:ring-0"
         maxLength={100}
       />
       <div className="flex items-center justify-end gap-2.5">

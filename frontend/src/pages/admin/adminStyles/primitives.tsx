@@ -67,9 +67,9 @@ export function AdminButton({
     primary:
       'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm hover:opacity-90 disabled:bg-slate-300 disabled:text-white',
     secondary:
-      'border border-[#E6EAF2] bg-white text-slate-600 hover:border-[#D8E0EE] hover:bg-[#F8FAFF] hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800',
+      'border border-[var(--border-soft)] bg-[var(--bg-control)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
     ghost:
-      'text-slate-500 hover:bg-[#F8FAFF] hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
+      'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
     danger:
       'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/35 dark:text-red-300 dark:hover:bg-red-950/55',
   };
@@ -77,7 +77,7 @@ export function AdminButton({
   return (
     <button
       className={cn(
-        'inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60',
         variants[variant],
         className,
       )}

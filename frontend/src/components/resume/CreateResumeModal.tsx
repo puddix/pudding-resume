@@ -111,7 +111,7 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
 
   if (isCreating) {
     return createPortal(
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-50 dark:bg-[color:var(--bg-page)]">
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--bg-page)]">
         <div className="flex flex-col items-center gap-3 text-gray-400">
           <Loader2 className="h-8 w-8 animate-spin text-[var(--theme-accent)]" />
           <span className="text-sm">{t('create.enteringEditor')}</span>
@@ -128,9 +128,8 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
       description: t('create.blank.description'),
       action: t('create.createNow'),
       onClick: handleCreate,
-      accent: 'text-blue-600 dark:text-blue-400',
-      surface: 'bg-blue-50 text-blue-600 dark:bg-blue-400/10 dark:text-blue-300',
-      hover: 'hover:border-blue-300 hover:bg-blue-50/60 dark:hover:border-blue-400/40 dark:hover:bg-blue-400/10',
+      accent: 'text-[var(--theme-accent)]',
+      surface: 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]',
     },
     {
       icon: LayoutTemplate,
@@ -138,9 +137,8 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
       description: t('create.fromTemplate.description'),
       action: t('create.fromTemplate.browse'),
       onClick: handleBrowseTemplates,
-      accent: 'text-violet-600 dark:text-violet-400',
-      surface: 'bg-violet-50 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300',
-      hover: 'hover:border-violet-300 hover:bg-violet-50/60 dark:hover:border-violet-400/40 dark:hover:bg-violet-400/10',
+      accent: 'text-[var(--caramel)]',
+      surface: 'bg-orange-500/10 text-[var(--caramel)]',
     },
   ];
 
@@ -153,12 +151,12 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
       className="max-w-[640px]"
     >
       <div className="space-y-3">
-        {options.map(({ icon: Icon, title, description, action, onClick, accent, surface, hover }) => (
+        {options.map(({ icon: Icon, title, description, action, onClick, accent, surface }) => (
           <button
             key={title}
             type="button"
             onClick={onClick}
-            className={`group flex w-full flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors ${hover} dark:border-slate-700 dark:bg-slate-900`}
+            className="group flex w-full flex-wrap items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] p-4 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
           >
             <span className={`grid h-10 w-10 place-items-center rounded-lg ${surface}`}>
               <Icon size={21} />

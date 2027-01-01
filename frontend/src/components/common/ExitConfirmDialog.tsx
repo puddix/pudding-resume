@@ -73,7 +73,7 @@ export function ExitConfirmProvider({ children }: { children: React.ReactNode })
 
             {/* Dialog */}
             <div
-              className="relative bg-white rounded-xl shadow-2xl p-6 w-[400px] max-w-[90vw]"
+              className="relative bg-[var(--bg-card)] rounded-[22px] shadow-2xl p-6 w-[400px] max-w-[90vw]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Title */}
@@ -93,7 +93,7 @@ export function ExitConfirmProvider({ children }: { children: React.ReactNode })
                   </p>
                 )}
                 {!state.options.isLoggedIn && state.options.localStoragePath && (
-                  <p className="text-blue-600 font-medium">
+                  <p className="text-[var(--theme-accent)] font-medium">
                     {t('dialog.unsavedChanges.localStorageHint')}
                   </p>
                 )}
@@ -103,14 +103,14 @@ export function ExitConfirmProvider({ children }: { children: React.ReactNode })
               <div className="flex justify-end gap-3">
                 <button
                   onClick={() => handleChoose('cancel')}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                 >
                   {t('button.cancel')}
                 </button>
 
                 <button
                   onClick={() => handleChoose('discard')}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 transition-colors"
+                  className="px-4 py-2 rounded-full text-sm font-medium text-[var(--theme-accent-foreground)] bg-[var(--theme-accent)] hover:opacity-90 transition-colors"
                 >
                   {t('button.exitWithoutSaving')}
                 </button>

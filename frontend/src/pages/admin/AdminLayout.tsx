@@ -55,7 +55,7 @@ export default function AdminLayout() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                     isActive
                       ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
                       : 'text-gray-400 hover:bg-gray-50 hover:text-gray-600 dark:hover:bg-white/[0.05] dark:hover:text-slate-200'
@@ -77,10 +77,10 @@ export default function AdminLayout() {
                     to={to}
                     end={end}
                     className={({ isActive }) =>
-                      `flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                      `flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-left text-sm transition-colors ${
                         isActive
-                          ? 'bg-[var(--theme-accent)] font-medium text-[var(--theme-accent-foreground)]'
-                          : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:hover:bg-white/[0.05] dark:hover:text-slate-200'
+                          ? 'bg-[var(--theme-accent)] font-semibold text-[var(--theme-accent-foreground)]'
+                          : 'font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.05] dark:hover:text-slate-200'
                       }`
                     }
                   >

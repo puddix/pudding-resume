@@ -167,7 +167,7 @@ export function ResumeThemeCards({
     return (
       <div className={`flex items-center justify-center text-gray-400 ${loadingClassName}`}>
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-[#3B82F6]" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-[var(--theme-accent)]" />
           <p className="text-sm">{resolvedLoadingText}</p>
         </div>
       </div>
@@ -202,10 +202,10 @@ export function ResumeThemeCards({
               cardClassName ?? 'rounded-[22px] border border-slate-200/60 bg-white'
             } ${
               isSelected
-                ? 'resume-theme-card-selected border-[#3B82F6] bg-blue-50 shadow-md shadow-blue-100/60'
+                ? 'resume-theme-card-selected border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] shadow-md'
                 : ''
             } ${
-              isApplying ? 'border-[#3B82F6] bg-blue-50/30' : ''
+              isApplying ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)]' : ''
             } ${
               applyingLayoutId ? 'pointer-events-none' : ''
             }`}
@@ -221,17 +221,17 @@ export function ResumeThemeCards({
               {isApplying && (
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-[1px]">
                   <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#3B82F6]" />
-                    <span className="text-xs font-medium text-[#3B82F6]">{t('themePicker.applying')}</span>
+                    <Loader2 className="h-6 w-6 animate-spin text-[var(--theme-accent)]" />
+                    <span className="text-xs font-medium text-[var(--theme-accent)]">{t('themePicker.applying')}</span>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className={`theme-color-transition resume-theme-card-footer border-t border-gray-50 ${compact ? 'p-2.5' : 'p-3'} ${isSelected ? 'bg-blue-50/60' : 'bg-white'}`}>
+            <div className={`theme-color-transition resume-theme-card-footer border-t border-gray-50 ${compact ? 'p-2.5' : 'p-3'} ${isSelected ? 'bg-[var(--bg-hover)]' : 'bg-white'}`}>
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <h4 className={`resume-card-title theme-color-transition truncate text-sm font-bold leading-snug ${isSelected ? 'text-blue-700' : 'text-gray-900'}`}>
+                  <h4 className={`resume-card-title theme-color-transition truncate text-sm font-bold leading-snug ${isSelected ? 'text-[var(--theme-accent)]' : 'text-gray-900'}`}>
                     {entry.name}
                   </h4>
                 </div>
@@ -245,9 +245,9 @@ export function ResumeThemeCards({
             </div>
 
             {isSelected && !isCurrent && (
-              <div className="absolute left-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#3B82F6] shadow-sm">
+              <div className="absolute left-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--theme-accent)] shadow-sm">
                 <svg
-                  className="h-3 w-3 text-white"
+                  className="h-3 w-3 text-[var(--theme-accent-foreground)]"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"

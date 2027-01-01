@@ -1,23 +1,19 @@
 /* Admin surfaces reuse the product theme and settings-page layout rhythm. */
 :root {
-  --admin-drawer-surface: #fff;
-}
-
-:root.dark {
-  --admin-drawer-surface: #0f172a;
+  --admin-drawer-surface: var(--bg-elevated);
 }
 
 .admin-page, .admin-overview-grid, .admin-trend {
-  --admin-chart-grid: #e2e8f0;
-  --admin-chart-axis: #64748b;
-  --admin-chart-users: #425aef;
+  --admin-chart-grid: var(--border-soft);
+  --admin-chart-axis: var(--text-secondary);
+  --admin-chart-users: #ac591f;
   --admin-chart-tokens: #0d9488;
 }
 
 .dark .admin-page, .dark .admin-overview-grid, .dark .admin-trend {
   --admin-chart-grid: #39414c;
   --admin-chart-axis: #a0aec0;
-  --admin-chart-users: #809bff;
+  --admin-chart-users: #ffbd82;
   --admin-chart-tokens: #2dd4bf;
 }
 

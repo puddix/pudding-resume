@@ -1,20 +1,12 @@
 .admin-list, .admin-workspace {
   container-type: inline-size;
-  --list-line: #e2e8f0;
-  --list-muted: #64748b;
-  --list-subtle: #f8fafc;
-  --list-surface: #fff;
-  --list-accent: var(--admin-chart-users, #425aef);
-  --list-soft: color-mix(in srgb, var(--list-accent) 9%, transparent);
+  --list-line: var(--border-soft);
+  --list-muted: var(--text-secondary);
+  --list-subtle: var(--bg-card-muted);
+  --list-surface: var(--bg-card);
+  --list-accent: var(--theme-accent);
+  --list-soft: var(--theme-accent-soft);
   color: var(--text-primary);
-}
-
-.dark .admin-list, .dark .admin-workspace {
-  --list-accent: var(--admin-chart-users, #809bff);
-  --list-line: #343b45;
-  --list-muted: #a4afbf;
-  --list-subtle: #242831;
-  --list-surface: #1e2127;
 }
 
 .admin-list :is(button:not(.admin-list-control), input[type="checkbox"]):focus-visible {
@@ -190,11 +182,10 @@
   align-items: stretch;
   max-width: 100%;
   gap: 3px;
-  background: #f1f5f9;
-  border-radius: 10px;
+  background: var(--bg-hover);
+  border-radius: 999px;
   padding: 4px;
 }
-.dark .admin-segments { background: #13161b; }
 .admin-segments button {
   display: flex;
   justify-content: center;
@@ -204,15 +195,15 @@
   min-height: 30px;
   color: var(--list-muted);
   font-size: 13px;
-  font-weight: 500;
-  border-radius: 7px;
+  font-weight: 600;
+  border-radius: 999px;
 }
 .admin-segments svg { flex: none; }
-.admin-segments button:hover, .admin-segments :is([aria-pressed="true"], [aria-selected="true"]) svg { color: var(--list-accent); }
-.admin-segments :is([aria-pressed="true"], [aria-selected="true"]) {
-  color: var(--text-primary);
-  background: var(--list-surface);
-  box-shadow: 0 1px 4px rgb(15 23 42 / 13%);
+.admin-segments button:hover { color: var(--list-accent); }
+.admin-segments button:is([aria-pressed="true"], [aria-selected="true"]) {
+  color: var(--theme-accent-foreground);
+  background: var(--theme-accent);
+  box-shadow: 0 1px 4px rgb(57 42 24 / 13%);
 }
 .admin-toolbar, .admin-toolbar-tools { display: flex; align-items: center; gap: 8px; }
 .admin-toolbar { margin-bottom: 16px; }

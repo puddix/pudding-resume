@@ -84,14 +84,14 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
       {open && isLoggedIn && (
         <div
           id={panelId}
-          className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-5rem)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 text-left text-sm text-slate-900 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-5rem)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-2 text-left text-sm text-slate-900 shadow-xl shadow-slate-900/10 dark:text-slate-100"
         >
-          <div className="mb-1 flex items-center gap-3 border-b border-slate-200 px-3 py-3 dark:border-slate-700">
-            <div aria-hidden className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-blue-50 text-lg font-semibold text-blue-600 dark:bg-blue-950 dark:text-blue-300">{portrait}</div>
+          <div className="mb-1 flex items-center gap-3 border-b border-[var(--border-soft)] px-3 py-3">
+            <div aria-hidden className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--theme-accent-soft)] text-lg font-semibold text-[var(--theme-accent)]">{portrait}</div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <strong className="truncate" title={name || undefined}>{name}</strong>
-                <span className="shrink-0 rounded-md bg-blue-50 px-1.5 py-0.5 text-xs text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                <span className="shrink-0 rounded-md bg-[var(--theme-accent-soft)] px-1.5 py-0.5 text-xs text-[var(--theme-accent)]">
                   {admin ? t('admin:users.admin') : t('admin:users.member')}
                 </span>
               </div>
@@ -105,7 +105,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
                 to={path}
                 onClick={() => setOpen(false)}
                 aria-current={pathname.startsWith(path) ? 'page' : undefined}
-                className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-100 aria-[current=page]:text-blue-600 dark:hover:bg-slate-800 dark:aria-[current=page]:text-blue-300"
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-[var(--bg-hover)] aria-[current=page]:text-[var(--theme-accent)]"
               >
                 <Icon size={17} aria-hidden />{label}<ChevronRight size={15} aria-hidden className="ml-auto text-slate-400" />
               </Link>
@@ -118,7 +118,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
                     trigger.current?.focus();
                     setNotificationsOpen(true);
                   }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-[var(--bg-hover)]"
                 >
                   <Bell size={17} aria-hidden />
                   {t('notifications.center')}
@@ -135,7 +135,7 @@ export function AccountMenu({ openLogin }: { openLogin: () => void }) {
               )}
             </Fragment>
           ))}
-          <div className="mt-1 border-t border-slate-200 pt-1 dark:border-slate-700">
+          <div className="mt-1 border-t border-[var(--border-soft)] pt-1">
             <button
               type="button"
               onClick={() => {

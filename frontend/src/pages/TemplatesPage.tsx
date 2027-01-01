@@ -82,7 +82,7 @@ export default function TemplatesPage() {
       {creatingLayoutId ? (
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-gray-400">
-            <Loader2 className="h-8 w-8 animate-spin text-[#3B82F6]" />
+            <Loader2 className="h-8 w-8 animate-spin text-[var(--theme-accent)]" />
             <span className="text-sm">{t('templatesPage.enteringEditor')}</span>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function TemplatesPage() {
                     onClick={() => handleCategoryChange(cat)}
                     className={`inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-[15px] font-bold tracking-normal transition-colors ${activeCategory === cat
                         ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
-                        : 'text-gray-800 hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] dark:text-[color:var(--text-secondary)]'
+                        : 'text-[var(--paper-ink)] hover:bg-[var(--paper-surface)]'
                       }`}
                   >
                     {cat === ALL_TEMPLATE_CATEGORY
@@ -169,7 +169,7 @@ export default function TemplatesPage() {
                               <h3 className="resume-card-title min-w-0 font-semibold text-slate-900 truncate text-sm">
                                 {entry.name}
                               </h3>
-                              <span className="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100/70 text-slate-500 text-[10px] font-medium border border-slate-200/70">
+                              <span className="library-tag shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium">
                                 {entry.categories[0] || t('templatesPage.categories.all')}
                               </span>
                             </div>
@@ -182,7 +182,7 @@ export default function TemplatesPage() {
                                     state: { fromTemplateList: true },
                                   });
                                 }}
-                                className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:!border-[var(--theme-accent)] hover:!bg-[var(--theme-accent-soft)] hover:!text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:!border-[var(--theme-accent)] hover:!bg-[var(--theme-accent-soft)] hover:!text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                 aria-label={t('templatesPage.previewAria', { name: entry.name })}
                               >
                                 <Eye className="h-4 w-4" />
@@ -191,7 +191,7 @@ export default function TemplatesPage() {
                               <button
                                 type="button"
                                 onClick={() => void createFromTemplate(entry)}
-                                className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--theme-accent)] px-3 text-sm font-semibold text-[var(--theme-accent-foreground)] shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+                                className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--theme-accent)] px-3 text-sm font-semibold text-[var(--theme-accent-foreground)] shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                                 aria-label={t('templatesPage.useAria', { name: entry.name })}
                               >
                                 {t('templatesPage.use')}

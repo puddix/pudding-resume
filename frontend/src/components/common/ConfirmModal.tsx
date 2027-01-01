@@ -101,7 +101,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               aria-modal="true"
               aria-label={state.title}
               aria-describedby={messageId}
-              className="relative bg-white rounded-xl shadow-2xl p-6 w-[380px] max-w-[90vw] modal-dialog-enter"
+              className="relative bg-[var(--bg-card)] rounded-[22px] shadow-2xl p-6 w-[380px] max-w-[90vw] modal-dialog-enter"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Title */}
@@ -115,19 +115,19 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 <button
                   ref={cancelButton}
                   onClick={() => handleClose(false)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                 >
                   {state.cancelText || t('button.cancel')}
                 </button>
                 <button
                   ref={confirmButton}
                   onClick={() => handleClose(true)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-[color,background-color,filter] ${
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-[color,background-color,filter] ${
                     state.confirmVariant === 'danger'
                       ? 'bg-red-500 text-white hover:bg-red-600'
                       : state.confirmVariant === 'theme'
                         ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] hover:brightness-105 active:brightness-95'
-                        : 'bg-blue-500 text-white hover:bg-blue-600'
+                        : 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] hover:opacity-90'
                   }`}
                 >
                   {state.confirmText || t('button.confirm')}

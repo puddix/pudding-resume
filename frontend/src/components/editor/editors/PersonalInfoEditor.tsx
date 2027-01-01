@@ -79,7 +79,7 @@ function PhotoRadiusControl({ value, max, onChange }: {
               event.currentTarget.blur();
             }
           }}
-          className="photo-size-input h-8 w-full rounded-lg bg-[#f7f9fc] pl-1 pr-7 text-right text-[13px] tabular-nums text-[#344054] outline-none focus:ring-1 focus:ring-[var(--theme-accent)] dark:bg-white/[0.06] dark:text-white/90"
+          className="photo-size-input h-8 w-full rounded-lg bg-[var(--bg-card-muted)] pl-1 pr-7 text-right text-[13px] tabular-nums text-[var(--text-primary)] outline-none focus:ring-1 focus:ring-[var(--theme-accent)] dark:bg-white/[0.06] dark:text-white/90"
         />
         <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#98a2b3]">px</span>
       </div>
@@ -411,7 +411,7 @@ export function PersonalInfoEditor() {
     });
   };
 
-  const compactInputClass = 'photo-size-input h-9 w-full rounded-lg bg-[#f7f9fc] pl-3 pr-8 text-sm text-[#344054] tabular-nums outline-none focus:ring-1 focus:ring-[var(--theme-accent)] dark:bg-white/[0.04] dark:text-white/90';
+  const compactInputClass = 'photo-size-input h-9 w-full rounded-lg bg-[var(--bg-card-muted)] pl-3 pr-8 text-sm text-[var(--text-primary)] tabular-nums outline-none focus:ring-1 focus:ring-[var(--theme-accent)] dark:bg-white/[0.04] dark:text-white/90';
   const optionButtonClass = (active: boolean) => [
     'flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-1 text-xs font-medium whitespace-nowrap transition-colors duration-150',
     active
@@ -464,7 +464,7 @@ export function PersonalInfoEditor() {
           ) : (
             <label htmlFor="photo-upload-empty" className="relative flex-shrink-0 cursor-pointer group/avatar">
               <input id="photo-upload-empty" type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-              <div className="w-[88px] h-[88px] rounded-2xl bg-blue-50/60 border-2 border-dashed border-blue-200 flex flex-col items-center justify-center gap-1 text-blue-400 text-xs transition-colors group-hover/avatar:border-blue-400 group-hover/avatar:bg-blue-50 group-hover/avatar:text-blue-500 dark:bg-blue-500/5 dark:border-blue-500/20 dark:text-blue-400/60 dark:group-hover/avatar:border-blue-500/40 dark:group-hover/avatar:bg-blue-500/10 dark:group-hover/avatar:text-blue-400">
+              <div className="w-[88px] h-[88px] rounded-2xl bg-[var(--theme-accent-soft)] border-2 border-dashed border-[var(--border-strong)] flex flex-col items-center justify-center gap-1 text-[var(--theme-accent)] text-xs transition-colors group-hover/avatar:border-[var(--theme-accent)] group-hover/avatar:bg-[var(--bg-hover)]">
                 <Camera className="w-5 h-5" />
                 <span>{t('photo.upload')}</span>
               </div>

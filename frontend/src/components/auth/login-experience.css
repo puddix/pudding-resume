@@ -237,9 +237,9 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 16px;
-  border-radius: 9px;
+  border-radius: 999px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   background: var(--theme-accent);
   color: var(--theme-accent-foreground);
   transition: opacity 150ms;

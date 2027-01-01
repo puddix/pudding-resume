@@ -1,3 +1,9 @@
+.ai-usage-panel {
+  background: var(--bg-card);
+  border-color: var(--border-soft);
+  border-radius: 22px;
+}
+.ai-usage-content .ai-usage-control { border-radius: 999px; font-weight: 600; }
 .ai-usage-panel,
 .ai-usage-control {
   box-shadow: 0 1px 2px rgb(0 0 0 / 5%);

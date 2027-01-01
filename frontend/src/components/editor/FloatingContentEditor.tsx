@@ -1029,7 +1029,7 @@ export function FloatingContentEditor() {
 
   if (!isVisible) return null;
 
-  const toolButtonClass = 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200';
+  const toolButtonClass = 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent-soft)]';
   const editorSurfaceClass = 'hide-scrollbar h-full w-full overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--theme-accent)] bg-slate-50 px-3.5 py-3 text-sm leading-6 text-gray-800 transition-colors focus:outline-none select-text cursor-text';
   const hasOptimizePanel = optimizeStatus !== 'idle';
   const panelTransform = isAnimating
@@ -1058,7 +1058,7 @@ export function FloatingContentEditor() {
         transition: 'opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
-      <div className="shrink-0 border-b border-blue-50 bg-white/95 backdrop-blur">
+      <div className="shrink-0 border-b border-[var(--border-strong)] bg-white/95 backdrop-blur">
         <div className="flex items-start justify-between gap-3 px-7 pb-2.5 pt-5">
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-gray-800">{title}</h3>
@@ -1142,9 +1142,9 @@ export function FloatingContentEditor() {
             onMouseDown={(e) => e.preventDefault()}
             onClick={handleToggleMdMode}
             className={[
-              'ml-1 inline-flex h-7 shrink-0 items-center justify-center rounded-lg px-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200',
+              'ml-1 inline-flex h-7 shrink-0 items-center justify-center rounded-lg px-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent-soft)]',
               isMdMode
-                ? 'border border-blue-300 bg-blue-100 text-blue-700 shadow-sm'
+                ? 'border border-[var(--border-strong)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] shadow-sm'
                 : 'border border-gray-200 bg-white text-gray-400 hover:border-gray-300 hover:text-gray-600',
             ].join(' ')}
           >

@@ -50,7 +50,7 @@ function resolveCopyKey(message: string): ErrorAccessCopyKey {
 
 /**
  * Shared "access denied / not found" page used in ResumePage and SharedResumePage.
- * Clean, lightweight card design matching the project's white-card + blue-button style.
+ * Clean, lightweight card design using the shared paper theme.
  */
 export function ErrorAccessPage({ title, message }: ErrorAccessPageProps) {
   const navigate = useNavigate();
@@ -63,9 +63,9 @@ export function ErrorAccessPage({ title, message }: ErrorAccessPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center px-4">
       <div
-        className="bg-white dark:bg-gray-900 rounded-[20px] p-8 w-[420px] max-w-[calc(100vw-32px)] text-center"
+        className="bg-[var(--bg-card)] rounded-[20px] p-8 w-[420px] max-w-[calc(100vw-32px)] text-center"
         style={{
           boxShadow: '0 20px 60px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.6)',
           animation: 'fade-in-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both',
@@ -94,7 +94,7 @@ export function ErrorAccessPage({ title, message }: ErrorAccessPageProps) {
         {/* Button */}
         <button
           onClick={() => navigate('/')}
-          className="inline-flex items-center gap-2 rounded-[10px] bg-blue-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-blue-600 hover:shadow-md active:scale-[0.98]"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--theme-accent)] px-5 py-2.5 text-sm font-medium text-[var(--theme-accent-foreground)] shadow-sm transition-all duration-200 hover:opacity-90 hover:shadow-md active:scale-[0.98]"
         >
           <ArrowLeft className="h-4 w-4" />
           {t('button.backHome')}

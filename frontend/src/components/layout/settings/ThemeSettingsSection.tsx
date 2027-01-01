@@ -18,7 +18,7 @@ export function ThemeSettingsSection({ model }: { model: SettingsPanelModel }) {
             type="button"
             onClick={() => setThemeDrawerOpen(true)}
             aria-label={t('document.resumeTheme.switch')}
-            className="group flex w-full items-center gap-3 rounded-[14px] border border-slate-200/70 bg-slate-50/90 p-3 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] dark:border-white/[0.07] dark:bg-white/[0.035] dark:hover:border-[var(--theme-accent)] dark:hover:bg-[var(--theme-accent-soft)]"
+            className="group flex w-full items-center gap-3 rounded-[14px] border border-[var(--border-soft)] bg-[var(--bg-card-muted)] p-3 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] dark:border-white/[0.07] dark:bg-white/[0.035] dark:hover:border-[var(--theme-accent)] dark:hover:bg-[var(--theme-accent-soft)]"
           >
             <ThemeSignature theme={theme} />
             <div className="min-w-0 flex-1">
@@ -35,7 +35,7 @@ export function ThemeSettingsSection({ model }: { model: SettingsPanelModel }) {
             <button
               type="button"
               onClick={() => setThemeDrawerOpen(true)}
-              className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-[var(--theme-accent-soft)] px-3 text-[13px] font-medium text-[var(--theme-accent)] transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--theme-accent-soft)] px-3 text-[13px] font-semibold text-[var(--theme-accent)] transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
             >
               {t('document.resumeTheme.switch')}
               <ChevronRight className="w-3.5 h-3.5" />
@@ -46,7 +46,7 @@ export function ThemeSettingsSection({ model }: { model: SettingsPanelModel }) {
                 onClick={handleRandomTheme}
                 disabled={randomizing || themeEntries.length === 0}
                 aria-label={t('document.resumeTheme.random')}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-slate-100 text-slate-500 transition-colors hover:!bg-[var(--theme-accent-soft)] hover:!text-[var(--theme-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.06] dark:text-white/60"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bg-hover)] text-[var(--text-secondary)] transition-colors hover:!bg-[var(--theme-accent-soft)] hover:!text-[var(--theme-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.06] dark:text-white/60"
               >
                 <Dice5 className={`h-[17px] w-[17px] ${randomizing ? 'animate-spin' : ''}`} />
               </button>

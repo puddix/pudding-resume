@@ -9,9 +9,9 @@
   padding: 0 12px;
   font-size: 14px;
   line-height: 1.45;
-  color: #344054;
-  background-color: #f7f9fc;
-  border: 1px solid #e2e8f0;
+  color: var(--text-primary);
+  background-color: var(--bg-card-muted);
+  border: 1px solid var(--border-soft);
   border-radius: 10px;
   outline: none;
   appearance: none;
@@ -19,18 +19,18 @@
   transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 .field-input::placeholder {
-  color: #9aa4b2;
+  color: var(--text-muted);
 }
 .field-input:hover {
-  background-color: #f3f6fa;
-  border-color: #e2e8f0;
+  background-color: var(--bg-hover);
+  border-color: var(--border-soft);
   box-shadow: none;
 }
 /* Focus uses a single accent border without an outer ring or shadow. */
 .field-input:focus,
 .field-input:active {
-  background-color: #f7f9fc;
-  border-color: rgb(66, 90, 239);
+  background-color: var(--bg-card-muted);
+  border-color: var(--theme-accent);
   outline: none;
   box-shadow: none;
 }
@@ -94,22 +94,22 @@
 
 /* ── 深色模式：focus 与默认一致，无高亮 ── */
 .dark .field-input {
-  color: #e6e8ec;
+  color: var(--text-primary);
   background-color: rgba(255, 255, 255, 0.035);
-  border-color: #334155;
+  border-color: var(--border-soft);
   box-shadow: none;
 }
 .dark .field-input::placeholder {
-  color: #6b7280;
+  color: var(--text-muted);
 }
 .dark .field-input:hover {
   background-color: rgba(255, 255, 255, 0.055);
-  border-color: #334155;
+  border-color: var(--border-soft);
 }
 .dark .field-input:focus,
 .dark .field-input:active {
   background-color: rgba(255, 255, 255, 0.035);
-  border-color: rgb(255, 200, 72);
+  border-color: var(--theme-accent);
   outline: none;
   box-shadow: none;
 }

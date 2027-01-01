@@ -1,13 +1,12 @@
-/* 编辑面板选中态：以局部蓝色点缀替代暗色模式下的整圈高亮描边 */
+#editor-root .settings-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-soft);
+  box-shadow: 0 3px 12px rgb(57 42 24 / 4%);
+}
+
 html:not(.dark) .editor-section-card-active {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(50, 114, 255, 0.035) 0%,
-      rgba(50, 114, 255, 0.012) 100%
-    ),
-    rgba(255, 255, 255, 0.96) !important;
-  border-color: rgba(50, 114, 255, 0.18) !important;
+  background: var(--bg-card) !important;
+  border-color: var(--border-strong) !important;
   box-shadow: none !important;
 }
 
@@ -17,40 +16,40 @@ html:not(.dark) .editor-section-card-active .editor-section-header-active {
 }
 
 html:not(.dark) .editor-section-card-active .editor-section-header-active h3 {
-  color: #27364a !important;
+  color: var(--text-primary) !important;
 }
 
 html:not(.dark) .editor-section-card-active .editor-section-accent-bar-active {
   width: 3px !important;
   height: 20px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #4c8dff 0%, #3272ff 100%) !important;
-  box-shadow: 0 0 6px rgba(50, 114, 255, 0.14) !important;
+  background: var(--theme-accent) !important;
+  box-shadow: 0 0 6px var(--theme-accent-soft) !important;
 }
 
 html:not(.dark) .editor-section-card-active
   .bg-white.rounded-\[22px\].shadow-sm.border.border-gray-100 {
   background: rgba(255, 255, 255, 0.90) !important;
-  border-color: #e8edf5 !important;
+  border-color: var(--border-soft) !important;
   border-radius: 16px !important;
   box-shadow: 0 2px 8px rgba(31, 45, 61, 0.035) !important;
 }
 
 html:not(.dark) .editor-section-card-active input.border:not([type='file']) {
   background-color: #ffffff !important;
-  border-color: #e3e8f0 !important;
+  border-color: var(--border-soft) !important;
   border-radius: 10px !important;
   box-shadow: none !important;
 }
 
 html:not(.dark) .editor-section-card-active input.border:not([type='file']):focus {
-  border-color: rgba(50, 114, 255, 0.48) !important;
-  box-shadow: 0 0 0 3px rgba(50, 114, 255, 0.08) !important;
+  border-color: var(--theme-accent) !important;
+  box-shadow: 0 0 0 3px var(--theme-accent-soft) !important;
 }
 
 .dark .editor-section-card-active {
   background: var(--bg-card) !important;
-  border-color: rgba(92, 132, 255, 0.16) !important;
+  border-color: var(--border-strong) !important;
   box-shadow: none !important;
 }
 

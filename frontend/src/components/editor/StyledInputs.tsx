@@ -15,7 +15,7 @@ export interface EditorAccentResult {
 export function useAccentStyle(): EditorAccentResult {
   // 编辑面板始终使用固定的蓝色主题，不随简历主题变化
   const className: EditorAccentResult['className'] = {
-    addHover: 'hover:border-blue-400 hover:text-blue-500',
+    addHover: 'hover:border-[var(--border-strong)] hover:text-[var(--theme-accent)]',
   };
   return { className, style: {} };
 }

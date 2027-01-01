@@ -75,7 +75,7 @@ export function NotificationDialog({ state, onClose }: { state: Notifications; o
         <header className="flex shrink-0 items-center gap-3 border-b px-4 py-3 sm:px-6 sm:py-4">
           <h2 id={titleId} className="text-base font-semibold sm:text-lg">{t('notifications.title')}</h2>
           {unreadCount > 0 && (
-            <span className="shrink-0 rounded-full bg-[var(--theme-accent-soft)] px-2 py-1 text-xs font-medium text-[var(--theme-accent)] sm:px-2.5">
+            <span className="shrink-0 rounded-full bg-[var(--theme-accent-soft)] px-2 py-1 text-xs font-semibold text-[var(--theme-accent)] sm:px-2.5">
               {t('notifications.unread', { count: unreadCount })}
             </span>
           )}
@@ -83,7 +83,7 @@ export function NotificationDialog({ state, onClose }: { state: Notifications; o
             type="button"
             aria-label={t('notifications.close')}
             onClick={close}
-            className="-mr-2 ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="-mr-2 ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <X size={18} aria-hidden />
           </button>
@@ -93,19 +93,19 @@ export function NotificationDialog({ state, onClose }: { state: Notifications; o
             <div className="flex min-h-52 flex-col items-center justify-center text-center">
               <span className="notification-symbol"><Inbox size={20} aria-hidden /></span>
               <h3 className="mt-3 text-sm font-semibold">{t('notifications.empty')}</h3>
-              <p className="mt-1 text-xs leading-5 text-slate-500">{t('notifications.emptyHint')}</p>
+              <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{t('notifications.emptyHint')}</p>
             </div>
           ) : (
             <>
               <div className="notification-intro">
                 <span className="notification-symbol"><Bell size={18} aria-hidden /></span>
                 <p className="text-sm font-semibold">{t('notifications.overview')}</p>
-                <p className="text-xs leading-5 text-slate-500">{t('notifications.readHint')}</p>
+                <p className="text-xs leading-5 text-[var(--text-secondary)]">{t('notifications.readHint')}</p>
                 {unreadCount > 0 && (
                   <button
                     type="button"
                     onClick={markAllRead}
-                    className="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-[var(--theme-accent)] transition-colors hover:bg-[var(--theme-accent-soft)]"
+                    className="inline-flex items-center gap-1.5 rounded-full text-xs font-semibold text-[var(--theme-accent)] transition-colors hover:bg-[var(--theme-accent-soft)]"
                   >
                     <CheckCheck size={16} aria-hidden />
                     {t('notifications.markAllRead')}
@@ -117,14 +117,14 @@ export function NotificationDialog({ state, onClose }: { state: Notifications; o
           )}
         </div>
         <footer className="flex shrink-0 items-center justify-between gap-4 border-t px-4 py-3 sm:px-6 sm:py-4">
-          <p className="flex items-center gap-2 text-xs leading-5 text-slate-500">
+          <p className="flex items-center gap-2 text-xs leading-5 text-[var(--text-secondary)]">
             <History size={15} className="shrink-0" aria-hidden />
             {t('notifications.historyHint')}
           </p>
           <button
             type="button"
             onClick={close}
-            className="h-9 shrink-0 rounded-lg bg-[var(--theme-accent)] px-4 text-sm font-medium text-[var(--theme-accent-foreground)] transition hover:brightness-105 active:brightness-95"
+            className="h-9 shrink-0 rounded-full bg-[var(--theme-accent)] px-4 text-sm font-semibold text-[var(--theme-accent-foreground)] transition hover:brightness-105 active:brightness-95"
           >
             {t('common:close')}
           </button>

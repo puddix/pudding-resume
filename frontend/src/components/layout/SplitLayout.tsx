@@ -71,7 +71,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
   const goBack = onBack ?? fallbackGoBack;
   return (
     <SaveSync>
-      <div className="theme-transition-target h-full flex flex-col overflow-hidden bg-slate-50">
+      <div className="theme-transition-target h-full flex flex-col overflow-hidden bg-[var(--bg-layout)]">
         <style>{`
           @keyframes float-bounce-in {
             0%   { transform: translateX(48px); opacity: 0; }
@@ -94,7 +94,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
         `}</style>
 
         {isMobileLayout ? (
-          <div className="theme-transition-target mobile-editor-shell h-full min-h-0 flex flex-col overflow-hidden bg-slate-50">
+          <div className="theme-transition-target mobile-editor-shell h-full min-h-0 flex flex-col overflow-hidden bg-[var(--bg-layout)]">
             <header className="global-editor-topbar mobile-editor-topbar theme-transition-target no-print">
               <div className="global-editor-topbar__left">
                 <Tooltip content={t('back')}>
@@ -140,7 +140,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
               </div>
             </header>
 
-            <div className="theme-transition-target mobile-editor-layout relative flex-1 min-h-0 overflow-hidden bg-slate-50">
+            <div className="theme-transition-target mobile-editor-layout relative flex-1 min-h-0 overflow-hidden bg-[var(--bg-layout)]">
               <section
                 className={ui.mobileDockMode === 'edit' ? 'h-full overflow-hidden mobile-panel-scroll mobile-form-pane' : 'hidden h-full overflow-hidden mobile-form-pane'}
                 aria-hidden={ui.mobileDockMode !== 'edit'}
@@ -211,12 +211,12 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                           'flex h-11 w-20 flex-none flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-medium transition-colors',
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70',
                           active
-                            ? 'text-blue-600'
+                            ? 'text-[var(--theme-accent)]'
                             : 'text-gray-500 hover:bg-white/30 hover:text-gray-800',
                         ].join(' ')}
                         aria-current={active ? 'page' : undefined}
                       >
-                        <Icon className={active ? 'h-5 w-5 text-blue-600' : 'h-5 w-5 text-gray-500'} />
+                        <Icon className={active ? 'h-5 w-5 text-[var(--theme-accent)]' : 'h-5 w-5 text-gray-500'} />
                         <span>{t(labelKey)}</span>
                       </button>
                     );
@@ -295,7 +295,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
             <div className="absolute left-0 top-1/2 z-10 animate-float-bounce-in" style={{ marginTop: '-32px' }}>
               <button
                 onClick={() => uiDispatch({ type: 'SET_EDITOR_OPEN', payload: true })}
-                className="theme-color-transition flex items-center justify-center w-6 h-16 bg-white border border-gray-200 border-l-0 rounded-r-lg shadow-sm hover:bg-gray-50 hover:shadow text-gray-400 hover:text-gray-600"
+                className="theme-color-transition flex items-center justify-center w-6 h-16 bg-[var(--bg-card)] border border-[var(--border-soft)] border-l-0 rounded-r-lg shadow-sm hover:bg-gray-50 hover:shadow text-gray-400 hover:text-gray-600"
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
@@ -347,7 +347,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                   uiDispatch({ type: 'SET_RIGHT_PANEL_TAB', payload: 'settings' });
                   uiDispatch({ type: 'SET_SETTINGS_OPEN', payload: true });
                 }}
-                className="theme-color-transition flex items-center justify-center w-6 h-16 bg-white border border-gray-200 border-r-0 rounded-l-lg shadow-sm hover:bg-gray-50 hover:shadow text-gray-400 hover:text-gray-600"
+                className="theme-color-transition flex items-center justify-center w-6 h-16 bg-[var(--bg-card)] border border-[var(--border-soft)] border-r-0 rounded-l-lg shadow-sm hover:bg-gray-50 hover:shadow text-gray-400 hover:text-gray-600"
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />

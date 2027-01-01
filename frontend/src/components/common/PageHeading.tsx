@@ -9,7 +9,7 @@ interface PageHeadingProps {
 
 export function PageHeading({ title, description, countLabel, children }: PageHeadingProps) {
   return (
-    <div className="mb-5 grid grid-cols-1 gap-x-3 sm:mb-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <div className="page-heading mb-5 grid grid-cols-1 gap-x-3 sm:mb-6 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <h1 className="text-[28px] font-semibold tracking-tight text-[#111827] dark:text-slate-50 sm:text-[32px]">
           {title}

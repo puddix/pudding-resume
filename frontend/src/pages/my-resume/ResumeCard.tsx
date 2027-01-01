@@ -55,7 +55,7 @@ export function ResumeCard({
 
                           {/* 涓嬫柟锛氱畝鍘嗕俊鎭尯鍩?鈥?涓嶈繘鍏ョ紪杈戦〉锛屾瘺鐜荤拑瑕嗙洊鍦ㄩ瑙堝尯搴曢儴 */}
                           <div
-                            className="anheyu-glass-surface anheyu-glass-surface--embedded resume-grid-card-footer absolute inset-x-0 bottom-0 z-10 px-4 py-3.5 sm:px-3.5 sm:py-[9px]"
+                            className="resume-grid-card-footer absolute inset-x-0 bottom-0 z-10 px-4 py-3.5 sm:px-3.5 sm:py-[9px]"
                             onMouseDown={(e) => e.stopPropagation()}
                           >
                             <div className="flex items-center gap-1.5 min-w-0">
@@ -63,7 +63,7 @@ export function ResumeCard({
                                 {resume.name}
                               </h3>
                               {resume.settings?.layoutId && (
-                                <span className="inline-flex flex-shrink-0 items-center rounded-full bg-[rgba(66,90,239,0.10)] px-2 py-0.5 text-[11px] font-medium text-[rgb(66,90,239)] dark:bg-[rgba(255,200,72,0.12)] dark:text-[rgb(255,200,72)]">
+                                <span className="library-tag shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium">
                                   {getLayoutName(resume.settings.layoutId)}
                                 </span>
                               )}

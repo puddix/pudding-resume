@@ -160,11 +160,11 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
       onSelect={selectPhoto}
       onDeselect={deselectPhoto}
     >
-    <div className="theme-transition-target h-full flex flex-col bg-gray-100">
+    <div className="theme-transition-target h-full flex flex-col bg-[var(--canvas-bg)]">
       {/* Preview Area */}
       <div
         ref={canvasViewportRef}
-        className="flex-1 min-h-0 relative overflow-hidden bg-gray-100"
+        className="flex-1 min-h-0 relative overflow-hidden bg-[var(--canvas-bg)]"
       >
         <style>{`
           #preview-container[data-canvas-move-active="true"],

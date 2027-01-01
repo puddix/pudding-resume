@@ -58,7 +58,7 @@ export function NotificationContent({ item, isRead, onRead, defaultExpanded = fa
         >
           <span className="min-w-0">
             <span className="block text-sm font-semibold leading-6 sm:text-[15px]">{item.title}</span>
-            <span className="mt-2 flex items-center gap-3 text-xs leading-5 text-slate-500">
+            <span className="mt-2 flex items-center gap-3 text-xs leading-5 text-[var(--text-secondary)]">
               <time dateTime={publishedAt}>
                 {new Date(publishedAt).toLocaleDateString(locale, { year: 'numeric', month: '2-digit', day: '2-digit' })}
               </time>

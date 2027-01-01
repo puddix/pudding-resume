@@ -391,7 +391,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
   const previewGridSize = Math.max(12, Math.round(24 * zoom));
 
   return (
-    <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-slate-50 dark:bg-gray-900">
+    <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-[var(--canvas-bg)]">
       <header
         className="app-floating-context-header flex-shrink-0 pointer-events-none"
         data-panned={panOffsetY < 0 || undefined}
@@ -412,7 +412,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
       </header>
 
       {/* Preview area */}
-      <div ref={canvasViewportRef} className="flex-1 min-h-0 relative bg-gray-100 dark:bg-gray-900">
+      <div ref={canvasViewportRef} className="flex-1 min-h-0 relative bg-[var(--canvas-bg)]">
         <style>{`
           #share-preview-container[data-canvas-move-active="true"],
           #share-preview-container[data-canvas-move-active="true"] * {
@@ -625,26 +625,26 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
                         to { opacity: 1; transform: translateY(0); }
                       }
                     `}</style>
-                    <button onClick={() => handleExportOption('pdf')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[rgba(34,72,255,0.06)] transition-colors dark:text-slate-200 dark:hover:bg-[rgba(34,72,255,0.14)]">
+                    <button onClick={() => handleExportOption('pdf')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200">
                       <FileText className="w-4 h-4 text-red-400 transition-colors group-hover/menu:text-red-500 dark:group-hover/menu:text-red-300" />
                       <div className="text-left"><div className="font-medium">{t('editor:exportPDF')}</div></div>
                     </button>
-                    <button onClick={() => handleExportOption('png')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[rgba(34,72,255,0.06)] transition-colors dark:text-slate-200 dark:hover:bg-[rgba(34,72,255,0.14)]">
+                    <button onClick={() => handleExportOption('png')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200">
                       <Image className="w-4 h-4 text-purple-400 transition-colors group-hover/menu:text-purple-500 dark:group-hover/menu:text-purple-300" />
                       <div className="text-left"><div className="font-medium">{t('editor:exportPNG')}</div></div>
                     </button>
                     {(['wordFixed', 'wordEditable'] as const).map(mode => (
                       <button key={mode} onClick={() => handleExportOption(mode)} title={t('editor:export.options.' + mode)}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[rgba(34,72,255,0.06)] dark:text-slate-200 dark:hover:bg-[rgba(34,72,255,0.14)]">
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[var(--theme-accent-soft)] dark:text-slate-200">
                         <FileText className="w-4 h-4 text-blue-500" />
                         <span className="font-medium whitespace-nowrap">{t('editor:export.' + mode)}</span>
                       </button>
                     ))}
-                    <button onClick={() => handleExportOption('md')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[rgba(34,72,255,0.06)] transition-colors dark:text-slate-200 dark:hover:bg-[rgba(34,72,255,0.14)]">
+                    <button onClick={() => handleExportOption('md')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200">
                       <FileCode2 className="w-4 h-4 text-green-500 transition-colors group-hover/menu:text-green-600 dark:group-hover/menu:text-green-300" />
                       <div className="text-left"><div className="font-medium">{t('editor:exportMarkdown')}</div></div>
                     </button>
-                    <button onClick={() => handleExportOption('json')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[rgba(34,72,255,0.06)] transition-colors dark:text-slate-200 dark:hover:bg-[rgba(34,72,255,0.14)]">
+                    <button onClick={() => handleExportOption('json')} className="group/menu w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] text-sm text-gray-700 hover:bg-[var(--theme-accent-soft)] transition-colors dark:text-slate-200">
                       <FileJson className="w-4 h-4 text-amber-500 transition-colors group-hover/menu:text-amber-600 dark:group-hover/menu:text-amber-300" />
                       <div className="text-left"><div className="font-medium">{t('editor:exportJSON')}</div></div>
                     </button>

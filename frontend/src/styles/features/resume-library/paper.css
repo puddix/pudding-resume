@@ -1,0 +1,44 @@
+.paper-library .page-heading h1 + span {
+  color: var(--caramel);
+  background: color-mix(in srgb, #ec933b 19%, transparent);
+}
+
+.paper-library .page-heading button {
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px #3826080a;
+}
+
+.paper-library .page-heading button:has(.lucide-upload) {
+  background: var(--paper-surface);
+  border-color: var(--paper-rule);
+}
+
+.paper-library .page-heading button:has(.lucide-upload):hover {
+  border-color: var(--paper-muted);
+}
+
+.paper-library .resume-grid-card {
+  border-color: var(--paper-rule);
+  background: var(--paper-surface);
+  box-shadow: 0 2px 4px #38260805, 0 8px 24px #38260809;
+}
+
+.paper-library .resume-grid-card:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--paper-ink) 34%, transparent);
+  box-shadow: 0 12px 28px #3826081a;
+}
+
+.paper-library .resume-grid-card-footer {
+  background: var(--paper-surface);
+  border-top: 1px solid var(--paper-rule);
+}
+
+.paper-library .resume-card-title {
+  color: var(--paper-ink);
+}
+
+.paper-library .library-tag {
+  background: var(--theme-accent-soft);
+  color: var(--paper-muted);
+}

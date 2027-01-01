@@ -214,10 +214,10 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
         (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
       }}
       style={dndStyle}
-      className={`${isDragging ? '' : 'theme-color-transition'} editor-section-card flex-shrink-0 ${isExpanded ? 'bg-[color:var(--bg-panel)] dark:bg-[color:var(--bg-panel)]' : 'bg-white dark:bg-[color:var(--bg-card)]'} rounded-[22px] border overflow-hidden group ${
+      className={`${isDragging ? '' : 'theme-color-transition'} editor-section-card flex-shrink-0 ${isExpanded ? 'bg-[color:var(--bg-panel)] dark:bg-[color:var(--bg-panel)]' : 'bg-[var(--bg-card)]'} rounded-[22px] border overflow-hidden group ${
         isActive
           ? 'editor-section-card-active border-blue-400 dark:border-blue-400'
-          : 'border-gray-200 dark:border-[#21262d] hover:border-gray-300 dark:hover:border-[#30363d]'
+          : 'border-[var(--border-soft)] hover:border-[var(--border-strong)]'
       } ${
         isDragging ? 'shadow-2xl ring-2 ring-blue-300/50 z-50' : ''
       }`}
@@ -228,7 +228,7 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
           isEditingTitle || menuOpen || renamePanelOpen
             ? ''
             : isActive
-              ? 'editor-section-header-active bg-blue-50/50 cursor-pointer'
+              ? 'editor-section-header-active bg-[var(--theme-accent-soft)] cursor-pointer'
               : 'hover:bg-gray-50 dark:hover:bg-white/[0.03] cursor-pointer'
         }`}
         onClick={isEditingTitle || menuOpen || renamePanelOpen ? undefined : handleClick}

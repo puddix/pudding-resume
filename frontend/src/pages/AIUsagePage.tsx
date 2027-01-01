@@ -235,7 +235,7 @@ function UsageHeatmap({
           </h2>
           <p className="mt-1 text-sm text-gray-500">{t('aiUsage.heatmap.subtitle')}</p>
         </div>
-        <div className="inline-flex rounded-xl bg-slate-100 p-1" role="tablist" aria-label={t('aiUsage.heatmap.metricLabel')}>
+        <div className="inline-flex rounded-full bg-[var(--bg-hover)] p-1" role="tablist" aria-label={t('aiUsage.heatmap.metricLabel')}>
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -245,7 +245,7 @@ function UsageHeatmap({
               onClick={() => setMetric(tab.id)}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
                 metric === tab.id
-                  ? 'ai-usage-control bg-white text-gray-900'
+                  ? 'ai-usage-control bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:!text-slate-100'
               }`}
             >
@@ -519,7 +519,7 @@ function UsageLogsTable({
                 onClick={() => onPageSizeChange(size)}
                 className={`min-w-9 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
                   pageSize === size
-                    ? 'ai-usage-control bg-blue-600 text-white'
+                    ? 'ai-usage-control bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >

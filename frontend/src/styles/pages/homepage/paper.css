@@ -1,33 +1,3 @@
-.homepage-root {
-  --paper-ink: #1c1916;
-  --paper-muted: #655e56;
-  --paper-surface: #fffdf9;
-  --paper-rule: rgb(57 42 24 / 13%);
-  --paper-heart: #b82a42;
-}
-.dark .homepage-root {
-  --paper-ink: #faf4e9;
-  --paper-muted: #c4bbb0;
-  --paper-surface: #302e30;
-  --paper-rule: rgb(255 246 230 / 16%);
-  --paper-heart: #ff8d9e;
-}
-.homepage-root .app-floating-header::before { display: none; }
-.homepage-root .app-floating-nav-shell {
-  margin-top: 14px;
-  width: min(100%, 1040px);
-  height: 56px;
-  padding-inline: 22px 12px;
-  border-radius: 40px;
-  background: color-mix(in srgb, var(--paper-surface) 80%, transparent);
-  backdrop-filter: blur(18px);
-  border: 1px solid var(--paper-rule);
-  box-shadow: 0 4px 18px #38260808;
-  --theme-accent: var(--paper-ink);
-  --theme-accent-foreground: var(--homepage-paper);
-}
-.homepage-root .app-floating-nav-shell nav button { font-size: 14px; font-weight: 500; }
-.homepage-root .app-floating-nav-shell button:has(.lucide-log-in) { border-radius: 32px; }
 .paper-hero {
   position: relative;
   color: var(--paper-ink);
@@ -41,7 +11,7 @@
   min-height: 100vh;
   min-height: 100svh;
   padding: 154px 24px 104px;
-  font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', SimSun, serif;
+  font-family: var(--paper-serif);
 }
 .paper-title {
   position: relative;
@@ -140,7 +110,6 @@
   49% { transform: scaleY(.1); }
 }
 @media (max-width: 640px) {
-  .homepage-root .app-floating-nav-shell { margin-top: 10px; height: 50px; padding-inline: 14px 8px; }
   .paper-stage { padding: 140px 22px 80px; }
   .paper-title { width: 100%; padding: 0 0 20px; }
   .paper-title h1 { font-size: clamp(29px, 8vw, 40px); line-height: 1.38; }

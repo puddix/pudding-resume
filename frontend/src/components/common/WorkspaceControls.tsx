@@ -3,7 +3,7 @@ import { Check, ChevronDown, type LucideIcon } from 'lucide-react';
 import { useOutsideClick } from '../../hooks/useOutsideClick';
 
 export const workspaceCardClass =
-  'rounded-2xl border border-gray-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition-[border-color,box-shadow] duration-200 dark:border-white/[0.08] dark:bg-white/[0.045]';
+  'rounded-[22px] border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[0_8px_24px_rgba(57,42,24,0.04)] transition-[border-color,box-shadow] duration-200';
 
 export function ListDropdown({ label, trigger, children, listboxId }: {
   label: string;

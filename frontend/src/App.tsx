@@ -83,9 +83,12 @@ function MainLayout() {
   const { pathname } = useLocation();
   const home = isPublicLocalePath(pathname);
   const locale = getLocaleFromPath(pathname) || DEFAULT_LOCALE;
+  const library = /^\/(resumes|templates)(?:\/|$)/.test(pathname);
   const pageStyle = home
     ? 'homepage-root bg-[var(--homepage-paper)] text-gray-950 transition-colors duration-300 dark:text-slate-50'
-    : 'bg-[var(--bg-page)] text-gray-900 theme-color-transition';
+    : library
+      ? 'paper-library bg-[var(--bg-page)] text-[var(--text-primary)] theme-color-transition'
+      : 'bg-[var(--bg-page)] text-gray-900 theme-color-transition';
 
   return (
     <div className={`app-layout ${pageStyle}`}>
