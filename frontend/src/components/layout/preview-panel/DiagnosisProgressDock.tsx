@@ -4,7 +4,7 @@ import { useDiagnosisContext } from '../../../context/DiagnosisContext';
 import { TaskProgressDock } from '../../common/TaskProgressDock';
 
 
-export function DiagnosisProgressDock({ mobile = false }: { mobile?: boolean }) {
+export function DiagnosisProgressDock() {
   const { t } = useTranslation('editor');
   const diagnosis = useDiagnosisContext();
   const [visibleState, setVisibleState] = useState<'loading' | 'success' | 'error' | null>(
@@ -88,7 +88,6 @@ export function DiagnosisProgressDock({ mobile = false }: { mobile?: boolean }) 
       title={title}
       description={description}
       progress={progress}
-      mobile={mobile}
       excludeId="diagnosis-progress-dock"
     />
   );

@@ -9,7 +9,7 @@ export interface ProgressAction {
   variant?: 'primary' | 'secondary' | 'danger';
 }
 
-interface MobileProgressProps {
+interface ProgressProps {
   taskType?: TaskProgressType;
   status: TaskProgressStatus;
   title: string;
@@ -23,21 +23,21 @@ interface MobileProgressProps {
   closeLabel?: string;
 }
 
-function getMobileProgressRoot() {
-  let root = document.getElementById('mobile-progress-root');
+function getProgressRoot() {
+  let root = document.getElementById('progress-pill-root');
   if (!root) {
     root = document.createElement('div');
-    root.id = 'mobile-progress-root';
+    root.id = 'progress-pill-root';
     root.className = 'no-print pointer-events-none fixed inset-x-3 top-[var(--global-editor-topbar-height)] z-[10035] flex flex-col items-center gap-2';
-    root.dataset.exportExclude = 'mobile-progress-root';
+    root.dataset.exportExclude = 'progress-pill-root';
     document.body.appendChild(root);
   }
   return root;
 }
 
-export function MobileProgressPill({
+export function ProgressPill({
   taskType, status, title, result, error, progress, excludeId, actions, exiting, onClose, closeLabel,
-}: MobileProgressProps) {
+}: ProgressProps) {
   const complete = status === 'success';
   const failed = status === 'error';
   const target = complete ? 100 : Math.max(0, Math.min(100, progress));
@@ -46,7 +46,7 @@ export function MobileProgressPill({
 
   useEffect(() => {
     const from = current.current;
-    if (!window.matchMedia?.('(max-width: 1023px) and (prefers-reduced-motion: no-preference)').matches || target <= from) {
+    if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches || target <= from) {
       current.current = target;
       setPercent(target);
       return;
@@ -107,6 +107,6 @@ export function MobileProgressPill({
         <button type="button" aria-label={closeLabel} onClick={onClose}><X size={16} /></button>
       )}
     </div>,
-    getMobileProgressRoot(),
+    getProgressRoot(),
   );
 }

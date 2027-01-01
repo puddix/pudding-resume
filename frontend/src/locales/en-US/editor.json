@@ -54,7 +54,6 @@
   "redo": "Redo",
   "diagnosis": "AI Diagnosis",
   "diagnosisRunning": "Diagnosing...",
-  "diagnosisComplete": "Diagnosis complete",
   "diagnosisFailed": "Diagnosis failed",
   "aiPolish": "AI Polish",
   "aiPolishRunning": "Polishing...",

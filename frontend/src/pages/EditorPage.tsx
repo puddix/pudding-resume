@@ -119,10 +119,7 @@ function EditorContent({ resumeId }: { resumeId?: string }) {
 
     if (!requestAiTask('diagnosis')) return;
     try {
-      const completed = await diagnosis.runDiagnosis();
-      if (completed) {
-        showToast(t('diagnosisComplete'), 'success');
-      }
+      await diagnosis.runDiagnosis();
     } finally {
       releaseAiTask('diagnosis');
     }

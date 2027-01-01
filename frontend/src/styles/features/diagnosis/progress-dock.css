@@ -1,49 +1,7 @@
-@keyframes diagnosis-progress-dock-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.dark .task-progress-dock-title {
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.dark .task-progress-dock-description {
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.dark .task-progress-dock-track {
-  background-color: rgba(255, 255, 255, 0.10);
-}
-
-.diagnosis-progress-dock-enter {
-  animation: diagnosis-progress-dock-enter 220ms ease-out both;
-}
-
-@keyframes task-progress-dock-exit {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-.task-progress-dock-exit {
-  animation: task-progress-dock-exit 190ms ease-in both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .diagnosis-progress-dock-enter,
-  .task-progress-dock-exit {
-    animation: none;
+/* Use the desktop toolbar's center so the page counter stays visible. */
+@media (min-width: 1024px) {
+  body:has(.global-editor-topbar) #progress-pill-root {
+    top: calc((var(--global-editor-topbar-height) - 38px) / 2);
   }
 }
 
@@ -53,7 +11,7 @@
   justify-content: center;
   align-items: center;
   gap: 6px;
-  max-width: 100%;
+  max-width: min(100%, 480px);
   min-height: 38px;
   padding: 4px 14px;
   color: var(--text-primary);

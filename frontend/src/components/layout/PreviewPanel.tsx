@@ -485,7 +485,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
             <AtsPanel onCloseSheet={closeAtsSheet} />
           </StandardModal>
         )}
-        <DiagnosisProgressDock mobile={isMobile} />
+        <DiagnosisProgressDock />
       </div>
 
     </div>

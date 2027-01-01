@@ -6,7 +6,7 @@
     z-index: 40;
     width: 260px;
     max-width: calc(100vw - 32px);
-    padding: 12px;
+    padding: 13px;
     border-radius: 16px;
     opacity: 0;
     pointer-events: auto;
@@ -25,37 +25,31 @@
     max-width: 100%;
   }
 
-  .ai-suggestion-bubble .ai-bubble-arrow {
+  /* Keep the glass layers side by side in the DOM so both blur the page.
+     Clip an unrotated strip to avoid tinting the card twice at the tip. */
+  .ai-bubble-surface,
+  .ai-bubble-arrow {
     position: absolute;
-    bottom: -6px;
-    left: var(--arrow-left, 50%);
-    width: 12px;
-    height: 12px;
-    border-right: 1px solid #e3e8f7;
-    border-bottom: 1px solid #e3e8f7;
-    /* The arrow overlaps the filtered card. A second backdrop-filter here
-       samples that already-darkened surface and creates a visibly darker
-       diamond, especially in dark mode. Share the card fill instead. */
-    background-color: inherit;
+    z-index: -1;
     pointer-events: none;
-    transform: translateX(-50%) rotate(45deg);
   }
 
-  .ai-suggestion-bubble.ai-bubble-arrow-edge-top .ai-bubble-arrow {
-    top: -6px;
-    bottom: auto;
-    border: 0;
-    border-top: 1px solid #e3e8f7;
-    border-left: 1px solid #e3e8f7;
+  .ai-bubble-surface {
+    inset: 0;
+    border-radius: inherit;
   }
 
-  .ai-suggestion-bubble.ai-bubble-arrow-edge-bottom .ai-bubble-arrow {
-    top: auto;
-    bottom: -6px;
+  .ai-bubble-arrow {
+    --tip: var(--arrow-left, 50%);
+    --base: calc(100% - 8px);
+    height: 48px;
+    inset: auto 0 -8px;
+    clip-path: polygon(calc(var(--tip) - 8px) var(--base), var(--tip) 100%, calc(var(--tip) + 8px) var(--base));
   }
 
-  .dark .ai-suggestion-bubble .ai-bubble-arrow {
-    border-color: #3d3d3f;
+  .ai-bubble-arrow-edge-top .ai-bubble-arrow {
+    inset: -8px 0 auto;
+    clip-path: polygon(calc(var(--tip) - 8px) 8px, var(--tip) 0, calc(var(--tip) + 8px) 8px);
   }
 
   .ai-bubble-header {

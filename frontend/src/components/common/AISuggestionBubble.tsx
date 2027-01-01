@@ -60,12 +60,14 @@ export const AISuggestionBubble = forwardRef<HTMLDivElement, AISuggestionBubbleP
   return (
     <div
       ref={ref}
-      className={`ai-suggestion-bubble anheyu-glass-popover ${visibilityClass} ${className}`}
+      className={`ai-suggestion-bubble ${visibilityClass} ${className}`}
       style={{ ...style, ...arrowStyle }}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       onClick={onClick}
     >
+      <div aria-hidden="true" className="ai-bubble-surface anheyu-glass-popover" />
+      <div aria-hidden="true" className="ai-bubble-arrow anheyu-glass-surface anheyu-glass-surface--embedded" />
       {/* Header: icon + title + issue label */}
       <div className="ai-bubble-header">
         <span className="ai-bubble-title">
@@ -115,9 +117,6 @@ export const AISuggestionBubble = forwardRef<HTMLDivElement, AISuggestionBubbleP
           </button>
         )}
       </div>
-
-      {/* Arrow */}
-      <div className="ai-bubble-arrow" />
     </div>
   );
 });
