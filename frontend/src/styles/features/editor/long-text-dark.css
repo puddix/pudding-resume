@@ -9,21 +9,6 @@
   border-color: var(--border-soft) !important;
 }
 
-.dark [data-long-text-editor-panel] .bg-white\/95 {
-  background-color: rgba(27, 28, 32, 0.92) !important;
-  backdrop-filter: blur(10px) saturate(120%);
-}
-
-.dark [data-long-text-editor-panel] .border-gray-200,
-.dark [data-long-text-editor-panel] .hover\:border-blue-200:hover {
-  border-color: var(--border-soft) !important;
-}
-
-.dark [data-long-text-editor-panel] .bg-white,
-.dark [data-long-text-editor-panel] .bg-slate-50 {
-  background-color: var(--bg-control) !important;
-}
-
 .dark [data-long-text-editor-panel] .rich-text-editable,
 .dark [data-long-text-editor-panel] .md-source-editable {
   background-color: var(--bg-input) !important;
@@ -68,7 +53,7 @@
   color: var(--text-secondary) !important;
 }
 
-.dark .long-text-field-entry-active .long-text-field-entry-preview.text-gray-400 {
+.dark .long-text-field-entry-active .long-text-field-entry-preview.is-empty {
   color: var(--text-muted) !important;
 }
 

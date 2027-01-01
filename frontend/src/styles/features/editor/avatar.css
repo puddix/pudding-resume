@@ -11,7 +11,7 @@
 }
 
 .photo-radius-slider {
-  --track: #e6eaf0;
+  --track: var(--border-soft);
   appearance: none;
   height: 28px;
   cursor: pointer;
@@ -38,7 +38,7 @@
   border: 0;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 1px 4px rgb(15 23 42 / 22%), 0 0 0 1px rgb(15 23 42 / 7%);
+  box-shadow: 0 1px 4px rgb(57 42 24 / 22%), 0 0 0 1px rgb(57 42 24 / 7%);
 }
 
 .photo-radius-slider::-moz-range-thumb {
@@ -48,7 +48,7 @@
   border: 0;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 1px 4px rgb(15 23 42 / 22%), 0 0 0 1px rgb(15 23 42 / 7%);
+  box-shadow: 0 1px 4px rgb(57 42 24 / 22%), 0 0 0 1px rgb(57 42 24 / 7%);
 }
 
 .avatar-settings-popover {
@@ -60,8 +60,8 @@
   inset: 0;
   content: '';
   background-image:
-    linear-gradient(rgba(31, 45, 61, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31, 45, 61, 0.025) 1px, transparent 1px);
+    linear-gradient(rgb(57 42 24 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(57 42 24 / 4%) 1px, transparent 1px);
   background-size: 12px 12px;
 }
 

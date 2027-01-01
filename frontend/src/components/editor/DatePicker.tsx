@@ -258,8 +258,8 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
   const firstWeekday = new Date(pickYear, pickMonth - 1, 1).getDay();
 
   // ── Navigation button styles ──
-  const navBtnClass = 'flex h-8 w-8 items-center justify-center rounded-[9px] text-gray-400 hover:bg-[#F5F7FB] hover:text-gray-600 active:bg-[#EEF4FF] dark:hover:bg-white/[0.08] dark:hover:text-slate-300 transition-colors';
-  const centerBtnClass = 'inline-flex items-center justify-center gap-1 min-w-[120px] h-9 px-2.5 rounded-[10px] bg-transparent text-[15px] font-semibold text-[#1f2937] hover:bg-[#F5F7FB] dark:text-slate-200 dark:hover:bg-white/[0.08] whitespace-nowrap transition-colors';
+  const navBtnClass = 'flex h-8 w-8 items-center justify-center rounded-[9px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] active:bg-[var(--theme-accent-soft)] dark:hover:bg-white/[0.08] dark:hover:text-slate-300 transition-colors';
+  const centerBtnClass = 'inline-flex items-center justify-center gap-1 min-w-[120px] h-9 px-2.5 rounded-[10px] bg-transparent text-[15px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] dark:text-slate-200 dark:hover:bg-white/[0.08] whitespace-nowrap transition-colors';
 
   // ── Popover content ──
   const popover = (
@@ -274,10 +274,10 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
         }
       }}
     >
-      <div className="rounded-2xl border border-slate-200/70 bg-white dark:bg-slate-900 dark:border-slate-700 shadow-[0_12px_32px_rgba(15,23,42,0.10)] w-[200px] overflow-hidden">
+      <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] dark:bg-slate-900 dark:border-slate-700 shadow-[0_12px_32px_rgba(57,42,24,0.10)] w-[200px] overflow-hidden">
         {/* ── Unified Navigation Header ── */}
         <div
-          className="grid items-center px-2.5 pt-2.5 pb-2 border-b border-[#F1F5F9] dark:border-slate-800"
+          className="grid items-center px-2.5 pt-2.5 pb-2 border-b border-[var(--border-soft)] dark:border-slate-800"
           style={{ gridTemplateColumns: '32px minmax(0,1fr) 32px' }}
         >
           {/* Left arrow */}
@@ -302,7 +302,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
           >
             <span>{t('date.yearLabel', { year: pickYear })}</span>
             {mode === 'date' && <span>{t('date.monthNumber', { month: pickMonth })}</span>}
-            <ChevronDown size={14} className="text-gray-400 dark:text-slate-500 shrink-0" />
+            <ChevronDown size={14} className="text-[var(--text-muted)] dark:text-slate-500 shrink-0" />
           </button>
 
           {/* Right arrow */}
@@ -342,7 +342,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
                         className={`aspect-square flex items-center justify-center rounded-lg text-xs font-medium transition-all ${
                           selected
                             ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm'
-                            : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-white/[0.08]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] dark:text-slate-300 dark:hover:bg-white/[0.08]'
                         }`}
                       >
                         {t('date.monthNumber', { month: m })}
@@ -353,7 +353,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
               ) : (
                 /* Day grid for date mode */
                 <>
-                  <div className="mb-1 grid grid-cols-7 text-center text-[10px] font-medium text-gray-400 dark:text-slate-500">
+                  <div className="mb-1 grid grid-cols-7 text-center text-[10px] font-medium text-[var(--text-muted)] dark:text-slate-500">
                     {WEEKDAYS.map(label => <span key={label}>{label}</span>)}
                   </div>
                   <div className="grid grid-cols-7 gap-0.5">
@@ -369,7 +369,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
                           className={`flex h-7 items-center justify-center rounded-lg text-[11px] font-medium transition-colors ${
                             selected ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm'
                             : today ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                            : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-white/[0.08]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] dark:text-slate-300 dark:hover:bg-white/[0.08]'
                           }`}
                         >
                           {day}
@@ -388,10 +388,10 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
               <button
                 type="button"
                 onClick={() => { setYearPage(getYearPageStart(pickYear)); setPickerView('years'); }}
-                className="mb-3 inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[14px] font-semibold text-[#1f2937] hover:bg-[#F5F7FB] dark:text-slate-200 dark:hover:bg-white/[0.08] transition-colors"
+                className="mb-3 inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[14px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] dark:text-slate-200 dark:hover:bg-white/[0.08] transition-colors"
               >
                 {t('date.yearLabel', { year: pickYear })}
-                <ChevronDown size={13} className="text-gray-400 dark:text-slate-500" />
+                <ChevronDown size={13} className="text-[var(--text-muted)] dark:text-slate-500" />
               </button>
               <div className="grid grid-cols-4 gap-1.5">
                 {MONTHS.map((_, idx) => {
@@ -405,7 +405,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
                       className={`aspect-square flex items-center justify-center rounded-lg text-xs font-medium transition-all ${
                         selected
                           ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm'
-                          : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-white/[0.08]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] dark:text-slate-300 dark:hover:bg-white/[0.08]'
                       }`}
                     >
                       {t('date.monthNumber', { month: m })}
@@ -431,7 +431,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
                     className={`aspect-square flex items-center justify-center rounded-lg text-[11px] font-medium transition-all tabular-nums ${
                       selected
                         ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm'
-                        : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-white/[0.08]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] dark:text-slate-300 dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     {y}
@@ -443,7 +443,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
         </div>
 
         {/* ── Footer ── */}
-        <div className="flex items-center justify-between px-3 py-2 border-t border-[#F1F5F9] dark:border-slate-800">
+        <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--border-soft)] dark:border-slate-800">
           <button
             type="button"
             onClick={() => {
@@ -453,7 +453,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
               setPickDay(n.getDate());
               setPickerView('calendar');
             }}
-            className="text-xs text-gray-400 hover:!text-[var(--theme-accent)] dark:text-slate-500 transition-colors"
+            className="text-xs text-[var(--text-muted)] hover:!text-[var(--theme-accent)] dark:text-slate-500 transition-colors"
           >
             {t('date.thisMonth')}
           </button>
@@ -466,7 +466,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
                 setInputValue('');
                 setOpen(false);
               }}
-              className="flex items-center gap-0.5 text-xs text-gray-400 hover:text-red-400 dark:text-slate-500 dark:hover:text-red-400 transition-colors"
+              className="flex items-center gap-0.5 text-xs text-[var(--text-muted)] hover:text-red-400 dark:text-slate-500 dark:hover:text-red-400 transition-colors"
             >
               <Trash2 size={12} />
               {t('button.clear')}
@@ -505,7 +505,7 @@ export function DatePicker({ value, onChange, placeholder = 'yyyy-MM', disabled 
           onClick={() => setOpen((prev) => !prev)}
           disabled={disabled}
           tabIndex={-1}
-          className="field-trigger absolute right-0 top-0 flex h-full w-10 shrink-0 items-center justify-center rounded-r-xl text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-500 disabled:opacity-50 dark:hover:bg-white/[0.08]"
+          className="field-trigger absolute right-0 top-0 flex h-full w-10 shrink-0 items-center justify-center rounded-r-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] disabled:opacity-50 dark:hover:bg-white/[0.08]"
         >
           <Calendar className="w-3.5 h-3.5" />
         </button>

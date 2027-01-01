@@ -46,7 +46,7 @@ function PhotoRadiusControl({ value, max, onChange }: {
   const progress = (value - 1) / (max - 1);
 
   return (
-    <div className="mt-4 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+    <div className="mt-4 flex items-center gap-3 text-xs text-[var(--text-secondary)] dark:text-gray-400">
       <label htmlFor="photo-radius">{label}</label>
       <input
         id="photo-radius"
@@ -81,7 +81,7 @@ function PhotoRadiusControl({ value, max, onChange }: {
           }}
           className="photo-size-input h-8 w-full rounded-lg bg-[var(--bg-card-muted)] pl-1 pr-7 text-right text-[13px] tabular-nums text-[var(--text-primary)] outline-none focus:ring-1 focus:ring-[var(--theme-accent)] dark:bg-white/[0.06] dark:text-white/90"
         />
-        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#98a2b3]">px</span>
+        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[var(--text-muted)]">px</span>
       </div>
     </div>
   );
@@ -415,8 +415,8 @@ export function PersonalInfoEditor() {
   const optionButtonClass = (active: boolean) => [
     'flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-1 text-xs font-medium whitespace-nowrap transition-colors duration-150',
     active
-      ? 'bg-white text-[var(--theme-accent)] shadow-[0_1px_3px_rgba(15,23,42,0.12)] dark:bg-white/[0.12]'
-      : 'text-gray-500 hover:bg-black/[0.025] hover:text-gray-800 dark:text-white/55 dark:hover:bg-white/[0.035] dark:hover:text-white/80',
+      ? 'bg-white text-[var(--theme-accent)] shadow-[0_1px_3px_rgba(57,42,24,0.12)] dark:bg-white/[0.12]'
+      : 'text-[var(--text-secondary)] hover:bg-black/[0.025] hover:text-[var(--text-primary)] dark:text-white/55 dark:hover:bg-white/[0.035] dark:hover:text-white/80',
   ].join(' ');
 
   return (
@@ -424,12 +424,12 @@ export function PersonalInfoEditor() {
       {/* 证件照卡片 */}
       <div className="bg-white rounded-[22px] shadow-sm border border-gray-100 p-2.5 min-w-0">
         <div className="flex items-center gap-1.5 mb-3">
-          <span className="text-sm font-medium text-gray-500">{t('photo.title')}</span>
+          <span className="text-sm font-medium text-[var(--text-secondary)]">{t('photo.title')}</span>
           <button
             type="button"
             onClick={() => toggleHidden('photo')}
             className={`ml-auto p-0.5 rounded transition-colors ${
-              hiddenFields.includes('photo') ? 'text-gray-300 hover:text-gray-400' : 'text-gray-400 hover:text-gray-600'
+              hiddenFields.includes('photo') ? 'text-gray-300 hover:text-[var(--text-muted)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
             }`}
           >
             {hiddenFields.includes('photo') ? (
@@ -441,7 +441,7 @@ export function PersonalInfoEditor() {
         </div>
         <div className="grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-start gap-2.5">
           {personalInfo.photoUrl ? (
-            <label htmlFor="photo-upload" className="relative flex-shrink-0 cursor-pointer group/avatar w-[88px] h-[88px] rounded-2xl overflow-hidden bg-gray-50">
+            <label htmlFor="photo-upload" className="relative flex-shrink-0 cursor-pointer group/avatar w-[88px] h-[88px] rounded-2xl overflow-hidden bg-[var(--bg-card-muted)]">
               <input id="photo-upload" type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
               <img
                 src={personalInfo.photoUrl}
@@ -472,11 +472,11 @@ export function PersonalInfoEditor() {
           )}
           <div className="flex min-w-0 flex-col gap-1.5 pt-1">
             {personalInfo.photoUrl ? (
-              <span className="text-xs text-gray-600">{t('photo.uploaded')}</span>
+              <span className="text-xs text-[var(--text-secondary)]">{t('photo.uploaded')}</span>
             ) : (
-              <span className="text-xs text-gray-400">{t('photo.notUploaded')}</span>
+              <span className="text-xs text-[var(--text-muted)]">{t('photo.notUploaded')}</span>
             )}
-            <span className="break-words text-xs leading-snug text-gray-400">{t('photo.hint')}</span>
+            <span className="break-words text-xs leading-snug text-[var(--text-muted)]">{t('photo.hint')}</span>
             {personalInfo.photoUrl && (
               <div className="flex w-full min-w-0 max-w-full flex-nowrap items-center gap-0.5 overflow-hidden">
                 <button
@@ -486,7 +486,7 @@ export function PersonalInfoEditor() {
                     updatePhotoStylePanelPosition();
                     setPhotoStyleOpen((open) => !open);
                   }}
-                  className="min-w-0 truncate px-1.5 py-1.5 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="min-w-0 truncate px-1.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] rounded-lg transition-colors"
                 >
                   {t('photo.adjust')}
                 </button>
@@ -501,15 +501,15 @@ export function PersonalInfoEditor() {
                   <div
                     ref={photoStylePanelRef}
                     style={{ position: 'fixed', top: photoStylePanelPos.top, left: photoStylePanelPos.left }}
-                    className="avatar-settings-popover field-more-menu-enter z-[9999] w-[312px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-80px)] overflow-y-auto rounded-[18px] border border-[rgba(31,45,61,0.08)] bg-white/[0.98] shadow-[0_16px_40px_rgba(15,23,42,0.14),0_3px_10px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[rgba(20,24,32,0.72)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.34),0_3px_10px_rgba(0,0,0,0.20)] dark:backdrop-blur-[18px] dark:backdrop-saturate-[1.4]"
+                    className="avatar-settings-popover field-more-menu-enter z-[9999] w-[312px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-80px)] overflow-y-auto rounded-[18px] border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[0_16px_40px_rgba(57,42,24,0.14),0_3px_10px_rgba(57,42,24,0.06)] dark:border-white/[0.08] dark:bg-[rgba(20,24,32,0.72)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.34),0_3px_10px_rgba(0,0,0,0.20)] dark:backdrop-blur-[18px] dark:backdrop-saturate-[1.4]"
                   >
-                    <div className="relative border-b border-gray-900/[0.05] px-[18px] py-4 dark:border-white/[0.07]">
-                      <h3 className="pr-24 text-base font-semibold leading-5 text-gray-900 dark:text-white/90">{t('photo.adjust')}</h3>
+                    <div className="relative border-b border-[var(--border-soft)] px-[18px] py-4 dark:border-white/[0.07]">
+                      <h3 className="pr-24 text-base font-semibold leading-5 text-[var(--text-primary)] dark:text-white/90">{t('photo.adjust')}</h3>
                       <button
                         type="button"
                         onClick={resetPhotoStyle}
                         disabled={isPhotoSettingsDefault}
-                        className="absolute right-11 top-3 flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 disabled:cursor-default disabled:text-gray-300 disabled:hover:bg-transparent dark:text-white/55 dark:hover:bg-white/[0.06] dark:hover:text-white/80 dark:disabled:text-white/25 dark:disabled:hover:bg-transparent"
+                        className="absolute right-11 top-3 flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-default disabled:text-gray-300 disabled:hover:bg-transparent dark:text-white/55 dark:hover:bg-white/[0.06] dark:hover:text-white/80 dark:disabled:text-white/25 dark:disabled:hover:bg-transparent"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         {t('common:button.reset')}
@@ -518,14 +518,14 @@ export function PersonalInfoEditor() {
                         type="button"
                         onClick={() => setPhotoStyleOpen(false)}
                         aria-label={t('common:close')}
-                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:text-white/45 dark:hover:bg-white/[0.06] dark:hover:text-white/75"
+                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] dark:text-white/45 dark:hover:bg-white/[0.06] dark:hover:text-white/75"
                       >
                         <X className="h-4 w-4" />
                       </button>
                     </div>
 
                     <div className="space-y-4 px-[18px] pb-5 pt-4">
-                      <div className="avatar-preview-grid relative flex h-[104px] items-center justify-center overflow-hidden rounded-[13px] border border-gray-900/[0.04] bg-gray-50 dark:border-white/[0.07] dark:bg-white/[0.04]">
+                      <div className="avatar-preview-grid relative flex h-[104px] items-center justify-center overflow-hidden rounded-[13px] border border-[var(--border-soft)] bg-[var(--bg-card-muted)] dark:border-white/[0.07] dark:bg-white/[0.04]">
                         <img
                           src={personalInfo.photoUrl}
                           alt={t('photo.alt')}
@@ -541,7 +541,7 @@ export function PersonalInfoEditor() {
                       <div>
                         <div className="grid grid-cols-[1fr_32px_1fr] items-end gap-1.5">
                           <label htmlFor="photo-width" className="block">
-                            <span className="mb-1 block text-[11px] text-gray-400">{t('photo.width')}</span>
+                            <span className="mb-1 block text-[11px] text-[var(--text-muted)]">{t('photo.width')}</span>
                             <div className="relative">
                               <input
                                 id="photo-width"
@@ -553,7 +553,7 @@ export function PersonalInfoEditor() {
                                 onBlur={() => changeDimension('width', photoWidthInput, true)}
                                 className={compactInputClass}
                               />
-                              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#98a2b3]">px</span>
+                              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)]">px</span>
                             </div>
                           </label>
                           <button
@@ -562,12 +562,12 @@ export function PersonalInfoEditor() {
                             aria-label={t('photo.lockRatio')}
                             aria-pressed={photoRatioLocked}
                             title={t(photoRatioLocked ? 'photo.unlockRatio' : 'photo.lockRatio')}
-                            className={`mb-0.5 flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.06] ${photoRatioLocked ? 'text-[var(--theme-accent)]' : 'text-gray-400'}`}
+                            className={`mb-0.5 flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)] dark:hover:bg-white/[0.06] ${photoRatioLocked ? 'text-[var(--theme-accent)]' : 'text-[var(--text-muted)]'}`}
                           >
                             {photoRatioLocked ? <Link className="h-3.5 w-3.5" /> : <Unlink className="h-3.5 w-3.5" />}
                           </button>
                           <label htmlFor="photo-height" className="block">
-                            <span className="mb-1 block text-[11px] text-gray-400">{t('photo.height')}</span>
+                            <span className="mb-1 block text-[11px] text-[var(--text-muted)]">{t('photo.height')}</span>
                             <div className="relative">
                               <input
                                 id="photo-height"
@@ -579,15 +579,15 @@ export function PersonalInfoEditor() {
                                 onBlur={() => changeDimension('height', photoHeightInput, true)}
                                 className={compactInputClass}
                               />
-                              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#98a2b3]">px</span>
+                              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)]">px</span>
                             </div>
                           </label>
                         </div>
                       </div>
 
                       <div>
-                        <span className="mb-2 block text-xs font-medium text-gray-500 dark:text-gray-400">{t('photo.aspectRatio')}</span>
-                        <div className="flex rounded-[10px] bg-gray-100 p-1 dark:bg-white/[0.04]">
+                        <span className="mb-2 block text-xs font-medium text-[var(--text-secondary)] dark:text-gray-400">{t('photo.aspectRatio')}</span>
+                        <div className="flex rounded-[10px] bg-[var(--bg-card-muted)] p-1 dark:bg-white/[0.04]">
                           {PHOTO_ASPECT_OPTIONS.map((option) => (
                             <button
                               key={option.key}
@@ -619,8 +619,8 @@ export function PersonalInfoEditor() {
                       </div>
 
                       <div>
-                        <span className="mb-2 block text-xs font-medium text-gray-500 dark:text-gray-400">{t('photo.shape')}</span>
-                        <div className="flex rounded-[10px] bg-gray-100 p-1 dark:bg-white/[0.04]">
+                        <span className="mb-2 block text-xs font-medium text-[var(--text-secondary)] dark:text-gray-400">{t('photo.shape')}</span>
+                        <div className="flex rounded-[10px] bg-[var(--bg-card-muted)] p-1 dark:bg-white/[0.04]">
                           {PHOTO_RADIUS_OPTIONS.map((option) => (
                             <button
                               key={option.key}
@@ -676,7 +676,7 @@ export function PersonalInfoEditor() {
             items={fieldOrder}
             strategy={verticalListSortingStrategy}
           >
-            <div className="divide-y divide-gray-50 -mx-3">
+            <div className="divide-y divide-[var(--border-soft)]/60 -mx-3">
               {fieldOrder.map((field) => {
                 const isCustom = !isBuiltinPersonalFieldId(field);
                 return (
@@ -745,7 +745,7 @@ export function PersonalInfoEditor() {
         </DndContext>
 
         {/* 添加自定义信息 */}
-        <div className="border-t border-gray-100 mt-1 pt-3">
+        <div className="border-t border-[var(--border-soft)] mt-1 pt-3">
           <button
             type="button"
             onClick={handleAddCustomField}

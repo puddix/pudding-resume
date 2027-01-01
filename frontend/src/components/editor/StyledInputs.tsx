@@ -41,7 +41,7 @@ export function StyledInput({
 
   return (
     <div className={`field-item ${className}`}>
-      {label && <label htmlFor={id} className={`text-gray-500 font-medium mb-2 block ${size === 'md' ? 'text-sm' : 'text-xs'}`}>{label}</label>}
+      {label && <label htmlFor={id} className={`text-[var(--text-secondary)] font-medium mb-2 block ${size === 'md' ? 'text-sm' : 'text-xs'}`}>{label}</label>}
       <input
         id={id}
         type={type}
@@ -71,7 +71,7 @@ export function StyledDateInput({
 }) {
   return (
     <div className={`field-item ${className}`}>
-      <span className={`text-gray-500 font-medium mb-2 block ${size === 'md' ? 'text-sm' : 'text-xs'}`}>{label}</span>
+      <span className={`text-[var(--text-secondary)] font-medium mb-2 block ${size === 'md' ? 'text-sm' : 'text-xs'}`}>{label}</span>
       <DatePicker value={value} onChange={onChange} placeholder={placeholder} size={size} />
     </div>
   );
@@ -131,7 +131,7 @@ export function StyledComboInput({
 
   return (
     <div ref={containerRef} className={`field-item ${className}`}>
-      {label && <label htmlFor={id} className={`text-gray-500 font-medium mb-2 block ${size === 'md' ? 'text-sm' : 'text-xs'}`}>{label}</label>}
+      {label && <label htmlFor={id} className={`text-[var(--text-secondary)] font-medium mb-2 block ${size === 'md' ? 'text-sm' : 'text-xs'}`}>{label}</label>}
       <div className="relative editor-combo-control" data-open={open ? 'true' : 'false'}>
         <input
           id={id}
@@ -146,7 +146,7 @@ export function StyledComboInput({
           type="button"
           onClick={() => setOpen((o) => !o)}
           tabIndex={-1}
-          className={`field-trigger absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 transition-all ${open ? 'rotate-180 text-gray-500 bg-gray-100' : ''}`}
+          className={`field-trigger absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-all ${open ? 'rotate-180 text-[var(--text-secondary)] bg-[var(--bg-hover)]' : ''}`}
         >
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />

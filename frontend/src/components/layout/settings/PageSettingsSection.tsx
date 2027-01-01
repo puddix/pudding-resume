@@ -11,7 +11,7 @@ export function PageSettingsSection({ model }: { model: SettingsPanelModel }) {
     <>
         {/* Page Settings */}
         <div className="settings-card bg-white rounded-[22px] shadow-sm border border-gray-100 p-3">
-          <h4 className="text-sm font-semibold text-gray-800 mb-3">{t('document.page.title')}</h4>
+          <h4 className="text-sm font-semibold text-[var(--text-primary)] mb-3">{t('document.page.title')}</h4>
           <div className="space-y-3">
             <SettingDropdown
               label={t('document.page.pageMargin')}
@@ -22,8 +22,8 @@ export function PageSettingsSection({ model }: { model: SettingsPanelModel }) {
               onChange={(v) => updateTheme({ pageMargin: v } as Partial<ThemeSettings>)}
             />
             <div>
-              <span className="text-xs text-gray-500 font-medium mb-1.5 block">{t('document.layout.entryTitleLayout')}</span>
-              <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+              <span className="text-xs text-[var(--text-secondary)] font-medium mb-1.5 block">{t('document.layout.entryTitleLayout')}</span>
+              <div className="flex rounded-lg border border-[var(--border-soft)] bg-[var(--bg-card-muted)] p-0.5">
                 {[
                   { key: 'compact' as const, label: t('document.layout.compact') },
                   { key: 'three-column' as const, label: t('document.layout.threeColumn') },
@@ -34,8 +34,8 @@ export function PageSettingsSection({ model }: { model: SettingsPanelModel }) {
                     onClick={() => updateTheme({ entryTitleLayout: key })}
                     className={`theme-color-transition flex-1 flex items-center justify-center px-2 py-1.5 rounded-md text-xs font-medium ${
                       theme.entryTitleLayout === key
-                        ? 'bg-white text-gray-800 shadow-sm hover:!text-[var(--theme-accent)]'
-                        : 'text-gray-500 hover:text-[var(--theme-accent)] dark:hover:!text-[var(--theme-accent)]'
+                        ? 'bg-white text-[var(--text-primary)] shadow-sm hover:!text-[var(--theme-accent)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--theme-accent)] dark:hover:!text-[var(--theme-accent)]'
                     }`}
                   >
                     {label}

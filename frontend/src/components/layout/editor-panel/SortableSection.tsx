@@ -229,7 +229,7 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
             ? ''
             : isActive
               ? 'editor-section-header-active bg-[var(--theme-accent-soft)] cursor-pointer'
-              : 'hover:bg-gray-50 dark:hover:bg-white/[0.03] cursor-pointer'
+              : 'hover:bg-[var(--bg-hover)] dark:hover:bg-white/[0.03] cursor-pointer'
         }`}
         onClick={isEditingTitle || menuOpen || renamePanelOpen ? undefined : handleClick}
       >
@@ -246,7 +246,7 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
           }}
           onClick={(e) => e.stopPropagation()}
           style={{ touchAction: isExpanded ? 'auto' : 'none' }}
-          className={`flex-shrink-0 text-gray-400 dark:text-[#656c76] hover:text-gray-600 dark:hover:text-[#9198a1] transition-colors p-0.5 rounded mr-2 ${
+          className={`flex-shrink-0 text-[var(--text-muted)] dark:text-[#656c76] hover:text-[var(--text-secondary)] dark:hover:text-[#9198a1] transition-colors p-0.5 rounded mr-2 ${
             isExpanded ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
@@ -258,12 +258,12 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
         <div className="flex-1 flex items-center justify-between min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <div className={`editor-section-accent-bar theme-color-transition w-1 h-5 rounded-full flex-shrink-0 ${
-              isActive ? accent.className.accentBar : 'bg-gray-300 dark:bg-[#30363d]'
+              isActive ? accent.className.accentBar : 'bg-[var(--border-strong)] dark:bg-[#30363d]'
             } ${isActive ? 'editor-section-accent-bar-active' : ''}`} style={isActive ? accent.style.accentBar : undefined} />
             {isEditingTitle && !renamePanelOpen ? (
               <input
                 id="inline-section-title-editor"
-                className="font-semibold text-sm text-gray-700 bg-transparent border-none rounded px-0 py-0 outline-none focus:outline-none focus:ring-0 min-w-0"
+                className="font-semibold text-sm text-[var(--text-primary)] bg-transparent border-none rounded px-0 py-0 outline-none focus:outline-none focus:ring-0 min-w-0"
                 value={editingTitleValue ?? ''}
                 onChange={(e) => {
                   e.stopPropagation();
@@ -280,13 +280,13 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
                 autoFocus
               />
             ) : (
-              <h3 ref={titleAnchorRef} className="font-semibold text-sm truncate text-gray-700 dark:text-[#f0f6fc]">
+              <h3 ref={titleAnchorRef} className="font-semibold text-sm truncate text-[var(--text-primary)] dark:text-[#f0f6fc]">
                 {title}
               </h3>
             )}
             {isHidden && (
               <span
-                className="inline-flex flex-shrink-0 items-center text-gray-400 dark:text-[#656c76]"
+                className="inline-flex flex-shrink-0 items-center text-[var(--text-muted)] dark:text-[#656c76]"
                 aria-label={t('sectionMenu.hideModule')}
               >
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -312,7 +312,7 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
                 </Tooltip>
                 <Tooltip content={t('sectionRename.cancelEdit')}>
                 <button
-                  className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  className="p-1 rounded text-[var(--text-muted)] hover:text-red-500 hover:bg-red-50 transition-colors"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={(e) => { e.stopPropagation(); onCancelEditTitle?.(); }}
                 >
@@ -348,7 +348,7 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
             )}
             {!isEditingTitle && (
               <svg
-                className={`w-4 h-4 text-gray-400 dark:text-[#656c76] flex-shrink-0 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 text-[var(--text-muted)] dark:text-[#656c76] flex-shrink-0 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
                 fill="none" viewBox="0 0 24 24" stroke="currentColor"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -387,8 +387,8 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
           style={{ position: 'fixed', top: renamePos.top, left: renamePos.left, width: 224, zIndex: 9999 }}
           className="field-more-menu-enter"
         >
-          <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_12px_32px_rgba(15,23,42,0.10)]">
-            <label htmlFor="section-rename-input" className="block text-xs text-gray-500 mb-2.5 font-medium">{t('sectionRename.title')}</label>
+          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[0_12px_32px_rgba(57,42,24,0.10)]">
+            <label htmlFor="section-rename-input" className="block text-xs text-[var(--text-secondary)] mb-2.5 font-medium">{t('sectionRename.title')}</label>
             <input
               id="section-rename-input"
               ref={renameInputRef}
@@ -413,7 +413,7 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
               <button
                 type="button"
                 onClick={closeRenamePanel}
-                className="px-3 py-1.5 text-xs text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] rounded-lg transition-colors"
               >
                 {t('common:button.cancel')}
               </button>

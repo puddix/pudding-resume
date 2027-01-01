@@ -92,7 +92,7 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
 
       {/* 抽屉主体 */}
       <div
-        className="resume-theme-drawer fixed top-0 bottom-0 right-0 z-[920] bg-white flex flex-col shadow-2xl dark:bg-[color:var(--bg-panel)]"
+        className="resume-theme-drawer fixed top-0 bottom-0 right-0 z-[920] bg-[color:var(--bg-panel)] flex flex-col shadow-2xl"
         style={{
           transform: isAnimating ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 300ms cubic-bezier(0.4, 0, 0.2, 1)',
@@ -102,12 +102,12 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
         <div className="flex-shrink-0 flex items-center gap-3 px-[var(--resume-theme-drawer-padding)] py-4">
           <button
             onClick={handleCancel}
-            className="theme-drawer-back-button p-1.5 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors dark:text-[color:var(--text-secondary)]"
+            className="theme-drawer-back-button p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors dark:text-[color:var(--text-secondary)]"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex min-w-0 items-center gap-2.5">
-            <h2 className="truncate text-lg font-bold text-gray-900 dark:text-[color:var(--text-primary)]">
+            <h2 className="truncate text-lg font-bold text-[var(--text-primary)]">
               {t('document.resumeTheme.title')}
             </h2>
             <span className="inline-flex h-6 flex-shrink-0 items-center rounded-full bg-[var(--theme-accent)] px-2.5 text-xs font-semibold text-[var(--theme-accent-foreground)]">
@@ -127,7 +127,7 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
                 className={`inline-flex h-9 flex-shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-[15px] font-bold transition-colors ${
                   activeCategory === category
                     ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
-                    : 'text-gray-800 hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] dark:text-[color:var(--text-secondary)]'
+                    : 'text-[var(--text-primary)] hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] dark:text-[color:var(--text-secondary)]'
                 }`}
               >
                 {category === ALL_THEME_CATEGORY ? t('themePicker.all') : category}
@@ -150,7 +150,7 @@ export function ThemeDrawer({ open, onClose, currentLayoutId, content, onApply }
             gridClassName="resume-theme-drawer-grid"
             loadingClassName="h-full"
             emptyText={t('themePicker.emptyCategory')}
-            cardClassName="rounded-[22px] border border-slate-200/60 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)]"
+            cardClassName="rounded-[22px] border border-[color:var(--border-soft)]/60 bg-white shadow-[0_4px_20px_rgba(57,42,24,0.04)]"
           />
         </div>
 

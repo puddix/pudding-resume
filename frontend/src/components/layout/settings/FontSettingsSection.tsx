@@ -9,12 +9,12 @@ export function FontSettingsSection({ model }: { model: SettingsPanelModel }) {
     <>
         {/* Font Settings */}
         <div className="settings-card bg-white rounded-[22px] shadow-sm border border-gray-100 p-3">
-          <h4 className="text-sm font-semibold text-gray-800 mb-3">{t('document.font.title')}</h4>
+          <h4 className="text-sm font-semibold text-[var(--text-primary)] mb-3">{t('document.font.title')}</h4>
           <div className="space-y-3">
             {/* 字体选择 */}
             <div>
               <div className="mb-1.5 flex min-h-[18px] items-center justify-between gap-2">
-                <span className="text-xs text-gray-500">{t('document.font.family')}</span>
+                <span className="text-xs text-[var(--text-secondary)]">{t('document.font.family')}</span>
                 {fontLoadStatus === 'loading' && (
                   <span className="inline-flex min-w-0 items-center gap-1 text-[11px] leading-none text-[var(--theme-accent)]">
                     <Loader2 className="h-3 w-3 flex-shrink-0 animate-spin" />
@@ -47,7 +47,7 @@ export function FontSettingsSection({ model }: { model: SettingsPanelModel }) {
                     }
                     setFontDropdownOpen(!fontDropdownOpen);
                   }}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-700 bg-white
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-[var(--border-soft)] text-sm text-[var(--text-primary)] bg-[var(--bg-card-muted)]
                              hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]
                              focus:outline-none
                              transition-colors"
@@ -60,12 +60,12 @@ export function FontSettingsSection({ model }: { model: SettingsPanelModel }) {
                     })()}
                   </span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-gray-400 flex-shrink-0 transition-transform duration-200 ${fontDropdownOpen ? 'rotate-180' : ''}`}
+                    className={`w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0 transition-transform duration-200 ${fontDropdownOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
                 {fontDropdownOpen && (
-                  <div className={`absolute left-0 right-0 ${fontAbove ? 'bottom-full mb-1 origin-bottom' : 'top-full mt-1 origin-top'} bg-white rounded-xl border border-gray-200 shadow-lg shadow-gray-200/50 py-1 z-20 duration-150`}
+                  <div className={`absolute left-0 right-0 ${fontAbove ? 'bottom-full mb-1 origin-bottom' : 'top-full mt-1 origin-top'} bg-[var(--bg-elevated)] rounded-xl border border-[var(--border-soft)] shadow-lg shadow-[color:var(--theme-accent-soft)] py-1 z-20 duration-150`}
                     style={{ animation: 'fade-in 0.15s ease-out, zoom-in-95 0.15s ease-out' }}
                   >
                     {FONT_OPTIONS.map((font) => {
@@ -81,7 +81,7 @@ export function FontSettingsSection({ model }: { model: SettingsPanelModel }) {
                           className={`w-full flex items-center gap-2 px-3 py-1.5 text-sm transition-colors ${
                             isActive
                               ? 'text-[var(--theme-accent)] bg-[var(--theme-accent-soft)] font-medium'
-                              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                           }`}
                           style={{ fontFamily: FONT_OPTIONS[0].cssValue }}
                         >

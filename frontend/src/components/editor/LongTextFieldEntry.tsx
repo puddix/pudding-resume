@@ -67,13 +67,13 @@ export function LongTextFieldEntry({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]',
         isActive
           ? 'long-text-field-entry-active border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] ring-1 ring-[var(--theme-accent)]'
-          : 'border-gray-200 bg-slate-50/60 hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]',
+          : 'border-[var(--border-soft)] bg-[var(--bg-card-muted)] hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]',
       ].join(' ')}
     >
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0 max-w-full overflow-hidden">
-          <div className="long-text-field-entry-label text-sm font-medium text-gray-600">{label}</div>
-          <div className={`long-text-field-entry-status ${isActive ? 'mt-1 text-xs font-medium text-[var(--theme-accent)]' : 'mt-1 text-xs text-gray-400'}`}>
+          <div className="long-text-field-entry-label text-sm font-medium text-[var(--text-secondary)]">{label}</div>
+          <div className={`long-text-field-entry-status ${isActive ? 'mt-1 text-xs font-medium text-[var(--theme-accent)]' : 'mt-1 text-xs text-[var(--text-muted)]'}`}>
             {statusText}
           </div>
         </div>
@@ -96,7 +96,7 @@ export function LongTextFieldEntry({
         className={[
           'long-text-field-entry-preview',
           'mt-2 w-full min-w-0 max-w-full text-xs leading-5 break-words [overflow-wrap:anywhere]',
-          hasContent ? 'whitespace-pre-wrap text-gray-600' : 'text-gray-400',
+          hasContent ? 'whitespace-pre-wrap text-[var(--text-secondary)]' : 'is-empty text-[var(--text-muted)]',
         ].join(' ')}
         style={{
           display: '-webkit-box',

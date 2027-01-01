@@ -73,7 +73,7 @@ export function RightPanel({ isMobile = false }: RightPanelProps) {
                 <Palette className="w-4 h-4" />
               )}
             </span>
-            <h2 className="text-gray-800 font-semibold text-sm dark:text-[color:var(--text-primary)]">
+            <h2 className="text-[var(--text-primary)] font-semibold text-sm dark:text-[color:var(--text-primary)]">
               {isAts ? t('atsPanel.title') : t('settingsPanel.documentSettings')}
             </h2>
           </div>
@@ -81,7 +81,7 @@ export function RightPanel({ isMobile = false }: RightPanelProps) {
             <button
               onClick={handleHeaderAction}
               aria-label={isAts ? t('settingsPanel.documentSettings') : t('settingsPanel.collapse')}
-              className="theme-color-transition flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gray-400 hover:text-gray-600 hover:bg-gray-50 dark:text-[color:var(--text-secondary)] dark:hover:text-[color:var(--text-primary)] dark:hover:bg-[color:var(--bg-hover)]"
+              className="theme-color-transition flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] dark:text-[color:var(--text-secondary)] dark:hover:text-[color:var(--text-primary)] dark:hover:bg-[color:var(--bg-hover)]"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />

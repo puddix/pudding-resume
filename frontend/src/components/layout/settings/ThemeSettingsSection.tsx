@@ -10,8 +10,8 @@ export function ThemeSettingsSection({ model }: { model: SettingsPanelModel }) {
   return (
     <>
         {/* Resume Theme */}
-        <div className="settings-card rounded-[20px] border border-slate-200/70 bg-white p-4 shadow-[0_3px_12px_rgba(15,23,42,0.035)] dark:border-white/[0.07] dark:bg-slate-800/90 dark:shadow-none">
-          <h4 className="mb-3 text-[15px] font-semibold leading-5 text-slate-800 dark:text-white/90">{t('document.resumeTheme.title')}</h4>
+        <div className="settings-card rounded-[20px] border border-[var(--border-soft)] bg-white p-4 shadow-[0_3px_12px_rgba(57,42,24,0.035)] dark:border-white/[0.07] dark:bg-slate-800/90 dark:shadow-none">
+          <h4 className="mb-3 text-[15px] font-semibold leading-5 text-[var(--text-primary)] dark:text-white/90">{t('document.resumeTheme.title')}</h4>
 
           {/* Current theme preview */}
           <button
@@ -22,8 +22,8 @@ export function ThemeSettingsSection({ model }: { model: SettingsPanelModel }) {
           >
             <ThemeSignature theme={theme} />
             <div className="min-w-0 flex-1">
-              <p className="text-xs leading-4 text-slate-400 dark:text-white/55">{t('document.resumeTheme.current')}</p>
-              <p className="mt-0.5 truncate text-[15px] font-semibold leading-5 text-slate-800 dark:text-white/90">{getLayoutName(theme.layoutId)}</p>
+              <p className="text-xs leading-4 text-[var(--text-muted)] dark:text-white/55">{t('document.resumeTheme.current')}</p>
+              <p className="mt-0.5 truncate text-[15px] font-semibold leading-5 text-[var(--text-primary)] dark:text-white/90">{getLayoutName(theme.layoutId)}</p>
             </div>
             <span className="shrink-0 rounded-full bg-[var(--theme-accent-soft)] px-2 py-[3px] text-[11px] font-medium leading-4 text-[var(--theme-accent)]">
               {t('document.resumeTheme.active')}

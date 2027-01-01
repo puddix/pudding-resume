@@ -2,11 +2,12 @@
   --editor-floating-border-width: 1px;
   position: relative;
   z-index: 0;
-  border: var(--editor-floating-border-width) solid transparent;
-  box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.22);
+  border: var(--editor-floating-border-width) solid var(--border-soft);
+  box-shadow: 0 12px 28px -14px rgb(57 42 24 / 22%);
 }
 
 .dark .editor-floating-glass {
+  --editor-glass-end-opacity: 92%;
   box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.56);
 }
 
@@ -15,7 +16,7 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--editor-floating-border-width));
+  inset: 0;
   border-radius: inherit;
   pointer-events: none;
 }
@@ -23,20 +24,23 @@
 /* The toolbar's animated clip and backdrop filter must share a layer. */
 .editor-floating-glass.canvas-floating-toolbar,
 .editor-floating-glass:not(.canvas-floating-toolbar)::after {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--bg-panel) 96%, transparent),
+    color-mix(in srgb, var(--bg-panel) var(--editor-glass-end-opacity, 84%), transparent)
+  );
   -webkit-backdrop-filter: blur(24px) saturate(1.35);
   backdrop-filter: blur(24px) saturate(1.35);
 }
 
-.dark .editor-floating-glass.canvas-floating-toolbar,
-.dark .editor-floating-glass:not(.canvas-floating-toolbar)::after {
-  background: linear-gradient(135deg, rgba(27, 28, 32, 0.9), rgba(27, 28, 32, 0.66));
-}
-
 .editor-floating-glass[data-global-toolbar-collapsed-btn]:hover::after {
-  background-color: rgba(255, 255, 255, 0.2);
+  background: var(--bg-hover);
 }
 
-.dark .editor-floating-glass[data-global-toolbar-collapsed-btn]::after {
-  background: rgba(23, 25, 29, 0.92);
+.dark .editor-floating-glass :is(.canvas-toolbar-button-active, [aria-current="page"]) {
+  color: var(--caramel);
+}
+
+.dark .editor-floating-glass button:disabled {
+  opacity: 0.45;
 }

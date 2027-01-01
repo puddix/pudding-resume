@@ -132,12 +132,12 @@ export function EditorPanel({ isMobile = false }: EditorPanelProps) {
         >
           <div className="flex items-center gap-2">
             <PanelLeft className="h-4 w-4 text-[var(--theme-accent)]" />
-            <h2 className="text-gray-800 font-semibold text-sm">{t('panel.title')}</h2>
+            <h2 className="text-[var(--text-primary)] font-semibold text-sm">{t('panel.title')}</h2>
           </div>
           <div className="flex items-center gap-1">
             <button
               onClick={() => uiDispatch({ type: 'SET_EDITOR_OPEN', payload: false })}
-              className="theme-color-transition flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              className="theme-color-transition flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />

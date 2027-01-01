@@ -252,7 +252,7 @@ export function FieldCard({
           <span
             {...attributes}
             {...listeners}
-            className="inline-flex h-6 w-6 shrink-0 cursor-not-allowed items-center justify-center rounded-md text-gray-300 hover:text-gray-300 hover:bg-transparent"
+            className="inline-flex h-6 w-6 shrink-0 cursor-not-allowed items-center justify-center rounded-md text-[var(--border-strong)] hover:text-[var(--border-strong)] hover:bg-transparent"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" d="M4 8h16M4 12h16M4 16h16" />
@@ -264,7 +264,7 @@ export function FieldCard({
             {...attributes}
             {...listeners}
             style={{ touchAction: 'none' }}
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-300 transition-colors hover:bg-gray-50 hover:text-gray-500 cursor-grab active:cursor-grabbing"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--border-strong)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] cursor-grab active:cursor-grabbing"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" d="M4 8h16M4 12h16M4 16h16" />
@@ -275,7 +275,7 @@ export function FieldCard({
           <span
             ref={iconAnchorRef}
             onPointerDown={(e) => e.stopPropagation()}
-            className="field-type-icon inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#98a2b3]"
+            className="field-type-icon inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)]"
             aria-label={t('fieldCard.iconAria', { label })}
           >
             {currentIcon}
@@ -285,13 +285,13 @@ export function FieldCard({
             <span
               ref={titleAnchorRef}
               onPointerDown={(e) => e.stopPropagation()}
-              className="min-w-0 truncate text-left text-sm font-medium text-[#667085]"
+              className="min-w-0 truncate text-left text-sm font-medium text-[var(--text-secondary)]"
             >
               {label}
             </span>
             {isHidden && (
               <span
-                className="inline-flex shrink-0 items-center text-gray-400 dark:text-[#656c76]"
+                className="inline-flex shrink-0 items-center text-[var(--text-muted)] dark:text-[#656c76]"
                 aria-label={t('fieldMenu.hideField')}
               >
                 <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -335,9 +335,9 @@ export function FieldCard({
           style={{ position: 'fixed', top: iconPos.top, left: iconPos.left, width: 324 }}
           className="z-[9999] field-more-menu-enter"
         >
-          <div className="rounded-2xl border border-gray-200/80 bg-white p-3 shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:border-slate-700 dark:bg-slate-900 dark:shadow-[0_18px_40px_rgba(0,0,0,0.38)]">
+          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-3 shadow-[0_18px_40px_rgba(57,42,24,0.14)] dark:border-slate-700 dark:bg-slate-900 dark:shadow-[0_18px_40px_rgba(0,0,0,0.38)]">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-slate-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)] dark:text-slate-500" />
               <input
                 id="icon-picker-search"
                 type="text"
@@ -358,8 +358,8 @@ export function FieldCard({
                     onClick={() => setActiveIconCategory(category)}
                     className={`h-8 shrink-0 rounded-full px-2 text-xs font-medium transition-colors ${
                       isActive
-                        ? 'bg-[rgb(34,72,255)] text-white shadow-sm dark:bg-[rgb(251,191,36)] dark:text-slate-950'
-                        : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                        ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)] shadow-sm'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     {t(`fieldIcon.categories.${category}`)}
@@ -384,8 +384,8 @@ export function FieldCard({
                         }}
                         className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
                           isActive
-                            ? 'bg-[rgb(34,72,255)] text-white dark:bg-[rgb(251,191,36)] dark:text-slate-950'
-                            : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                            ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                         }`}
                         aria-label={t('fieldIcon.selectAria', { label: iconLabel })}
                       >
@@ -396,7 +396,7 @@ export function FieldCard({
                   })}
                 </div>
               ) : (
-                <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-slate-700 dark:text-slate-500">
+                <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-[var(--border-soft)] text-xs text-[var(--text-muted)] dark:border-slate-700 dark:text-slate-500">
                   {t('fieldIcon.empty')}
                 </div>
               )}
@@ -414,8 +414,8 @@ export function FieldCard({
           style={{ position: 'fixed', top: renamePos.top, left: renamePos.left, width: 224 }}
           className="z-[9999] field-more-menu-enter"
         >
-          <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_12px_32px_rgba(15,23,42,0.10)]">
-            <label htmlFor="field-rename-input" className="block text-xs text-gray-500 mb-2.5 font-medium">{t('fieldCard.rename.title')}</label>
+          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[0_12px_32px_rgba(57,42,24,0.10)]">
+            <label htmlFor="field-rename-input" className="block text-xs text-[var(--text-secondary)] mb-2.5 font-medium">{t('fieldCard.rename.title')}</label>
             <input
               id="field-rename-input"
               ref={editInputRef}
@@ -440,7 +440,7 @@ export function FieldCard({
               <button
                 type="button"
                 onClick={() => setShowRenamePanel(false)}
-                className="px-3 py-1.5 text-xs text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] rounded-lg transition-colors"
               >
                 {t('common:button.cancel')}
               </button>

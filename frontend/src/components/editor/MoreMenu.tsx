@@ -79,7 +79,7 @@ export function MoreMenu({
             return !current;
           });
         }}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 opacity-70 hover:opacity-100 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] opacity-70 hover:opacity-100 hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] transition-colors"
       >
         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
           <circle cx="12" cy="5" r="2" />
@@ -93,12 +93,12 @@ export function MoreMenu({
           style={{ position: 'fixed', top: pos.top, right: pos.right }}
           className="z-[9999] field-more-menu-enter"
         >
-          <div className="overflow-hidden rounded-[14px] border border-slate-200/70 bg-white/95 p-1.5 shadow-[0_10px_28px_rgba(15,23,42,0.10)] backdrop-blur-xl w-[148px] dark:bg-slate-950 dark:border-slate-800">
+          <div className="overflow-hidden rounded-[14px] border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-1.5 shadow-[0_10px_28px_rgba(57,42,24,0.10)] backdrop-blur-xl w-[148px] dark:bg-slate-950 dark:border-slate-800">
             {onRename && (
               <button
                 type="button"
                 onClick={() => { onRename(); setOpen(false); }}
-                className="field-more-menu-item text-gray-700 hover:bg-[var(--theme-accent-soft)] hover:text-gray-900 rounded-[10px]"
+                className="field-more-menu-item text-[var(--text-primary)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--text-primary)] rounded-[10px]"
               >
                 <svg className="field-more-menu-icon text-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -113,7 +113,7 @@ export function MoreMenu({
                   onResetLabel();
                   setOpen(false);
                 }}
-                className="field-more-menu-item text-gray-700 hover:bg-[var(--theme-accent-soft)] hover:text-gray-900 rounded-[10px]"
+                className="field-more-menu-item text-[var(--text-primary)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--text-primary)] rounded-[10px]"
               >
                 <RotateCcw className="field-more-menu-icon text-current" />
                 <span className="field-more-menu-label">{t('fieldMenu.resetLabel')}</span>
@@ -123,7 +123,7 @@ export function MoreMenu({
               <button
                 type="button"
                 onClick={() => { onChangeIcon(); setOpen(false); }}
-                className="field-more-menu-item text-gray-700 hover:bg-[var(--theme-accent-soft)] hover:text-gray-900 rounded-[10px]"
+                className="field-more-menu-item text-[var(--text-primary)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--text-primary)] rounded-[10px]"
               >
                 <ArrowLeftRight className="field-more-menu-icon text-current" />
                 <span className="field-more-menu-label">{t('fieldMenu.changeIcon')}</span>
@@ -132,7 +132,7 @@ export function MoreMenu({
             <button
               type="button"
               onClick={() => { onToggleHidden(field); setOpen(false); }}
-              className="field-more-menu-item text-gray-700 hover:bg-[var(--theme-accent-soft)] hover:text-gray-900 rounded-[10px]"
+              className="field-more-menu-item text-[var(--text-primary)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--text-primary)] rounded-[10px]"
             >
               {isHidden ? (
                 <Eye className="field-more-menu-icon text-current" />

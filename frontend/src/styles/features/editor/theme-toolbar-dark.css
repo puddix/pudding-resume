@@ -17,56 +17,20 @@
   backdrop-filter: blur(16px) saturate(140%) !important;
 }
 
-.dark #preview-container [role="toolbar"] .bg-slate-300\/70,
-.dark [data-global-toolbar-bottom-bar] .bg-slate-300\/70 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-.dark #preview-container [role="toolbar"] button,
-.dark [data-global-toolbar-bottom-bar] button {
+.dark #preview-container [role="toolbar"]:not(.editor-floating-glass) button {
   color: var(--text-secondary) !important;
 }
 
-.dark #preview-container [role="toolbar"] button:hover:not(:disabled),
-.dark [data-global-toolbar-bottom-bar] button:hover:not(:disabled) {
+.dark #preview-container [role="toolbar"]:not(.editor-floating-glass) button:hover:not(:disabled) {
   background-color: var(--bg-hover) !important;
   color: var(--text-primary) !important;
 }
 
-.dark #preview-container [role="toolbar"] .bg-blue-100\/80,
-.dark [data-global-toolbar-bottom-bar] .bg-blue-100\/80 {
+.dark #preview-container [role="toolbar"]:not(.editor-floating-glass) .bg-blue-100\/80 {
   background-color: var(--bg-selected) !important;
   color: var(--primary-hover) !important;
 }
 
-.dark #preview-container [role="toolbar"] .text-blue-600,
-.dark [data-global-toolbar-bottom-bar] .text-blue-600 {
+.dark #preview-container [role="toolbar"]:not(.editor-floating-glass) .text-blue-600 {
   color: var(--primary-hover) !important;
-}
-
-.dark .canvas-floating-toolbar .bg-slate-300\/70 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-.dark .canvas-floating-toolbar button {
-  color: rgba(255, 255, 255, 0.66) !important;
-}
-
-.dark .canvas-floating-toolbar button:hover:not(:disabled) {
-  background-color: var(--theme-accent-soft) !important;
-  color: var(--theme-accent) !important;
-}
-
-.dark .canvas-floating-toolbar button.canvas-toolbar-button-active-bg {
-  background-color: var(--theme-accent-soft) !important;
-  color: var(--theme-accent) !important;
-}
-
-.dark .canvas-floating-toolbar button.canvas-toolbar-button-active {
-  color: var(--theme-accent) !important;
-}
-
-.dark .canvas-floating-toolbar button:disabled {
-  color: rgba(255, 255, 255, 0.66) !important;
-  opacity: 0.45 !important;
 }

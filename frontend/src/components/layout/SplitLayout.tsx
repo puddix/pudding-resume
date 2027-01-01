@@ -209,14 +209,14 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                         }}
                         className={[
                           'flex h-11 w-20 flex-none flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-medium transition-colors',
-                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70',
+                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]',
                           active
-                            ? 'text-[var(--theme-accent)]'
-                            : 'text-gray-500 hover:bg-white/30 hover:text-gray-800',
+                            ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
                         ].join(' ')}
                         aria-current={active ? 'page' : undefined}
                       >
-                        <Icon className={active ? 'h-5 w-5 text-[var(--theme-accent)]' : 'h-5 w-5 text-gray-500'} />
+                        <Icon className="h-5 w-5" />
                         <span>{t(labelKey)}</span>
                       </button>
                     );

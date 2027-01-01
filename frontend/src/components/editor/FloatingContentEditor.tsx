@@ -1029,8 +1029,8 @@ export function FloatingContentEditor() {
 
   if (!isVisible) return null;
 
-  const toolButtonClass = 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent-soft)]';
-  const editorSurfaceClass = 'hide-scrollbar h-full w-full overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--theme-accent)] bg-slate-50 px-3.5 py-3 text-sm leading-6 text-gray-800 transition-colors focus:outline-none select-text cursor-text';
+  const toolButtonClass = 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-soft)] bg-[var(--bg-control)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent-soft)]';
+  const editorSurfaceClass = 'hide-scrollbar h-full w-full overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[var(--theme-accent)] bg-[var(--bg-card-muted)] px-3.5 py-3 text-sm leading-6 text-[var(--text-primary)] transition-colors focus:outline-none select-text cursor-text';
   const hasOptimizePanel = optimizeStatus !== 'idle';
   const panelTransform = isAnimating
     ? 'translate3d(0, 0, 0)'
@@ -1043,7 +1043,7 @@ export function FloatingContentEditor() {
       ref={panelRef}
       data-long-text-editor-panel
       className={[
-        'fixed z-[9998] flex flex-col overflow-hidden border border-slate-200/70 bg-white shadow-[0_12px_32px_rgba(15,23,42,0.10)]',
+        'fixed z-[9998] flex flex-col overflow-hidden border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[0_12px_32px_rgba(57,42,24,0.10)]',
         panelGeometry.isMobile ? 'rounded-none' : 'rounded-2xl',
       ].join(' ')}
       style={{
@@ -1058,11 +1058,11 @@ export function FloatingContentEditor() {
         transition: 'opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
-      <div className="shrink-0 border-b border-[var(--border-strong)] bg-white/95 backdrop-blur">
+      <div className="shrink-0 border-b border-[var(--border-soft)] bg-[var(--bg-panel)]">
         <div className="flex items-start justify-between gap-3 px-7 pb-2.5 pt-5">
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold text-gray-800">{title}</h3>
-            <p className="mt-0.5 text-[11px] leading-4 text-gray-400">{t('longTextEditor.description')}</p>
+            <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
+            <p className="mt-0.5 text-[11px] leading-4 text-[var(--text-muted)]">{t('longTextEditor.description')}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             {hasOptimizePanel ? (
@@ -1070,7 +1070,7 @@ export function FloatingContentEditor() {
                 <button
                   type="button"
                   onClick={handleRestoreOriginal}
-                  className="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-medium text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-700"
+                  className="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
                   {t('longTextEditor.aiOptimize.restoreOriginal', { defaultValue: 'Restore original' })}
                 </button>
@@ -1088,7 +1088,7 @@ export function FloatingContentEditor() {
                 <button
                   type="button"
                   onClick={() => void handleRequestCancel()}
-                  className="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-medium text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-700"
+                  className="inline-flex h-7 items-center justify-center rounded-lg px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
                   {t('common:button.cancel')}
                 </button>
@@ -1145,7 +1145,7 @@ export function FloatingContentEditor() {
               'ml-1 inline-flex h-7 shrink-0 items-center justify-center rounded-lg px-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent-soft)]',
               isMdMode
                 ? 'border border-[var(--border-strong)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] shadow-sm'
-                : 'border border-gray-200 bg-white text-gray-400 hover:border-gray-300 hover:text-gray-600',
+                : 'border border-[var(--border-soft)] bg-[var(--bg-control)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)]',
             ].join(' ')}
           >
             MD

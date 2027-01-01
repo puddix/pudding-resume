@@ -7,7 +7,7 @@ export function ResetSettingsSection({ model }: { model: SettingsPanelModel }) {
     <>
         {/* Reset */}
         <div className="settings-card bg-white rounded-[22px] shadow-sm border border-gray-100 p-3">
-          <h4 className="text-sm font-semibold text-gray-800 mb-3">{t('document.reset.title')}</h4>
+          <h4 className="text-sm font-semibold text-[var(--text-primary)] mb-3">{t('document.reset.title')}</h4>
           <button
             onClick={handleResetStyle}
             className="theme-color-transition w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 dark:border-transparent text-red-500 dark:text-gray-400 hover:bg-red-50 dark:hover:bg-white/5 hover:border-red-300 dark:hover:border-transparent hover:text-red-600 dark:hover:text-gray-300 text-xs font-medium"

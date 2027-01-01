@@ -530,14 +530,14 @@ export function CanvasFloatingToolbar({
           ? 'canvas-toolbar-button-active text-[var(--theme-accent)]'
           : active
             ? 'canvas-toolbar-button-active canvas-toolbar-button-active-bg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] shadow-sm'
-            : 'text-gray-600 hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)]',
+            : 'text-[var(--text-secondary)] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)]',
       ].join(' '),
     [isCompactHorizontal, isVertical],
   );
 
   const dividerClass = isVertical
-    ? 'h-px w-7 shrink-0 bg-slate-300/70 my-0.5'
-    : 'h-5 w-px shrink-0 bg-slate-300/70 mx-0.5';
+    ? 'h-px w-7 shrink-0 bg-[var(--border-default)] my-0.5'
+    : 'h-5 w-px shrink-0 bg-[var(--border-default)] mx-0.5';
 
   const helpers: ToolbarHelpers = {
     buttonClass,
@@ -604,7 +604,7 @@ export function CanvasFloatingToolbar({
               ref={glassRef}
               onPointerDown={handleToolbarPointerDown}
               className={[
-                'editor-floating-glass canvas-floating-toolbar touch-none cursor-grab items-center text-gray-700 dark:text-[color:var(--text-primary)]',
+                'editor-floating-glass canvas-floating-toolbar touch-none cursor-grab items-center text-[var(--text-primary)]',
                 isDragging ? 'hidden' : 'inline-flex',
                 isVertical ? 'flex-col rounded-[24px] p-1.5' : `${isCompactHorizontal ? 'px-1.5' : 'px-2'} rounded-full py-1.5`,
               ].join(' ')}

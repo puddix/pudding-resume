@@ -54,11 +54,11 @@
 /* Portal-rendered combo menu follows the global light/dark accent tokens. */
 .editor-combo-menu {
   border-color: var(--border-soft);
-  background-color: #ffffff;
+  background-color: var(--bg-elevated);
 }
 
 .editor-combo-option {
-  color: #4b5563;
+  color: var(--text-secondary);
   background-color: transparent;
 }
 
@@ -71,14 +71,6 @@
 .editor-combo-option[data-selected='true']:hover {
   color: var(--theme-accent);
   background-color: var(--theme-accent-soft);
-}
-
-.dark .editor-combo-menu {
-  background-color: var(--bg-elevated);
-}
-
-.dark .editor-combo-option {
-  color: var(--text-secondary);
 }
 
 /* 字段整体块：focus-within 不改变外观，标题行与输入区保持默认 */

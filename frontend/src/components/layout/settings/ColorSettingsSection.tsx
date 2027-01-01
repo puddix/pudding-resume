@@ -7,15 +7,15 @@ export function ColorSettingsSection({ model }: { model: SettingsPanelModel }) {
   return (
     <>
       <div className="settings-card bg-white rounded-[22px] shadow-sm border border-gray-100 p-3">
-        <h4 className="text-sm font-semibold text-gray-800 mb-3">{t('document.color.title')}</h4>
+        <h4 className="text-sm font-semibold text-[var(--text-primary)] mb-3">{t('document.color.title')}</h4>
 
         <div className="flex items-center gap-3 mb-3">
           <div className="flex items-center gap-2">
             <div
-              className="w-8 h-8 rounded-full ring-2 ring-offset-1 ring-gray-200 shadow-sm transition-colors flex-shrink-0"
+              className="w-8 h-8 rounded-full ring-2 ring-offset-1 ring-[var(--border-soft)] shadow-sm transition-colors flex-shrink-0"
               style={{ backgroundColor: theme.themeColor }}
             />
-            <span className="text-xs text-gray-700 font-medium">{theme.themeColor}</span>
+            <span className="text-xs text-[var(--text-primary)] font-medium">{theme.themeColor}</span>
           </div>
         </div>
 
@@ -27,7 +27,7 @@ export function ColorSettingsSection({ model }: { model: SettingsPanelModel }) {
                 key={pc.color}
                 onClick={() => handlePrimaryColorChange(pc.color)}
                 className={`settings-color-swatch w-full aspect-square rounded-lg border-2 transition-[border-color,transform,box-shadow] duration-150 hover:scale-110 hover:shadow-md ${
-                  isActive ? 'border-transparent scale-110 shadow-md' : 'border-transparent hover:border-gray-300'
+                  isActive ? 'border-transparent scale-110 shadow-md' : 'border-transparent hover:border-[var(--border-strong)]'
                 }`}
                 style={{ backgroundColor: pc.color }}
               >
@@ -42,7 +42,7 @@ export function ColorSettingsSection({ model }: { model: SettingsPanelModel }) {
         </div>
 
         <div className="flex items-center gap-2 pt-1">
-          <span className="text-[10px] text-gray-400">{t('document.color.more')}</span>
+          <span className="text-[10px] text-[var(--text-muted)]">{t('document.color.more')}</span>
           <ColorPicker
             value={theme.themeColor}
             onChange={handlePrimaryColorChange}

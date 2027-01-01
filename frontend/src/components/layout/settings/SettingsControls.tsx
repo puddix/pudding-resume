@@ -13,7 +13,7 @@ export function ThemeSignature({ theme }: { theme: ThemeSettings }) {
 
   return (
     <div
-      className="relative h-[56px] w-[44px] shrink-0 overflow-hidden rounded-[9px] border border-slate-200/90 bg-white shadow-[0_2px_7px_rgba(15,23,42,0.08)] dark:border-white/[0.10] dark:bg-slate-50"
+      className="relative h-[56px] w-[44px] shrink-0 overflow-hidden rounded-[9px] border border-slate-200/90 bg-white shadow-[0_2px_7px_rgba(57,42,24,0.08)] dark:border-white/[0.10] dark:bg-slate-50"
       aria-hidden="true"
     >
       <svg className="h-full w-full" viewBox="0 0 44 56" fill="none">
@@ -118,26 +118,26 @@ export function SettingDropdown({
 
   return (
     <div>
-      <span className="text-xs text-gray-500 mb-1.5 block">{label}</span>
+      <span className="text-xs text-[var(--text-secondary)] mb-1.5 block">{label}</span>
       <div ref={containerRef} className="relative">
         <button
           ref={buttonRef}
           type="button"
           onClick={handleToggle}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-700 bg-white
+          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-[var(--border-soft)] text-sm text-[var(--text-primary)] bg-[var(--bg-card-muted)]
                      hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]
                      focus:outline-none
                      transition-colors"
         >
           <span>{formatValue(value)}</span>
           <ChevronDown
-            className={`w-3.5 h-3.5 text-gray-400 flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+            className={`w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
           />
         </button>
 
         {open && (
           <div
-            className={`absolute left-0 right-0 ${menuPositionClass} max-h-60 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-lg shadow-gray-200/50 py-1 z-20 duration-150`}
+            className={`absolute left-0 right-0 ${menuPositionClass} max-h-60 overflow-y-auto bg-[var(--bg-elevated)] rounded-xl border border-[var(--border-soft)] shadow-lg shadow-[color:var(--theme-accent-soft)] py-1 z-20 duration-150`}
             style={{ animation: 'fade-in 0.15s ease-out, zoom-in-95 0.15s ease-out' }}
           >
             {items.map((v) => {
@@ -153,7 +153,7 @@ export function SettingDropdown({
                   className={`w-full flex items-center gap-2 px-3 py-1.5 text-sm transition-colors ${
                     selected
                       ? 'text-[var(--theme-accent)] bg-[var(--theme-accent-soft)] font-medium'
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <span className="w-4 flex-shrink-0 flex items-center justify-center">
