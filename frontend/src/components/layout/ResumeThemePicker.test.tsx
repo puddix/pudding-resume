@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { ThemeDrawer } from './ThemeDrawer';
 import { getThemeLibraries } from '../../api/templates';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,11 +21,12 @@ vi.mock('react-i18next', async (importOriginal) => ({
 
 vi.mock('../../api/templates', () => ({ getThemeLibraries: vi.fn() }));
 
-vi.stubGlobal('ResizeObserver', class {
+class TestResizeObserver {
   observe() {}
   disconnect() {}
   unobserve() {}
-});
+}
+vi.stubGlobal('ResizeObserver', TestResizeObserver);
 
 const entry: ThemeLibraryEntry = {
   id: 'classic-horizontal',
@@ -49,6 +50,49 @@ it('updates the theme count when filtering and returning to all themes', async (
   fireEvent.click(view.getByText('themePicker.all'));
   expect(view.getByText('2 款')).toBeTruthy();
   view.unmount();
+});
+
+it('previews mobile themes without applying until confirmed', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(max-width: 768px)', addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }));
+  vi.mocked(getThemeLibraries).mockResolvedValueOnce([
+    entry,
+    { id: 'azure-sidebar', layoutId: 'azure-sidebar', name: '侧栏', categories: ['现代'] },
+  ]);
+  const onApply = vi.fn().mockResolvedValue(undefined);
+  const onClose = vi.fn();
+  const view = render(
+    <ThemeDrawer open onClose={onClose} currentLayoutId={entry.layoutId}
+      content={createEmptyResumeData()} onApply={onApply} />,
+  );
+  try {
+    await view.findByText('2 款');
+    fireEvent.click(view.getByText('商务'));
+    expect(view.getByText('1 款')).toBeTruthy();
+    fireEvent.click(view.getByText('themePicker.all'));
+    fireEvent.click(view.getByText('现代极简'));
+    expect(view.getByText('1 / 2')).toBeTruthy();
+    const swipe = (x: number, y: number) => {
+      const pages = document.querySelector('.theme-mobile-pages')!;
+      fireEvent.touchStart(pages, { touches: [{ clientX: 100, clientY: 100 }] });
+      fireEvent.touchEnd(pages, { changedTouches: [{ clientX: x, clientY: y }] });
+    };
+    swipe(20, 100);
+    expect(view.getByText('2 / 2')).toBeTruthy();
+    swipe(100, 200);
+    expect(view.queryByText('2 / 2')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onApply).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText('侧栏'));
+    fireEvent.click(view.getByText('themePicker.useTheme'));
+    expect(onApply).toHaveBeenCalledWith('azure-sidebar');
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  } finally {
+    view.unmount();
+    vi.unstubAllGlobals();
+    vi.stubGlobal('ResizeObserver', TestResizeObserver);
+  }
 });
 
 describe('ResumeThemeCards', () => {

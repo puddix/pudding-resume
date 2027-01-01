@@ -13,6 +13,7 @@
 
 import { useRef, useState, useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
+import { A4_HEIGHT_MM, MM_TO_PX, PAGE_GAP_PX } from './pagination';
 import { ResumeCardPreviewProvider } from './ResumeCardPreviewProvider';
 import { ResumePreview } from './PreviewComponents';
 import { EmptyResumePreview } from './ResumePreviewSkeleton';
@@ -87,7 +88,7 @@ export function LazyResumeCardPreview({
   }, [rootMargin, scrollRootRef, shouldRender]);
 
   return (
-    <div ref={wrapperRef} className="h-full w-full" data-lazy-resume-preview>
+    <div ref={wrapperRef} className="relative h-full w-full" data-lazy-resume-preview>
       {shouldRender ? (
         <ResumeCardPreview content={content} theme={theme} />
       ) : (
@@ -98,7 +99,9 @@ export function LazyResumeCardPreview({
 }
 
 /** 单张简历卡片的缩放预览 */
-export function ResumeCardPreview({ content, theme }: ResumeCardPreviewProps) {
+export function ResumeCardPreview({ content, theme, paginated = false }: ResumeCardPreviewProps & { paginated?: boolean }) {
+  const [pages, setPages] = useState(1);
+  const pageCount = Math.max(1, pages);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.24);
 
@@ -141,6 +144,9 @@ export function ResumeCardPreview({ content, theme }: ResumeCardPreviewProps) {
     <ResumeCardPreviewProvider content={content} theme={theme} className="resume-card-preview-scope">
       <div
         ref={containerRef}
+        style={paginated ? {
+          height: (pageCount * A4_HEIGHT_MM * MM_TO_PX + (pageCount - 1) * PAGE_GAP_PX) * scale,
+        } : undefined}
         className="resume-thumbnail-surface w-full h-full overflow-hidden bg-white text-left pointer-events-none"
       >
         {isEmpty ? (
@@ -153,11 +159,10 @@ export function ResumeCardPreview({ content, theme }: ResumeCardPreviewProps) {
               minHeight: '297mm',
               transform: `scale(${scale})`,
               transformOrigin: 'top left',
-              // 卡片模式下无分页，溢出内容用 overflow hidden 裁剪
               overflow: 'hidden',
             }}
           >
-            <ResumePreview zoom={1} disablePagination />
+            <ResumePreview zoom={paginated ? scale : 1} disablePagination={!paginated} onPageCountChange={paginated ? setPages : undefined} />
           </div>
         )}
       </div>
