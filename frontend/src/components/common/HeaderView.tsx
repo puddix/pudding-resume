@@ -66,7 +66,7 @@ export function NavLinks({ pathname, labels, navigate }: {
             type="button"
             onClick={() => navigate?.(path)}
             aria-current={isActive ? 'page' : undefined}
-            className="nav-link inline-flex h-9 items-center justify-center rounded-full px-4 text-base font-bold tracking-normal transition-colors duration-150 text-gray-800 hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)] dark:text-slate-200"
+            className="nav-link inline-flex h-9 items-center justify-center rounded-full px-4 text-base font-bold tracking-normal transition-colors duration-150 hover:!bg-[var(--theme-accent)] hover:!text-[var(--theme-accent-foreground)]"
           >
             {labels[index]}
           </button>

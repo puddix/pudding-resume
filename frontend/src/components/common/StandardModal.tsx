@@ -70,7 +70,7 @@ export function StandardModal({
         if (event.target === event.currentTarget && !closeDisabled) onClose();
       }}
     >
-      <div className="modal-backdrop-enter pointer-events-none absolute inset-0 bg-slate-950/35 backdrop-blur-[4px]" />
+      <div className="modal-backdrop-enter modal-backdrop-blur pointer-events-none absolute inset-0 bg-slate-950/35" />
       <section
         ref={panel}
         tabIndex={-1}

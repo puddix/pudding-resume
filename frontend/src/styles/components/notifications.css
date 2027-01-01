@@ -9,14 +9,17 @@
   --notification-surface: var(--bg-elevated);
 }
 
-.notification-dialog {
+:root:not(.dark) .notification-dialog {
   --bg-card: theme(colors.white);
-  --bg-card-muted: var(--bg-card);
   --border-soft: theme(colors.slate.200);
   --bg-hover: theme(colors.slate.100);
   --text-primary: theme(colors.slate.900);
   --text-secondary: theme(colors.slate.500);
   --text-muted: theme(colors.slate.400);
+}
+
+.notification-dialog {
+  --bg-card-muted: var(--bg-card);
   --notification-line: var(--border-soft);
   color: var(--text-primary);
   background: var(--bg-card);
@@ -29,16 +32,6 @@
   border: 1px solid var(--notification-line);
   border-radius: 22px;
   @apply shadow-xl;
-}
-
-.dark .notification-dialog {
-  --bg-card: theme(colors.slate.900);
-  --bg-elevated: var(--bg-card);
-  --border-soft: theme(colors.slate.700);
-  --border-default: var(--border-soft);
-  --bg-hover: theme(colors.slate.800);
-  --text-primary: theme(colors.slate.100);
-  --text-secondary: theme(colors.slate.300);
 }
 
 .notification-dialog::backdrop {

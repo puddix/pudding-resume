@@ -33,7 +33,7 @@ vi.mock('./Toast', () => ({
 
 import { GlobalContextMenu } from './GlobalContextMenu';
 
-describe('GlobalContextMenu theme preference', () => {
+describe('GlobalContextMenu', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -65,6 +65,26 @@ describe('GlobalContextMenu theme preference', () => {
       expect(mocks.put).toHaveBeenCalledWith('/api/user/preferences', { theme_mode: 'dark' });
     });
     expect(mocks.setProfile).toHaveBeenCalledWith(expect.objectContaining({ theme_mode: 'dark' }));
+  });
+
+  it('keeps the menu inside the native dialog for content and backdrop clicks', async () => {
+    render(
+      <MemoryRouter>
+        <GlobalContextMenu />
+        <dialog open><span>Notice</span></dialog>
+      </MemoryRouter>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.contextMenu(screen.getByText('Notice'));
+    expect(dialog.contains(screen.getByRole('menu'))).toBe(true);
+    expect(fireEvent.keyDown(dialog, { key: 'Escape' })).toBe(false);
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+
+    fireEvent.contextMenu(dialog, { clientX: 5, clientY: 5 });
+    expect(dialog.contains(screen.getByRole('menu'))).toBe(true);
+    fireEvent(dialog, new Event('close'));
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   });
 
   it('renders above business modal layers', () => {

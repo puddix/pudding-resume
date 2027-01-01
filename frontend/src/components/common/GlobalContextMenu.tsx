@@ -35,6 +35,7 @@ const zh = {
 };
 
 interface MenuPosition {
+  dialog: HTMLDialogElement | null;
   x: number;
   y: number;
   transformOrigin: string;
@@ -53,11 +54,13 @@ function shouldKeepNativeContextMenu(target: EventTarget | null): boolean {
   ].join(',')));
 }
 
-function getClampedPosition(clientX: number, clientY: number): MenuPosition {
+function getClampedPosition({ clientX, clientY, target }: MouseEvent): MenuPosition {
   const opensLeft = clientX + MENU_WIDTH > window.innerWidth;
   const opensUp = clientY + MENU_ESTIMATED_HEIGHT > window.innerHeight;
 
   return {
+    // A modal dialog sits above every body portal, including on its backdrop.
+    dialog: target instanceof Element ? target.closest<HTMLDialogElement>('dialog[open]') : null,
     x: Math.max(VIEWPORT_PADDING, opensLeft ? clientX - MENU_WIDTH : clientX),
     y: Math.max(VIEWPORT_PADDING, opensUp ? clientY - MENU_ESTIMATED_HEIGHT : clientY),
     transformOrigin: `${opensUp ? 'bottom' : 'top'} ${opensLeft ? 'right' : 'left'}`,
@@ -163,7 +166,7 @@ export function GlobalContextMenu() {
         exitTimerRef.current = null;
       }
       setIsHiding(false);
-      setPosition(getClampedPosition(event.clientX, event.clientY));
+      setPosition(getClampedPosition(event));
     };
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -173,9 +176,12 @@ export function GlobalContextMenu() {
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
+      if (event.key !== 'Escape' || !position) return;
+      if (position.dialog && exitTimerRef.current === null) event.preventDefault();
+      close();
     };
 
+    position?.dialog?.addEventListener('close', close);
     document.addEventListener('contextmenu', handleContextMenu);
     document.addEventListener('pointerdown', handlePointerDown, true);
     document.addEventListener('keydown', handleKeyDown);
@@ -183,6 +189,7 @@ export function GlobalContextMenu() {
     window.addEventListener('scroll', close, true);
 
     return () => {
+      position?.dialog?.removeEventListener('close', close);
       document.removeEventListener('contextmenu', handleContextMenu);
       document.removeEventListener('pointerdown', handlePointerDown, true);
       document.removeEventListener('keydown', handleKeyDown);
@@ -322,7 +329,7 @@ export function GlobalContextMenu() {
         />
       </div>
     </div>,
-    document.body,
+    position.dialog ?? document.body,
   );
 }
 

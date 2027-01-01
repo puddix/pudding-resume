@@ -167,7 +167,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
 
   return createPortal(
     <div className="share-permission-layer" role="presentation">
-      <div className="share-permission-backdrop" onClick={() => !saving && onClose()} />
+      <div className="share-permission-backdrop modal-backdrop-blur" onClick={() => !saving && onClose()} />
       <div ref={dialogRef} className="share-permission-dialog" role="dialog" aria-modal="true" aria-labelledby="share-permission-title">
         <div className="share-permission-drag-handle" aria-hidden="true"><span /></div>
         <header className="share-permission-header">
@@ -255,7 +255,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
 
       <style>{`
         .share-permission-layer { position: fixed; inset: 0; z-index: 10040; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
-        .share-permission-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: share-backdrop-in 200ms ease-out; }
+        .share-permission-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.38); animation: share-backdrop-in 200ms ease-out; }
         .share-permission-dialog { position: relative; display: flex; width: min(720px, calc(100vw - 32px)); max-height: min(760px, calc(100dvh - 48px)); flex-direction: column; overflow: hidden; border: 1px solid rgba(15,23,42,.08); border-radius: 20px; background: #fff; box-shadow: 0 28px 80px rgba(15,23,42,.18), 0 8px 28px rgba(15,23,42,.08); color: #1f2937; animation: share-dialog-in 210ms cubic-bezier(.2,.8,.2,1); }
         .share-permission-drag-handle { display: none; }
         .share-permission-header { position: relative; flex: none; padding: 20px 22px 16px; border-bottom: 1px solid rgba(31,45,61,.06); }
