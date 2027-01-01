@@ -19,6 +19,10 @@ function openSettings(state = share) {
   render(<ShareSettingsModal shareState={state} onClose={vi.fn()} />);
 }
 
+function toggleMoreSettings() {
+  fireEvent.click(screen.getByRole('button', { name: /更多设置/ }));
+}
+
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('share dialog', () => {
@@ -31,6 +35,7 @@ describe('share dialog', () => {
       fireEvent.click(screen.getByRole('button', { name: '分享' }));
       await screen.findByRole('dialog', { name: '分享简历' });
       expect(screen.getByTitle('分享二维码')).toBeTruthy();
+      toggleMoreSettings();
       expect(screen.getByRole('switch', { name: '允许导出' })).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: '复制链接' }));
       expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/resume/resume`);
@@ -52,6 +57,7 @@ describe('share dialog', () => {
 describe('share expiration', () => {
   it('preserves the deadline when only other permissions change', async () => {
     openSettings();
+    toggleMoreSettings();
     fireEvent.click(screen.getByRole('switch', { name: '允许导出' }));
     fireEvent.click(screen.getByRole('button', { name: '保存设置' }));
     await waitFor(() => expect(updateShareSettings).toHaveBeenCalled());
@@ -62,6 +68,7 @@ describe('share expiration', () => {
 
   it('saves the selected duration for the server to calculate', async () => {
     openSettings();
+    toggleMoreSettings();
     fireEvent.click(screen.getByRole('radio', { name: '7 天' }));
     expect(screen.getByRole('status').textContent).toContain('保存后开始计时');
     fireEvent.click(screen.getByRole('button', { name: '保存设置' }));
@@ -70,6 +77,7 @@ describe('share expiration', () => {
 
   it('can remove an expired deadline', async () => {
     openSettings({ ...share, expires_at: '2020-01-01T00:00:00Z' });
+    toggleMoreSettings();
     expect(screen.getByRole('status').textContent).toContain('访客无法访问');
     fireEvent.click(screen.getByRole('radio', { name: '永久有效' }));
     fireEvent.click(screen.getByRole('button', { name: '保存设置' }));
@@ -79,5 +87,18 @@ describe('share expiration', () => {
   it('hides expiration for private resumes', () => {
     openSettings({ ...share, permission: 'self_only' });
     expect(screen.queryByRole('radiogroup', { name: '分享有效期' })).toBeNull();
+  });
+
+  it('keeps secondary settings collapsed until requested', () => {
+    openSettings();
+    expect(screen.getByRole('button', { name: /更多设置/ }).getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('radiogroup', { name: '分享有效期' })).toBeNull();
+    toggleMoreSettings();
+    fireEvent.click(screen.getByRole('radio', { name: '7 天' }));
+    fireEvent.click(screen.getByRole('switch', { name: '允许导出' }));
+    toggleMoreSettings();
+    expect(screen.getByRole('button', { name: /更多设置.*7 天 · 未脱敏 · 允许导出/ })).toBeTruthy();
+    toggleMoreSettings();
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: '7 天' }).checked).toBe(true);
   });
 });

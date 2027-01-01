@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Clock3, Copy, Download, Eye, EyeOff, Globe, Shield, X } from 'lucide-react';
+import { Check, ChevronDown, Clock3, Copy, Download, Eye, EyeOff, Globe, Shield, X } from 'lucide-react';
 import { updateShareSettings, type ShareSettings } from '../../api/share';
 import { lockModalScroll } from '../../utils/modalScrollLock';
 import { useToast } from '../common/Toast';
@@ -88,6 +88,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
   const [accessLevel, setAccessLevel] = useState(shareState.access_level);
   const [canExport, setCanExport] = useState(shareState.can_export);
   const [desensitized, setDesensitized] = useState(shareState.desensitized);
+  const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [expirationDays, setExpirationDays] = useState<number | undefined>();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -134,6 +135,15 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
   const expiryLabel = expiry?.toLocaleString(i18n.language, {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   });
+  const expirySummary = !expiry ? t('share.expiration.forever')
+    : expirationDays === undefined
+      ? t(expired ? 'share.expiration.expiredAt' : 'share.expiration.expiresAt', { date: expiryLabel })
+      : t('share.expiration.days', { count: expirationDays });
+
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (moreSettingsOpen) moreButtonRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [moreSettingsOpen]);
 
   const shareUrl = `${window.location.origin}/resume/${shareState.resume_id}`;
   const handleCopyLink = async () => {
@@ -202,43 +212,67 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
                   <PermissionOptionCard id="access-edit" name="access_level" value="edit" icon={<Copy />} title={t('share.access.editable.title')} description={t('share.access.editable.description')} selected={accessLevel === 'edit'} onChange={() => setAccessLevel('edit')} />
                 </ModalSection>
 
-                <ModalSection title={t('share.expiration.title')}>
-                  <div className="share-expiration-panel">
-                    <div className="share-expiration-heading">
-                      <span className="share-permission-icon" aria-hidden="true"><Clock3 /></span>
-                      <div>
-                        <span className="share-permission-option-title">{t('share.expiration.heading')}</span>
-                        <span className="share-permission-description">{t('share.expiration.description')}</span>
-                      </div>
-                    </div>
-                    <div className="share-expiration-options" role="radiogroup" aria-label={t('share.expiration.title')}>
-                      {currentExpiry && (
-                        <label className={`share-expiration-choice share-expiration-keep ${expirationDays === undefined ? 'is-selected' : ''}`}>
-                          <input className="sr-only" type="radio" name="expiration" checked={expirationDays === undefined} onChange={() => setExpirationDays(undefined)} />
-                          {t('share.expiration.keep')}
-                          {expirationDays === undefined && <Check size={14} aria-hidden="true" />}
-                        </label>
-                      )}
-                      {[0, 1, 7, 30].map((days) => (
-                        <label key={days} className={`share-expiration-choice ${(expirationDays ?? (currentExpiry ? -1 : 0)) === days ? 'is-selected' : ''}`}>
-                          <input className="sr-only" type="radio" name="expiration" value={days} checked={(expirationDays ?? (currentExpiry ? -1 : 0)) === days} onChange={() => setExpirationDays(days)} />
-                          {days === 0 ? t('share.expiration.forever') : t('share.expiration.days', { count: days })}
-                        </label>
-                      ))}
-                    </div>
-                    <p className={`share-expiration-summary ${expired ? 'is-expired' : ''}`} role="status">
-                      {expiry ? t(expired ? 'share.expiration.expiredAt' : expirationDays === undefined ? 'share.expiration.expiresAt' : 'share.expiration.previewAt', { date: expiryLabel }) : t('share.expiration.foreverHint')}
-                    </p>
-                    {expired && <p className="share-expiration-help">{t('share.expiration.renewHint')}</p>}
-                  </div>
-                </ModalSection>
+                <button
+                  type="button"
+                  className={`share-more-settings-toggle ${moreSettingsOpen ? 'is-open' : ''}`}
+                  ref={moreButtonRef}
+                  aria-expanded={moreSettingsOpen}
+                  onClick={() => setMoreSettingsOpen((open) => !open)}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="share-more-settings-title">{t('share.moreSettings.title')}</span>
+                    <span className="share-more-settings-summary">
+                      {t('share.moreSettings.summary', {
+                        expiration: expirySummary,
+                        privacy: t(desensitized ? 'share.moreSettings.desensitized' : 'share.moreSettings.notDesensitized'),
+                        export: t(canExport ? 'share.moreSettings.exportAllowed' : 'share.moreSettings.exportBlocked'),
+                      })}
+                    </span>
+                  </span>
+                  <ChevronDown className="share-more-settings-chevron" size={16} aria-hidden="true" />
+                </button>
 
-                <ModalSection title={t('share.otherSettings.title')}>
-                  <div className="share-permission-settings-panel">
-                    <PermissionSettingRow icon={<EyeOff />} title={t('share.desensitize.enabled.title')} description={t('share.desensitize.enabled.description')} checked={desensitized} onCheckedChange={setDesensitized} />
-                    <PermissionSettingRow icon={<Download />} title={t('share.exportPermission.allowExport.title')} description={t('share.exportPermission.allowExport.description')} checked={canExport} onCheckedChange={setCanExport} />
+                {moreSettingsOpen && (
+                  <div className="share-more-settings-content">
+                    <ModalSection title={t('share.expiration.title')}>
+                      <div className="share-expiration-panel">
+                        <div className="share-expiration-heading">
+                          <span className="share-permission-icon" aria-hidden="true"><Clock3 /></span>
+                          <div>
+                            <span className="share-permission-option-title">{t('share.expiration.heading')}</span>
+                            <span className="share-permission-description">{t('share.expiration.description')}</span>
+                          </div>
+                        </div>
+                        <div className="share-expiration-options" role="radiogroup" aria-label={t('share.expiration.title')}>
+                          {currentExpiry && (
+                            <label className={`share-expiration-choice share-expiration-keep ${expirationDays === undefined ? 'is-selected' : ''}`}>
+                              <input className="sr-only" type="radio" name="expiration" checked={expirationDays === undefined} onChange={() => setExpirationDays(undefined)} />
+                              {t('share.expiration.keep')}
+                              {expirationDays === undefined && <Check size={14} aria-hidden="true" />}
+                            </label>
+                          )}
+                          {[0, 1, 7, 30].map((days) => (
+                            <label key={days} className={`share-expiration-choice ${(expirationDays ?? (currentExpiry ? -1 : 0)) === days ? 'is-selected' : ''}`}>
+                              <input className="sr-only" type="radio" name="expiration" value={days} checked={(expirationDays ?? (currentExpiry ? -1 : 0)) === days} onChange={() => setExpirationDays(days)} />
+                              {days === 0 ? t('share.expiration.forever') : t('share.expiration.days', { count: days })}
+                            </label>
+                          ))}
+                        </div>
+                        <p className={`share-expiration-summary ${expired ? 'is-expired' : ''}`} role="status">
+                          {expiry ? t(expired ? 'share.expiration.expiredAt' : expirationDays === undefined ? 'share.expiration.expiresAt' : 'share.expiration.previewAt', { date: expiryLabel }) : t('share.expiration.foreverHint')}
+                        </p>
+                        {expired && <p className="share-expiration-help">{t('share.expiration.renewHint')}</p>}
+                      </div>
+                    </ModalSection>
+
+                    <ModalSection title={t('share.otherSettings.title')}>
+                      <div className="share-permission-settings-panel">
+                        <PermissionSettingRow icon={<EyeOff />} title={t('share.desensitize.enabled.title')} description={t('share.desensitize.enabled.description')} checked={desensitized} onCheckedChange={setDesensitized} />
+                        <PermissionSettingRow icon={<Download />} title={t('share.exportPermission.allowExport.title')} description={t('share.exportPermission.allowExport.description')} checked={canExport} onCheckedChange={setCanExport} />
+                      </div>
+                    </ModalSection>
                   </div>
-                </ModalSection>
+                )}
               </div>
             )}
           </div>
@@ -256,7 +290,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
       <style>{`
         .share-permission-layer { position: fixed; inset: 0; z-index: 10040; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
         .share-permission-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.38); animation: share-backdrop-in 200ms ease-out; }
-        .share-permission-dialog { position: relative; display: flex; width: min(720px, calc(100vw - 32px)); max-height: min(760px, calc(100dvh - 48px)); flex-direction: column; overflow: hidden; border: 1px solid rgba(15,23,42,.08); border-radius: 20px; background: #fff; box-shadow: 0 28px 80px rgba(15,23,42,.18), 0 8px 28px rgba(15,23,42,.08); color: #1f2937; animation: share-dialog-in 210ms cubic-bezier(.2,.8,.2,1); }
+        .share-permission-dialog { position: relative; display: flex; width: min(720px, calc(100vw - 32px)); height: min(480px, calc(100dvh - 48px)); flex-direction: column; overflow: clip; border: 1px solid rgba(15,23,42,.08); border-radius: 20px; background: #fff; box-shadow: 0 28px 80px rgba(15,23,42,.18), 0 8px 28px rgba(15,23,42,.08); color: #1f2937; animation: share-dialog-in 210ms cubic-bezier(.2,.8,.2,1); }
         .share-permission-drag-handle { display: none; }
         .share-permission-header { position: relative; flex: none; padding: 20px 22px 16px; border-bottom: 1px solid rgba(31,45,61,.06); }
         .share-permission-header h3 { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
@@ -288,6 +322,22 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
         .share-permission-link-options .share-permission-section + .share-permission-section { margin-top: 22px; }
         .share-permission-section h4 { margin: 0 0 8px; font-size: 13px; line-height: 19px; font-weight: 600; color: #475467; }
         .share-permission-section-content { display: grid; gap: 8px; }
+        .share-more-settings-toggle { display: flex; width: 100%; align-items: center; gap: 12px; margin-top: 12px; scroll-margin-top: 16px; padding: 10px 12px; border: 1px solid #e8edf3; border-radius: 12px; text-align: left; background: #fff; transition: background-color 170ms, border-color 170ms; }
+        .share-more-settings-toggle:hover { border-color: #dce3ec; background: #f8fafc; }
+        .share-more-settings-title, .share-more-settings-summary { display: block; }
+        .share-more-settings-title { color: #344054; font-size: 13px; line-height: 19px; font-weight: 600; }
+        .share-more-settings-summary { margin-top: 2px; color: #667085; font-size: 12px; line-height: 16px; }
+        .share-more-settings-chevron { flex: none; color: #7c8798; transition: transform 170ms; }
+        .share-more-settings-toggle.is-open .share-more-settings-chevron { transform: rotate(180deg); }
+        .share-more-settings-content { padding-top: 18px; }
+        @media (min-width: 640px) {
+          .share-permission-link-options { margin-top: 12px; }
+          .share-permission-section-content:has(> .share-permission-option) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .share-permission-section .share-permission-option { align-items: flex-start; padding: 9px 10px; gap: 6px; }
+          .share-permission-option .share-permission-icon { display: none; }
+          .share-permission-option .share-permission-description { display: block; }
+          .share-permission-check { margin-top: 1px; }
+        }
         .share-permission-option { display: flex; min-height: 64px; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e8edf3; border-radius: 14px; background: #fff; cursor: pointer; transition: color 170ms, border-color 170ms, background-color 170ms; }
         .share-permission-option:hover { border-color: #dce3ec; background: #f8fafc; }
         .share-permission-option.is-selected { border-color: var(--theme-accent); background: var(--theme-accent-soft); }
@@ -339,6 +389,10 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
         .dark .share-permission-close { color: rgba(255,255,255,.52); }
         .dark .share-permission-close:hover, .dark .share-permission-cancel:hover { color: rgba(255,255,255,.9); background: rgba(255,255,255,.08); }
         .dark .share-permission-section h4 { color: rgba(255,255,255,.62); }
+        .dark .share-more-settings-toggle { border-color: rgba(255,255,255,.08); background: rgba(255,255,255,.035); }
+        .dark .share-more-settings-toggle:hover { background: rgba(255,255,255,.06); }
+        .dark .share-more-settings-title { color: rgba(255,255,255,.9); }
+        .dark .share-more-settings-summary { color: rgba(255,255,255,.52); }
         .dark .share-expiration-panel, .dark .share-expiration-choice { border-color: rgba(255,255,255,.08); background: rgba(255,255,255,.035); }
         .dark .share-expiration-choice, .dark .share-expiration-summary, .dark .share-expiration-help { color: rgba(255,255,255,.58); }
         .dark .share-expiration-choice:hover { background: rgba(255,255,255,.06); }
@@ -359,7 +413,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
         .dark .share-permission-cancel { border-color: rgba(255,255,255,.09); background: rgba(255,255,255,.045); color: rgba(255,255,255,.66); }
         @media (max-width: 639px) {
           .share-permission-layer { align-items: flex-end; padding: 12px 0 0; }
-          .share-permission-dialog { width: 100%; max-height: calc(100dvh - 12px); border-width: 1px 1px 0; border-radius: 22px 22px 0 0; animation-name: share-sheet-in; }
+          .share-permission-dialog { width: 100%; height: min(760px, calc(100dvh - 12px)); border-width: 1px 1px 0; border-radius: 22px 22px 0 0; animation-name: share-sheet-in; }
           .share-permission-drag-handle { display: grid; height: 18px; flex: none; place-items: end center; }
           .share-permission-drag-handle span { width: 36px; height: 4px; border-radius: 999px; background: rgba(148,163,184,.48); }
           .share-permission-header { padding: 16px 18px 14px; }

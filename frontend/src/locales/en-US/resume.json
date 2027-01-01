@@ -248,6 +248,14 @@
     "otherSettings": {
       "title": "Other settings"
     },
+    "moreSettings": {
+      "title": "More settings",
+      "summary": "{{expiration}} · {{privacy}} · {{export}}",
+      "desensitized": "Personal info hidden",
+      "notDesensitized": "Personal info visible",
+      "exportAllowed": "Export allowed",
+      "exportBlocked": "Export disabled"
+    },
     "exportPermission": {
       "title": "Allowed actions",
       "allowExport": {

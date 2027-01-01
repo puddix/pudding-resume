@@ -223,7 +223,7 @@
       },
       "anyoneWithLink": {
         "title": "互联网获得链接的人",
-        "description": "任何获得分享链接的人均可访问"
+        "description": "持有链接即可访问"
       }
     },
     "access": {
@@ -246,6 +246,14 @@
     },
     "otherSettings": {
       "title": "其他设置"
+    },
+    "moreSettings": {
+      "title": "更多设置",
+      "summary": "{{expiration}} · {{privacy}} · {{export}}",
+      "desensitized": "已脱敏",
+      "notDesensitized": "未脱敏",
+      "exportAllowed": "允许导出",
+      "exportBlocked": "禁止导出"
     },
     "exportPermission": {
       "title": "操作权限",
