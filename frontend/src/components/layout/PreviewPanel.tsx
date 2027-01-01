@@ -5,6 +5,7 @@ import { ResumePreview } from '../preview/PreviewComponents';
 import { FloatingToolbar } from '../preview/FloatingToolbar';
 import { CanvasFloatingToolbar, type CanvasToolbarActions } from '../preview/CanvasFloatingToolbar';
 import { PhotoInteractionProvider } from '../preview/PhotoInteractionContext';
+import { useDiagnosisContext } from '../../context/DiagnosisContext';
 import { useAppUI } from '../../context/ResumeContext';
 import { useTextSelection } from '../../hooks/useTextSelection';
 import { MAX_PREVIEW_ZOOM, MIN_PREVIEW_ZOOM } from '../../utils/previewZoom';
@@ -132,11 +133,13 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
     handleMouseUp,
   });
 
+  const { activeItemId } = useDiagnosisContext();
+  const reviewing = isMobile && ui.mobileDockMode === 'preview' && !!activeItemId;
   const bottomGap = isMobile ? (mobileToolbarCollapsed ? 96 : 212) : 48;
 
   useEffect(() => {
-    if (!isActive) setMobileToolbarCollapsed(true);
-  }, [isActive, setMobileToolbarCollapsed]);
+    if (isMobile) setMobileToolbarCollapsed(true);
+  }, [isMobile, ui.mobileDockMode, setMobileToolbarCollapsed]);
 
   const selectPhoto = useCallback(() => setPhotoSelected(true), []);
   const deselectPhoto = useCallback(() => setPhotoSelected(false), []);
@@ -216,6 +219,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
               ? `translate(${panOffsetX}px, ${panOffsetY}px)`
               : undefined,
             width: previewSize.width ? `${previewSize.width * ui.zoom}px` : 'max-content',
+            marginBottom: reviewing ? '48dvh' : undefined,
             height: previewSize.height ? `${previewSize.height * ui.zoom + bottomGap}px` : 'auto',
             transition: canvasMoveActive ? 'none' : 'width 0.15s ease-out, height 0.15s ease-out',
             maxWidth: previewSize.width ? 'none' : `${100 / ui.zoom}%`,
@@ -263,11 +267,11 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
             onClose={closeToolbar}
           />
         )}
-        <DiagnosisSuggestionLayer
+        {(!isMobile || reviewing) && <DiagnosisSuggestionLayer
           mobile={isMobile}
           containerRef={scrollContainerRef as React.RefObject<HTMLElement | null>}
           scale={ui.zoom}
-        />
+        />}
         </div>
 
         <Toolbar

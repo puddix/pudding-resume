@@ -429,7 +429,9 @@
       "replacement": "Suggested rewrite",
       "noReplacement": "No rewrite available",
       "ignore": "Ignore",
-      "replace": "Replace"
+      "replace": "Replace",
+      "previous": "Previous suggestion",
+      "next": "Next suggestion"
     },
     "clearConfirm": {
       "title": "Clear previous diagnosis?",

@@ -151,7 +151,8 @@
 }
 
 .mobile-dock {
-  --dock-step: min(86px, 29vw);
+  /* Reserve space for the tools button in every mode. */
+  --dock-step: min(86px, calc((100vw - 108px) / 3));
   display: flex;
   align-items: center;
   height: 60px;
@@ -257,11 +258,6 @@
   100% { transform: scale(1); }
 }
 
-/* Leave space for the separate preview tools button on small screens. */
-.mobile-dock[data-preview] {
-  --dock-step: min(86px, calc((100vw - 108px) / 3));
-}
-
 .mobile-editor-layout .mobile-preview-tools {
   border-radius: 26px;
 }
@@ -281,4 +277,33 @@
 @keyframes mobile-tools-open {
   /* Fading the parent isolates the glass pseudo-element from the canvas. */
   from { transform: translateY(6px) scale(.96); }
+}
+
+.app-nav-glass.mobile-diagnosis-card {
+  position: fixed;
+  z-index: 51;
+  inset-inline: 12px;
+  bottom: calc(max(env(safe-area-inset-bottom), 8px) + 68px);
+  margin-inline: auto;
+  max-width: 520px;
+  max-height: 48dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 10px;
+  border-radius: 26px;
+  color: var(--text-primary);
+  touch-action: pan-y;
+}
+
+.mobile-diagnosis-card :is(.ai-bubble-btn-apply, .ai-bubble-btn-ignore) {
+  height: 38px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-diagnosis-card {
+    animation: mobile-tools-open 180ms ease-out;
+    transform-origin: bottom center;
+  }
 }

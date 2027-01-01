@@ -4,17 +4,31 @@ import userEvent from '@testing-library/user-event';
 import { MobileDock } from './MobileDock';
 
 const dispatch = vi.fn();
+const ui = { mobileDockMode: 'edit' };
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../context/ResumeContext', () => ({
-  useAppUI: () => ({ ui: { mobileDockMode: 'edit' }, uiDispatch: dispatch }),
+  useAppUI: () => ({ ui, uiDispatch: dispatch }),
 }));
 
 afterEach(() => {
   cleanup();
+  ui.mobileDockMode = 'edit';
   dispatch.mockClear();
 });
 
 describe('MobileDock', () => {
+  it('keeps the tools host mounted across all dock modes', () => {
+    const toolbarRef = { current: null as HTMLDivElement | null };
+    const { rerender } = render(<MobileDock toolbarRef={toolbarRef} />);
+    const host = toolbarRef.current;
+    expect(host).toBeInstanceOf(HTMLDivElement);
+    for (const mode of ['settings', 'preview', 'edit']) {
+      ui.mobileDockMode = mode;
+      rerender(<MobileDock toolbarRef={toolbarRef} />);
+      expect(toolbarRef.current).toBe(host);
+    }
+  });
+
   it('opens settings from the keyboard', async () => {
     const user = userEvent.setup();
     render(<MobileDock />);

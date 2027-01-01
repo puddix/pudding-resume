@@ -47,7 +47,6 @@ export function MobileDock({ toolbarRef }: { toolbarRef?: React.Ref<HTMLDivEleme
       <div
         className="app-nav-glass theme-transition-target mobile-dock"
         data-global-toolbar-bottom-bar
-        data-preview={ui.mobileDockMode === 'preview' || undefined}
         data-dragging={dragPosition !== null || undefined}
       >
         <span
@@ -102,7 +101,7 @@ export function MobileDock({ toolbarRef }: { toolbarRef?: React.Ref<HTMLDivEleme
           );
         })}
       </div>
-      {ui.mobileDockMode === 'preview' && <div className="contents" ref={toolbarRef} />}
+      <div className="contents" ref={toolbarRef} />
     </nav>
   );
 }

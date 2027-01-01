@@ -281,7 +281,7 @@ export function useDiagnosis() {
   void ignoreItem;
   void optimizeItem;
 
-  const ignoreItemWithUndo = useCallback((id: string) => {
+  const ignoreItemWithUndo = useCallback((id: string, nextId?: string) => {
     setState((prev) => {
       const item = prev.items.find((i) => i.id === id);
       if (!item) return prev;
@@ -295,12 +295,12 @@ export function useDiagnosis() {
       return {
         ...prev,
         items: newItems,
-        activeItemId: prev.activeItemId === id ? null : prev.activeItemId,
+        activeItemId: prev.activeItemId === id ? nextId ?? null : prev.activeItemId,
       };
     });
   }, [pushUndoSnapshot, syncItemsToStorage]);
 
-  const optimizeItemWithUndo = useCallback((id: string) => {
+  const optimizeItemWithUndo = useCallback((id: string, nextId?: string) => {
     setState((prev) => {
       const item = prev.items.find((i) => i.id === id);
       if (!item || !item.replacement) return prev;
@@ -321,7 +321,7 @@ export function useDiagnosis() {
       return {
         ...prev,
         items: newItems,
-        activeItemId: prev.activeItemId === id ? null : prev.activeItemId,
+        activeItemId: prev.activeItemId === id ? nextId ?? null : prev.activeItemId,
       };
     });
   }, [data, dispatch, pushUndoSnapshot, syncItemsToStorage]);

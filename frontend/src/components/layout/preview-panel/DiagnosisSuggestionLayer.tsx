@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useRef, useLayoutEffect } from
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useDiagnosisContext } from '../../../context/DiagnosisContext';
+import { MobileDiagnosisCard } from './MobileDiagnosisCard';
 import { AISuggestionBubble } from '../../common/AISuggestionBubble';
 
 
@@ -405,7 +406,7 @@ export function DiagnosisSuggestionLayer({
   }, [activeItem, containerRef, mobile, scale, updatePosition]);
 
   useEffect(() => {
-    if (!stickyItem) return;
+    if (!stickyItem || mobile) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
@@ -430,7 +431,7 @@ export function DiagnosisSuggestionLayer({
       document.removeEventListener('pointerdown', handlePointerDown, true);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [diagnosis, stickyItem]);
+  }, [diagnosis, mobile, stickyItem]);
 
   if (!activeItem) return null;
 
@@ -438,6 +439,13 @@ export function DiagnosisSuggestionLayer({
   const issueLabel = DIAGNOSIS_ISSUE_LABEL_KEYS[issueType]
     ? t(DIAGNOSIS_ISSUE_LABEL_KEYS[issueType])
     : issueType;
+
+  if (mobile) {
+    return createPortal(
+      <MobileDiagnosisCard item={activeItem} issueLabel={issueLabel} containerRef={containerRef} />,
+      document.body,
+    );
+  }
 
   const bubbleNode = (
     <AISuggestionBubble
@@ -465,24 +473,6 @@ export function DiagnosisSuggestionLayer({
       onClick={(event) => event.stopPropagation()}
     />
   );
-
-  if (mobile) {
-    return createPortal(
-      <div
-        className="no-print fixed inset-0 z-[10020] bg-black/30"
-        data-export-exclude="diagnosis-bottom-sheet"
-        onClick={() => diagnosis.setActiveItem(null)}
-      >
-        <div
-          className="theme-transition-target absolute inset-x-0 bottom-0 max-h-[72vh] overflow-y-auto rounded-t-2xl border-t border-gray-100 bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-[0_-18px_44px_rgba(15,23,42,0.18)] dark:border-[color:var(--border-soft)] dark:bg-[color:var(--bg-panel)] dark:shadow-[0_-18px_44px_rgba(23,25,29,0.7)]"
-          onClick={(event) => event.stopPropagation()}
-        >
-          {bubbleNode}
-        </div>
-      </div>,
-      document.body,
-    );
-  }
 
   const isPositionReady = position?.itemId === activeItem.id;
 

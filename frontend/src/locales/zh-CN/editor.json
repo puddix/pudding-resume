@@ -429,7 +429,9 @@
       "replacement": "建议改写",
       "noReplacement": "暂无建议改写",
       "ignore": "忽略",
-      "replace": "一键替换"
+      "replace": "一键替换",
+      "previous": "上一条建议",
+      "next": "下一条建议"
     },
     "clearConfirm": {
       "title": "清除上一次诊断结果？",

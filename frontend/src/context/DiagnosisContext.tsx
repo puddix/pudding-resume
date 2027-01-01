@@ -14,8 +14,8 @@ interface DiagnosisContextValue {
   clearDiagnosis: () => void;
   setActiveItem: (id: string | null) => void;
   getItemsByModule: (module: string) => DiagnosisItem[];
-  ignoreItem: (id: string) => void;
-  optimizeItem: (id: string) => void;
+  ignoreItem: (id: string, nextId?: string) => void;
+  optimizeItem: (id: string, nextId?: string) => void;
   undoLastAction: () => boolean;
   canUndoLastAction: boolean;
 }
