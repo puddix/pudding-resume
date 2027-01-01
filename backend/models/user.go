@@ -39,6 +39,7 @@ type UserPreference struct {
 	// 本地存储偏好
 	LocalStorageEnabled bool   `json:"local_storage_enabled" gorm:"default:false;not null;comment:是否启用本地文件存储"`
 	LocalStoragePath    string `json:"local_storage_path" gorm:"size:256;default:'';comment:本地存储目录名称（仅用于展示）"`
+	AutoScrollSection   bool   `json:"auto_scroll_section" gorm:"default:true;not null;comment:手动展开模块时自动置顶"`
 	// 导出偏好
 	ExportJsonWithSettings bool      `json:"export_json_with_settings" gorm:"default:false;not null;comment:JSON 导出时是否携带 settings 字段"`
 	CreatedAt              time.Time `json:"created_at" gorm:"comment:创建时间"`

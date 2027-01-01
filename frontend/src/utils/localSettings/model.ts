@@ -11,6 +11,7 @@ export interface LocalSettingsPayload {
   ai_service_api_key: string;
   ai_service_model: string;
   local_storage_path: string;
+  auto_scroll_section: boolean;
   export_json_with_settings: boolean;
 }
 
@@ -24,6 +25,7 @@ export const DEFAULT_SETTINGS: LocalSettingsPayload = {
   ai_service_api_key: '',
   ai_service_model: '',
   local_storage_path: '',
+  auto_scroll_section: true,
   export_json_with_settings: false,
 };
 

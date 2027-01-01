@@ -42,6 +42,8 @@
     "languageDesc": "Change the interface language",
     "languageZh": "中文",
     "languageEn": "English",
+    "autoScrollSection": "Scroll expanded sections to the top",
+    "autoScrollSectionDesc": "When you expand a section, scroll it to the top of the editor. Preview and ATS links still work when this is off.",
     "exportJson": "Export JSON with Settings",
     "exportJsonDesc": "Include page settings, fonts, and style information when exporting JSON"
   },

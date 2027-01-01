@@ -42,6 +42,8 @@
     "languageDesc": "切换界面显示语言",
     "languageZh": "中文",
     "languageEn": "English",
+    "autoScrollSection": "模块展开自动置顶",
+    "autoScrollSectionDesc": "点击模块标题展开时，将该模块滚动到编辑区顶部。关闭后仍可从预览和 ATS 建议定位模块。",
     "exportJson": "JSON 导出携带设置",
     "exportJsonDesc": "导出 JSON 时包含页面设置和字体等样式信息"
   },

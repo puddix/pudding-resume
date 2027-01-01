@@ -28,6 +28,7 @@ type UserProfileResponse struct {
 	AiServiceModel         string `json:"ai_service_model"`
 	LocalStorageEnabled    bool   `json:"local_storage_enabled"`
 	LocalStoragePath       string `json:"local_storage_path"`
+	AutoScrollSection      bool   `json:"auto_scroll_section"`
 	ExportJsonWithSettings bool   `json:"export_json_with_settings"`
 	QuotaUpdatedAt         string `json:"quota_updated_at"`
 	CreatedAt              string `json:"created_at"`
@@ -46,6 +47,7 @@ type UpdatePreferencesRequest struct {
 	LocalStorageEnabled *bool   `json:"local_storage_enabled"`
 	LocalStoragePath    *string `json:"local_storage_path"`
 	// 瀵煎嚭鍋忓ソ
+	AutoScrollSection      *bool `json:"auto_scroll_section"`
 	ExportJsonWithSettings *bool `json:"export_json_with_settings"`
 }
 
@@ -127,6 +129,7 @@ func formatUserProfile(user *models.User) UserProfileResponse {
 		AiServiceModel:         pref.AiServiceModel,
 		LocalStorageEnabled:    pref.LocalStorageEnabled,
 		LocalStoragePath:       pref.LocalStoragePath,
+		AutoScrollSection:      pref.AutoScrollSection,
 		ExportJsonWithSettings: pref.ExportJsonWithSettings,
 		QuotaUpdatedAt: func() string {
 			if !quota.UpdatedAt.IsZero() {

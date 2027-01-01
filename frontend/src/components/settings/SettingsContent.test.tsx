@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
+import { api } from '../../utils/api';
 import { loadSettings } from '../../utils/localSettings';
 import { usesOfficialAI } from '../../api/pudding';
 import type { UserProfile } from '../../types/auth';
@@ -15,6 +16,7 @@ vi.mock('../../api/ai', () => ({ fetchAiModels: async () => ({ models: ['model-a
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -24,6 +26,28 @@ function renderSettings() {
 }
 
 describe('SettingsContent', () => {
+  it('defaults to scrolling and remembers a guest opting out', async () => {
+    const user = renderSettings();
+    const toggle = () => screen.getByRole('switch', { name: '模块展开自动置顶' });
+    expect(toggle()).toBeChecked();
+    await user.click(toggle());
+    expect(loadSettings()?.auto_scroll_section).toBe(false);
+    cleanup();
+    renderSettings();
+    expect(toggle()).not.toBeChecked();
+  });
+
+  it('sends an explicit false value for an account without the new preference', async () => {
+    const put = vi.spyOn(api, 'put').mockResolvedValue({});
+    const user = userEvent.setup();
+    render(<ToastProvider><SettingsContent isLoggedIn profile={{ id: 'alice' } as UserProfile} /></ToastProvider>);
+    const toggle = screen.getByRole('switch', { name: '模块展开自动置顶' });
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    expect(put).toHaveBeenCalledWith('/api/user/preferences', { auto_scroll_section: false });
+    expect(loadSettings()?.auto_scroll_section).toBe(false);
+  });
+
   it('switches between official and custom AI without clearing the saved key', async () => {
     const user = userEvent.setup();
     const profile = { id: 'alice' } as UserProfile;

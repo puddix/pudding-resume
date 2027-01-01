@@ -56,6 +56,7 @@ export interface UserProfile {
   ai_service_model: string;       // user configured AI model name
   // 本地存储偏好
   local_storage_path: string;    // display name of the selected local directory (空字符串表示未启用)
+  auto_scroll_section: boolean;
   // 导出偏好
   export_json_with_settings: boolean;  // JSON 导出时是否携带 settings 字段
   quota_updated_at: string;    // formatted quota update datetime string

@@ -49,6 +49,7 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
   const [aiPolishEnabled, setAiPolishEnabled] = useState(initialSettings.ai_polish_enabled);
   const [themeMode, setThemeMode] = useState<ThemeMode>(initialSettings.theme_mode);
   const [language, setLanguage] = useState<SupportedLanguage>(normalizeLanguage(initialSettings.language));
+  const [autoScrollSection, setAutoScrollSection] = useState(initialSettings.auto_scroll_section);
   const [exportJsonWithSettings, setExportJsonWithSettings] = useState(initialSettings.export_json_with_settings);
   const saveFailureHandlerRef = useRef<() => void>(() => undefined);
 
@@ -58,6 +59,7 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
     setAutoSaveInterval(profile.auto_save_interval ?? 120);
     setAiPolishEnabled(profile.ai_polish_enabled ?? false);
     setLanguage(normalizeLanguage(profile.language));
+    setAutoScrollSection(profile.auto_scroll_section ?? true);
     setExportJsonWithSettings(profile.export_json_with_settings ?? false);
   }, [profile, storageMode]);
 
@@ -133,6 +135,17 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
     }
   };
 
+  const handleAutoScrollSectionToggle = async () => {
+    const changes = { auto_scroll_section: !autoScrollSection };
+    setAutoScrollSection(changes.auto_scroll_section);
+    try {
+      if (storageMode === 'local') saveSettings(changes);
+      else await saveToCloud(changes);
+    } catch {
+      setAutoScrollSection(autoScrollSection);
+    }
+  };
+
   const handleExportJsonSettingsToggle = async () => {
     const next = !exportJsonWithSettings;
     setExportJsonWithSettings(next);
@@ -175,6 +188,8 @@ export function useSettingsPreferences(isLoggedIn: boolean, profile: UserProfile
     handleIntervalChange,
     handleThemeModeChange,
     handleLanguageChange,
+    autoScrollSection,
+    handleAutoScrollSectionToggle,
     handleExportJsonSettingsToggle,
     autoSaveInterval,
     themeMode,

@@ -1,4 +1,4 @@
-import { Braces, Clock, Cloud, Globe, Monitor, Moon, Palette, Settings, Sun } from 'lucide-react';
+import { ArrowUpToLine, Braces, Clock, Cloud, Globe, Monitor, Moon, Palette, Settings, Sun } from 'lucide-react';
 import { ListSelect, SegmentedControl } from '../../common/WorkspaceControls';
 import { SettingsRow, SettingsSection } from '../SettingsSection';
 import type { SettingsPreferences } from '../useSettingsPreferences';
@@ -6,6 +6,7 @@ import type { SettingsPreferences } from '../useSettingsPreferences';
 export function PreferencesSection({ settings }: { settings: SettingsPreferences }) {
   const {
     t, isLoggedIn, autoSaveInterval, themeMode, language, exportJsonWithSettings,
+    autoScrollSection, handleAutoScrollSectionToggle,
     handleIntervalChange, handleThemeModeChange, handleLanguageChange, handleExportJsonSettingsToggle,
   } = settings;
 
@@ -60,6 +61,19 @@ export function PreferencesSection({ settings }: { settings: SettingsPreferences
             ['en-US', t('preferences.languageEn')],
           ]}
         />
+      </SettingsRow>
+
+      <SettingsRow icon={ArrowUpToLine} title={t('preferences.autoScrollSection')} description={t('preferences.autoScrollSectionDesc')}>
+        <button
+          type="button"
+          role="switch"
+          aria-label={t('preferences.autoScrollSection')}
+          aria-checked={autoScrollSection}
+          onClick={handleAutoScrollSectionToggle}
+          className="settings-switch"
+        >
+          <span aria-hidden />
+        </button>
       </SettingsRow>
 
       <SettingsRow icon={Braces} title={t('preferences.exportJson')} description={t('preferences.exportJsonDesc')}>

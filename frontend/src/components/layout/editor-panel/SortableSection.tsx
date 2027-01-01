@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { EyeOff } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { loadSettings } from '../../../utils/localSettings';
 import { useAppUI } from '../../../context/ResumeContext';
 import { SectionKey } from '../../../types/resume';
 import { Tooltip } from '../../common/Tooltip';
@@ -147,14 +148,13 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
     onRenameConfirm?.(sectionKey, trimmed);
   }, [renameValue, sectionKey, onRenameConfirm, t]);
 
-  // 展开状态禁用排序，避免 dnd-kit 在展开尺寸下计算拖拽位置
-  // 标记：本次活跃变化是否需要等待展开动画（预览区点击、模块原本收起时触发）
-  const expandPendingRef = useRef(false);
+  // Only manual expansion follows the preference. Preview and ATS links always navigate.
+  const expansionSource = useRef<'manual' | 'linked' | null>(null);
 
   // 预览区点击联动 → 自动展开对应模块
   useEffect(() => {
     if (isActive && !isExpanded) {
-      expandPendingRef.current = true;
+      expansionSource.current = 'linked';
       onToggle();
     }
     // 仅在 isActive 变化时触发，避免点击头部收起时再次展开
@@ -165,8 +165,9 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
   useEffect(() => {
     if (!isActive || !isExpanded) return;
 
-    const element = ref.current;
-    if (!element) return;
+    const source = expansionSource.current;
+    expansionSource.current = null;
+    if (source === 'manual' && loadSettings()?.auto_scroll_section === false) return;
 
     const scrollToTop = () => {
       const el = ref.current;
@@ -181,9 +182,8 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
       container.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
     };
 
-    if (expandPendingRef.current) {
+    if (source) {
       // 刚从收起展开：等待 CSS Grid 动画完成（280ms + 余量）再测量位置
-      expandPendingRef.current = false;
       const timer = setTimeout(() => {
         requestAnimationFrame(scrollToTop);
       }, 320);
@@ -197,7 +197,7 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
   const handleClick = () => {
     // 如果当前模块是折叠状态，点击后将展开，需要标记等待展开动画完成再滚动
     if (!isExpanded) {
-      expandPendingRef.current = true;
+      expansionSource.current = 'manual';
     }
     onToggle();
     uiDispatch({ type: 'SET_ACTIVE_SECTION', payload: sectionKey });

@@ -94,6 +94,7 @@ const PORTABLE_SETTING_KEYS = [
   'language',
   'ai_service_api_url',
   'ai_service_model',
+  'auto_scroll_section',
   'export_json_with_settings',
 ] as const satisfies ReadonlyArray<keyof LocalSettingsPayload>;
 

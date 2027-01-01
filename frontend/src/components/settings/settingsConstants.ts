@@ -52,6 +52,7 @@ export function getInitialSettings(profile: UserProfile | null, isLoggedIn: bool
     ai_service_api_key: loadSettings()?.ai_service_api_key ?? '',
     ai_service_model: profile.ai_service_model ?? '',
     local_storage_path: profile.local_storage_path || loadSettings()?.local_storage_path || '',
+    auto_scroll_section: profile.auto_scroll_section ?? true,
     export_json_with_settings: profile.export_json_with_settings ?? false,
   };
 }

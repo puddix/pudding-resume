@@ -31,6 +31,7 @@ func GetPreferences(c *gin.Context) {
 		"ai_service_model":          pref.AiServiceModel,
 		"local_storage_enabled":     pref.LocalStorageEnabled,
 		"local_storage_path":        pref.LocalStoragePath,
+		"auto_scroll_section":       pref.AutoScrollSection,
 		"export_json_with_settings": pref.ExportJsonWithSettings,
 	})
 }
@@ -107,6 +108,10 @@ func UpdatePreferences(c *gin.Context) {
 		updates["local_storage_path"] = *req.LocalStoragePath
 	}
 
+	if req.AutoScrollSection != nil {
+		updates["auto_scroll_section"] = *req.AutoScrollSection
+	}
+
 	// 导出偏好
 	if req.ExportJsonWithSettings != nil {
 		updates["export_json_with_settings"] = *req.ExportJsonWithSettings
@@ -134,6 +139,7 @@ func UpdatePreferences(c *gin.Context) {
 		"ai_service_model":          pref.AiServiceModel,
 		"local_storage_enabled":     pref.LocalStorageEnabled,
 		"local_storage_path":        pref.LocalStoragePath,
+		"auto_scroll_section":       pref.AutoScrollSection,
 		"export_json_with_settings": pref.ExportJsonWithSettings,
 	})
 }
