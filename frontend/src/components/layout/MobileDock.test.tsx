@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MobileDock } from './MobileDock';
 
 const dispatch = vi.fn();
-const ui = { mobileDockMode: 'edit' };
+const ui = { mobileDockMode: 'edit', rightPanelTab: 'ats' };
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../context/ResumeContext', () => ({
   useAppUI: () => ({ ui, uiDispatch: dispatch }),
@@ -29,13 +29,18 @@ describe('MobileDock', () => {
     }
   });
 
+  it('keeps the style tab when the desktop panel was last set to ATS', () => {
+    ui.mobileDockMode = 'settings';
+    render(<MobileDock />);
+    expect(screen.getByRole('button', { name: 'mobileDock.settings' }).getAttribute('aria-current')).toBe('page');
+  });
+
   it('opens settings from the keyboard', async () => {
     const user = userEvent.setup();
     render(<MobileDock />);
     screen.getByRole('button', { name: 'mobileDock.settings' }).focus();
     await user.keyboard('{Enter}');
     expect(dispatch.mock.calls).toEqual([
-      [{ type: 'SET_RIGHT_PANEL_TAB', payload: 'settings' }],
       [{ type: 'SET_MOBILE_DOCK_MODE', payload: 'settings' }],
     ]);
   });

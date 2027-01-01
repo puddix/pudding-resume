@@ -137,7 +137,6 @@
     "edit": "Edit",
     "settings": "Style",
     "tools": "Tools",
-    "ats": "ATS Check",
     "preview": "Preview"
   },
   "customModule": {
@@ -684,6 +683,8 @@
     "atsCheck": "ATS Check"
   },
   "atsPanel": {
+    "expandSheet": "Expand ATS panel",
+    "collapseSheet": "Collapse ATS panel",
     "title": "ATS Check",
     "description": "Paste a job description to compare keyword fit, content gaps, and ATS readability.",
     "jdLabel": "Job description",

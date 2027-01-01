@@ -2,6 +2,8 @@ import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText, Hand, Languages, Loader2, Maximize2, Minus, Plus, Redo2, SearchCheck, Sparkles, Undo2 } from 'lucide-react';
 import { ResumePreview } from '../preview/PreviewComponents';
+import { AtsPanel } from '../ats/AtsPanel';
+import { StandardModal } from '../common/StandardModal';
 import { FloatingToolbar } from '../preview/FloatingToolbar';
 import { CanvasFloatingToolbar, type CanvasToolbarActions } from '../preview/CanvasFloatingToolbar';
 import { PhotoInteractionProvider } from '../preview/PhotoInteractionContext';
@@ -41,6 +43,8 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const previewContentRef = useRef<HTMLDivElement | null>(null);
   const [photoSelected, setPhotoSelected] = useState(false);
+  const [atsSheetOpen, setAtsSheetOpen] = useState(false);
+  const closeAtsSheet = () => setAtsSheetOpen(false);
   const Toolbar = isMobile ? MobilePreviewToolbar : CanvasFloatingToolbar;
   const dotSpacing = Math.max(12, Math.round(20 * ui.zoom));
 
@@ -65,7 +69,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
   // 全局快捷键 Ctrl+Z / Ctrl+Y / Ctrl+B / Ctrl+I / Ctrl+U（抽屉关闭时生效）
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (ui.drawerOpen) return; // 抽屉打开时，由抽屉内部处理
+      if (ui.drawerOpen || atsSheetOpen) return; // 抽屉打开时，由抽屉内部处理
 
       const target = e.target as HTMLElement;
       const isInputFocused =
@@ -98,7 +102,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [handleUndo, redo, ui.drawerOpen, handleToggleBold, handleToggleItalic, handleToggleUnderline]);
+  }, [atsSheetOpen, handleUndo, redo, ui.drawerOpen, handleToggleBold, handleToggleItalic, handleToggleUnderline]);
 
   const setZoom = useCallback((newZoom: number) => {
     uiDispatch({ type: 'SET_ZOOM', payload: newZoom });
@@ -422,12 +426,18 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
                 <button
                   type="button"
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={canvasToolbar.onOpenAts}
-                  disabled={canvasToolbar.atsLoading || (canvasToolbar.activeAiTask !== null && canvasToolbar.activeAiTask !== 'ats')}
+                  onClick={isMobile ? () => {
+                    setMobileToolbarCollapsed(true);
+                    setAtsSheetOpen(true);
+                  } : canvasToolbar.onOpenAts}
+                  disabled={(!isMobile && canvasToolbar.atsLoading) || (canvasToolbar.activeAiTask !== null && canvasToolbar.activeAiTask !== 'ats')}
                   className={`${helpers.buttonClass(canvasToolbar.atsHasResults, true, true)} relative`}
                   aria-label={t('previewToolbar.atsCheck')}
                   aria-pressed={canvasToolbar.atsHasResults}
                 >
+                  {isMobile && canvasToolbar.atsHasResults && !canvasToolbar.atsLoading && (
+                    <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500" />
+                  )}
                   {canvasToolbar.atsLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin flex-shrink-0" />
                   ) : (
@@ -462,6 +472,19 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
             );
           }}
         </Toolbar>
+        {isMobile && atsSheetOpen && (
+          <StandardModal
+            open
+            title={t('atsPanel.title')}
+            onClose={closeAtsSheet}
+            mobileSheet={{
+              expandLabel: t('atsPanel.expandSheet'),
+              collapseLabel: t('atsPanel.collapseSheet'),
+            }}
+          >
+            <AtsPanel onCloseSheet={closeAtsSheet} />
+          </StandardModal>
+        )}
         <DiagnosisProgressDock mobile={isMobile} />
       </div>
 

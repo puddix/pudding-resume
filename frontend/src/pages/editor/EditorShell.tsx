@@ -224,7 +224,6 @@ export function EditorReadyLayout({
     }
     uiDispatch({ type: 'SET_RIGHT_PANEL_TAB', payload: 'ats' });
     uiDispatch({ type: 'SET_SETTINGS_OPEN', payload: true });
-    uiDispatch({ type: 'SET_MOBILE_DOCK_MODE', payload: 'settings' });
   }, [activeAiTask, uiDispatch]);
 
   useEffect(() => () => {

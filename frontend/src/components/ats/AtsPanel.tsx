@@ -188,7 +188,7 @@ function IssueList({
   );
 }
 
-export function AtsPanel() {
+export function AtsPanel({ onCloseSheet }: { onCloseSheet?: () => void }) {
   const { t, i18n } = useTranslation('editor');
   const ats = useAtsContext();
   const { uiDispatch } = useAppUI();
@@ -219,6 +219,10 @@ export function AtsPanel() {
   const handleFocusSection = (section: SectionKey) => {
     uiDispatch({ type: 'SET_ACTIVE_SECTION', payload: section });
     uiDispatch({ type: 'SET_EDITOR_OPEN', payload: true });
+    if (onCloseSheet) {
+      uiDispatch({ type: 'SET_MOBILE_DOCK_MODE', payload: 'edit' });
+      onCloseSheet();
+    }
   };
 
   const handleCopyHint = async (text: string) => {
@@ -254,7 +258,7 @@ export function AtsPanel() {
   const hiddenHistoryCount = Math.max(0, ats.history.length - DEFAULT_VISIBLE_HISTORY_COUNT);
 
   return (
-    <div className="theme-transition-target thin-scrollbar h-full overflow-y-auto px-4 py-4 pb-6 mobile-scroll-dock-space">
+    <div className={onCloseSheet ? 'theme-transition-target' : 'theme-transition-target thin-scrollbar h-full overflow-y-auto px-4 py-4 pb-6 mobile-scroll-dock-space'}>
       {/* 顶部说明 + 清空结果 */}
       <div className="mb-3 flex items-start justify-between gap-3">
         <p className="min-w-0 text-xs leading-5 text-gray-400">{t('atsPanel.description')}</p>
@@ -445,7 +449,7 @@ export function AtsPanel() {
       )}
 
       {/* 空状态 */}
-      {!result && (
+      {!result && !onCloseSheet && (
         <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-slate-50 px-4 py-10 text-center dark:border-white/10 dark:bg-white/5">
           <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
             <SearchCheck className="h-5 w-5" />

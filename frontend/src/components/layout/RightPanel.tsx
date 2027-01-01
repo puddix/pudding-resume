@@ -13,7 +13,7 @@ interface RightPanelProps {
 export function RightPanel({ isMobile = false }: RightPanelProps) {
   const { ui, uiDispatch } = useAppUI();
   const { t } = useTranslation('editor');
-  const isAts = ui.rightPanelTab === 'ats';
+  const isAts = !isMobile && ui.rightPanelTab === 'ats';
   const previousTabRef = useRef(ui.rightPanelTab);
   const panelAnimationClass = previousTabRef.current === 'ats' && ui.rightPanelTab === 'settings'
     ? 'right-panel-content-enter-from-left'

@@ -1,11 +1,20 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createRef, useReducer } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ResumeContext } from '../../context/ResumeContext';
 import { resumeReducer } from '../../features/resume/model/resumeReducer';
 import { DEFAULT_THEME, type EducationEntry } from '../../types/resume';
 import { createEmptyResumeData } from '../../utils/resumeDraft';
+import { AtsProvider } from '../../context/AtsContext';
+import { analyzeAts } from '../../api/ai';
 import { PreviewPanel } from './PreviewPanel';
+
+const uiDispatch = vi.fn();
+vi.mock('../../api/ai', () => ({ analyzeAts: vi.fn() }));
+vi.mock('../common/Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
+vi.mock('../../context/AiTaskContext', () => ({
+  useAiTask: () => ({ activeAiTask: null, requestAiTask: () => true, releaseAiTask: vi.fn() }),
+}));
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...await importOriginal<typeof import('react-i18next')>(),
@@ -14,7 +23,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
 
 vi.mock('../../context/ResumeContext', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../context/ResumeContext')>(),
-  useAppUI: () => ({ ui: { theme: { ...DEFAULT_THEME, layoutId: 'centerline' }, zoom: 1 }, uiDispatch: vi.fn() }),
+  useAppUI: () => ({ ui: { theme: { ...DEFAULT_THEME, layoutId: 'centerline' }, zoom: 1 }, uiDispatch }),
   useHistory: () => ({ undo: vi.fn(), redo: vi.fn() }),
 }));
 
@@ -43,20 +52,22 @@ function EducationCanvas({ dockHost, onZoomIn }: { dockHost?: HTMLDivElement; on
   });
   return (
     <ResumeContext.Provider value={{ data, dispatch, dataReady: true, initialSettings: null }}>
-      <PreviewPanel
-        previewRef={createRef<HTMLDivElement>()}
-        isExporting={false}
-        isExportingPNG={false}
-        isExportingMD={false}
-        isExportingJSON={false}
-        onExportPDF={vi.fn()}
-        onExportPNG={vi.fn()}
-        onExportMD={vi.fn()}
-        onExportJSON={vi.fn()}
-        isMobile={!!dockHost}
-        dockHost={dockHost}
-        canvasToolbar={{ zoom: 1, onZoomIn } as React.ComponentProps<typeof PreviewPanel>['canvasToolbar']}
-      />
+      <AtsProvider>
+        <PreviewPanel
+          previewRef={createRef<HTMLDivElement>()}
+          isExporting={false}
+          isExportingPNG={false}
+          isExportingMD={false}
+          isExportingJSON={false}
+          onExportPDF={vi.fn()}
+          onExportPNG={vi.fn()}
+          onExportMD={vi.fn()}
+          onExportJSON={vi.fn()}
+          isMobile={!!dockHost}
+          dockHost={dockHost}
+          canvasToolbar={{ zoom: 1, onZoomIn, activeAiTask: null } as React.ComponentProps<typeof PreviewPanel>['canvasToolbar']}
+        />
+      </AtsProvider>
     </ResumeContext.Provider>
   );
 }
@@ -66,6 +77,53 @@ describe('PreviewPanel', () => {
     cleanup();
     window.getSelection()?.removeAllRanges();
     vi.unstubAllGlobals();
+  });
+
+  it('keeps ATS running outside the mobile style tab and restores the JD and results', async () => {
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      disconnect() {}
+    });
+    const dockHost = document.createElement('div');
+    render(<EducationCanvas dockHost={dockHost} />);
+    const open = () => {
+      fireEvent.click(within(dockHost).getByLabelText('previewToolbar.expand'));
+      fireEvent.click(within(dockHost).getByLabelText('previewToolbar.atsCheck'));
+      return screen.getByRole('dialog', { name: 'atsPanel.title' });
+    };
+    const dialog = open();
+    expect(dialog.dataset.expanded).toBe('true');
+    expect(screen.queryByText('atsPanel.emptyTitle')).toBeNull();
+    fireEvent.click(screen.getByLabelText('atsPanel.collapseSheet'));
+    expect(dialog.dataset.expanded).toBe('false');
+    const jd = 'Frontend developer with React experience';
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: jd } });
+    type Result = Awaited<ReturnType<typeof analyzeAts>>;
+    let finish!: (result: Result) => void;
+    vi.mocked(analyzeAts).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    fireEvent.click(screen.getByText('atsPanel.analyze'));
+    expect(screen.getByText('atsPanel.analyzing')).toBeTruthy();
+    const handle = screen.getByLabelText('atsPanel.expandSheet');
+    handle.setPointerCapture = vi.fn();
+    vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 375, window.innerHeight / 2));
+    const drag = (type: string, clientY: number) => fireEvent(handle, Object.assign(
+      new MouseEvent(type, { bubbles: true, clientY }), { pointerId: 1, isPrimary: true },
+    ));
+    drag('pointerdown', 400);
+    drag('pointermove', 480);
+    drag('pointerup', 480);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await act(async () => finish({
+      score: 85, summary: 'Strong match', matched_keywords: [], missing_keywords: [], format_issues: [],
+      content_suggestions: [{ title: 'Skills', description: 'Add skills', severity: 'low', target_section: 'education' }],
+    }));
+    expect(open().dataset.expanded).toBe('true');
+    expect(screen.getByDisplayValue(jd)).toBeTruthy();
+    expect(screen.getByText('Strong match')).toBeTruthy();
+    expect(uiDispatch).not.toHaveBeenCalledWith({ type: 'SET_RIGHT_PANEL_TAB', payload: 'ats' });
+    fireEvent.click(screen.getByText('atsPanel.focusSection'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(uiDispatch).toHaveBeenCalledWith({ type: 'SET_MOBILE_DOCK_MODE', payload: 'edit' });
   });
 
   it('opens mobile preview controls in the dock and dismisses them with Escape', () => {

@@ -122,7 +122,7 @@ button.glass-control:enabled:hover, a.glass-control:hover {
   to { opacity: 1; transform: none; }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 768px) {
   .mobile-sheet-layer[role], .fixed.mobile-sheet-layer {
     align-items: flex-end;
     padding: 12px 0 0;

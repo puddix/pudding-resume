@@ -137,7 +137,6 @@
     "edit": "编辑",
     "settings": "样式",
     "tools": "工具",
-    "ats": "ATS检测",
     "preview": "预览"
   },
   "customModule": {
@@ -752,6 +751,8 @@
     "progressCompletePng": "PNG 导出完成"
   },
   "atsPanel": {
+    "expandSheet": "展开 ATS 检测面板",
+    "collapseSheet": "收起 ATS 检测面板",
     "title": "ATS 检测",
     "description": "粘贴岗位 JD，分析关键词匹配、内容缺口和 ATS 可读性。",
     "jdLabel": "岗位 JD",

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Eye, Palette, PencilLine, Target } from 'lucide-react';
+import { Eye, Palette, PencilLine } from 'lucide-react';
 import { useAppUI } from '../../context/ResumeContext';
 import type { MobileDockMode } from '../../types/resume';
 
@@ -32,9 +32,6 @@ export function MobileDock({ toolbarRef }: { toolbarRef?: React.Ref<HTMLDivEleme
 
   function select(id: MobileDockMode) {
     if (id === ui.mobileDockMode) return;
-    if (id === 'settings') {
-      uiDispatch({ type: 'SET_RIGHT_PANEL_TAB', payload: 'settings' });
-    }
     uiDispatch({ type: 'SET_MOBILE_DOCK_MODE', payload: id });
   }
 
@@ -58,8 +55,7 @@ export function MobileDock({ toolbarRef }: { toolbarRef?: React.Ref<HTMLDivEleme
         </span>
         {MOBILE_DOCK_ITEMS.map((item, index) => {
           const active = activeIndex === index;
-          const showingAtsPanel = active && item.id === 'settings' && ui.rightPanelTab === 'ats';
-          const Icon = showingAtsPanel ? Target : item.icon;
+          const Icon = item.icon;
           return (
             <button
               key={item.id}
@@ -96,7 +92,7 @@ export function MobileDock({ toolbarRef }: { toolbarRef?: React.Ref<HTMLDivEleme
               }}
             >
               <Icon className="h-5 w-5" />
-              <span>{t(showingAtsPanel ? 'mobileDock.ats' : item.labelKey)}</span>
+              <span>{t(item.labelKey)}</span>
             </button>
           );
         })}
