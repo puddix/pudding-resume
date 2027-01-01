@@ -12,6 +12,7 @@ import { MAX_PREVIEW_ZOOM, MIN_PREVIEW_ZOOM } from '../../utils/previewZoom';
 
 
 import { DiagnosisSuggestionLayer } from './preview-panel/DiagnosisSuggestionLayer';
+import { MobilePreviewToolbar } from './preview-panel/MobilePreviewToolbar';
 import { DiagnosisProgressDock } from './preview-panel/DiagnosisProgressDock';
 import { useCanvasViewport } from './preview-panel/useCanvasViewport';
 
@@ -28,18 +29,19 @@ interface PreviewPanelProps {
   onExportJSON: () => void;
   onPageCountChange?: (numPages: number) => void;
   canvasToolbar: CanvasToolbarActions;
+  dockHost?: HTMLDivElement | null;
   isMobile?: boolean;
   isActive?: boolean;
 }
 
-export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isMobile = false, isActive = true }: PreviewPanelProps) {
+export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, dockHost, isMobile = false, isActive = true }: PreviewPanelProps) {
   const { ui, uiDispatch } = useAppUI();
   const { t } = useTranslation('editor');
   const canvasViewportRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const previewContentRef = useRef<HTMLDivElement | null>(null);
   const [photoSelected, setPhotoSelected] = useState(false);
-  const bottomGap = isMobile ? 96 : 48;
+  const Toolbar = isMobile ? MobilePreviewToolbar : CanvasFloatingToolbar;
   const dotSpacing = Math.max(12, Math.round(20 * ui.zoom));
 
   // 全局撤销 / 重做（用于快捷键）
@@ -136,6 +138,12 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
     closeToolbar,
     handleMouseUp,
   });
+
+  const bottomGap = isMobile ? (mobileToolbarCollapsed ? 96 : 212) : 48;
+
+  useEffect(() => {
+    if (!isActive) setMobileToolbarCollapsed(true);
+  }, [isActive, setMobileToolbarCollapsed]);
 
   const selectPhoto = useCallback(() => setPhotoSelected(true), []);
   const deselectPhoto = useCallback(() => setPhotoSelected(false), []);
@@ -269,7 +277,8 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
         />
         </div>
 
-        <CanvasFloatingToolbar
+        <Toolbar
+          dockHost={dockHost}
           viewportRef={canvasViewportRef}
           mobile={isMobile}
           mobileCollapsed={mobileToolbarCollapsed}
@@ -455,7 +464,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, isM
               </>
             );
           }}
-        </CanvasFloatingToolbar>
+        </Toolbar>
         <DiagnosisProgressDock mobile={isMobile} />
       </div>
 

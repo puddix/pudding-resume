@@ -1,7 +1,7 @@
 import type { WordMode } from '../../types/export';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Eye, PencilLine, Settings, Target } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { EditorPanel } from './EditorPanel';
 import { PreviewPanel } from './PreviewPanel';
 import { RightPanel } from './RightPanel';
@@ -13,7 +13,7 @@ import { ShareDropdown } from '../share/ShareDropdown';
 import { useGoBack } from '../../hooks/useGoBack';
 import { ExportDropdown } from './ExportDropdown';
 import type { CanvasToolbarActions } from '../preview/CanvasFloatingToolbar';
-import type { MobileDockMode } from '../../types/resume';
+import { MobileDock } from './MobileDock';
 
 interface SplitLayoutProps {
   previewRef: React.RefObject<HTMLDivElement>;
@@ -35,12 +35,6 @@ interface SplitLayoutProps {
 const MOBILE_LAYOUT_QUERY = '(max-width: 768px)';
 const EDITOR_PANEL_DEFAULT_WIDTH = 301;
 const RIGHT_PANEL_WIDTH = 301;
-
-const MOBILE_DOCK_ITEMS: Array<{ id: MobileDockMode; labelKey: string; icon: typeof PencilLine }> = [
-  { id: 'edit', labelKey: 'mobileDock.edit', icon: PencilLine },
-  { id: 'settings', labelKey: 'mobileDock.settings', icon: Settings },
-  { id: 'preview', labelKey: 'mobileDock.preview', icon: Eye },
-];
 
 function useIsMobileLayout() {
   const [isMobile, setIsMobile] = useState(() => {
@@ -64,6 +58,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
   const { ui, uiDispatch } = useAppUI();
   const { t } = useTranslation('editor');
   const isMobileLayout = useIsMobileLayout();
+  const [dockHost, setDockHost] = useState<HTMLDivElement | null>(null);
   // A hidden mobile preview has no measurable height. Lay it out offscreen
   // during document export without switching away from the current tab.
   const previewVisible = ui.mobileDockMode === 'preview';
@@ -177,50 +172,12 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                   onPageCountChange={onPageCountChange}
                   canvasToolbar={canvasToolbar}
                   isMobile
+                  dockHost={dockHost}
                   isActive={previewVisible || isExporting}
                 />
               </section>
 
-              <nav
-                className="no-print pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 bg-transparent"
-                style={{ bottom: 'max(env(safe-area-inset-bottom), 8px)' }}
-                aria-label={t('mobileDock.aria')}
-              >
-                <div
-                  className="app-nav-glass theme-transition-target inline-flex h-[60px] max-w-[380px] items-center gap-1.5 px-2.5"
-                  data-global-toolbar-bottom-bar
-                >
-                  {MOBILE_DOCK_ITEMS.map((item) => {
-                    const active = ui.mobileDockMode === item.id;
-                    const showingAtsPanel = active && item.id === 'settings' && ui.rightPanelTab === 'ats';
-                    const Icon = showingAtsPanel ? Target : item.icon;
-                    const labelKey = showingAtsPanel ? 'mobileDock.ats' : item.labelKey;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          if (item.id === 'settings' && ui.mobileDockMode !== 'settings') {
-                            uiDispatch({ type: 'SET_RIGHT_PANEL_TAB', payload: 'settings' });
-                          }
-                          uiDispatch({ type: 'SET_MOBILE_DOCK_MODE', payload: item.id });
-                        }}
-                        className={[
-                          'flex h-11 w-20 flex-none flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-medium transition-colors',
-                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]',
-                          active
-                            ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] dark:text-[color:var(--caramel)]'
-                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-                        ].join(' ')}
-                        aria-current={active ? 'page' : undefined}
-                      >
-                        <Icon className="h-5 w-5" />
-                        <span>{t(labelKey)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </nav>
+              <MobileDock toolbarRef={setDockHost} />
             </div>
           </div>
         ) : (

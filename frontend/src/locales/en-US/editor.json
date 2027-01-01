@@ -139,7 +139,8 @@
   "mobileDock": {
     "aria": "Mobile editor mode",
     "edit": "Edit",
-    "settings": "Settings",
+    "settings": "Style",
+    "tools": "Tools",
     "ats": "ATS Check",
     "preview": "Preview"
   },
@@ -668,6 +669,7 @@
     "currentIs": "Current: {{name}}"
   },
   "previewToolbar": {
+    "collapse": "Collapse preview toolbar",
     "expand": "Expand preview toolbar",
     "drag": "Drag toolbar",
     "moveCanvas": "Move canvas",

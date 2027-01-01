@@ -139,7 +139,8 @@
   "mobileDock": {
     "aria": "移动端编辑器模式",
     "edit": "编辑",
-    "settings": "设置",
+    "settings": "样式",
+    "tools": "工具",
     "ats": "ATS检测",
     "preview": "预览"
   },
@@ -668,6 +669,7 @@
     "currentIs": "当前：{{name}}"
   },
   "previewToolbar": {
+    "collapse": "收起预览工具栏",
     "expand": "展开预览工具栏",
     "drag": "拖拽工具栏",
     "moveCanvas": "移动画布",

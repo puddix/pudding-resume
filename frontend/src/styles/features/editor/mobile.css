@@ -131,3 +131,135 @@
   }
 }
 
+.mobile-dock {
+  --dock-step: min(86px, 29vw);
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding-inline: 7px;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-dock-item,
+.mobile-dock-slider {
+  width: var(--dock-step);
+  height: 46px;
+}
+
+.mobile-dock-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.mobile-dock-item[aria-current] {
+  color: var(--theme-accent);
+}
+
+.dark .mobile-dock-item[aria-current] {
+  color: var(--caramel);
+}
+
+.mobile-dock-slider {
+  position: absolute;
+  left: 7px;
+  pointer-events: none;
+}
+
+.mobile-dock-lens {
+  display: block;
+  height: 100%;
+  margin-inline: 2px;
+  border-radius: 999px;
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 38%), transparent 48%, rgb(255 255 255 / 18%)),
+    color-mix(in srgb, var(--theme-accent) 11%, transparent);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 90%),
+    inset 0 -1px 2px rgb(57 42 24 / 12%),
+    inset 0 0 0 1px rgb(255 255 255 / 42%),
+    0 2px 6px rgb(57 42 24 / 9%);
+  -webkit-backdrop-filter: blur(5px) saturate(170%);
+  backdrop-filter: blur(5px) saturate(170%);
+}
+
+.dark .mobile-dock-lens {
+  background: linear-gradient(155deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 8%) 60%, rgb(255 255 255 / 14%));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 34%), inset 0 -1px 1px rgb(255 255 255 / 14%), 0 2px 6px rgb(0 0 0 / 18%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-dock-slider {
+    transition: transform 420ms cubic-bezier(.22, .88, .28, 1.12);
+  }
+
+  .mobile-dock-lens {
+    animation: dock-glass-settle 420ms ease-out;
+  }
+
+  .mobile-dock[data-dragging] .mobile-dock-slider {
+    transition: none;
+  }
+
+  .mobile-dock[data-dragging] .mobile-dock-lens {
+    animation: none;
+    transform: scale(1.1, 1.06);
+  }
+
+  .mobile-dock-item {
+    transition: color 180ms ease;
+  }
+
+  .mobile-dock-item svg {
+    transition: transform 250ms cubic-bezier(.2, .8, .3, 1.5);
+  }
+
+  .mobile-dock-item:active svg {
+    transform: scale(.88);
+  }
+}
+
+@keyframes dock-glass-settle {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.28, .91); }
+  64% { transform: scale(.94, 1.05); }
+  84% { transform: scale(1.03, .99); }
+  100% { transform: scale(1); }
+}
+
+/* Leave space for the separate preview tools button on small screens. */
+.mobile-dock[data-preview] {
+  --dock-step: min(86px, calc((100vw - 108px) / 3));
+}
+
+.mobile-editor-layout .mobile-preview-tools {
+  border-radius: 26px;
+}
+
+.mobile-preview-tools button svg {
+  width: 19px;
+  height: 19px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-preview-tools {
+    transform-origin: bottom right;
+    animation: mobile-tools-open 180ms ease-out;
+  }
+}
+
+@keyframes mobile-tools-open {
+  /* Fading the parent isolates the glass pseudo-element from the canvas. */
+  from { transform: translateY(6px) scale(.96); }
+}

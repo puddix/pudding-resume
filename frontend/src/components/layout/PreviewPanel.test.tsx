@@ -35,7 +35,7 @@ const education: EducationEntry = {
   details: '获得奖学金。\n\n- 在校期间再次获得奖学金。',
 };
 
-function EducationCanvas() {
+function EducationCanvas({ dockHost, onZoomIn }: { dockHost?: HTMLDivElement; onZoomIn?: () => void }) {
   const [data, dispatch] = useReducer(resumeReducer, {
     ...createEmptyResumeData(),
     sectionConfig: { order: ['education'], hidden: [], titleOverrides: {} },
@@ -53,17 +53,40 @@ function EducationCanvas() {
         onExportPNG={vi.fn()}
         onExportMD={vi.fn()}
         onExportJSON={vi.fn()}
-        canvasToolbar={{} as React.ComponentProps<typeof PreviewPanel>['canvasToolbar']}
+        isMobile={!!dockHost}
+        dockHost={dockHost}
+        canvasToolbar={{ zoom: 1, onZoomIn } as React.ComponentProps<typeof PreviewPanel>['canvasToolbar']}
       />
     </ResumeContext.Provider>
   );
 }
 
-describe('PreviewPanel text formatting', () => {
+describe('PreviewPanel', () => {
   afterEach(() => {
     cleanup();
     window.getSelection()?.removeAllRanges();
     vi.unstubAllGlobals();
+  });
+
+  it('opens mobile preview controls in the dock and dismisses them with Escape', () => {
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      disconnect() {}
+    });
+    const dockHost = document.createElement('div');
+    const onZoomIn = vi.fn();
+    render(<EducationCanvas dockHost={dockHost} onZoomIn={onZoomIn} />);
+    const dock = within(dockHost);
+    const toggle = dock.getByRole('button', { name: 'previewToolbar.expand' });
+    fireEvent.click(toggle);
+    const tools = dock.getByRole('group', { name: 'mobileDock.tools' });
+    expect(within(tools).getAllByRole('button')).toHaveLength(12);
+    const zoom = within(tools).getByRole('button', { name: 'previewToolbar.zoomIn' });
+    fireEvent.click(zoom);
+    expect(onZoomIn).toHaveBeenCalledOnce();
+    fireEvent.keyDown(zoom, { key: 'Escape' });
+    expect(dock.queryByRole('group')).toBeNull();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('shows the formatting toolbar and applies bold to the selected text in education details', async () => {
