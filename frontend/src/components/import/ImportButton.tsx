@@ -239,6 +239,7 @@ export function ImportButton({ onImportComplete }: ImportButtonProps) {
 
       <StandardModal
         open={open}
+        mobileSheet={{ expandLabel: t('import.expandSheet'), collapseLabel: t('import.collapseSheet') }}
         onClose={() => setOpen(false)}
         title={t('import.dialogTitle')}
         description={t('import.dialogDescription')}

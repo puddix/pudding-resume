@@ -145,6 +145,7 @@ export function CreateResumeModal({ open, onClose }: CreateResumeModalProps) {
   return (
     <StandardModal
       open={open}
+      mobileSheet={{ expandLabel: t('create.expandSheet'), collapseLabel: t('create.collapseSheet') }}
       onClose={onClose}
       title={t('list.newResume')}
       description={t('create.description')}

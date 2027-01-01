@@ -25,6 +25,10 @@ describe('ImportButton', () => {
     trigger.focus();
     fireEvent.click(trigger);
     expect(screen.getByRole('dialog', { name: '选择导入格式' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '收起导入面板' }));
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: '展开导入面板' }));
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-expanded', 'true');
     expect(screen.getByText(/扫描件/)).toBeVisible();
     expect(screen.getByText(/AI 解析/)).toBeVisible();
     fireEvent.keyDown(document, { key: 'Escape' });

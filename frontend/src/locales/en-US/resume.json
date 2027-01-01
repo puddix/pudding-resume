@@ -94,6 +94,8 @@
     "resize": "Resize profile photo proportionally"
   },
   "import": {
+    "expandSheet": "Expand import panel",
+    "collapseSheet": "Collapse import panel",
     "button": "Import resume",
     "dialogTitle": "Choose an import format",
     "dialogDescription": "Choose a format, then select a resume from your device.",
@@ -329,6 +331,8 @@
     "saveFailedRetry": "Save failed. Please try again later."
   },
   "create": {
+    "expandSheet": "Expand new resume panel",
+    "collapseSheet": "Collapse new resume panel",
     "enteringEditor": "Opening the editor...",
     "description": "Choose how you want to start your resume.",
     "createNow": "Create now",

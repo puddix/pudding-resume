@@ -26,6 +26,10 @@ describe('CreateResumeModal', () => {
     const onClose = vi.fn();
     render(<MemoryRouter><CreateResumeModal open onClose={onClose} /></MemoryRouter>);
     expect(screen.getByRole('dialog', { name: '新建简历' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '收起新建简历面板' }));
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: '展开新建简历面板' }));
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-expanded', 'true');
     expect(screen.getByRole('button', { name: /立即创建/ })).toBeVisible();
     expect(screen.getByRole('button', { name: /选择模板/ })).toBeVisible();
     fireEvent.keyDown(document, { key: 'Escape' });

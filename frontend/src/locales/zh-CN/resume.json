@@ -94,6 +94,8 @@
     "resize": "等比例缩放证件照"
   },
   "import": {
+    "expandSheet": "展开导入面板",
+    "collapseSheet": "收起导入面板",
     "button": "导入简历",
     "dialogTitle": "选择导入格式",
     "dialogDescription": "选择文件格式，然后从设备中选取一份简历。",
@@ -328,6 +330,8 @@
     "saveFailedRetry": "保存失败，请稍后重试"
   },
   "create": {
+    "expandSheet": "展开新建简历面板",
+    "collapseSheet": "收起新建简历面板",
     "enteringEditor": "正在进入编辑器...",
     "description": "选择一种方式，开始创建你的简历",
     "createNow": "立即创建",
