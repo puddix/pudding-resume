@@ -175,7 +175,9 @@ export function SortableSection({ sectionKey, title, headerAction, onSort, child
       if (!container) return;
       const containerRect = container.getBoundingClientRect();
       const elementRect = el.getBoundingClientRect();
-      const targetScrollTop = container.scrollTop + elementRect.top - containerRect.top - 12;
+      // The mobile list's top padding includes the floating navigation bar.
+      const topInset = parseFloat(getComputedStyle(container).paddingTop) || 0;
+      const targetScrollTop = container.scrollTop + elementRect.top - containerRect.top - topInset;
       container.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
     };
 

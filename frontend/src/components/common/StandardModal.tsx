@@ -1,11 +1,12 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { lockModalScroll } from '../../utils/modalScrollLock';
+import { MobileSheetHandle, type SheetLabels } from './MobileSheetHandle';
 
 export function StandardModal({
-  open, title, description, onClose, children, footer, className = '',
+  open, title, description, onClose, children, footer, className = '', mobileSheet,
   closeDisabled = false, danger = false, role = 'dialog',
 }: {
   open: boolean;
@@ -15,16 +16,22 @@ export function StandardModal({
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  mobileSheet?: SheetLabels;
   closeDisabled?: boolean;
   danger?: boolean;
   role?: 'dialog' | 'alertdialog';
 }) {
   const { t } = useTranslation('common');
   const titleId = useId();
+  const [expanded, setExpanded] = useState(true);
   const panel = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!open || !panel.current) return;
+    if (!open) {
+      setExpanded(true);
+      return;
+    }
+    if (!panel.current) return;
     const dialog = panel.current;
     const previous = document.activeElement;
     const unlock = lockModalScroll({ preserveScrollbarGutter: true });
@@ -45,9 +52,9 @@ export function StandardModal({
         onClose();
       }
       if (event.key !== 'Tab' || !panel.current) return;
-      const controls = panel.current.querySelectorAll<HTMLElement>(
+      const controls = Array.from(panel.current.querySelectorAll<HTMLElement>(
         'button:enabled, input:enabled, textarea:enabled, select:enabled, a[href], [tabindex="0"]',
-      );
+      )).filter(element => getComputedStyle(element).display !== 'none');
       const first = controls[0];
       const last = controls[controls.length - 1];
       if (!first || document.activeElement === panel.current ||
@@ -64,7 +71,7 @@ export function StandardModal({
   if (!open) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
+      className={`fixed inset-0 z-[10000] flex items-center justify-center p-4 ${mobileSheet ? 'mobile-sheet-layer' : ''}`}
       onClick={event => {
         event.stopPropagation();
         if (event.target === event.currentTarget && !closeDisabled) onClose();
@@ -73,13 +80,23 @@ export function StandardModal({
       <div className="modal-backdrop pointer-events-none absolute inset-0" />
       <section
         ref={panel}
+        data-expanded={mobileSheet && expanded}
         tabIndex={-1}
         role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? `${titleId}-description` : undefined}
-        className={`modal-panel relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden text-slate-900 outline-none dark:text-slate-100 ${danger ? 'modal-panel-danger' : ''} ${className}`}
+        className={`modal-panel ${mobileSheet ? 'mobile-sheet' : ''} relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden text-slate-900 outline-none dark:text-slate-100 ${danger ? 'modal-panel-danger' : ''} ${className}`}
       >
+        {mobileSheet && (
+          <MobileSheetHandle
+            dialogRef={panel}
+            expanded={expanded}
+            setExpanded={setExpanded}
+            onDismiss={closeDisabled ? undefined : onClose}
+            {...mobileSheet}
+          />
+        )}
         <header className="mx-4 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--glass-line)] pb-4 pt-5 sm:mx-[22px]">
           <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
           <button
@@ -87,7 +104,7 @@ export function StandardModal({
             disabled={closeDisabled}
             onClick={onClose}
             aria-label={t('close')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="modal-close grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <X size={18} />
           </button>

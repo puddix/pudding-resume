@@ -780,6 +780,8 @@
   },
   "export": {
     "action": "Export",
+    "expandSheet": "Expand export panel",
+    "collapseSheet": "Collapse export panel",
     "dialogTitle": "Choose export format",
     "dialogDescription": "Choose a format to export the current resume.",
     "options": {

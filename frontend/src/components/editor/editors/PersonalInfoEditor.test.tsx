@@ -55,6 +55,26 @@ describe('PersonalInfoEditor photo settings', () => {
     mockedResume.personalHeader = DEFAULT_THEME.personalHeader;
   });
 
+  it('centers the photo panel in the mobile editor even after scrolling', () => {
+    render(<div className="mobile-editor-shell"><PersonalInfoEditor /></div>);
+    fireEvent.click(screen.getByRole('button', { name: 'photo.adjust' }));
+    fireEvent.scroll(window);
+    const panel = document.querySelector<HTMLElement>('.avatar-settings-popover')!;
+    expect(panel.style.position).toBe('fixed');
+    expect(panel.style.margin).toBe('auto');
+    expect(panel.style.height).toBe('fit-content');
+  });
+
+  it('keeps the desktop photo panel beside the trigger', () => {
+    render(<PersonalInfoEditor />);
+    const trigger = screen.getByRole('button', { name: 'photo.adjust' });
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 200, 80, 32));
+    fireEvent.click(trigger);
+    const panel = document.querySelector<HTMLElement>('.avatar-settings-popover')!;
+    expect(panel.style.left).toBe('190px');
+    expect(panel.style.top).toBe('182px');
+  });
+
   it('uses the active theme portrait style in the popover until customized', () => {
     mockedResume.layoutId = 'teal-ribbon-wave';
     render(<PersonalInfoEditor />);

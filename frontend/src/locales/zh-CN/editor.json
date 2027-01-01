@@ -707,6 +707,8 @@
   },
   "export": {
     "action": "导出",
+    "expandSheet": "展开导出面板",
+    "collapseSheet": "收起导出面板",
     "dialogTitle": "选择导出格式",
     "dialogDescription": "选择一种格式导出当前简历。",
     "options": {

@@ -180,6 +180,8 @@
     "linkCopied": "链接已复制",
     "shareLink": "分享链接",
     "preview": "预览分享页",
+    "expandSheet": "展开分享面板",
+    "collapseSheet": "收起分享面板",
     "qrCode": "分享二维码",
     "qrCodeHint": "扫描二维码查看简历",
     "permissionSettings": "权限设置",

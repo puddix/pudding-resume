@@ -111,10 +111,14 @@ export function PersonalInfoEditor() {
   const [photoHeightInput, setPhotoHeightInput] = useState(() => String(photoStyle.height));
   const photoStylePanelRef = useRef<HTMLDivElement>(null);
   const photoStyleTriggerRef = useRef<HTMLButtonElement>(null);
-  const [photoStylePanelPos, setPhotoStylePanelPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const [photoStylePanelPos, setPhotoStylePanelPos] = useState<{ top: number; left: number } | null>(null);
 
   const updatePhotoStylePanelPosition = useCallback(() => {
     if (!photoStyleTriggerRef.current) return;
+    if (photoStyleTriggerRef.current.closest('.mobile-editor-shell')) {
+      setPhotoStylePanelPos(null);
+      return;
+    }
     const rect = photoStyleTriggerRef.current.getBoundingClientRect();
     const gap = 10;
     const panelWidth = PHOTO_STYLE_PANEL_WIDTH;
@@ -500,7 +504,10 @@ export function PersonalInfoEditor() {
                 {photoStyleOpen && createPortal(
                   <div
                     ref={photoStylePanelRef}
-                    style={{ position: 'fixed', top: photoStylePanelPos.top, left: photoStylePanelPos.left }}
+                    style={{
+                      position: 'fixed',
+                      ...(photoStylePanelPos ?? { inset: 0, margin: 'auto', height: 'fit-content' }),
+                    }}
                     className="avatar-settings-popover field-more-menu-enter z-[9999] w-[312px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-80px)] overflow-y-auto rounded-[18px] border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[0_16px_40px_rgba(57,42,24,0.14),0_3px_10px_rgba(57,42,24,0.06)] dark:border-white/[0.08] dark:bg-[rgba(20,24,32,0.72)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.34),0_3px_10px_rgba(0,0,0,0.20)] dark:backdrop-blur-[18px] dark:backdrop-saturate-[1.4]"
                   >
                     <div className="relative border-b border-[var(--border-soft)] px-[18px] py-4 dark:border-white/[0.07]">

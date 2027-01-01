@@ -77,6 +77,7 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
       <StandardModal
         open={open}
         onClose={() => setOpen(false)}
+        mobileSheet={{ expandLabel: t('export.expandSheet'), collapseLabel: t('export.collapseSheet') }}
         title={t('export.dialogTitle')}
         description={t('export.dialogDescription')}
         className="max-w-[600px]"

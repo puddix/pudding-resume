@@ -1,3 +1,4 @@
+import { MobileSheetHandle } from '../common/MobileSheetHandle';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { createPortal } from 'react-dom';
@@ -91,8 +92,8 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
   const [moreSettingsOpen, setMoreSettingsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [expirationDays, setExpirationDays] = useState<number | undefined>();
+  const [expanded, setExpanded] = useState(true);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   const savingRef = useRef(saving);
   onCloseRef.current = onClose;
@@ -101,14 +102,17 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
     const unlockScroll = lockModalScroll();
-    requestAnimationFrame(() => closeButtonRef.current?.focus());
+    const frame = requestAnimationFrame(() => {
+      const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>('button:enabled');
+      if (buttons) Array.from(buttons).find(button => getComputedStyle(button).display !== 'none')?.focus();
+    });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !savingRef.current) onCloseRef.current();
       if (event.key !== 'Tab' || !dialogRef.current) return;
       const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
         'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ));
+      )).filter(element => getComputedStyle(element).display !== 'none');
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -122,6 +126,7 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener('keydown', handleKeyDown);
       unlockScroll();
       previousFocus?.focus();
@@ -176,16 +181,23 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
   };
 
   return createPortal(
-    <div className="share-permission-layer" role="presentation">
+    <div className="share-permission-layer mobile-sheet-layer" role="presentation">
       <div className="modal-backdrop absolute inset-0" onClick={() => !saving && onClose()} />
-      <div ref={dialogRef} className="share-permission-dialog modal-panel" role="dialog" aria-modal="true" aria-labelledby="share-permission-title">
-        <div className="share-permission-drag-handle" aria-hidden="true"><span /></div>
+      <div ref={dialogRef} className="share-permission-dialog modal-panel mobile-sheet" data-expanded={expanded} role="dialog" aria-modal="true" aria-labelledby="share-permission-title">
+        <MobileSheetHandle
+          dialogRef={dialogRef}
+          expanded={expanded}
+          setExpanded={setExpanded}
+          onDismiss={saving ? undefined : onClose}
+          expandLabel={t('share.expandSheet')}
+          collapseLabel={t('share.collapseSheet')}
+        />
         <header className="share-permission-header">
-          <div className="min-w-0 pr-10">
+          <div className="min-w-0 sm:pr-10">
             <h3 id="share-permission-title">{t('share.settingsTitle')}</h3>
             <p>{t('share.settingsDescription')}</p>
           </div>
-          <button ref={closeButtonRef} type="button" className="share-permission-close" onClick={onClose} disabled={saving} aria-label={t('common:button.close')}>
+          <button type="button" className="share-permission-close modal-close" onClick={onClose} disabled={saving} aria-label={t('common:button.close')}>
             <X className="h-[18px] w-[18px]" />
           </button>
         </header>
@@ -290,7 +302,6 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
       <style>{`
         .share-permission-layer { position: fixed; inset: 0; z-index: 10040; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
         .share-permission-dialog { position: relative; display: flex; width: min(720px, calc(100vw - 32px)); height: min(480px, calc(100dvh - 48px)); flex-direction: column; overflow: clip; color: #1f2937; }
-        .share-permission-drag-handle { display: none; }
         .share-permission-header { position: relative; flex: none; padding: 20px 22px 16px; border-bottom: 1px solid rgba(31,45,61,.06); }
         .share-permission-header h3 { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
         .share-permission-header p { margin-top: 4px; font-size: 13px; line-height: 20px; color: #7c8798; }
@@ -408,18 +419,12 @@ export function ShareSettingsModal({ shareState, onClose }: ShareSettingsModalPr
         .dark .share-permission-footer { background: transparent; }
         .dark .share-permission-cancel { border-color: rgba(255,255,255,.09); background: rgba(255,255,255,.045); color: rgba(255,255,255,.66); }
         @media (max-width: 639px) {
-          .share-permission-layer { align-items: flex-end; padding: 12px 0 0; }
-          .share-permission-dialog { width: 100%; height: min(760px, calc(100dvh - 12px)); border-width: 1px 1px 0; border-radius: 22px 22px 0 0; animation-name: share-sheet-in; }
-          .share-permission-drag-handle { display: grid; height: 18px; flex: none; place-items: end center; }
-          .share-permission-drag-handle span { width: 36px; height: 4px; border-radius: 999px; background: rgba(148,163,184,.48); }
           .share-permission-header { padding: 16px 18px 14px; }
-          .share-permission-close { top: 14px; right: 16px; }
           .share-permission-content { padding: 18px; }
           .share-permission-footer { padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); }
           .share-permission-footer button { min-width: 0; flex: 1; }
           .share-permission-save { width: auto; }
         }
-        @keyframes share-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .share-permission-spinner { animation-duration: .01ms !important; } }
       `}</style>
     </div>,

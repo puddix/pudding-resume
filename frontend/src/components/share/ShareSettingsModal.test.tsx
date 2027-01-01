@@ -26,6 +26,57 @@ function toggleMoreSettings() {
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('share dialog', () => {
+  it('snaps between heights and dismisses only after dragging past half height', () => {
+    const onClose = vi.fn();
+    render(<ShareSettingsModal shareState={share} onClose={onClose} />);
+    // jsdom does not evaluate mobile CSS media queries or provide PointerEvent.
+    const handle = screen.getByLabelText('收起分享面板');
+    const dialog = screen.getByRole('dialog', { name: '分享简历' });
+    vi.spyOn(dialog, 'getBoundingClientRect').mockImplementation(() => ({
+      height: window.innerHeight * (dialog.dataset.expanded === 'true' ? 0.8 : 0.5),
+    } as DOMRect));
+    handle.setPointerCapture = vi.fn();
+    function pointer(type: string, clientY: number) {
+      const event = new MouseEvent(type, { bubbles: true, clientY });
+      fireEvent(handle, Object.assign(event, { pointerId: 1, isPrimary: true }));
+    }
+
+    expect(dialog.dataset.expanded).toBe('true');
+    pointer('pointerdown', 200);
+    pointer('pointermove', 280);
+    pointer('pointerup', 280);
+    expect(dialog.dataset.expanded).toBe('false');
+    pointer('pointerdown', 300);
+    pointer('pointermove', 230);
+    expect(dialog.dataset.dragging).toBe('true');
+    expect(dialog.style.getPropertyValue('--sheet-drag-height')).toBe(`${window.innerHeight / 2 + 70}px`);
+    pointer('pointerup', 230);
+    fireEvent.click(handle, { detail: 1 });
+    expect(dialog.dataset.expanded).toBe('true');
+    expect(dialog.dataset.dragging).toBeUndefined();
+    expect(screen.getByLabelText('收起分享面板').getAttribute('aria-expanded')).toBe('true');
+
+    pointer('pointerdown', 200);
+    pointer('pointermove', 280);
+    pointer('pointerup', 280);
+    expect(dialog.dataset.expanded).toBe('false');
+
+    pointer('pointerdown', 300);
+    pointer('pointermove', 400);
+    pointer('pointercancel', 400);
+    expect(dialog.dataset.dragging).toBeUndefined();
+    expect(dialog.dataset.expanded).toBe('false');
+    pointer('pointerdown', 300);
+    pointer('pointerup', 330);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(dialog.dataset.expanded).toBe('false');
+    pointer('pointerdown', 300);
+    pointer('pointermove', 380);
+    expect(onClose).not.toHaveBeenCalled();
+    pointer('pointerup', 380);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the QR code and permissions together and copies the resume URL', async () => {
     vi.mocked(getShareSettings).mockResolvedValue({ share });
     const writeText = vi.fn().mockResolvedValue(undefined);

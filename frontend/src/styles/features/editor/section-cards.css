@@ -31,14 +31,14 @@ html:not(.dark) .editor-section-card-active
   .bg-white.rounded-\[22px\].shadow-sm.border.border-gray-100 {
   background: rgba(255, 255, 255, 0.90) !important;
   border-color: var(--border-soft) !important;
-  border-radius: 16px !important;
+  border-radius: var(--editor-inner-card-radius, 16px) !important;
   box-shadow: 0 2px 8px rgba(57, 42, 24, 0.035) !important;
 }
 
 html:not(.dark) .editor-section-card-active input.border:not([type='file']) {
   background-color: var(--bg-card-muted) !important;
   border-color: var(--border-soft) !important;
-  border-radius: 10px !important;
+  border-radius: var(--editor-field-radius, 10px) !important;
   box-shadow: none !important;
 }
 

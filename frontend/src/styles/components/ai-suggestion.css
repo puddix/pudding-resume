@@ -210,15 +210,12 @@
   width: 44px;
   height: 44px;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .editor-action-button--compact svg {
   width: 19px;
   height: 19px;
-}
-
-.editor-action-button--compact:is(:hover, :active, [data-open="true"]):not(:disabled) {
-  background: var(--bg-hover);
 }
 
 .editor-action-button__label-with-chevron {

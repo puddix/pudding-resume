@@ -181,6 +181,8 @@
     "linkCopied": "Link copied",
     "shareLink": "Share Link",
     "preview": "Preview Shared Page",
+    "expandSheet": "Expand share panel",
+    "collapseSheet": "Collapse share panel",
     "qrCode": "Share QR Code",
     "qrCodeHint": "Scan the QR code to view this resume",
     "permissionSettings": "Permission settings",

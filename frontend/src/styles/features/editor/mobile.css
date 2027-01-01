@@ -28,6 +28,25 @@
 
   .mobile-editor-layout .mobile-editor-form-shell {
     max-width: 430px;
+    --editor-inner-card-radius: 23px;
+    --editor-field-radius: 16px;
+  }
+
+  /* Half the collapsed row height gives a pill without rounding into the expanded form. */
+  .mobile-editor-form-shell .editor-section-card {
+    border-radius: 32px;
+  }
+
+  .mobile-editor-form-shell .mobile-scroll-dock-space > button {
+    border-radius: 999px;
+  }
+
+  .mobile-editor-form-shell .editor-section-card .bg-white.shadow-sm.border.border-gray-100 {
+    border-radius: var(--editor-inner-card-radius);
+  }
+
+  .mobile-editor-form-shell .field-input {
+    border-radius: var(--editor-field-radius);
   }
 
   .mobile-editor-shell {
