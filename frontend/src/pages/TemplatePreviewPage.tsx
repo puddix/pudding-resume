@@ -77,12 +77,12 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
       <FontPreloader fontFamilyId={theme.typography.fontFamily ?? 'noto-sans-sc'} />
       <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-[var(--canvas-bg)]">
         <header className="app-floating-context-header flex-shrink-0 pointer-events-none">
-          <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4">
+          <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-1.5">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] sm:px-3"
+                className="inline-flex h-9 min-w-9 flex-shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] sm:px-3"
                 aria-label={t('resume:templatesPage.backToList')}
               >
                 <ChevronLeft className="h-4 w-4" />
