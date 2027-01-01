@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 import type { ReactNode } from 'react';
-import { LogIn } from 'lucide-react';
+import { LogIn, Star } from 'lucide-react';
+import { defaultFooterSettings } from '../../config/siteSettings';
 
 // Shared by the initial HTML and the interactive header.
 interface HeaderFrameProps {
@@ -73,6 +74,26 @@ export function NavLinks({ pathname, labels, navigate }: {
         );
       })}
     </nav>
+  );
+}
+
+export function HeaderActions({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex shrink-0 items-center gap-2 lg:gap-4">
+      <a
+        href={defaultFooterSettings.github_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="GitHub"
+        aria-label={label}
+        className="group inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-50/70 text-[13px] font-semibold text-amber-950 transition-colors hover:border-amber-500/50 hover:bg-amber-100 focus-visible:outline-amber-600 dark:border-amber-300/25 dark:bg-amber-300/10 dark:text-amber-100 dark:hover:bg-amber-300/20 lg:w-auto lg:px-3"
+      >
+        <Star aria-hidden="true" className="h-4 w-4 fill-amber-200 text-amber-600 group-hover:fill-amber-300 motion-safe:transition-transform motion-safe:group-hover:-rotate-12" />
+        <span className="hidden lg:inline">{label}</span>
+      </a>
+      <span aria-hidden="true" className="h-5 w-px bg-current opacity-15" />
+      {children}
+    </div>
   );
 }
 
