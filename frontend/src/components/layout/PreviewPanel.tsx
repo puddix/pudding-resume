@@ -5,8 +5,7 @@ import { ResumePreview } from '../preview/PreviewComponents';
 import { FloatingToolbar } from '../preview/FloatingToolbar';
 import { CanvasFloatingToolbar, type CanvasToolbarActions } from '../preview/CanvasFloatingToolbar';
 import { PhotoInteractionProvider } from '../preview/PhotoInteractionContext';
-import { useAppUI, useHistory } from '../../context/ResumeContext';
-import { useDiagnosisContext } from '../../context/DiagnosisContext';
+import { useAppUI } from '../../context/ResumeContext';
 import { useTextSelection } from '../../hooks/useTextSelection';
 import { MAX_PREVIEW_ZOOM, MIN_PREVIEW_ZOOM } from '../../utils/previewZoom';
 
@@ -45,13 +44,7 @@ export function PreviewPanel({ previewRef, onPageCountChange, canvasToolbar, doc
   const dotSpacing = Math.max(12, Math.round(20 * ui.zoom));
 
   // 全局撤销 / 重做（用于快捷键）
-  const { undo, redo } = useHistory();
-  const diagnosis = useDiagnosisContext();
-  const handleUndo = useCallback(() => {
-    if (diagnosis.undoLastAction()) return;
-    undo();
-  }, [diagnosis, undo]);
-
+  const { onUndo: handleUndo, onRedo: redo } = canvasToolbar;
 
   // 文本选中 & 悬浮工具栏
   const {

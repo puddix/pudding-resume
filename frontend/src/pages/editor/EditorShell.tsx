@@ -182,7 +182,7 @@ export function EditorReadyLayout({
   const diagnosis = useDiagnosisContext();
   const ats = useAtsContext();
   const latestDataRef = useRef(data);
-  const translationUndoRef = useRef<{ after: string } | null>(null);
+  const translationUndoRef = useRef<string | null>(null);
   const translateAbortRef = useRef<AbortController | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const [translateTask, setTranslateTask] = useState<{
@@ -191,7 +191,6 @@ export function EditorReadyLayout({
     title: string;
     description: string;
     progress: number;
-    actions?: 'success' | 'changed';
   } | null>(null);
 
   latestDataRef.current = data;
@@ -209,9 +208,15 @@ export function EditorReadyLayout({
   }, [t, ui.resumeMeta.name]);
 
   const handleUndo = useCallback(() => {
+    if (canUndo && translationUndoRef.current && translationUndoRef.current === JSON.stringify(latestDataRef.current)) {
+      flushSync(() => undo());
+      setTranslateTask(current => current?.status === 'success' ? null : current);
+      void triggerSave();
+      return;
+    }
     if (diagnosis.undoLastAction()) return;
     undo();
-  }, [diagnosis, undo]);
+  }, [canUndo, diagnosis, undo]);
 
   const handleOpenAts = useCallback(() => {
     if (activeAiTask && activeAiTask !== 'ats') {
@@ -227,45 +232,12 @@ export function EditorReadyLayout({
   }, []);
 
   useEffect(() => {
-    if (!translateTask || translateTask.status === 'loading' || translateTask.actions) return;
+    if (!translateTask || translateTask.status === 'loading') return;
     const timer = window.setTimeout(() => {
       setTranslateTask(null);
-    }, translateTask.status === 'error' ? 4800 : 3200);
+    }, translateTask.status === 'error' ? 4800 : 2600);
     return () => window.clearTimeout(timer);
   }, [translateTask]);
-
-  const handleKeepTranslation = useCallback(() => {
-    translationUndoRef.current = null;
-    setTranslateTask(null);
-  }, []);
-
-  const handleUndoTranslation = useCallback(() => {
-    const snapshot = translationUndoRef.current;
-    if (!snapshot) {
-      setTranslateTask(null);
-      return;
-    }
-
-    const currentSnapshot = JSON.stringify(latestDataRef.current);
-    if (currentSnapshot !== snapshot.after) {
-      setTranslateTask({
-        visible: true,
-        status: 'error',
-        title: t('translation.undoChangedTitle'),
-        description: t('translation.undoChangedDescription'),
-        progress: 100,
-        actions: 'changed',
-      });
-      return;
-    }
-
-    flushSync(() => {
-      undo();
-    });
-    translationUndoRef.current = null;
-    setTranslateTask(null);
-    void triggerSave();
-  }, [t, undo]);
 
   const handleTranslateResume = useCallback(async () => {
     if (isTranslating) return;
@@ -309,20 +281,19 @@ export function EditorReadyLayout({
         },
         controller.signal,
       );
-      const afterSnapshot = JSON.stringify(result.resume_data);
-      translationUndoRef.current = {
-        after: afterSnapshot,
-      };
+      const before = JSON.stringify(latestDataRef.current);
       flushSync(() => {
         dispatch({ type: 'LOAD_DATA', payload: result.resume_data });
       });
+      // LOAD_DATA normalizes the response before it enters document history.
+      const after = JSON.stringify(latestDataRef.current);
+      if (after !== before) translationUndoRef.current = after;
       setTranslateTask({
         visible: true,
         status: 'success',
         title: t('translation.successTitle'),
         description: t('translation.successDescription'),
         progress: 100,
-        actions: 'success',
       });
       void triggerSave();
     } catch (error) {
@@ -330,7 +301,6 @@ export function EditorReadyLayout({
       const message = error instanceof Error && error.message.trim()
         ? error.message
         : t('translation.fallbackError');
-      translationUndoRef.current = null;
       setTranslateTask({
         visible: true,
         status: 'error',
@@ -446,16 +416,6 @@ export function EditorReadyLayout({
         description={translateTask.description}
         progress={translateTask.progress}
         excludeId="translate-progress-dock"
-        actions={translateTask.actions === 'success'
-          ? [
-              { label: t('translation.undoAction'), onClick: handleUndoTranslation, variant: 'secondary' },
-              { label: t('translation.keepAction'), onClick: handleKeepTranslation, variant: 'primary' },
-            ]
-          : translateTask.actions === 'changed'
-            ? [
-                { label: t('translation.keepAction'), onClick: handleKeepTranslation, variant: 'primary' },
-              ]
-            : undefined}
       />
     )}
     <AtsProgressDock />

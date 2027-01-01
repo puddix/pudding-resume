@@ -1,3 +1,5 @@
+import { MobileProgressPill } from './MobileProgressPill';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, FileText, Image, Loader2, XCircle } from 'lucide-react';
 import type { ExportProgressState } from '../../types/export';
@@ -5,7 +7,25 @@ import type { ExportProgressState } from '../../types/export';
 export function ExportProgressDock({ progress }: { progress: ExportProgressState | null }) {
   const { t } = useTranslation('editor');
 
+  const mobile = useMediaQuery('(max-width: 1023px)');
   if (!progress?.active) return null;
+
+  if (mobile) {
+    // Export failures already have a dedicated toast with the full error.
+    if (progress.status === 'error') return null;
+    const format = progress.format.startsWith('word') ? 'Word' : progress.format.toUpperCase();
+    return (
+      <MobileProgressPill
+        key={progress.format}
+        taskType="export"
+        status={progress.status === 'success' ? 'success' : 'loading'}
+        title={t('export.progressRunning', { format })}
+        result={progress.message}
+        progress={progress.progress}
+        excludeId="export-progress-dock"
+      />
+    );
+  }
 
   const FormatIcon = progress.format === 'png' ? Image : FileText;
   const title = t({

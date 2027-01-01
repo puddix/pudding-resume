@@ -1,3 +1,5 @@
+import { MobileProgressPill, type ProgressAction } from './MobileProgressPill';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Loader2, X, XCircle, type LucideIcon } from 'lucide-react';
@@ -20,11 +22,7 @@ interface TaskProgressDockProps {
   onClose?: () => void;
   closeLabel?: string;
   duration?: number;
-  actions?: Array<{
-    label: string;
-    onClick: () => void;
-    variant?: 'primary' | 'secondary' | 'danger';
-  }>;
+  actions?: ProgressAction[];
 }
 
 const TASK_PROGRESS_DOCK_ROOT_ID = 'task-progress-dock-root';
@@ -35,7 +33,7 @@ function getTaskProgressDockRoot() {
   if (!root) {
     root = document.createElement('div');
     root.id = TASK_PROGRESS_DOCK_ROOT_ID;
-    root.className = 'no-print pointer-events-none fixed bottom-6 right-6 z-[10030] flex max-h-[calc(100vh-48px)] flex-col-reverse gap-3 max-md:inset-x-3 max-md:bottom-[84px]';
+    root.className = 'no-print pointer-events-none fixed bottom-6 right-6 z-[10030] flex max-h-[calc(100vh-48px)] flex-col-reverse gap-3';
     root.dataset.exportExclude = 'task-progress-dock-root';
     document.body.appendChild(root);
   }
@@ -59,6 +57,7 @@ export function TaskProgressDock({
   duration,
   actions,
 }: TaskProgressDockProps) {
+  const isMobile = useMediaQuery('(max-width: 1023px)');
   const [exiting, setExiting] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
@@ -96,6 +95,24 @@ export function TaskProgressDock({
     : status === 'error' && errorMessage
       ? errorMessage
       : description;
+
+  if (isMobile) {
+    return (
+      <MobileProgressPill
+        taskType={taskType}
+        status={status}
+        title={title}
+        result={taskType === 'import' || taskType === 'diagnosis' ? resolvedDescription : title}
+        error={resolvedDescription}
+        progress={normalizedProgress}
+        excludeId={excludeId}
+        actions={actions}
+        exiting={exiting}
+        onClose={onClose ? beginClose : undefined}
+        closeLabel={closeLabel}
+      />
+    );
+  }
 
   return createPortal(
     <div
