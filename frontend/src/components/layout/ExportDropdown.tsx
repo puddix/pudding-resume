@@ -45,8 +45,8 @@ export function ExportDropdown({ isExportingPDF, isExportingPNG, isExportingMD, 
         data-export-pdf
         aria-label={t('export.action')}
         className={[
-          'editor-action-button editor-action-button--primary',
-          compact ? 'editor-action-button--compact' : '',
+          'editor-action-button',
+          compact ? 'editor-action-button--compact' : 'editor-action-button--primary',
         ].join(' ')}
       >
         {isExporting ? (

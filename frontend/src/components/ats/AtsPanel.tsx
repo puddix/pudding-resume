@@ -254,7 +254,7 @@ export function AtsPanel() {
   const hiddenHistoryCount = Math.max(0, ats.history.length - DEFAULT_VISIBLE_HISTORY_COUNT);
 
   return (
-    <div className="theme-transition-target thin-scrollbar h-full overflow-y-auto px-4 py-4 pb-6">
+    <div className="theme-transition-target thin-scrollbar h-full overflow-y-auto px-4 py-4 pb-6 mobile-scroll-dock-space">
       {/* 顶部说明 + 清空结果 */}
       <div className="mb-3 flex items-start justify-between gap-3">
         <p className="min-w-0 text-xs leading-5 text-gray-400">{t('atsPanel.description')}</p>

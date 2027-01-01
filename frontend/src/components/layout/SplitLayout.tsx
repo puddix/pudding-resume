@@ -94,37 +94,34 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
         `}</style>
 
         {isMobileLayout ? (
-          <div className="theme-transition-target mobile-editor-shell h-full min-h-0 flex flex-col overflow-hidden bg-[var(--bg-layout)]">
-            <header className="global-editor-topbar mobile-editor-topbar theme-transition-target no-print">
-              <div className="global-editor-topbar__left">
-                <Tooltip content={t('back')}>
-                  <button
-                    type="button"
-                    onClick={goBack}
-                    className="global-editor-topbar__back theme-color-transition"
-                    aria-label={t('back')}
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                  </button>
-                </Tooltip>
+          <div className="theme-transition-target mobile-editor-shell relative h-full min-h-0 flex flex-col overflow-hidden bg-[var(--bg-layout)]">
+            <header className="global-editor-topbar app-floating-header mobile-editor-topbar theme-transition-target no-print">
+              <Tooltip content={t('back')}>
+                <button
+                  type="button"
+                  onClick={goBack}
+                  className="app-nav-glass mobile-editor-topbar__back theme-color-transition"
+                  aria-label={t('back')}
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </button>
+              </Tooltip>
 
-                <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <span className="min-w-0 truncate text-sm font-semibold text-gray-800 dark:text-[color:var(--text-primary)]">
-                    {ui.resumeMeta.name}
-                  </span>
-                  <div className="h-3.5 w-px flex-shrink-0 bg-gray-200 dark:bg-[color:var(--border-soft)]" />
-                  <SaveStatusIndicator
-                    saveStatus={ui.saveStatus}
-                    saveTrigger={ui.saveTrigger}
-                    lastSavedAt={ui.lastSavedAt}
-                    onManualSave={() => triggerSave()}
-                    compact
-                  />
-                </div>
+              <div className="app-nav-glass mobile-editor-topbar__info">
+                <span className="truncate text-sm font-semibold" title={ui.resumeMeta.name}>
+                  {ui.resumeMeta.name}
+                </span>
+                <div className="h-3.5 w-px shrink-0 bg-[var(--border-soft)]" />
+                <SaveStatusIndicator
+                  saveStatus={ui.saveStatus}
+                  saveTrigger={ui.saveTrigger}
+                  lastSavedAt={ui.lastSavedAt}
+                  onManualSave={() => triggerSave()}
+                  compact
+                />
               </div>
 
-              <div className="global-editor-topbar__actions">
-                <ShareDropdown resumeId={resumeId ?? null} compact />
+              <div className="app-nav-glass mobile-editor-topbar__actions">
                 <ExportDropdown
                   onExportWord={onExportWord}
                   isExportingPDF={isExporting}
@@ -137,6 +134,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                   onExportJSON={onExportJSON}
                   compact
                 />
+                <ShareDropdown resumeId={resumeId ?? null} compact />
               </div>
             </header>
 
@@ -189,7 +187,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                 aria-label={t('mobileDock.aria')}
               >
                 <div
-                  className="editor-floating-glass theme-transition-target pointer-events-auto inline-flex h-[60px] max-w-[380px] items-center gap-1.5 rounded-[30px] px-2.5"
+                  className="app-nav-glass theme-transition-target inline-flex h-[60px] max-w-[380px] items-center gap-1.5 px-2.5"
                   data-global-toolbar-bottom-bar
                 >
                   {MOBILE_DOCK_ITEMS.map((item) => {
@@ -211,7 +209,7 @@ export function SplitLayout({ previewRef, resumeId, onBack, isExporting, isExpor
                           'flex h-11 w-20 flex-none flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-medium transition-colors',
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]',
                           active
-                            ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                            ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] dark:text-[color:var(--caramel)]'
                             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
                         ].join(' ')}
                         aria-current={active ? 'page' : undefined}

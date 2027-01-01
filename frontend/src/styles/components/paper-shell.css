@@ -22,19 +22,24 @@
   width: min(100%, 1040px);
   margin-top: 10px;
   height: calc(var(--app-header-height) - 10px);
+}
+
+.app-nav-glass {
+  position: relative;
+  pointer-events: auto;
   border-radius: 999px;
   z-index: 0;
   border: 1px solid rgb(255 255 255 / 32%);
   box-shadow: 0 6px 22px rgb(30 36 48 / 5%);
 }
 
-.dark .app-floating-header .app-floating-nav-shell {
+.dark .app-nav-glass {
   border-color: rgb(255 255 255 / 6%);
   box-shadow: 0 6px 22px rgb(0 0 0 / 13%);
 }
 
 /* Filtering the shell itself prevents the avatar menu from blurring the page. */
-.app-floating-header .app-floating-nav-shell::before {
+.app-nav-glass::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -48,14 +53,14 @@
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   @media (not (prefers-reduced-transparency: reduce)) and (not (update: slow)) {
-    .app-floating-header .app-floating-nav-shell::before {
+    .app-nav-glass::before {
       background: linear-gradient(rgb(255 255 255 / 50%), rgb(255 255 255 / 72%));
       box-shadow: inset 0 1px 1px rgb(255 255 255 / 22%);
       -webkit-backdrop-filter: blur(9px) saturate(150%);
       backdrop-filter: blur(9px) saturate(150%);
     }
 
-    .dark .app-floating-header .app-floating-nav-shell::before {
+    .dark .app-nav-glass::before {
       background: linear-gradient(rgb(39 42 49 / 62%), rgb(24 27 34 / 76%));
       box-shadow: inset 0 1px 1px rgb(255 255 255 / 3%);
     }

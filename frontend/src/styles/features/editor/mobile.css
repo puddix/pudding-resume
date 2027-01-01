@@ -30,6 +30,19 @@
     max-width: 430px;
   }
 
+  .mobile-editor-shell {
+    timeline-scope: --app-scroll;
+  }
+
+  .mobile-editor-layout :is(.mobile-scroll-dock-space, #preview-container) {
+    padding-top: calc(var(--global-editor-topbar-height) + 12px);
+    scroll-padding-top: calc(var(--global-editor-topbar-height) + 12px);
+  }
+
+  .mobile-editor-layout > section[aria-hidden="false"] :is(.mobile-scroll-dock-space, #preview-container) {
+    scroll-timeline-name: --app-scroll;
+  }
+
   .mobile-editor-layout .mobile-scroll-dock-space {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }

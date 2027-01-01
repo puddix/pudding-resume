@@ -207,9 +207,18 @@
 }
 
 .editor-action-button--compact {
-  width: 46px;
-  border-radius: 9999px;
+  width: 44px;
+  height: 44px;
   padding: 0;
+}
+
+.editor-action-button--compact svg {
+  width: 19px;
+  height: 19px;
+}
+
+.editor-action-button--compact:is(:hover, :active, [data-open="true"]):not(:disabled) {
+  background: var(--bg-hover);
 }
 
 .editor-action-button__label-with-chevron {

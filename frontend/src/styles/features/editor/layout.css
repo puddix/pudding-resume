@@ -69,19 +69,43 @@
     color: var(--theme-accent-foreground);
   }
 
-  .mobile-editor-topbar {
-    padding-left: 10px;
-    padding-right: 10px;
+  .mobile-editor-shell > .mobile-editor-topbar {
+    position: absolute;
+    --app-content-gap: 12px;
+    --header-surface: var(--bg-layout);
     gap: 8px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
   }
 
-  .mobile-editor-topbar .global-editor-topbar__left {
-    gap: 6px;
-    overflow: hidden;
+  .mobile-editor-topbar > .app-nav-glass {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    border-radius: 999px;
   }
 
-  .mobile-editor-topbar .global-editor-topbar__actions {
+  .mobile-editor-topbar__back {
+    flex: 0 0 46px;
+  }
+
+  .mobile-editor-topbar .mobile-editor-topbar__back:active::before {
+    background: var(--bg-hover);
+  }
+
+  .mobile-editor-topbar__info {
+    flex: 1;
+    min-width: 0;
     gap: 6px;
+    padding: 0 12px;
+  }
+
+  .mobile-editor-topbar__actions {
+    flex: none;
+    padding: 0 2px;
   }
 
   .editor-main {

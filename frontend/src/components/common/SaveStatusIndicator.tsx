@@ -162,7 +162,7 @@ export function SaveStatusIndicator({ saveStatus, saveTrigger, lastSavedAt, onMa
         {t(config.textKey)}
       </span>
       {/* 上次保存时间 — 绝对定位，避免撑大按钮挤占缩放控件 */}
-      {displayedLastSavedText && (
+      {!compact && displayedLastSavedText && (
         <span className="absolute left-full top-1/2 -translate-y-1/2 ml-0.5 text-[10px] text-gray-400 whitespace-nowrap pointer-events-none hidden md:block">
           · {displayedLastSavedText}
         </span>

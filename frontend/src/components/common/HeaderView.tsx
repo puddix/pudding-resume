@@ -13,7 +13,7 @@ export function HeaderFrame({ children, panned, compact }: HeaderFrameProps) {
   return (
     <header className="app-floating-header text-[var(--text-primary)]" data-panned={panned || undefined}>
       <div
-        className={`app-floating-nav-shell pointer-events-auto relative mx-auto flex items-center justify-between gap-3 ${compact ? 'px-1.5' : 'px-3 sm:px-4'}`}
+        className={`app-floating-nav-shell app-nav-glass pointer-events-auto relative mx-auto flex items-center justify-between gap-3 ${compact ? 'px-1.5' : 'px-3 sm:px-4'}`}
       >
         {children}
       </div>

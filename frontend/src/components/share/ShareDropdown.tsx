@@ -57,9 +57,9 @@ function ShareButton({ resumeId, compact }: ShareDropdownProps) {
         data-open={shareState ? 'true' : undefined}
         aria-label={t('share.title')}
         className={[
-          'share-dropdown-trigger editor-action-button editor-action-button--secondary',
+          'share-dropdown-trigger editor-action-button',
           loading ? 'cursor-progress' : '',
-          compact ? 'editor-action-button--compact' : '',
+          compact ? 'editor-action-button--compact' : 'editor-action-button--secondary',
         ].join(' ')}
       >
         <svg
