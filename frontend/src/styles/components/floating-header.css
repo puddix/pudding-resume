@@ -51,39 +51,42 @@ html.modal-scroll-lock .app-layout > main {
   z-index: 50;
 }
 
-.app-floating-context-header {
+.app-preview-layout > .app-floating-header {
   position: relative;
+  flex-shrink: 0;
   z-index: 30;
   width: 100%;
 }
 
-.app-floating-header,
-.app-floating-context-header {
+.app-floating-header {
   padding: 0 20px;
   pointer-events: none;
 }
 
-/* Fade only the backdrop, keeping navigation text and controls opaque. */
-:is(.app-floating-header, .app-floating-context-header)::before {
+/* The softer layer extends past the pill so text fades before reaching it. */
+.app-floating-header::before,
+.app-floating-header::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 calc(-1 * var(--app-content-gap));
   z-index: -1;
   pointer-events: none;
-  background: var(--header-surface, var(--bg-header));
-  box-shadow: 0 5px 14px -5px var(--header-shadow-color, rgb(15 23 42 / 10%));
+  -webkit-backdrop-filter: blur(var(--blur-radius));
+  backdrop-filter: blur(var(--blur-radius));
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 
-.dark :is(.app-floating-header, .app-floating-context-header)::before {
-  --header-shadow-color: rgb(0 0 0 / 32%);
+.app-floating-header::before {
+  --blur-radius: 4px;
+  --fade: linear-gradient(to bottom, black 60%, rgb(0 0 0 / 72%) 73%, rgb(0 0 0 / 14%) 90%, transparent);
+  background: color-mix(in srgb, var(--header-surface, var(--bg-page)) 46%, transparent);
 }
 
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  :is(.app-floating-header, .app-floating-context-header)::before {
-    background-color: color-mix(in srgb, var(--header-surface, var(--bg-header)) 74%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
+.app-floating-header::after {
+  --blur-radius: 16px;
+  --fade: linear-gradient(to bottom, black 35%, rgb(0 0 0 / 65%) 54%, transparent 80%);
+  background: linear-gradient(to bottom, var(--header-surface, var(--bg-page)) 14px, transparent 70%);
 }
 
 @keyframes app-header-reveal {
@@ -102,13 +105,14 @@ html.modal-scroll-lock .app-layout > main {
     scroll-timeline-name: --app-scroll;
   }
 
-  .app-layout > .app-floating-header::before,
-  .app-floating-context-header::before {
+  .app-floating-header::before,
+  .app-floating-header::after {
     /* A short page has an inactive scroll timeline. */
     opacity: 0;
     animation: app-header-reveal linear both;
     animation-timeline: --app-scroll;
-    animation-range: 0px var(--app-content-gap);
+    bottom: clamp(-48px, -6vw, -32px);
+    animation-range: 0px 24px;
   }
 }
 
@@ -119,7 +123,8 @@ html.modal-scroll-lock .app-layout > main {
 }
 
 /* Panning moves the document without changing the scroll position. */
-.app-floating-context-header[data-panned]::before {
+.app-floating-header[data-panned]::before,
+.app-floating-header[data-panned]::after {
   animation: none;
   opacity: 1;
 }
@@ -147,8 +152,7 @@ html.modal-scroll-lock .app-layout > main {
 }
 
 @media (max-width: 767px) {
-  .app-floating-header,
-  .app-floating-context-header {
+  .app-floating-header {
     padding: 0 8px;
   }
 

@@ -1,5 +1,5 @@
+import { FloatingHeader } from '../common/FloatingHeader';
 import type { WordMode } from '../../types/export';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Hand, Minus, Plus, Maximize2, Download, FileText, Image, FileCode2, FileJson } from 'lucide-react';
 import { useState, useRef, useCallback, useLayoutEffect, useEffect } from 'react';
@@ -13,9 +13,7 @@ import { useExportPNG } from '../../hooks/useExportPNG';
 import { useExportMarkdown } from '../../hooks/useExportMarkdown';
 import { useExportJSON } from '../../hooks/useExportJSON';
 import { CanvasFloatingToolbar } from '../preview/CanvasFloatingToolbar';
-import { NavbarAuth } from '../auth/NavbarAuth';
 import { Tooltip } from '../common/Tooltip';
-import LogoIcon from '../common/LogoIcon';
 import { FontPreloader } from '../common/FontPreloader';
 import { ExportProgressDock } from '../common/ExportProgressDock';
 import {
@@ -61,7 +59,6 @@ export function SharedResumeView({ data }: SharedResumeViewProps) {
 
 /** 内层组件：包含所有依赖 ResumeContext / AppUIContext 的逻辑 */
 function SharedResumeViewInner({ data }: SharedResumeViewProps) {
-  const navigate = useNavigate();
   const { t } = useTranslation(['resume', 'common', 'editor', 'homepage']);
 
   // ---- Zoom state ----
@@ -391,25 +388,9 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
   const previewGridSize = Math.max(12, Math.round(24 * zoom));
 
   return (
-    <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-[var(--canvas-bg)]">
-      <header
-        className="app-floating-context-header flex-shrink-0 pointer-events-none"
-        data-panned={panOffsetY < 0 || undefined}
-      >
-        <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4">
-          <div className="-ml-1 flex min-w-0 items-center gap-3">
-            <LogoIcon asBrand onClick={() => navigate('/')} />
-            <span className="shrink-0 text-sm text-gray-400 dark:text-gray-500">|</span>
-            <h1 className="truncate text-sm font-medium text-gray-700 dark:text-gray-200">
-              {data.resume.name}
-            </h1>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <NavbarAuth />
-          </div>
-        </div>
-      </header>
+    <div className="app-preview-layout shared-resume-view relative flex h-screen min-h-0 flex-col bg-[var(--canvas-bg)]">
+      <FloatingHeader panned={panOffsetY < 0} />
+      <h1 className="sr-only">{data.resume.name}</h1>
 
       {/* Preview area */}
       <div ref={canvasViewportRef} className="flex-1 min-h-0 relative bg-[var(--canvas-bg)]">

@@ -6,15 +6,17 @@ import { TopNavLinks } from './TopNavLinks';
 
 interface FloatingHeaderProps {
   homePath?: string;
+  panned?: boolean;
 }
 
 export function FloatingHeader({
   homePath = '/',
+  panned,
 }: FloatingHeaderProps) {
   const navigate = useNavigate();
 
   return (
-    <HeaderFrame>
+    <HeaderFrame panned={panned}>
       <LogoIcon asBrand onClick={() => navigate(homePath)} />
       <TopNavLinks />
       <NavbarAuth />

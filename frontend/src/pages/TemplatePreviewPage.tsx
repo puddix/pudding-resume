@@ -1,3 +1,4 @@
+import { HeaderFrame } from '../components/common/HeaderView';
 import { FullPageLoading } from '../components/common/PageLoading';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -77,34 +78,32 @@ function TemplatePreviewCanvas({ entry, onBack, onUse }: TemplatePreviewCanvasPr
     <ResumeCardPreviewProvider content={entry.content} theme={theme} suppressWatermark>
       <FontPreloader fontFamilyId={theme.typography.fontFamily ?? 'noto-sans-sc'} />
       <div className="app-preview-layout relative flex h-screen min-h-0 flex-col bg-[var(--canvas-bg)]">
-        <header className="app-floating-context-header flex-shrink-0 pointer-events-none">
-          <div className="app-floating-nav-shell app-floating-nav-shell--content pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-1.5">
-            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={onBack}
-                className="inline-flex h-9 min-w-9 flex-shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] sm:px-3"
-                aria-label={t('resume:templatesPage.backToList')}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('common:back')}</span>
-              </button>
-              <span className="h-4 w-px flex-shrink-0 bg-gray-200 dark:bg-gray-600" aria-hidden="true" />
-              <h1 className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100 sm:text-[15px]">
-                {entry.name}
-              </h1>
-            </div>
-
+        <HeaderFrame compact>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={onUse}
-              className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--theme-accent)] px-3.5 text-sm font-semibold text-[var(--theme-accent-foreground)] shadow-sm transition-[filter] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 active:brightness-95 dark:focus-visible:ring-offset-gray-800 sm:px-4"
+              onClick={onBack}
+              className="inline-flex h-9 min-w-9 flex-shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] sm:px-3"
+              aria-label={t('resume:templatesPage.backToList')}
             >
-              {t('resume:templatesPage.useThis')}
-              <ArrowRight className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('common:back')}</span>
             </button>
+            <span className="h-4 w-px flex-shrink-0 bg-gray-200 dark:bg-gray-600" aria-hidden="true" />
+            <h1 className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100 sm:text-[15px]">
+              {entry.name}
+            </h1>
           </div>
-        </header>
+
+          <button
+            type="button"
+            onClick={onUse}
+            className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--theme-accent)] px-3.5 text-sm font-semibold text-[var(--theme-accent-foreground)] shadow-sm transition-[filter] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 active:brightness-95 dark:focus-visible:ring-offset-gray-800 sm:px-4"
+          >
+            {t('resume:templatesPage.useThis')}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </HeaderFrame>
 
         <main className="relative min-h-0 flex-1 bg-[var(--canvas-bg)]">
           <div

@@ -3,11 +3,17 @@ import type { ReactNode } from 'react';
 import { LogIn } from 'lucide-react';
 
 // Shared by the initial HTML and the interactive header.
-export function HeaderFrame({ children }: { children: ReactNode }) {
+interface HeaderFrameProps {
+  children: ReactNode;
+  panned?: boolean;
+  compact?: boolean;
+}
+
+export function HeaderFrame({ children, panned, compact }: HeaderFrameProps) {
   return (
-    <header className="app-floating-header z-50 pointer-events-none text-[var(--text-primary)]">
+    <header className="app-floating-header text-[var(--text-primary)]" data-panned={panned || undefined}>
       <div
-        className="app-floating-nav-shell pointer-events-auto relative mx-auto flex items-center justify-between gap-3 px-3 sm:px-4"
+        className={`app-floating-nav-shell pointer-events-auto relative mx-auto flex items-center justify-between gap-3 ${compact ? 'px-1.5' : 'px-3 sm:px-4'}`}
       >
         {children}
       </div>
