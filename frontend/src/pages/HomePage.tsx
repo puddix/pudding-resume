@@ -1,7 +1,8 @@
 import '../styles/pages/homepage/paper.css';
 import { useCallback, useState } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import HomeIntro, { PuddingSticker } from '../components/home/HomeIntro';
+import { PuddingSticker } from '../components/common/PuddingSticker';
+import HomeIntro from '../components/home/HomeIntro';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Heart, LayoutTemplate } from 'lucide-react';
 import Footer from '../components/home/Footer';

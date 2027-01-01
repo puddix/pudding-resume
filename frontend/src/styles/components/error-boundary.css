@@ -1,7 +1,8 @@
 .error-fallback-art {
   position: relative;
   isolation: isolate;
-  margin-bottom: 20px;
+  margin: 0 auto 20px;
+  width: min(120px, 32vw);
 }
 
 .error-fallback-art::before {
@@ -17,13 +18,12 @@
 }
 
 .dark .error-fallback-art::before { --art-tint: rgb(164 183 244 / 30%); }
-.dark .error-fallback-art img { filter: drop-shadow(0 0 1.2px rgb(210 226 255 / 45%)); }
+.dark .error-fallback-art .pudding-sticker { filter: drop-shadow(0 0 1.2px rgb(210 226 255 / 45%)); }
 
 .error-fallback-actions { margin-top: 28px; }
 
 @media (max-height: 410px) {
   .error-fallback { padding-block: 16px; }
-  .error-fallback-art { margin-bottom: 10px; }
-  .error-fallback-art img { width: auto; max-height: 23dvh; }
+  .error-fallback-art { margin-bottom: 10px; width: 23dvh; }
   .error-fallback-actions { margin-top: 16px; }
 }

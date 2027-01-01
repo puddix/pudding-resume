@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Home, RotateCw } from 'lucide-react';
-import puddingError from '../../assets/pudding-error.svg?inline';
+import { PuddingSticker } from './PuddingSticker';
 import i18n from '../../utils/i18n';
 import { workspaceCardClass } from './WorkspaceControls';
 
@@ -48,7 +48,7 @@ function ErrorFallback() {
     <main className="flex min-h-dvh bg-[var(--bg-page)] p-4" aria-labelledby="error-title">
       <div className={`${workspaceCardClass} error-fallback m-auto w-full min-w-0 max-w-[460px] overflow-hidden px-6 py-7 text-center sm:px-10 sm:py-9`}>
         <div className="error-fallback-art">
-          <img src={puddingError} alt="" width="240" height="150" className="mx-auto w-40 sm:w-48" />
+          <PuddingSticker />
         </div>
         <div role="alert">
           <h1 id="error-title" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">

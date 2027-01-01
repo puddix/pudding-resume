@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { PuddingSticker } from '../common/PuddingSticker';
 import '../../styles/pages/homepage/intro.css';
 
 // Coordinates relative to the centre of the sticker sheet.
@@ -13,16 +14,6 @@ const stickers = [
   [66, 8, -15, 'M-26-46L26-1H6L22 28 6 37-10 8-28 24Z', 'M-13-16h.1'],
   [30, 30, -9, 'M0 0L-32-23M0 0L35-22M0 0V36M-19-23a13 13 0 1 1-26 0 13 13 0 1 1 26 0M48-22a13 13 0 1 1-26 0 13 13 0 1 1 26 0M13 36a13 13 0 1 1-26 0 13 13 0 1 1 26 0', 'M0 0h.1'],
 ] as const;
-
-export function PuddingSticker() {
-  return (
-    <span className="pudding-sticker">
-      <img src="/pudding-cherry.svg" alt="" />
-      <img src="/pudding-eyes.svg" alt="" />
-      <img src="/pudding-mail.svg" alt="" />
-    </span>
-  );
-}
 
 export default function HomeIntro({ finish }: { finish: () => void }) {
   const layer = useRef<HTMLDivElement>(null);

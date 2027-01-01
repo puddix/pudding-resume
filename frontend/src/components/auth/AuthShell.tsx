@@ -4,6 +4,7 @@ import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { saveSettings, type SupportedLanguage } from '../../utils/localSettings';
 import { lockModalScroll } from '../../utils/modalScrollLock';
+import { PuddingSticker } from '../common/PuddingSticker';
 import { workspaceCardClass } from '../common/WorkspaceControls';
 import { AuthThemeToggle } from './AuthThemeToggle';
 import './login-experience.css';
@@ -75,24 +76,9 @@ export function AuthHeading({ title, description }: { title: string; description
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
-      <svg className="pudding-auth-resume" viewBox="0 0 116 96" fill="none" aria-hidden>
-        <g transform="rotate(-12 55 49)">
-          <rect x="24" y="15" width="56" height="72" rx="7" fill="currentColor" opacity=".2" />
-          <rect x="24" y="15" width="56" height="72" rx="7" stroke="currentColor" strokeOpacity=".3" />
-        </g>
-        <g transform="rotate(9 62 47)">
-          <rect x="33" y="8" width="58" height="76" rx="7" fill="var(--list-surface)" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="50" cy="27" r="10" fill="currentColor" opacity=".14" />
-          <circle cx="50" cy="24" r="3.5" fill="currentColor" />
-          <path d="M43.5 33a6.8 6.8 0 0 1 13 0 9 9 0 0 1-13 0Z" fill="currentColor" />
-          <path d="M66 24h15M66 30h10M43 46h17" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
-          <path d="M43 54h37M43 61h30M43 68h20" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".32" />
-        </g>
-        <circle cx="86" cy="73" r="14" fill="#0d9488" stroke="var(--list-surface)" strokeWidth="3" />
-        <path d="m80.5 73 3.5 3.5 7.5-7.5" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M16 5q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z" fill="#fbb03b" />
-        <path d="M106 36q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Z" fill="currentColor" />
-      </svg>
+      <div className="pudding-auth-mascot" aria-hidden>
+        <PuddingSticker />
+      </div>
     </header>
   );
 }

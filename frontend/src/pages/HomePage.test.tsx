@@ -31,6 +31,9 @@ it('shows the new headline without the intro for reduced motion and opens templa
   );
   expect(screen.getByRole('heading', { name: /让每一段经历，\s*都值得被看见。/ })).toBeTruthy();
   expect(container.querySelector('.home-intro')).toBeNull();
+  const layers = container.querySelectorAll<HTMLImageElement>('.paper-art .pudding-sticker img');
+  expect(layers.length).toBeGreaterThan(0);
+  layers.forEach(layer => expect(layer.draggable).toBe(false));
   fireEvent.click(screen.getByRole('button', { name: '浏览简历模板' }));
   expect(screen.getByRole('heading', { name: 'Templates' })).toBeTruthy();
 });

@@ -128,10 +128,10 @@
   text-wrap: balance;
 }
 
-.pudding-auth-resume {
-  width: 104px;
+.pudding-auth-mascot {
+  width: 86px;
   flex: none;
-  color: var(--list-accent);
+  user-select: none;
 }
 
 .pudding-auth-label {
@@ -287,7 +287,7 @@
   .pudding-auth-heading { margin-bottom: 20px; padding-block: 20px; }
   .pudding-auth-heading h1 { font-size: 23px; }
   .pudding-auth-heading p { font-size: 13px; margin-top: 5px; }
-  .pudding-auth-resume { width: 78px; }
+  .pudding-auth-mascot { width: 65px; }
   .pudding-auth-footer { margin-top: 14px; }
 }
 
@@ -295,11 +295,11 @@
   .pudding-auth-content { --auth-padding: 16px; }
   .pudding-auth-heading { gap: 8px; }
   .pudding-auth-heading h1 { font-size: 21px; }
-  .pudding-auth-resume { width: 64px; }
+  .pudding-auth-mascot { width: 53px; }
 }
 
 @container (max-width: 300px) {
-  .pudding-auth-resume { display: none; }
+  .pudding-auth-mascot { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -314,7 +314,7 @@
 @media (max-height: 760px) {
   .pudding-login-panel { padding-block: 10px 16px; }
   .pudding-auth-heading { padding-block: 16px; margin-bottom: 18px; }
-  .pudding-auth-resume { max-width: 82px; }
+  .pudding-auth-mascot { max-width: 68px; }
   .pudding-auth-content { padding-bottom: 16px; }
   .pudding-auth-footer { margin-top: 12px; }
   .pudding-field-error { min-height: 16px; }

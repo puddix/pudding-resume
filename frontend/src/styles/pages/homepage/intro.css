@@ -33,7 +33,6 @@
              sticker-in .55s cubic-bezier(.65,-.32,.85,.4) 1.85s forwards;
   transform: translate(var(--x),var(--y)) rotate(var(--angle));
 }
-.pudding-sticker img { grid-area: 1 / 1; width: 100%; }
 .intro-mascot {
   display: grid;
   width: 58%;

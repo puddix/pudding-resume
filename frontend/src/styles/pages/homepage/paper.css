@@ -34,7 +34,6 @@
   bottom: calc(100% - 5px);
   right: 4%;
 }
-.pudding-sticker { display: grid; width: 100%; aspect-ratio: 1; }
 .paper-art .pudding-sticker {
   filter: drop-shadow(0 1px 0 #54392538) drop-shadow(-4px 6px 3px #38220829);
   transform-origin: 50% 85%;
