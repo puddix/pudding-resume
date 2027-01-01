@@ -5,8 +5,21 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>布丁简历</title>
+    <style>
+      /* Paint the homepage before the application stylesheet and React arrive. */
+      :root { --homepage-paper: #f1ede5; }
+      :root.dark { --homepage-paper: #1b1c20; }
+      html[data-home-entry],
+      html[data-home-entry] body,
+      html body:has(.homepage-root) {
+        background: var(--homepage-paper);
+      }
+    </style>
     <script>
       (function () {
+        if (/^\/(?:en\/?|zh-CN\/?|en-US\/?)?$/.test(location.pathname)) {
+          document.documentElement.dataset.homeEntry = '';
+        }
         try {
           var mode = localStorage.getItem('pudding_resume_theme_mode') || 'system';
           var rawSettings = localStorage.getItem('pudding_resume_settings');
@@ -24,18 +37,6 @@
             document.documentElement.style.colorScheme = 'dark';
           }
           document.documentElement.dataset.themeMode = mode;
-
-          var savedHomeTheme = localStorage.getItem('home-active-theme');
-          if (savedHomeTheme) {
-            var homeTheme = JSON.parse(savedHomeTheme);
-            if (homeTheme && (homeTheme.color || homeTheme.primary)) {
-              document.documentElement.style.setProperty('--home-theme-showcase-primary', homeTheme.color || homeTheme.primary);
-              document.documentElement.style.setProperty('--home-theme-showcase-base', homeTheme.base || '#f8fafc');
-              document.documentElement.style.setProperty('--home-theme-showcase-panel', homeTheme.panel || '#f1f5f9');
-              document.documentElement.style.setProperty('--home-theme-showcase-wedge', homeTheme.wedge || '#334155');
-              document.documentElement.dataset.homeThemeReady = 'true';
-            }
-          }
         } catch (e) {
           document.documentElement.dataset.themeMode = 'system';
         }

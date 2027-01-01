@@ -23,6 +23,5 @@
 
 ## Compatibility seams
 
-- `pages/homepage/legacy-layout.css` stays at its current cascade position until the homepage rules are consolidated.
 - `themes/dark-utilities.css` contains legacy utility remaps with broad selectors and `!important`. Prefer semantic feature selectors for new work.
 - Some motion declarations load after the rules that reference them. CSS permits this, and their import positions preserve the existing output order.

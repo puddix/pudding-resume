@@ -327,3 +327,13 @@
 .dark .to-indigo-50 {
   --tw-gradient-to: rgba(99, 102, 241, 0.1) var(--tw-gradient-to-position);
 }
+
+.dark .bg-purple-50 {
+  background-color: rgba(139, 92, 246, 0.1) !important;
+}
+
+.dark .to-white,
+.dark .to-gray-50,
+.dark .to-amber-50\/60 {
+  --tw-gradient-to: var(--bg-card) var(--tw-gradient-to-position);
+}

@@ -20,6 +20,16 @@
   font-display: swap;
 }
 
+.homepage-root {
+  --homepage-accent: #163bf2;
+  --homepage-ink: #121826;
+}
+
+.dark .homepage-root {
+  --homepage-accent: #ffc848;
+  --homepage-ink: #f5f7fb;
+}
+
 .footer-viewport {
   container: footer / inline-size;
 }

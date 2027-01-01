@@ -1,13 +1,17 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../utils/i18n';
 import HomePage from './HomePage';
 
 vi.mock('../components/common/FloatingHeader', () => ({ FloatingHeader: () => null }));
 vi.mock('../components/home/Footer', () => ({ default: () => null }));
-const loadHero = vi.hoisted(() => vi.fn(() => { throw new Error('Animation offline'); }));
-vi.mock('../components/home/ThreeHeroArt', loadHero);
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    disconnect() {}
+  });
+});
 
 afterEach(() => {
   cleanup();
@@ -15,13 +19,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('skips animation downloads for reduced motion and keeps navigation usable if the animation fails', async () => {
-  const motion = Object.assign(new EventTarget(), { matches: true });
-  vi.stubGlobal('matchMedia', () => motion);
-  vi.stubGlobal('WebGL2RenderingContext', class {});
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-  render(
+it('shows the new headline without the intro for reduced motion and opens templates', () => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+  const { container } = render(
     <MemoryRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -29,15 +29,42 @@ it('skips animation downloads for reduced motion and keeps navigation usable if 
       </Routes>
     </MemoryRouter>,
   );
-  expect(screen.getByRole('heading', { name: '布丁简历' })).toBeTruthy();
-  expect(loadHero).not.toHaveBeenCalled();
-
-  act(() => {
-    motion.matches = false;
-    motion.dispatchEvent(Object.assign(new Event('change'), { matches: false }));
-  });
-  await waitFor(() => expect(warn).toHaveBeenCalledWith('Could not load the homepage animation', expect.any(Error)));
-  expect(loadHero).toHaveBeenCalledOnce();
-  fireEvent.click(screen.getByRole('button', { name: '查看简历模板' }));
+  expect(screen.getByRole('heading', { name: /让每一段经历，\s*都值得被看见。/ })).toBeTruthy();
+  expect(container.querySelector('.home-intro')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '浏览简历模板' }));
   expect(screen.getByRole('heading', { name: 'Templates' })).toBeTruthy();
+});
+
+it('keeps the intro playing through clicks, scrolling, touch and keyboard input', () => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  const { container } = render(<MemoryRouter><HomePage /></MemoryRouter>);
+  expect(container.querySelectorAll('.home-intro svg')).toHaveLength(9);
+  const intro = container.querySelector('.home-intro')!;
+  fireEvent.click(intro);
+  fireEvent.wheel(window);
+  fireEvent.scroll(window);
+  fireEvent.touchMove(window);
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(container.querySelector('.home-intro')).toBe(intro);
+});
+
+it('removes the intro after landing', () => {
+  vi.useFakeTimers();
+  try {
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+    const { container } = render(<MemoryRouter><HomePage /></MemoryRouter>);
+    expect(container.querySelector('.home-intro')).toBeTruthy();
+    expect(container.querySelector('.paper-art')?.hasAttribute('data-intro')).toBe(true);
+    act(() => vi.advanceTimersByTime(3750));
+    expect(container.querySelector('.home-intro')).toBeNull();
+    expect(container.querySelector('.paper-art')?.hasAttribute('data-intro')).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it.each(['/login', '/en/register', '/#hero-section'])('skips the intro on %s', path => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  const { container } = render(<MemoryRouter initialEntries={[path]}><HomePage /></MemoryRouter>);
+  expect(container.querySelector('.home-intro')).toBeNull();
 });

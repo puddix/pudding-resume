@@ -30,7 +30,7 @@ import { GlobalContextMenu } from './components/common/GlobalContextMenu';
 import { saveSettings, type LocalSettingsPayload, type SupportedLanguage } from './utils/localSettings';
 import { applyThemeMode, readStoredThemeMode, rememberThemeMode, type ThemeMode } from './utils/themeMode';
 import i18n from './utils/i18n';
-import { DEFAULT_LOCALE, getDefaultLocalePath, getLocaleFromPath, isPublicLocalePath, replaceLocaleInUrl } from './utils/localePath';
+import { DEFAULT_LOCALE, getDefaultLocalePath, getLocaleFromPath, isPublicLocalePath, replaceLocaleInUrl, stripLocalePrefix } from './utils/localePath';
 import { buildAuthPath, getAuthReturnPath, type AuthRouteState } from './utils/authNavigation';
 
 function ThemeModeSync() {
@@ -165,6 +165,10 @@ function LocaleAuthModal({ mode }: { mode: 'login' | 'register' }) {
 }
 
 function App() {
+  useEffect(() => {
+    delete document.documentElement.dataset.homeEntry;
+  }, []);
+
   return (
     <BrowserRouter>
       <ToastProvider>
@@ -223,6 +227,10 @@ function App() {
 }
 
 function RouteLoadingFallback() {
+  const { pathname } = useLocation();
+  if (stripLocalePrefix(pathname) === '/') {
+    return <div className="fixed inset-0 z-[60] bg-[var(--homepage-paper)]" aria-busy="true" />;
+  }
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-gray-950">
       <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500 dark:border-gray-700 dark:border-t-blue-400" />

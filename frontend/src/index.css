@@ -8,12 +8,10 @@
 @import "./styles/foundation/theme-transitions.css";
 @import "./styles/features/resume-library/cards.css";
 @import "./styles/foundation/reduced-motion.css";
-@import "./styles/pages/homepage/legacy-layout.css";
 @import "./styles/themes/dark-base.css";
 @import "./styles/components/theme-toggle-dark.css";
 @import "./styles/features/resume-library/dark.css";
 @import "./styles/themes/dark-utilities.css";
-@import "./styles/pages/homepage/dark.css";
 @import "./styles/components/dark-surfaces.css";
 @import "./styles/features/editor/long-text-dark.css";
 @import "./styles/features/editor/section-cards.css";
@@ -38,8 +36,6 @@
 @import "./styles/foundation/motion.css";
 @import "./styles/features/editor/field-menu.css";
 @import "./styles/features/editor/avatar.css";
-@import "./styles/pages/homepage/animations.css";
-@import "./styles/pages/homepage/neon-animations.css";
 @import "./styles/features/diagnosis/progress-dock.css";
 @import "./styles/features/diagnosis/markers.css";
 @import "./styles/features/editor/mobile.css";

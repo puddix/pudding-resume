@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400">
+  <defs>
+    <path id="flan" d="M67 165C70 126 106 113 158 104C220 93 286 91 306 129L354 237C379 296 332 339 247 351C160 364 70 354 46 311C33 289 39 260 48 235Z"/>
+    <path id="fruit" d="M177 115C155 92 164 58 195 56C219 49 245 67 243 94C242 127 197 139 177 115Z"/>
+    <path id="stem" d="M201 70Q201 41 227 28"/>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- The paper backing follows the silhouette, including the curved stem. -->
+    <g fill="#e5e3e0" stroke="#e5e3e0" stroke-width="49">
+      <use href="#flan"/>
+      <use href="#fruit"/>
+      <use href="#stem" fill="none"/>
+    </g>
+    <g stroke="#713918" stroke-width="12">
+      <use href="#flan" fill="#ffda85"/>
+      <path fill="#dd853b" d="M61 186L67 165C70 126 106 113 158 104C220 93 286 91 306 129L316 152C295 172 270 146 245 158C221 171 238 191 213 194C190 197 198 167 173 171C149 175 147 210 120 202C101 196 113 179 92 180Q76 180 61 186Z"/>
+      <use href="#fruit" fill="#e66643"/>
+      <use href="#stem" fill="none" stroke-width="11"/>
+    </g>
+    <path fill="#f09e60" d="M104 254C103 242 141 236 144 248C146 261 107 268 104 254ZM283 235C281 222 317 216 319 229C322 242 286 247 283 235Z"/>
+    <path d="M198 237Q214 257 231 232" fill="none" stroke="#713918" stroke-width="9"/>
+  </g>
+</svg>

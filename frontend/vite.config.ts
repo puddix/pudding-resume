@@ -37,10 +37,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('/node_modules/')) return
-          // Both home animations share Three's core and WebGL renderer.
-          if (id.includes('/node_modules/three/')) {
-            return id.endsWith('/three.core.js') ? 'three-core' : 'three-webgl'
-          }
           for (const [chunk, packages] of vendorChunks) {
             if (packages.some(pkg => id.includes(`/node_modules/${pkg}/`))) return chunk
           }

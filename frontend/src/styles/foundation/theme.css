@@ -52,9 +52,6 @@
     --global-editor-topbar-height: 60px;
     --theme-transition-duration: 180ms;
     --theme-transition-ease: ease-out;
-    --homepage-showcase-frame-bg: #f7f9fe;
-    --homepage-showcase-frame-border: #f3f4f6;
-    --homepage-showcase-grid: rgba(148, 163, 184, 0.12);
     --scrollbar-thumb: rgba(148, 163, 184, 0.46);
     --scrollbar-thumb-hover: rgba(100, 116, 139, 0.58);
     --scrollbar-track: transparent;
@@ -106,9 +103,6 @@
     --canvas-grid: rgba(255, 255, 255, 0.03);
     --canvas-dot: rgba(255, 255, 255, 0.12);
     --paper-shadow: 0 16px 40px rgba(23, 25, 29, 0.45);
-    --homepage-showcase-frame-bg: #17191d;
-    --homepage-showcase-frame-border: rgba(255, 255, 255, 0.12);
-    --homepage-showcase-grid: rgba(148, 163, 184, 0.16);
     --scrollbar-thumb: rgba(148, 163, 184, 0.34);
     --scrollbar-thumb-hover: rgba(203, 213, 225, 0.46);
     --scrollbar-track: transparent;
