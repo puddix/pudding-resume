@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, AlertCircle, HardDrive, Plus } from 'lucide-react';
@@ -17,7 +17,7 @@ import { TemplatePagination } from '../components/template/TemplatePagination';
 const RESUMES_PER_PAGE = 8;
 const pagePath = (page: number) => page === 1 ? '/resumes' : `/resumes/page/${page}`;
 
-export default function MyResumePage() {
+export default function MyResumePage({ onLoadingChange }: { onLoadingChange: (loading: boolean) => void }) {
   const navigate = useNavigate();
   const { isLoggedIn, sessionLoading } = useAuth();
   const { t } = useTranslation(['resume', 'common', 'homepage']);
@@ -38,6 +38,10 @@ export default function MyResumePage() {
   } = useResumeLibrary(isLoggedIn, sessionLoading, currentPage, RESUMES_PER_PAGE);
   const totalPages = Math.ceil(totalResumeCount / RESUMES_PER_PAGE);
   const initialLoading = loading && resumes.length === 0 && totalResumeCount === 0;
+
+  useLayoutEffect(() => {
+    onLoadingChange(initialLoading);
+  }, [initialLoading, onLoadingChange]);
 
   const menu = useResumeMenu();
   const {
@@ -66,18 +70,11 @@ export default function MyResumePage() {
     setCurrentPage(page);
   };
 
+  if (initialLoading) return null;
+
   return (
     <>
-      {/* ========== Main Content ========== */}
-      <main className="app-content flex flex-col">
-        {initialLoading ? (
-          <div className="flex-1 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3 text-gray-400">
-              <div className="w-8 h-8 border-2 border-gray-200 border-t-[#1e2836] rounded-full animate-spin" />
-              <p className="text-sm">{t('list.loadingResumes')}</p>
-            </div>
-          </div>
-        ) : error ? (
+        {error ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="flex flex-col items-center gap-4 text-gray-500 max-w-md text-center">
               <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
@@ -173,7 +170,6 @@ export default function MyResumePage() {
             </div>
           </div>
         )}
-      </main>
 
       <ResumeActionsMenu
         menuOpenId={menuOpenId}

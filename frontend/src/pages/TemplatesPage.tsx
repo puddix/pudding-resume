@@ -1,7 +1,8 @@
+import { PageLoading } from '../components/common/PageLoading';
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Eye, Loader2 } from 'lucide-react';
+import { ArrowRight, Eye } from 'lucide-react';
 import { PageHeading } from '../components/common/PageHeading';
 import {
   LazyResumeCardPreview,
@@ -79,20 +80,8 @@ export default function TemplatesPage() {
 
   return (
     <main ref={scrollContainerRef} className="templates-page app-content flex flex-col">
-      {creatingLayoutId ? (
-        <div className="flex-1 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3 text-gray-400">
-            <Loader2 className="h-8 w-8 animate-spin text-[var(--theme-accent)]" />
-            <span className="text-sm">{t('templatesPage.enteringEditor')}</span>
-          </div>
-        </div>
-      ) : initialLoading ? (
-        <div className="flex-1 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3 text-gray-400">
-            <div className="w-8 h-8 border-2 border-gray-200 border-t-[#1e2836] rounded-full animate-spin" />
-            <p className="text-sm">{t('templatesPage.loading')}</p>
-          </div>
-        </div>
+      {creatingLayoutId || initialLoading ? (
+        <PageLoading label={t(creatingLayoutId ? 'templatesPage.enteringEditor' : 'templatesPage.loading')} />
       ) : (
         <div className="flex flex-col flex-auto">
           <div className="flex-shrink-0">

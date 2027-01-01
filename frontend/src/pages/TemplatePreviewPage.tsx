@@ -1,7 +1,8 @@
+import { FullPageLoading } from '../components/common/PageLoading';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ChevronLeft, Loader2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft } from 'lucide-react';
 import { ResumePreview } from '../components/preview/PreviewComponents';
 import { ResumeCardPreviewProvider } from '../components/preview/ResumeCardPreviewProvider';
 import { FontPreloader } from '../components/common/FontPreloader';
@@ -164,26 +165,8 @@ export default function TemplatePreviewPage() {
   const { entry, loading } = useResumeTemplate(templateId);
   const { creatingLayoutId, createFromTemplate } = useCreateResumeFromTemplate();
 
-  useLayoutEffect(() => {
-    document.documentElement.classList.add('resume-route-fullscreen');
-    document.body.classList.add('resume-route-fullscreen');
-    return () => {
-      document.documentElement.classList.remove('resume-route-fullscreen');
-      document.body.classList.remove('resume-route-fullscreen');
-    };
-  }, []);
-
   if (loading || creatingLayoutId) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-[var(--bg-page)]">
-        <div className="flex flex-col items-center gap-3 text-gray-500">
-          <Loader2 className="h-8 w-8 animate-spin text-[var(--theme-accent)]" />
-          <span className="text-sm">
-            {creatingLayoutId ? t('templatesPage.enteringEditor') : t('templatesPage.loading')}
-          </span>
-        </div>
-      </div>
-    );
+    return <FullPageLoading label={t(creatingLayoutId ? 'templatesPage.enteringEditor' : 'templatesPage.loading')} />;
   }
 
   if (!entry) {

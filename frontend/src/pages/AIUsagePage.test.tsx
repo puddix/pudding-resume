@@ -9,10 +9,8 @@ import { ToastProvider } from '../components/common/Toast';
 import AIUsagePage from './AIUsagePage';
 
 vi.mock('../api/usage', () => ({ fetchAIUsage: vi.fn() }));
-vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ isLoggedIn: true, profileLoading: false }),
-}));
-vi.mock('../components/common/FloatingHeader', () => ({ FloatingHeader: () => null }));
+const auth = { isLoggedIn: true, sessionLoading: false };
+vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
 
 const totals = {
   request_count: 0,
@@ -53,6 +51,7 @@ function renderUsagePage() {
       <ToastProvider>
         <Routes>
           <Route path="/ai-usage" element={<AIUsagePage />} />
+          <Route path="/" element={<div>Home</div>} />
         </Routes>
       </ToastProvider>
     </MemoryRouter>,
@@ -60,6 +59,8 @@ function renderUsagePage() {
 }
 
 beforeEach(() => {
+  auth.isLoggedIn = true;
+  auth.sessionLoading = false;
   vi.setSystemTime(new Date(2026, 2, 2, 12));
   vi.stubGlobal('ResizeObserver', class {
     constructor(private callback: ResizeObserverCallback) {}
@@ -81,6 +82,15 @@ afterEach(() => {
 });
 
 describe('AIUsagePage', () => {
+  it('waits for session restoration before redirecting or fetching usage', () => {
+    auth.isLoggedIn = false;
+    auth.sessionLoading = true;
+    renderUsagePage();
+    expect(screen.getByRole('status')).toHaveTextContent('正在加载用量信息');
+    expect(screen.getByRole('main')).toHaveClass('app-content');
+    expect(fetchAIUsage).not.toHaveBeenCalled();
+  });
+
   it('shows the usage trend alongside detailed usage statistics', async () => {
     const user = userEvent.setup();
     renderUsagePage();

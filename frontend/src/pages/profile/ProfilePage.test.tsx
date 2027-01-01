@@ -49,7 +49,6 @@ vi.mock('../../context/AuthContext', () => ({
 }));
 vi.mock('../../api/resumes', () => ({ uploadAvatar: vi.fn() }));
 vi.mock('../../api/usage', () => ({ fetchUserActivity: vi.fn() }));
-vi.mock('../../components/common/FloatingHeader', () => ({ FloatingHeader: () => null }));
 
 function RouteProbe() {
   const navigate = useNavigate();
@@ -85,11 +84,18 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  auth.sessionLoading = false;
   vi.spyOn(api, 'get').mockResolvedValue({ balance: 0 });
   vi.mocked(fetchUserActivity).mockResolvedValue({ heatmap: [], total_edits: 0, active_days: 0 });
 });
 
 describe('ProfilePage', () => {
+  it('keeps the loader in the main content while restoring the session', () => {
+    auth.sessionLoading = true;
+    renderProfile();
+    expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('加载中');
+  });
+
   it('shows actual usage and caps the progress bar when over quota', async () => {
     renderProfile();
     expect(screen.getByText('171')).toBeInTheDocument();

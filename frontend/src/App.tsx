@@ -1,9 +1,11 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FullPageLoading, MainContentLoading, PageLoading } from './components/common/PageLoading';
 import { FloatingHeader } from './components/common/FloatingHeader';
+import { ResumeListRoute } from './pages/ResumeListRoute';
 import { RouteScrollReset } from './components/common/RouteScrollReset';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, parsePath, useLocation, useNavigate } from 'react-router-dom';
 const HomePage = lazy(() => import('./pages/HomePage'));
-const MyResumePage = lazy(() => import('./pages/MyResumePage'));
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage'));
 const TemplatePreviewPage = lazy(() => import('./pages/TemplatePreviewPage'));
 const ResumePage = lazy(() => import('./pages/ResumePage'));
@@ -79,6 +81,24 @@ function LegacyLocaleRedirect() {
   return <Navigate to={replaceLocaleInUrl(location.pathname, location.search, location.hash, locale)} state={location.state} replace />;
 }
 
+function FullscreenResumeLayout() {
+  // Remove the scrollbar gutter before the lazy route's first loading frame.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('resume-route-fullscreen');
+    document.body.classList.add('resume-route-fullscreen');
+    return () => {
+      document.documentElement.classList.remove('resume-route-fullscreen');
+      document.body.classList.remove('resume-route-fullscreen');
+    };
+  }, []);
+
+  return (
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Outlet />
+    </Suspense>
+  );
+}
+
 function MainLayout() {
   const { pathname } = useLocation();
   const home = isPublicLocalePath(pathname);
@@ -93,7 +113,7 @@ function MainLayout() {
   return (
     <div className={`app-layout ${pageStyle}`}>
       <FloatingHeader homePath={getDefaultLocalePath(locale)} />
-      <Suspense fallback={<RouteLoadingFallback />}>
+      <Suspense fallback={<RouteLoadingFallback inLayout />}>
         <Outlet />
       </Suspense>
     </div>
@@ -188,18 +208,20 @@ function App() {
                   </Route>
                   <Route path="/zh-CN/*" element={<LegacyLocaleRedirect />} />
                   <Route path="/en-US/*" element={<LegacyLocaleRedirect />} />
-                  <Route path="/resumes" element={<MyResumePage />} />
-                  <Route path="/resumes/page/:page" element={<MyResumePage />} />
+                  <Route path="/resumes" element={<ResumeListRoute />} />
+                  <Route path="/resumes/page/:page" element={<ResumeListRoute />} />
                   <Route path="/templates" element={<TemplatesPage />} />
                   <Route path="/templates/page/:page" element={<TemplatesPage />} />
                   <Route path="/templates/category/:slug" element={<TemplatesPage />} />
                   <Route path="/templates/category/:slug/page/:page" element={<TemplatesPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/ai-usage" element={<AIUsagePage />} />
                 </Route>
-                <Route path="/templates/:templateId/preview" element={<TemplatePreviewPage />} />
-                <Route path="/resume/:resumeId?" element={<ResumePage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/ai-usage" element={<AIUsagePage />} />
+                <Route element={<FullscreenResumeLayout />}>
+                  <Route path="/templates/:templateId/preview" element={<TemplatePreviewPage />} />
+                  <Route path="/resume/:resumeId?" element={<ResumePage />} />
+                </Route>
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<DashboardPage />} />
@@ -225,16 +247,18 @@ function App() {
   );
 }
 
-function RouteLoadingFallback() {
+function RouteLoadingFallback({ inLayout = false }: { inLayout?: boolean }) {
   const { pathname } = useLocation();
+  const { t } = useTranslation('resume');
   if (stripLocalePrefix(pathname) === '/') {
-    return <div className="fixed inset-0 z-[60] bg-[var(--homepage-paper)]" aria-busy="true" />;
+    return <PageLoading className="fixed inset-0 z-[60] bg-[var(--homepage-paper)]" />;
   }
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)]" aria-busy="true">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-500 dark:border-gray-700 dark:border-t-blue-400" />
-    </div>
-  );
+  const label = /^\/templates(?:\/|$)/.test(pathname) ? t('templatesPage.loading')
+    : /^\/resume(?:\/|$)/.test(pathname) ? t('loadResume')
+    : /^\/ai-usage\/?$/.test(pathname) ? t('aiUsage.loadingUsage')
+    : undefined;
+  if (!inLayout) return <FullPageLoading label={label} />;
+  return <MainContentLoading label={label} />;
 }
 
 export default App;

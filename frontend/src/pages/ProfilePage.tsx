@@ -1,10 +1,10 @@
+import { MainContentLoading } from '../components/common/PageLoading';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, RefreshCw, ShieldCheck, UserRound, Wallet } from 'lucide-react';
+import { RefreshCw, ShieldCheck, UserRound, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
-import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { buildAuthPath } from '../utils/authNavigation';
 import { normalizeLanguage } from '../utils/localSettings';
@@ -66,24 +66,16 @@ export default function ProfilePage() {
   }, [isLoggedIn, navigate, sessionLoading, showToast, t]);
 
   // Wait for silent session restore before deciding whether the user is logged in.
-  if (sessionLoading || !isLoggedIn) {
+  if (sessionLoading || (profileLoading && !profile)) return <MainContentLoading />;
+  if (!isLoggedIn) {
     return null;
   }
 
   return (
-    <div className="app-layout bg-[var(--bg-page)] text-[var(--text-primary)]">
-      <FloatingHeader />
-
+    <>
       <main className="pb-12">
         <div className="app-content page-content" data-global-toolbar-content>
           <PageHeading title={t('profile.title')} description={t('profile.manageProfile')} />
-
-          {profileLoading && !profile && (
-            <div role="status" className="flex items-center justify-center gap-2 py-20 text-sm text-slate-500">
-              <Loader2 size={18} className="animate-spin" aria-hidden />
-              {t('common:loading')}
-            </div>
-          )}
 
           {profile && (
             <div className="admin-list space-y-4 sm:space-y-6">
@@ -171,6 +163,6 @@ export default function ProfilePage() {
         onClose={() => setDeactivateOpen(false)}
         onDeactivated={() => endSession('deactivate')}
       />
-    </div>
+    </>
   );
 }

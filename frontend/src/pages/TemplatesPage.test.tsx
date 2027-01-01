@@ -112,6 +112,15 @@ describe('TemplatesPage pagination loading', () => {
     expect(screen.getByTestId('location').textContent).toBe('/templates');
   });
 
+  it('shows one loading indicator while the initial template list is pending', () => {
+    mocks.libraryState.loading = true;
+    mocks.libraryState.entries = [];
+    mocks.libraryState.categories = [];
+    render(routes('/templates/category/campus/page/2'));
+    expect(screen.getByText('templatesPage.loading').closest('[role="status"]')).toBeTruthy();
+    expect(document.querySelectorAll('[class*="animate-spin"]')).toHaveLength(1);
+  });
+
   it('waits for the total before correcting a direct page link', () => {
     mocks.libraryState.loading = true;
     mocks.libraryState.total = 0;

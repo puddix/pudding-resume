@@ -1,3 +1,4 @@
+import { MainContentLoading } from '../components/common/PageLoading';
 import {
   lazy,
   Suspense,
@@ -10,13 +11,12 @@ import {
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Bot, CalendarDays, Loader2, RefreshCw } from 'lucide-react';
+import { AlertCircle, Bot, CalendarDays, RefreshCw } from 'lucide-react';
 import {
   fetchAIUsage,
   type AIUsageRecord,
   type AIUsageResponse,
 } from '../api/usage';
-import { FloatingHeader } from '../components/common/FloatingHeader';
 import { PageHeading } from '../components/common/PageHeading';
 import { useToast } from '../components/common/Toast';
 import { useAuth } from '../context/AuthContext';
@@ -95,15 +95,6 @@ function usageStatus(t: (key: string) => string, record: AIUsageRecord): { label
     return { label: t('aiUsage.status.tracked'), className: 'bg-emerald-50 text-emerald-700 dark:text-emerald-300' };
   }
   return { label: t('aiUsage.status.unknown'), className: 'bg-amber-50 text-amber-700 dark:text-amber-300' };
-}
-
-function LoadingSkeleton() {
-  return (
-    <div className="space-y-5">
-      <div className="h-80 animate-pulse rounded-2xl bg-gray-100" />
-      <div className="h-[360px] animate-pulse rounded-2xl bg-gray-100" />
-    </div>
-  );
 }
 
 function EmptyState({ t }: { t: (key: string) => string }) {
@@ -563,7 +554,7 @@ function Metric({ label, value }: { label: string; value: number }) {
 export default function AIUsagePage() {
   const navigate = useNavigate();
   const { t } = useTranslation('resume');
-  const { isLoggedIn, profileLoading } = useAuth();
+  const { isLoggedIn, sessionLoading } = useAuth();
   const { showToast } = useToast();
   const [data, setData] = useState<AIUsageResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -574,10 +565,10 @@ export default function AIUsagePage() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    if (!profileLoading && !isLoggedIn) {
+    if (!sessionLoading && !isLoggedIn) {
       navigate('/', { replace: true });
     }
-  }, [isLoggedIn, navigate, profileLoading]);
+  }, [isLoggedIn, navigate, sessionLoading]);
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -605,18 +596,17 @@ export default function AIUsagePage() {
     };
   }, [isLoggedIn, month, recentPage, recentPageSize, refreshKey, showToast, t]);
 
+  if (sessionLoading || (loading && !data && !error)) {
+    return <MainContentLoading label={t('aiUsage.loadingUsage')} />;
+  }
+
   const hasData = (data?.total.request_count ?? 0) > 0;
   return (
-    <div className="app-layout bg-[var(--bg-page)] text-gray-900">
-      <FloatingHeader />
-
       <main className="app-content ai-usage-content pb-16">
         <div className="page-content">
           <PageHeading title={t('aiUsage.title')} description={t('aiUsage.description')} />
 
           <div className="space-y-5">
-
-          {loading && !data && <LoadingSkeleton />}
 
           {error && (
             <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-400/30 dark:text-red-300">
@@ -652,15 +642,8 @@ export default function AIUsagePage() {
             </>
           )}
 
-          {loading && !data && !error && (
-            <div className="flex items-center justify-center py-20 text-gray-400">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              {t('aiUsage.loadingUsage')}
-            </div>
-          )}
           </div>
         </div>
       </main>
-    </div>
   );
 }

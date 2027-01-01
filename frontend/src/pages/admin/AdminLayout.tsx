@@ -1,6 +1,7 @@
+import { FullPageLoading } from '../../components/common/PageLoading';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bell, Sparkles, FileStack, Globe2, LayoutDashboard, PanelBottom, RefreshCw, ScrollText, Users, Wallet } from 'lucide-react';
+import { Bell, Sparkles, FileStack, Globe2, LayoutDashboard, PanelBottom, ScrollText, Users, Wallet } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { FloatingHeader } from '../../components/common/FloatingHeader';
 import { PageHeading } from '../../components/common/PageHeading';
@@ -31,11 +32,7 @@ export default function AdminLayout() {
   }, [isLoggedIn, role, sessionLoading, navigate]);
 
   if (sessionLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)]">
-        <RefreshCw className="animate-spin text-gray-400" size={30} />
-      </div>
-    );
+    return <FullPageLoading />;
   }
 
   if (!isLoggedIn || role !== 'admin') return null;

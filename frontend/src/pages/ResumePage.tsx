@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useState, useCallback } from 'react';
+import { FullPageLoading } from '../components/common/PageLoading';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
 import EditorPage from './EditorPage';
 import { SharedResumeView } from '../components/share/SharedResumeView';
 import { ErrorAccessPage } from '../components/common/ErrorAccessPage';
@@ -23,16 +23,6 @@ export default function ResumePage() {
   const [sharedData, setSharedData] = useState<SharedResumeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [requireLogin, setRequireLogin] = useState(false);
-
-  useLayoutEffect(() => {
-    document.documentElement.classList.add('resume-route-fullscreen');
-    document.body.classList.add('resume-route-fullscreen');
-
-    return () => {
-      document.documentElement.classList.remove('resume-route-fullscreen');
-      document.body.classList.remove('resume-route-fullscreen');
-    };
-  }, []);
 
   const determineView = useCallback(async () => {
     // No resumeId: create new resume (owner mode)
@@ -103,14 +93,7 @@ export default function ResumePage() {
 
   // Loading state
   if (viewMode === 'loading') {
-    return (
-      <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 text-[var(--theme-accent)] animate-spin" />
-          <span className="text-sm text-gray-500">{t('loadResume')}</span>
-        </div>
-      </div>
-    );
+    return <FullPageLoading label={t('loadResume')} />;
   }
 
   // Error state

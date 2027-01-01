@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExportProgressDock } from '../components/common/ExportProgressDock';
+import { FullPageLoading } from '../components/common/PageLoading';
 import { ResumeProvider, AppProvider, HistoryProvider, useResume, useAppUI } from '../context/ResumeContext';
 import { useDocumentExport } from '../hooks/useDocumentExport';
 import { useExportPNG } from '../hooks/useExportPNG';
@@ -127,20 +128,18 @@ function EditorContent({ resumeId }: { resumeId?: string }) {
     }
   }, [activeAiTask, confirm, diagnosis, releaseAiTask, requestAiTask, showToast, t, isLoggedIn]);
 
+  const ready = dataReady && settingsApplied;
   return (
     <div id="editor-root" className="theme-transition-target h-screen flex flex-col overflow-hidden">
       <FontPreloader fontFamilyId={ui.theme.typography.fontFamily} />
-
-
-
-
+      {!ready && <FullPageLoading label={t('resume:loadResume')} />}
       {/* Main content */}
       <div
         id="editor-main-content"
         className="theme-transition-target flex-1 min-h-0 overflow-hidden transition-opacity duration-200"
         style={{ opacity: fadeIn ? 1 : 0 }}
       >
-        {dataReady && settingsApplied ? (
+        {ready && (
           <HistoryProvider>
             <EditorReadyLayout
               previewRef={previewRef}
@@ -166,13 +165,6 @@ function EditorContent({ resumeId }: { resumeId?: string }) {
               handleRunAiCheck={handleRunAiCheck}
             />
           </HistoryProvider>
-        ) : (
-          <div className="h-full flex items-center justify-center bg-slate-50">
-            <div className="flex flex-col items-center gap-4">
-              <div className="w-10 h-10 rounded-full animate-spin" style={{ border: '3px solid #e9d5ff', borderTopColor: '#8b5cf6' }} />
-              <span className="text-sm text-gray-400">{t('loadingResume')}</span>
-            </div>
-          </div>
         )}
       </div>
 

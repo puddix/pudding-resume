@@ -225,7 +225,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               setRole(data.role);
               localStorage.setItem(USERNAME_KEY, data.username);
               localStorage.setItem(ROLE_KEY, data.role);
-              // Profile will be fetched by the useEffect below
+              // Keep the loading state continuous until the token effect fetches the profile.
+              setProfileLoading(true);
             }
           }
         } else {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Loader2, RefreshCw } from 'lucide-react';
+import { CalendarDays, RefreshCw } from 'lucide-react';
 import { fetchUserActivity, type UserActivityResponse } from '../../api/usage';
 import { useTranslation } from 'react-i18next';
 
@@ -139,7 +139,6 @@ export function ResumeActivityHeatmap() {
 
       {loading && !data ? (
         <div role="status" className="flex min-h-40 items-center justify-center gap-2 text-sm text-[var(--list-muted)]">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           {t('profile.activity.loading')}
         </div>
       ) : error ? (

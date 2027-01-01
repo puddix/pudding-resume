@@ -1,10 +1,11 @@
+import { PageLoading } from '../../components/common/PageLoading';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { fetchDashboard } from '../../api/admin';
 import type { DashboardData } from '../../types/admin';
 import {
-  Users, FileText, UserPlus, Activity, RefreshCw,
+  Users, FileText, UserPlus, Activity,
   Bot, Zap, CalendarDays, Database,
 } from 'lucide-react';
 import { AdminOverviewCard, AdminPage, type AdminOverviewItem } from './adminStyles';
@@ -29,11 +30,7 @@ export default function DashboardPage() {
   }, [isLoggedIn, role]);
 
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <RefreshCw className="animate-spin text-gray-400" size={32} />
-      </div>
-    );
+    return <PageLoading className="h-64" />;
   }
 
   if (!data) return <p className="text-gray-500">{t('dashboard.loadFailed')}</p>;
