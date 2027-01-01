@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { RefreshCw, AlertCircle, HardDrive, Plus } from 'lucide-react';
+import { RefreshCw, AlertCircle, ArrowRight, HardDrive, Plus } from 'lucide-react';
 import { PageHeading } from '../components/common/PageHeading';
 import { useAuth, isLocalStorageEnabled } from '../context/AuthContext';
 import { ImportButton } from '../components/import/ImportButton';
@@ -21,7 +21,6 @@ export default function MyResumePage({ onLoadingChange }: { onLoadingChange: (lo
   const navigate = useNavigate();
   const { isLoggedIn, sessionLoading } = useAuth();
   const { t } = useTranslation(['resume', 'common', 'homepage']);
-  const showHintCard = !sessionLoading && !isLoggedIn && !isLocalStorageEnabled();
   const { page } = useParams();
   const { pathname, search, hash } = useLocation();
   const legacyPage = new URLSearchParams(search).get('page');
@@ -72,6 +71,27 @@ export default function MyResumePage({ onLoadingChange }: { onLoadingChange: (lo
 
   if (initialLoading) return null;
 
+  let description: React.ReactNode = t('list.pageDescription');
+  if (!sessionLoading && !isLoggedIn) {
+    description = isLocalStorageEnabled() ? (
+      <span className="flex items-center gap-2">
+        <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+        {t('list.localStorageEnabled')}
+      </span>
+    ) : (
+      <span className="flex items-start gap-2">
+        <HardDrive aria-hidden="true" className="h-6 w-4 shrink-0" />
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 break-normal">
+          <span className="leading-6">{t('list.localStorageHint')}</span>
+          <Link to="/settings#storage" className="inline-flex min-h-6 items-center gap-1 font-medium text-[var(--theme-accent)] underline-offset-4 hover:underline">
+            {t('list.goConfig')}
+            <ArrowRight aria-hidden="true" size={14} />
+          </Link>
+        </span>
+      </span>
+    );
+  }
+
   return (
     <>
         {error ? (
@@ -97,26 +117,11 @@ export default function MyResumePage({ onLoadingChange }: { onLoadingChange: (lo
           <div className="flex flex-col flex-auto">
             {/* Top Toolbar: Title + Actions */}
             <div className="flex-shrink-0">
-              {/* Local Storage Hint Card 鈥?only for non-logged-in users without local storage */}
-              {showHintCard && (
-                <div className="page-content mb-4">
-                  <div className="rounded-xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50/60 px-4 py-2.5 flex items-center gap-3">
-                    <HardDrive className="w-4 h-4 text-orange-400 flex-shrink-0" />
-                    <span className="flex-1 text-xs text-gray-600 truncate">{t('list.localStorageHint')}</span>
-                    <button
-                      onClick={() => navigate('/settings#storage')}
-                      className="flex-shrink-0 px-3 py-1 rounded-lg border border-orange-300 text-orange-500 text-xs font-medium hover:bg-orange-50 transition-colors active:scale-[0.97] whitespace-nowrap"
-                    >
-                      {t('list.goConfig')}
-                    </button>
-                  </div>
-                </div>
-              )}
               <div className="page-content">
                 <PageHeading
                   title={t('list.allResumes')}
                   countLabel={t('list.resumeCount', { count: totalResumeCount })}
-                  description={t('list.pageDescription')}
+                  description={description}
                 >
                   <ImportButton onImportComplete={refreshList} />
                   <button

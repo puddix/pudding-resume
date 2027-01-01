@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 interface PageHeadingProps {
   title: string;
-  description: string;
+  description: ReactNode;
   countLabel?: string;
   children?: ReactNode;
 }

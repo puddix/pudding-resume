@@ -34,8 +34,9 @@ export function useEditorLeaveGuard({ isDirty, isLoggedIn, navigate }: EditorLea
       guardPushedRef.current = true;
     }
 
-    const handlePopState = (_e: PopStateEvent) => {
-      if (leavingRef.current) return;
+    const handlePopState = (event: PopStateEvent) => {
+      // Restoring the guard after cancel or a failed save also fires popstate.
+      if (leavingRef.current || event.state?.__exitGuard) return;
 
       // If the guard entry is being popped, user is trying to leave via browser back.
       // dialogOpenRef check prevents re-entry when navigateAway() calls navigate(-2).

@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DisplayResume } from './useResumeLibrary';
 import type { ResumeMenuModel } from './useResumeMenu';
+import { createResume } from '../../api/resumes';
+import { saveResumeToLocal } from '../../utils/localStorage';
 
 const { confirm, copyResume, deleteResume, showToast } = vi.hoisted(() => ({
   confirm: vi.fn(),
@@ -11,6 +13,8 @@ const { confirm, copyResume, deleteResume, showToast } = vi.hoisted(() => ({
 }));
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+const auth = vi.hoisted(() => ({ isLoggedIn: true }));
+vi.mock('../../context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -37,8 +41,32 @@ import { useResumeActions } from './useResumeActions';
 describe('useResumeActions', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    auth.isLoggedIn = true;
     confirm.mockResolvedValue(true);
     deleteResume.mockResolvedValue(undefined);
+  });
+
+  it('prompts guests to sign in and only uploads on a new click after sign-in', async () => {
+    auth.isLoggedIn = false;
+    const resume = { id: 'local-1', name: 'Resume', source: 'local', content: {} } as DisplayResume;
+    const menu = { setMenuOpenId: vi.fn() } as unknown as ResumeMenuModel;
+    const { result, rerender } = renderHook(() => useResumeActions({
+      resumes: [resume], menu, refreshList: vi.fn(),
+      removeResumeFromList: vi.fn(), addResumeToList: vi.fn(),
+    }));
+    await result.current.handleUploadToCloud(resume.id);
+    expect(menu.setMenuOpenId).toHaveBeenCalledWith(null);
+    expect(showToast).toHaveBeenCalledWith('list.uploadLoginRequired', 'info');
+    expect(createResume).not.toHaveBeenCalled();
+    expect(saveResumeToLocal).not.toHaveBeenCalled();
+
+    auth.isLoggedIn = true;
+    rerender();
+    expect(createResume).not.toHaveBeenCalled();
+    vi.mocked(createResume).mockResolvedValue({ id: 'cloud-1' } as Awaited<ReturnType<typeof createResume>>);
+    await result.current.handleUploadToCloud(resume.id);
+    expect(createResume).toHaveBeenCalledOnce();
+    expect(saveResumeToLocal).toHaveBeenCalledWith(expect.objectContaining({ cloud_uuid: 'cloud-1' }));
   });
 
   it('removes a deleted resume from the current list without reloading it', async () => {

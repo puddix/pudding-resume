@@ -5,6 +5,8 @@ import type { ResumeData } from '../types/resume';
 import type { DisplayResume } from './my-resume/useResumeLibrary';
 
 const mocks = vi.hoisted(() => ({
+  loggedIn: true,
+  localStorageEnabled: false,
   libraryRendered: vi.fn(),
   libraryState: {
     resumes: [] as DisplayResume[],
@@ -21,8 +23,8 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ isLoggedIn: true, sessionLoading: false }),
-  isLocalStorageEnabled: () => false,
+  useAuth: () => ({ isLoggedIn: mocks.loggedIn, sessionLoading: false }),
+  isLocalStorageEnabled: () => mocks.localStorageEnabled,
 }));
 vi.mock('../components/auth/NavbarAuth', () => ({ NavbarAuth: () => null }));
 vi.mock('../components/common/LogoIcon', () => ({ default: () => null }));
@@ -108,6 +110,8 @@ function routes(initialPath = '/resumes') {
 describe('MyResumePage pagination loading', () => {
   afterEach(cleanup);
   beforeEach(() => {
+    mocks.loggedIn = true;
+    mocks.localStorageEnabled = false;
     mocks.libraryRendered.mockClear();
     mocks.libraryState.resumes = [resume];
     mocks.libraryState.loading = false;
@@ -161,6 +165,25 @@ describe('MyResumePage pagination loading', () => {
     render(routes('/resumes/page/3'));
     expect(await screen.findByText('/resumes/page/2')).toBeTruthy();
     expect(screen.getByText('2').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('shows storage setup or status in the guest subtitle and restores the signed-in description', async () => {
+    mocks.loggedIn = false;
+    const view = render(routes());
+    const setup = await screen.findByRole('link', { name: 'list.goConfig' });
+    expect(setup.getAttribute('href')).toBe('/settings#storage');
+    expect(setup.closest('p')?.textContent).toContain('list.localStorageHint');
+    expect(screen.queryByText('list.pageDescription')).toBeNull();
+
+    mocks.localStorageEnabled = true;
+    view.rerender(routes());
+    expect(screen.getByText('list.localStorageEnabled')).toBeTruthy();
+    expect(screen.queryByText('list.goConfig')).toBeNull();
+
+    mocks.loggedIn = true;
+    view.rerender(routes());
+    expect(screen.getByText('list.pageDescription')).toBeTruthy();
+    expect(screen.queryByText('list.localStorageEnabled')).toBeNull();
   });
 
   it('keeps the page toolbar mounted while another resume page loads', async () => {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { deleteResume, copyResume, updateResumeName, createResume } from '../../api/resumes';
 import { useToast } from '../../components/common/Toast';
+import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../components/common/ConfirmModal';
 import {
   deleteLocalResume, saveResumeToLocal, generateLocalId, makeResumeFileName,
@@ -25,6 +26,7 @@ export function useResumeActions({
 }: ResumeActionsOptions) {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { isLoggedIn } = useAuth();
   const confirm = useConfirm();
   const { t } = useTranslation(['resume', 'common', 'homepage']);
   const { setMenuOpenId, setRenamingId, setRenameValue, renamingId, renameValue } = menu;
@@ -142,6 +144,10 @@ export function useResumeActions({
   // Upload local resume to cloud
   const handleUploadToCloud = useCallback(async (id: string) => {
     setMenuOpenId(null);
+    if (!isLoggedIn) {
+      showToast(t('list.uploadLoginRequired'), 'info');
+      return;
+    }
     const resume = resumes.find((r) => r.id === id);
     if (!resume) return;
 
@@ -162,7 +168,7 @@ export function useResumeActions({
       const message = error instanceof Error ? error.message : t('list.uploadFailed');
       showToast(message, 'error');
     }
-  }, [resumes, setMenuOpenId, showToast, refreshList, t]);
+  }, [isLoggedIn, resumes, setMenuOpenId, showToast, refreshList, t]);
 
   // Rename handler 鈥?open rename mode
   const handleRenameStart = useCallback((id: string) => {
