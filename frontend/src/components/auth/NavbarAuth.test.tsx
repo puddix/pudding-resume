@@ -292,6 +292,7 @@ describe('NavbarAuth', () => {
     expect(authState.logout).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: '确定退出' })); });
     expect(authState.logout).toHaveBeenCalledTimes(1);
+    expect(toastMocks.showToast).toHaveBeenCalledWith('已退出登录', 'info');
     expect(screen.getByTestId('location').textContent).toBe('/');
   });
 

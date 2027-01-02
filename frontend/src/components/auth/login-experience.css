@@ -228,8 +228,7 @@
 
 .pudding-field-error:not(:empty) { padding-bottom: 8px; }
 
-.pudding-register-notice,
-.pudding-login-error.is-visible {
+.pudding-register-notice {
   padding: 10px 12px;
   margin-bottom: 16px;
   color: var(--list-muted);
@@ -238,12 +237,6 @@
   background: var(--list-subtle);
   border-radius: 8px;
   overflow-wrap: anywhere;
-}
-
-.pudding-register-notice.is-error,
-.pudding-login-error.is-visible {
-  color: var(--auth-error);
-  background: color-mix(in srgb, var(--danger) 8%, transparent);
 }
 
 .pudding-login-submit {
@@ -399,5 +392,9 @@
   font-size: 14px;
   font-weight: 600;
 }
-.pudding-alt-login:hover:not(:disabled) { color: var(--theme-accent); border-color: currentColor; }
-.pudding-alt-login:disabled { opacity: .55; }
+.pudding-alt-login:hover { color: var(--theme-accent); border-color: currentColor; }
+
+/* Keep login choices stable when a request temporarily locks the whole step. */
+.pudding-auth-content[data-login-step="email"] button:disabled {
+  opacity: 1;
+}

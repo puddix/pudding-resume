@@ -1,9 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
+import { readFileSync } from 'node:fs';
+import { startGitHub } from '../../api/identity';
 
 const mocks = vi.hoisted(() => ({ githubEnabled: false, passkeyEnabled: false, loginWithPasskey: vi.fn(), login: vi.fn(), showToast: vi.fn() }));
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => mocks }));
+vi.mock('../../api/identity', () => ({ startGitHub: vi.fn() }));
 vi.mock('../common/Toast', () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
 import { LoginModal } from './LoginModal';
 import { finishAuthTransition } from './authTransition.test-utils';
@@ -37,6 +40,42 @@ describe('two-step login', () => {
     expect(screen.queryByRole('button', { name: /通行密钥/ })).toBeNull();
     next();
     expect(screen.getByLabelText('密码')).toBeTruthy();
+  });
+
+  it.each([/GitHub/, /通行密钥/])('keeps all login buttons stable while logging in with %s', async method => {
+    mocks.githubEnabled = mocks.passkeyEnabled = true;
+    const listStyles = readFileSync('src/styles/pages/admin-list.css', 'utf8');
+    const authStyles = readFileSync('src/components/auth/login-experience.css', 'utf8');
+    render(<style>{listStyles + authStyles}</style>);
+    renderLogin();
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: '下一步' });
+    const choices = [
+      button,
+      screen.getByRole<HTMLButtonElement>('button', { name: /GitHub/ }),
+      screen.getByRole<HTMLButtonElement>('button', { name: /通行密钥/ }),
+    ];
+    const arrow = button.querySelector('svg');
+    fireEvent.click(screen.getByRole('button', { name: method }));
+    for (const choice of choices) {
+      expect(choice.disabled).toBe(true);
+      expect(getComputedStyle(choice).opacity).toBe('1');
+    }
+    expect(button.textContent).toBe('下一步');
+    expect(button.querySelector('svg')).toBe(arrow);
+    await waitFor(() => expect(button.disabled).toBe(false));
+  });
+
+  it.each([
+    { method: /GitHub/, login: vi.mocked(startGitHub), message: 'GitHub 授权未完成，请重试' },
+    { method: /通行密钥/, login: mocks.loginWithPasskey, message: '通行密钥操作未完成，请检查浏览器和设备支持后重试' },
+  ])('shows only a top toast when $method fails', async ({ method, login, message }) => {
+    mocks.githubEnabled = mocks.passkeyEnabled = true;
+    login.mockRejectedValueOnce(new Error());
+    renderLogin();
+    fireEvent.click(screen.getByRole('button', { name: method }));
+    await waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith(message, 'error'));
+    expect(mocks.showToast).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('starts a passkey login without an email when only passkeys are enabled', async () => {
@@ -124,11 +163,13 @@ describe('two-step login', () => {
     expect(screen.getByText('请输入密码', { selector: '.pudding-field-error' })).toBeTruthy();
     fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret123' } });
     fireEvent.submit(document.querySelector('form')!);
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('邮箱或密码错误'));
+    await waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith('邮箱或密码错误', 'error'));
+    expect(mocks.showToast).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(mocks.login).toHaveBeenCalledWith({ email: 'user@example.com', password: 'secret123' });
     expect((screen.getByRole('button', { name: '登录' }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: '上一步' }));
     finishAuthTransition();
-    expect(screen.getByRole('alert').textContent?.trim()).toBe('');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

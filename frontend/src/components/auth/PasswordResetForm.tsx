@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 import { api, ApiError } from '../../utils/api';
+import { useToast } from '../common/Toast';
 import { AuthField, AuthSubmit } from './AuthForm';
 import { AuthHeading } from './AuthShell';
 import { useAuthContentTransition } from './useAuthContentTransition';
@@ -19,7 +20,9 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
   const [ticket, setTicket] = useState('');
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const [error, setError] = useState<string | Error>('');
+  const { showToast } = useToast();
+  const reportFailure = (caught: unknown) =>
+    showToast(caught instanceof Error && caught.message ? caught.message : t('reset.failed'), 'error');
   const emailRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -33,9 +36,9 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
   const sendCode = async () => {
     if (busy || exiting || cooldown > 0) return;
     if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email.trim())) {
-      setError('login.invalidEmail'); return;
+      showToast(t('login.invalidEmail'), 'error'); return;
     }
-    setBusy(true); setError('');
+    setBusy(true);
     try {
       const result = await api.post<{ retry_after: number }>('/api/auth/password-reset/code', { email: email.trim() });
       setCooldown(result.retry_after || 60);
@@ -43,7 +46,7 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
       else transition(() => { setSent(true); setCode(''); });
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 429) setCooldown(60);
-      setError(caught instanceof Error ? caught : 'reset.failed');
+      reportFailure(caught);
     } finally { setBusy(false); }
   };
 
@@ -52,20 +55,20 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
     if (busy || exiting) return;
     if (!sent) { await sendCode(); return; }
     if (!ticket) {
-      if (!/^\d{6}$/.test(code)) { setError('reset.codeRequired'); return; }
-      setBusy(true); setError('');
+      if (!/^\d{6}$/.test(code)) { showToast(t('reset.codeRequired'), 'error'); return; }
+      setBusy(true);
       try {
         const result = await api.post<{ reset_ticket: string }>('/api/auth/password-reset/verify', { email: email.trim(), code });
-        if (!result.reset_ticket) { setError('reset.failed'); return; }
+        if (!result.reset_ticket) { showToast(t('reset.failed'), 'error'); return; }
         transition(() => { setTicket(result.reset_ticket); setCode(''); });
-      } catch (caught) { setError(caught instanceof Error ? caught : 'reset.failed'); }
+      } catch (caught) { reportFailure(caught); }
       finally { setBusy(false); }
       return;
     }
     const bytes = new TextEncoder().encode(password).length;
-    if (Array.from(password).length < 6 || bytes > 72) { setError('reset.passwordLength'); return; }
-    if (password !== confirmation) { setError('register.passwordMismatch'); return; }
-    setBusy(true); setError('');
+    if (Array.from(password).length < 6 || bytes > 72) { showToast(t('reset.passwordLength'), 'error'); return; }
+    if (password !== confirmation) { showToast(t('register.passwordMismatch'), 'error'); return; }
+    setBusy(true);
     try {
       await api.post('/api/auth/password-reset', { email: email.trim(), reset_ticket: ticket, new_password: password });
       transition(() => onSuccess(email.trim()));
@@ -73,7 +76,7 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
       if (caught instanceof ApiError && caught.status === 410) {
         transition(() => { setTicket(''); setPassword(''); setConfirmation(''); setCode(''); });
       }
-      setError(caught instanceof Error ? caught : 'reset.failed');
+      reportFailure(caught);
     } finally { setBusy(false); }
   };
 
@@ -146,7 +149,7 @@ export function PasswordResetForm({ email: initialEmail, onBack, onSuccess }: Pr
             />
           </>
         )}
-        <AuthSubmit busy={busy} disabled={exiting} error={error}>
+        <AuthSubmit busy={busy} disabled={exiting}>
           {t(busy ? 'reset.processing' : ticket ? 'reset.submit' : sent ? 'login.next' : 'register.sendCode')}
         </AuthSubmit>
       </form>

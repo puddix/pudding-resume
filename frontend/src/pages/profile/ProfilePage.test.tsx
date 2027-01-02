@@ -27,6 +27,7 @@ const profile = {
 };
 
 const auth = {
+  isLoggedIn: true,
   registrationConfigStatus: 'disabled',
   githubEnabled: false,
   passkeyEnabled: false,
@@ -42,7 +43,7 @@ vi.mock('../../context/AuthContext', () => ({
     const [isLoggedIn, setIsLoggedIn] = useState(true);
     return {
       ...auth,
-      isLoggedIn,
+      isLoggedIn: auth.isLoggedIn && isLoggedIn,
       async logout() {
         await auth.logout();
         setIsLoggedIn(false);
@@ -62,7 +63,7 @@ function RouteProbe() {
 function renderProfile(overrides: Partial<typeof profile> = {}, initial = '/profile') {
   vi.stubGlobal('CSS', { supports: () => true });
   auth.profile = { ...profile, ...overrides };
-  render(
+  const view = () => (
     <MemoryRouter initialEntries={[initial]}>
       <RouteProbe />
       <ToastProvider>
@@ -74,8 +75,10 @@ function renderProfile(overrides: Partial<typeof profile> = {}, initial = '/prof
           </Routes>
         </ConfirmProvider>
       </ToastProvider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+  const { rerender } = render(view());
+  return () => rerender(view());
 }
 
 afterEach(() => {
@@ -87,6 +90,7 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  auth.isLoggedIn = true;
   auth.registrationConfigStatus = 'disabled';
   auth.githubEnabled = false;
   auth.passkeyEnabled = false;
@@ -96,6 +100,21 @@ beforeEach(() => {
 });
 
 describe('ProfilePage', () => {
+  it('redirects guests with a login prompt', async () => {
+    auth.isLoggedIn = false;
+    renderProfile();
+    await screen.findByText('首页');
+    expect(screen.getByText('请先登录')).toBeInTheDocument();
+  });
+
+  it('returns home without a login prompt when the account menu signs out', async () => {
+    const rerender = renderProfile({}, '/profile?tab=redeem');
+    auth.isLoggedIn = false;
+    rerender();
+    await screen.findByText('首页');
+    expect(screen.queryByText('请先登录')).toBeNull();
+  });
+
   it.each(['/profile', '/profile?tab=security'])('keeps one loading state until bindings are ready on %s', async path => {
     auth.githubEnabled = true;
     auth.passkeyEnabled = true;

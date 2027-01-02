@@ -37,8 +37,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
   const [verificationStep, setVerificationStep] = useState(false);
   const [registrationTicket, setRegistrationTicket] = useState('');
   const [ticketEmail, setTicketEmail] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterInputField, string>>>({});
-  const [globalError, setGlobalError] = useState<string | Error>('');
+  const [invalidField, setInvalidField] = useState<RegisterInputField>();
   const [loading, setLoading] = useState(false);
   const { transition, resetTransition, exiting, contentProps } = useAuthContentTransition(open);
   const codeRef = useRef<HTMLInputElement>(null);
@@ -58,8 +57,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
     setVerificationStep(false);
     setRegistrationTicket('');
     setTicketEmail('');
-    setFieldErrors({});
-    setGlobalError('');
+    setInvalidField(undefined);
     setLoading(false);
     resetTransition();
   }, [resetTransition]);
@@ -77,13 +75,22 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
   }, [countdown]);
 
   const showFieldError = useCallback((field: RegisterInputField, key: string) => {
-    setFieldErrors({ [field]: key });
-    setGlobalError('');
-  }, []);
+    setInvalidField(field);
+    showToast(t(key), 'error');
+  }, [showToast, t]);
+
+  const configErrorShown = useRef(false);
+  useEffect(() => {
+    if (!open || registrationConfigStatus !== 'error') {
+      configErrorShown.current = false;
+    } else if (!configErrorShown.current) {
+      configErrorShown.current = true;
+      showToast(t('register.configUnavailable'), 'error');
+    }
+  }, [open, registrationConfigStatus, showToast, t]);
 
   const handleSendCode = useCallback(async (): Promise<boolean> => {
-    setFieldErrors({});
-    setGlobalError('');
+    setInvalidField(undefined);
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
       showFieldError('email', 'register.emailRequired');
@@ -94,7 +101,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
       return false;
     }
     if (registrationConfigStatus !== 'enabled') {
-      setGlobalError('register.configUnavailable');
+      showToast(t('register.configUnavailable'), 'error');
       return false;
     }
     setCodeSending(true);
@@ -107,10 +114,8 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
       const emailAlreadyRegistered = caught instanceof ApiError && caught.status === 409;
       if (emailAlreadyRegistered) {
         showFieldError('email', 'register.emailTaken');
-        showToast(t('register.emailTaken'), 'error');
       } else {
-        setGlobalError(caught instanceof Error ? caught : 'register.codeSendFailed');
-        showToast(caught instanceof Error ? caught.message : t('register.codeSendFailed'), 'error');
+        showToast(caught instanceof Error && caught.message ? caught.message : t('register.codeSendFailed'), 'error');
       }
       return false;
     } finally {
@@ -121,8 +126,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
   const handleSubmit = useCallback(async (event: React.FormEvent) => {
     event.preventDefault();
     if (loading || codeSending || exiting) return;
-    setFieldErrors({});
-    setGlobalError('');
+    setInvalidField(undefined);
     const trimmedUsername = username.trim();
     const trimmedEmail = email.trim();
 
@@ -138,7 +142,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
     if (password.length < 6) return showFieldError('password', 'register.passwordLength');
     if (password !== confirmPassword) return showFieldError('confirmPassword', 'register.passwordMismatch');
     if (registrationConfigStatus === 'loading' || registrationConfigStatus === 'error') {
-      return setGlobalError('register.configUnavailable');
+      return showToast(t('register.configUnavailable'), 'error');
     }
     if (registrationEmailCodeEnabled && !verificationStep) {
       if (countdown > 0) {
@@ -152,7 +156,6 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
     if (registrationEmailCodeEnabled && !/^\d{6}$/.test(code.trim())) {
       return showFieldError('code', 'register.codeRequired');
     }
-
     setLoading(true);
     try {
       let ticket = registrationTicket;
@@ -172,8 +175,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
       reset();
       onClose();
     } catch (caught) {
-      setGlobalError(caught instanceof Error ? caught : 'register.registerFailed');
-      showToast(caught instanceof Error ? caught.message : t('register.registerFailed'), 'error');
+      showToast(caught instanceof Error && caught.message ? caught.message : t('register.registerFailed'), 'error');
       setLoading(false);
     }
   }, [
@@ -203,13 +205,13 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
                 id="register-username"
                 label={t('register.username')}
                 icon={UserRound}
-                errorKey={fieldErrors.username}
+                aria-invalid={invalidField === 'username'}
                 name="nickname"
                 type="text"
                 value={username}
                 onChange={(event) => {
                   setUsername(event.target.value);
-                  setFieldErrors((current) => ({ ...current, username: undefined }));
+                  if (invalidField === 'username') setInvalidField(undefined);
                 }}
                 placeholder={t('register.usernamePlaceholder')}
                 autoComplete="off"
@@ -218,7 +220,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
                 id="register-email"
                 label={t('register.email')}
                 icon={Mail}
-                errorKey={fieldErrors.email}
+                aria-invalid={invalidField === 'email'}
                 type="email"
                 value={email}
                 onChange={(event) => {
@@ -228,7 +230,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
                   setVerificationStep(false);
                   setRegistrationTicket('');
                   setTicketEmail('');
-                  setFieldErrors((current) => ({ ...current, email: undefined }));
+                  if (invalidField === 'email') setInvalidField(undefined);
                 }}
                 placeholder={t('register.emailPlaceholder')}
                 autoComplete="email"
@@ -239,12 +241,12 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
                 id="register-password"
                 label={t('register.password')}
                 icon={LockKeyhole}
-                errorKey={fieldErrors.password}
+                aria-invalid={invalidField === 'password'}
                 type="password"
                 value={password}
                 onChange={(event) => {
                   setPassword(event.target.value);
-                  setFieldErrors((current) => ({ ...current, password: undefined }));
+                  if (invalidField === 'password') setInvalidField(undefined);
                 }}
                 placeholder={t('register.passwordPlaceholder')}
                 autoComplete="new-password"
@@ -253,12 +255,12 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
                 id="register-confirm-password"
                 label={t('register.confirmPassword')}
                 icon={LockKeyhole}
-                errorKey={fieldErrors.confirmPassword}
+                aria-invalid={invalidField === 'confirmPassword'}
                 type="password"
                 value={confirmPassword}
                 onChange={(event) => {
                   setConfirmPassword(event.target.value);
-                  setFieldErrors((current) => ({ ...current, confirmPassword: undefined }));
+                  if (invalidField === 'confirmPassword') setInvalidField(undefined);
                 }}
                 placeholder={t('register.confirmPasswordPlaceholder')}
                 autoComplete="new-password"
@@ -272,7 +274,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
               ref={codeRef}
               label={t('register.code')}
               icon={ShieldCheck}
-              errorKey={fieldErrors.code}
+              aria-invalid={invalidField === 'code'}
               type="text"
               inputMode="numeric"
               maxLength={6}
@@ -281,7 +283,7 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
                 setCode(event.target.value.replace(/\D/g, '').slice(0, 6));
                 setRegistrationTicket('');
                 setTicketEmail('');
-                setFieldErrors((current) => ({ ...current, code: undefined }));
+                if (invalidField === 'code') setInvalidField(undefined);
               }}
               placeholder={t('register.codePlaceholder')}
               autoComplete="one-time-code"
@@ -300,11 +302,8 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
           {registrationConfigStatus === 'loading' && (
             <div className="pudding-register-notice" role="status">{t('register.configLoading')}</div>
           )}
-          {registrationConfigStatus === 'error' && (
-            <div className="pudding-register-notice is-error" role="alert">{t('register.configUnavailable')}</div>
-          )}
 
-          <AuthSubmit busy={busy} disabled={exiting || configPending} error={globalError}>
+          <AuthSubmit busy={busy} disabled={exiting || configPending}>
             {codeSending
               ? t('register.codeSending')
               : loading
@@ -321,8 +320,8 @@ export function RegisterModal({ open, onClose, onSwitchToLogin, onLanguageChange
               disabled={busy || exiting}
               onClick={() => transition(() => {
                 setVerificationStep(false);
-                setFieldErrors({});
-                setGlobalError('');
+                setInvalidField(undefined);
+
               })}
             >
               <ArrowLeft size={15} aria-hidden />

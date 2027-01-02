@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 
 const mocks = vi.hoisted(() => ({
+  registrationConfigStatus: 'enabled',
   register: vi.fn(),
   sendRegistrationCode: vi.fn(),
   verifyRegistrationCode: vi.fn(),
@@ -13,7 +14,7 @@ vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({
     register: mocks.register,
     registrationEmailCodeEnabled: true,
-    registrationConfigStatus: 'enabled',
+    registrationConfigStatus: mocks.registrationConfigStatus,
     sendRegistrationCode: mocks.sendRegistrationCode,
     verifyRegistrationCode: mocks.verifyRegistrationCode,
   }),
@@ -40,6 +41,7 @@ describe('RegisterModal email verification', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.registrationConfigStatus = 'enabled';
     mocks.verifyRegistrationCode.mockResolvedValue({
       registration_ticket: 'ticket-123',
       expires_in: 600,
@@ -49,6 +51,32 @@ describe('RegisterModal email verification', () => {
       message: 'ok',
       retry_after: 60,
     });
+  });
+
+  it('announces unavailable configuration once across rerenders', () => {
+    mocks.registrationConfigStatus = 'error';
+    const view = render(<RegisterModal open onClose={vi.fn()} onSwitchToLogin={vi.fn()} />);
+    view.rerender(<RegisterModal open onClose={vi.fn()} onSwitchToLogin={vi.fn()} />);
+    expect(mocks.showToast).toHaveBeenCalledTimes(1);
+    expect(mocks.showToast).toHaveBeenCalledWith('注册安全配置加载失败，请刷新页面后重试', 'error');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it.each(['verifyRegistrationCode', 'register'] as const)('reports a %s failure once and allows retry', async action => {
+    mocks[action].mockRejectedValueOnce(new Error('请求失败'));
+    render(<RegisterModal open onClose={vi.fn()} onSwitchToLogin={vi.fn()} />);
+    fillRegistrationDetails();
+    fireEvent.click(screen.getByRole('button', { name: '注册' }));
+    await waitFor(() => expect(document.querySelector('.pudding-auth-content.is-exiting')).toBeTruthy());
+    finishAuthTransition();
+    mocks.showToast.mockClear();
+    fireEvent.change(screen.getByLabelText('邮箱验证码'), { target: { value: '123456' } });
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: '验证并注册' });
+    fireEvent.click(submit);
+    await waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith('请求失败', 'error'));
+    expect(mocks.showToast).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('请求失败')).toBeNull();
+    expect(submit.disabled).toBe(false);
   });
 
   it('does not expose the display name as a saved login username', () => {
@@ -162,7 +190,7 @@ describe('RegisterModal email verification', () => {
     expect(document.querySelector('#login-email-error')?.textContent?.trim()).not.toBe('');
     expect(document.querySelector('#login-email')?.getAttribute('aria-invalid')).toBe('true');
     expect(document.querySelector('#login-password')).toBeNull();
-    expect(document.querySelector('.pudding-login-error')?.classList.contains('is-visible')).toBe(false);
+    expect(document.querySelector('.pudding-login-error')).toBeNull();
 
     fireEvent.change(document.querySelector('#login-email')!, { target: { value: 'user@example.com' } });
     fireEvent.submit(document.querySelector('form')!);
@@ -213,7 +241,7 @@ describe('RegisterModal email verification', () => {
     });
   });
 
-  it('shows an existing-email conflict below the email input without starting a countdown', async () => {
+  it('shows an existing-email conflict once at the top without starting a countdown', async () => {
     mocks.sendRegistrationCode.mockRejectedValue(
       new ApiError('该邮箱已被注册', 409),
     );
@@ -224,13 +252,13 @@ describe('RegisterModal email verification', () => {
     fireEvent.click(screen.getByRole('button', { name: '注册' }));
 
     await waitFor(() => {
-      expect(document.querySelector('#register-email-error')?.textContent?.trim())
-        .toBe('该邮箱已被注册');
+      expect(mocks.showToast).toHaveBeenCalledWith('该邮箱已被注册', 'error');
     });
     expect(emailInput.getAttribute('aria-invalid')).toBe('true');
     expect(document.querySelector('#register-code')).toBeNull();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '注册' }).disabled).toBe(false);
-    expect(mocks.showToast).toHaveBeenCalledWith('该邮箱已被注册', 'error');
+    expect(mocks.showToast).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('该邮箱已被注册')).toBeNull();
   });
 
   it('stays on registration details and reports a permanent email delivery failure', async () => {
@@ -248,7 +276,7 @@ describe('RegisterModal email verification', () => {
     expect(document.querySelector('#register-email')).not.toBeNull();
     expect(document.querySelector('#register-code')).toBeNull();
     expect(document.querySelector('.pudding-auth-content')?.classList.contains('is-exiting')).toBe(false);
-    expect(screen.getByText('验证码邮件发送失败，请稍后重试')).not.toBeNull();
+    expect(screen.queryByText('验证码邮件发送失败，请稍后重试')).toBeNull();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '注册' }).disabled).toBe(false);
   });
 });

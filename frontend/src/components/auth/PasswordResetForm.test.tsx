@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
-const mocks = vi.hoisted(() => ({ post: vi.fn() }));
+const mocks = vi.hoisted(() => ({ post: vi.fn(), showToast: vi.fn() }));
+vi.mock('../common/Toast', () => ({ useToast: () => mocks }));
 vi.mock('../../utils/api', async (original) => ({ ...await original<object>(), api: { post: mocks.post } }));
 import { PasswordResetForm } from './PasswordResetForm';
 import { waitForAuthTransition } from './authTransition.test-utils';
@@ -30,9 +31,14 @@ describe('password reset', () => {
     fireEvent.change(screen.getByLabelText('新密码'), { target: { value: 'new-secret' } });
     fireEvent.change(screen.getByLabelText('确认新密码'), { target: { value: 'different' } });
     fireEvent.submit(document.querySelector('form')!);
-    expect(screen.getByRole('alert').textContent).toBe('两次输入的密码不一致');
+    expect(mocks.showToast).toHaveBeenCalledWith('两次输入的密码不一致', 'error');
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(mocks.post).toHaveBeenCalledTimes(2);
     fireEvent.change(screen.getByLabelText('确认新密码'), { target: { value: 'new-secret' } });
+    mocks.post.mockRejectedValueOnce(new Error('重置失败'));
+    fireEvent.submit(document.querySelector('form')!);
+    await waitFor(() => expect(mocks.showToast).toHaveBeenLastCalledWith('重置失败', 'error'));
+    expect(success).not.toHaveBeenCalled();
     fireEvent.submit(document.querySelector('form')!);
     await waitForAuthTransition();
     expect(success).toHaveBeenCalledWith('user@example.com');
@@ -42,7 +48,8 @@ describe('password reset', () => {
     mocks.post.mockRejectedValue(new Error('密码找回服务暂不可用，请联系管理员'));
     render(<PasswordResetForm email="user@example.com" onBack={vi.fn()} onSuccess={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: '获取验证码' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('暂不可用'));
+    await waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith(expect.stringContaining('暂不可用'), 'error'));
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByLabelText('新密码')).toBeNull();
     expect((screen.getByRole('button', { name: '获取验证码' }) as HTMLButtonElement).disabled).toBe(false);
   });
@@ -54,7 +61,8 @@ describe('password reset', () => {
     expect(screen.getByLabelText('邮箱验证码')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('邮箱验证码'), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: '下一步' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('验证码错误'));
+    await waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith('验证码错误或已过期', 'error'));
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByLabelText('新密码')).toBeNull();
     expect((screen.getByRole('button', { name: '下一步' }) as HTMLButtonElement).disabled).toBe(false);
   });

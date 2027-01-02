@@ -33,7 +33,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
           className="admin-input"
           data-password={isPassword || undefined}
           type={isPassword && visible ? 'text' : type}
-          aria-invalid={Boolean(errorKey)}
+          aria-invalid={input['aria-invalid'] ?? Boolean(errorKey)}
           aria-describedby={`${id}-error`}
         />
         {isPassword && (
@@ -55,21 +55,15 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
   );
 });
 
-export function AuthSubmit({ busy, disabled, error, children }: {
+export function AuthSubmit({ busy, disabled, children }: {
   busy: boolean;
   disabled: boolean;
-  error: string | Error;
   children: ReactNode;
 }) {
-  const { t } = useTranslation('auth');
-  const message = error instanceof Error ? error.message : error && t(error);
   return (
-    <>
-      <div className={`pudding-login-error ${message ? 'is-visible' : ''}`} role="alert">{message}</div>
-      <button className="pudding-login-submit" type="submit" disabled={busy || disabled}>
-        {children}
-        {busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <ArrowRight size={17} aria-hidden />}
-      </button>
-    </>
+    <button className="pudding-login-submit" type="submit" disabled={busy || disabled}>
+      {children}
+      {busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <ArrowRight size={17} aria-hidden />}
+    </button>
   );
 }

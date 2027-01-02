@@ -41,6 +41,7 @@ export default function ProfilePage() {
   const [editOpen, setEditOpen] = useState(false);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const endingSession = useRef(false);
+  const enteredWhileLoggedIn = useRef(false);
 
   const endSession = async (reason: 'password' | 'deactivate') => {
     // Auth state can update before the router commits the intentional redirect.
@@ -59,12 +60,17 @@ export default function ProfilePage() {
     navigate('/', { replace: true });
   };
 
-  // Auth guard: redirect to home if not logged in
   useEffect(() => {
-    if (!sessionLoading && !isLoggedIn && !endingSession.current) {
-      showToast(t('profile.pleaseLogin'), 'error');
-      navigate('/', { replace: true });
+    if (sessionLoading || endingSession.current) return;
+    if (isLoggedIn) {
+      enteredWhileLoggedIn.current = true;
+      return;
     }
+    // The account menu already announces logout before its redirect commits.
+    if (!enteredWhileLoggedIn.current) {
+      showToast(t('profile.pleaseLogin'), 'error');
+    }
+    navigate('/', { replace: true });
   }, [isLoggedIn, navigate, sessionLoading, showToast, t]);
 
   // Keep the existing loader until the first layout has all its variable-height rows.

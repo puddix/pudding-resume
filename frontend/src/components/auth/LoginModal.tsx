@@ -24,10 +24,10 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
-  const [globalError, setGlobalError] = useState<string | Error>('');
   const [loading, setLoading] = useState(false);
   const { transition, resetTransition, exiting, contentProps } = useAuthContentTransition(open);
   const [step, setStep] = useState<LoginField>('email');
+  const passwordLoading = loading && step === 'password';
   const [resettingPassword, setResettingPassword] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -40,7 +40,6 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
     setEmail('');
     setPassword('');
     setFieldErrors({});
-    setGlobalError('');
     setLoading(false);
     resetTransition();
     setStep('email');
@@ -55,7 +54,6 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
     event.preventDefault();
     if (loading || exiting) return;
     setFieldErrors({});
-    setGlobalError('');
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail) {
@@ -85,8 +83,7 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
         onClose();
       }, 420);
     } catch (caught) {
-      setGlobalError(caught instanceof Error ? caught : 'login.loginFailed');
-      showToast(caught instanceof Error ? caught.message : t('login.loginFailed'), 'error');
+      showToast(caught instanceof Error && caught.message ? caught.message : t('login.loginFailed'), 'error');
       setLoading(false);
     }
   }, [email, loading, login, onClose, password, reset, showToast, step, exiting, transition, t]);
@@ -95,19 +92,17 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
     setStep('email');
     setPassword('');
     setFieldErrors({});
-    setGlobalError('');
   });
 
   async function alternative(method: 'github' | 'passkey') {
     setLoading(true);
-    setGlobalError('');
     try {
       if (method === 'github') return await startGitHub(false);
       await loginWithPasskey();
       showToast(t('login.loginSuccess'), 'success');
       onClose();
     } catch {
-      setGlobalError(method === 'github' ? 'methods.failed' : 'methods.passkeyFailed');
+      showToast(t(method === 'github' ? 'methods.failed' : 'methods.passkeyFailed'), 'error');
     } finally {
       setLoading(false);
     }
@@ -125,14 +120,13 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
             setEmail(resetEmail);
             setPassword('');
             setFieldErrors({});
-            setGlobalError('');
             setResettingPassword(false);
             setStep('password');
             showToast(t('reset.success'), 'success');
           }}
         />
       ) : (
-        <div {...contentProps}>
+        <div {...contentProps} data-login-step={step}>
           <AuthHeading
             title={t(step === 'email' ? 'login.accountTitle' : 'login.passwordTitle')}
             description={step === 'email' ? t('login.welcomeDescription') : t('login.passwordDescription', { email })}
@@ -172,7 +166,6 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
                 onChange={(event) => {
                   setPassword(event.target.value);
                   setFieldErrors({});
-                  setGlobalError('');
                 }}
                 placeholder={t('login.passwordPlaceholder')}
                 autoComplete="current-password"
@@ -183,7 +176,6 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
                     onClick={() => transition(() => {
                       setPassword('');
                       setFieldErrors({});
-                      setGlobalError('');
                       setResettingPassword(true);
                     })}
                   >
@@ -192,8 +184,8 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
                 }
               />
             )}
-            <AuthSubmit busy={loading} disabled={exiting} error={globalError}>
-              {loading ? t('login.loading') : t(step === 'email' ? 'login.next' : 'login.submit')}
+            <AuthSubmit busy={passwordLoading} disabled={loading || exiting}>
+              {passwordLoading ? t('login.loading') : t(step === 'email' ? 'login.next' : 'login.submit')}
             </AuthSubmit>
           </form>
 
