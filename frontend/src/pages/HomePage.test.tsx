@@ -51,14 +51,23 @@ it('keeps the intro playing through clicks, scrolling, touch and keyboard input'
   expect(container.querySelector('.home-intro')).toBe(intro);
 });
 
-it('removes the intro after landing', () => {
+it('unlocks the page after the cover fades while the mascot is still landing', () => {
   vi.useFakeTimers();
   try {
     vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
     const { container } = render(<MemoryRouter><HomePage /></MemoryRouter>);
-    expect(container.querySelector('.home-intro')).toBeTruthy();
+    const intro = container.querySelector('.home-intro')!;
+    expect(intro.hasAttribute('data-cover')).toBe(true);
+    act(() => vi.advanceTimersByTime(2850));
+    fireEvent(intro, Object.assign(new Event('animationend', { bubbles: true }), {
+      animationName: 'intro-fade',
+    }));
+    expect(intro.hasAttribute('data-cover')).toBe(false);
+    expect(container.querySelector('.home-intro')).toBe(intro);
     expect(container.querySelector('.paper-art')?.hasAttribute('data-intro')).toBe(true);
-    act(() => vi.advanceTimersByTime(3750));
+    fireEvent(container.querySelector('.intro-mascot')!, Object.assign(new Event('animationend', { bubbles: true }), {
+      animationName: 'pudding-land',
+    }));
     expect(container.querySelector('.home-intro')).toBeNull();
     expect(container.querySelector('.paper-art')?.hasAttribute('data-intro')).toBe(false);
   } finally {

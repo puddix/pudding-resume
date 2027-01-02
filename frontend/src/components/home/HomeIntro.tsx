@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PuddingSticker } from '../common/PuddingSticker';
 import '../../styles/pages/homepage/intro.css';
 
@@ -17,6 +17,7 @@ const stickers = [
 
 export default function HomeIntro({ finish }: { finish: () => void }) {
   const layer = useRef<HTMLDivElement>(null);
+  const [coverVisible, setCoverVisible] = useState(true);
 
   useLayoutEffect(() => {
     const root = layer.current!;
@@ -24,15 +25,18 @@ export default function HomeIntro({ finish }: { finish: () => void }) {
     function placeMascot() {
       const { left, top, width, height } = art.getBoundingClientRect();
       const source = root.querySelector<HTMLElement>('.intro-mascot')!;
-      root.style.setProperty('--dx', (left + width / 2 - root.clientWidth / 2) + 'px');
-      root.style.setProperty('--dy', (top + height / 2 - root.clientHeight / 2) + 'px');
+      // Both rectangles move with the scroll container, including during resize.
+      const bounds = root.getBoundingClientRect();
+      root.style.setProperty('--dx', (left + width / 2 - bounds.left - bounds.width / 2) + 'px');
+      root.style.setProperty('--dy', (top + height / 2 - bounds.top - bounds.height / 2) + 'px');
       root.style.setProperty('--zoom', String(width / source.offsetWidth));
     }
     placeMascot();
     const observer = new ResizeObserver(placeMascot);
     observer.observe(root);
     observer.observe(art.parentElement!);
-    const timeout = window.setTimeout(finish, 3750);
+    // Allow for slow first paints, but recover if animation events never arrive.
+    const timeout = window.setTimeout(finish, 6000);
     return () => {
       window.clearTimeout(timeout);
       observer.disconnect();
@@ -40,7 +44,16 @@ export default function HomeIntro({ finish }: { finish: () => void }) {
   }, [finish]);
 
   return (
-    <div className="home-intro" aria-hidden="true" ref={layer}>
+    <div
+      className="home-intro"
+      aria-hidden="true"
+      ref={layer}
+      data-cover={coverVisible || undefined}
+      onAnimationEnd={event => {
+        if (event.animationName === 'intro-fade') setCoverVisible(false);
+        if (event.animationName === 'pudding-land') finish();
+      }}
+    >
       <div className="intro-sheet">
         {stickers.map(([x, y, angle, path, highlight], i) => (
           <svg key={path} viewBox="-75 -75 150 150" style={{

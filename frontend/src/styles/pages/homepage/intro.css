@@ -1,10 +1,17 @@
+.app-layout > main:has(.home-intro) { position: relative; }
+.app-layout > main:has(.home-intro[data-cover]) { overflow-y: hidden; }
 .home-intro {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 60;
+  z-index: 1;
+  pointer-events: none;
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+.home-intro[data-cover] {
+  z-index: 60;
+  pointer-events: auto;
 }
 .home-intro::before {
   content: '';
@@ -50,7 +57,6 @@
   animation: intro-rays .66s 2.18s both;
 }
 .intro-sheet i:nth-of-type(even) { background: #39342f; width: 6%; }
-.app-layout > main:has(.home-intro) { overflow-y: hidden; }
 .paper-art[data-intro] { visibility: hidden; }
 .home-intro + .paper-hero .paper-title { animation: intro-show .5s 2.45s backwards; }
 .home-intro + .paper-hero .paper-letter { animation: intro-show .55s 2.6s backwards; }
