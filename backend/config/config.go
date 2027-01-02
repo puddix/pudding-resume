@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"net"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -15,6 +16,10 @@ const defaultDevelopmentJWTSecret = "pudding-resume-dev-secret-change-in-product
 
 // Config holds all configuration for the application.
 type Config struct {
+	GitHubEnabled, PasskeyEnabled                    bool
+	GitHubClientID, GitHubClientSecret, GitHubOrigin string
+	PasskeyRPID, PasskeyRPName, PasskeyOrigin        string
+
 	AppEnv        string
 	ServerPort    string
 	CookieSecure  bool
@@ -97,7 +102,17 @@ func Load() *Config {
 		dbPassword = ""
 	}
 	return &Config{
-		AppEnv:        appEnv,
+		AppEnv: appEnv,
+
+		GitHubEnabled:      getEnvBool("GITHUB_OAUTH_ENABLED", false),
+		GitHubClientID:     getEnv("GITHUB_CLIENT_ID", ""),
+		GitHubClientSecret: getEnv("GITHUB_CLIENT_SECRET", ""),
+		GitHubOrigin:       getEnv("GITHUB_ORIGIN", ""),
+		PasskeyEnabled:     getEnvBool("PASSKEY_ENABLED", false),
+		PasskeyRPID:        getEnv("PASSKEY_RP_ID", ""),
+		PasskeyRPName:      getEnv("PASSKEY_RP_NAME", "Pudding Resume"),
+		PasskeyOrigin:      getEnv("PASSKEY_ORIGIN", ""),
+
 		ServerPort:    getEnv("SERVER_PORT", "8080"),
 		CookieSecure:  getEnvBool("COOKIE_SECURE", false),
 		LogLevel:      strings.ToLower(getEnv("LOG_LEVEL", "info")),
@@ -159,6 +174,19 @@ func Load() *Config {
 // Validate rejects development-only defaults when running in production.
 func (c *Config) Validate() error {
 	var problems []string
+	validOrigin := func(raw string) bool {
+		u, err := url.Parse(raw)
+		return err == nil && u.Hostname() != "" && raw == u.Scheme+"://"+u.Host && (u.Scheme == "https" || (u.Scheme == "http" && u.Hostname() == "localhost"))
+	}
+	if c.GitHubEnabled && (c.GitHubClientID == "" || c.GitHubClientSecret == "" || !validOrigin(c.GitHubOrigin)) {
+		problems = append(problems, "GitHub requires GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and a valid GITHUB_ORIGIN")
+	}
+	if c.PasskeyEnabled {
+		u, err := url.Parse(c.PasskeyOrigin)
+		if err != nil || !validOrigin(c.PasskeyOrigin) || c.PasskeyRPID == "" || c.PasskeyRPName == "" || u.Hostname() != c.PasskeyRPID {
+			problems = append(problems, "PASSKEY_ORIGIN must be HTTPS (or http://localhost) with hostname matching PASSKEY_RP_ID and a nonempty PASSKEY_RP_NAME")
+		}
+	}
 	if c.LogLevel != "" && c.LogLevel != "debug" && c.LogLevel != "info" && c.LogLevel != "warn" && c.LogLevel != "error" {
 		problems = append(problems, "LOG_LEVEL must be debug, info, warn, or error")
 	}

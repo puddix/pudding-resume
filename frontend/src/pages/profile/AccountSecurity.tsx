@@ -2,6 +2,7 @@ import { CalendarDays, Clock3, KeyRound, Mail, ShieldCheck, UserRoundX } from 'l
 import { useTranslation } from 'react-i18next';
 import { workspaceCardClass } from '../../components/common/WorkspaceControls';
 import type { UserProfile } from '../../types/auth';
+import { LoginMethods } from './LoginMethods';
 import { ChangePasswordForm } from './ChangePasswordForm';
 
 const panel = `admin-list profile-panel ${workspaceCardClass}`;
@@ -19,12 +20,13 @@ export function AccountSecurity({
 
   return (
     <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+      <LoginMethods hasPassword={profile.has_password !== false} />
       <section aria-labelledby="change-password-title" className={panel}>
         <header className="admin-record-heading">
           <span className="admin-record-icon" aria-hidden><KeyRound size={19} /></span>
-          <h2 id="change-password-title">{t('profile.changePasswordTitle')}</h2>
+          <h2 id="change-password-title">{t(profile.has_password === false ? 'methods.setPassword' : 'profile.changePasswordTitle')}</h2>
         </header>
-        <ChangePasswordForm onSuccess={onPasswordChanged} />
+        <ChangePasswordForm initial={profile.has_password === false} onSuccess={onPasswordChanged} />
       </section>
 
       <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-rows-[1fr_auto]">
@@ -58,7 +60,7 @@ export function AccountSecurity({
               <h2 id="deactivate-title">{t('profile.deactivateAccount')}</h2>
               <p id="deactivate-hint">{t('profile.deactivateDescription')}</p>
             </div>
-            <button type="button" className="admin-list-control" onClick={onDeactivate}
+            <button type="button" className="admin-list-control" disabled={profile.has_password === false} onClick={onDeactivate}
               aria-haspopup="dialog" aria-describedby="deactivate-hint">
               {t('profile.deactivateAccount')}
             </button>

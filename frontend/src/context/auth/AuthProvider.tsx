@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { useToast } from '../../components/common/Toast';
+import { authenticatePasskey } from '../../api/identity';
 import { setPuddingAccount } from '../../api/pudding';
 import React,{ createContext,useCallback,useContext,useEffect,useState } from 'react';
 import { removeCloudDiagnosisCaches } from '../../hooks/useDiagnosis';
@@ -56,6 +59,9 @@ interface AuthContextType {
   /** Whether we're checking for an existing session on mount */
   sessionLoading: boolean;
   /** Login with email + password */
+  githubEnabled?: boolean;
+  passkeyEnabled?: boolean;
+  loginWithPasskey: () => Promise<void>;
   login: (req: LoginRequest) => Promise<void>;
   /** Whether registration requires a code sent to the account email address */
   registrationEmailCodeEnabled: boolean;
@@ -94,12 +100,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<string | null>(() => {
     return getAuthToken() ? localStorage.getItem(ROLE_KEY) : null;
   });
+  const [features, setFeatures] = useState<PublicConfigResponse>();
+  const [githubResult] = useState(() => new URLSearchParams(location.search).get('github'));
   const [registrationConfigStatus, setRegistrationConfigStatus] =
     useState<'loading' | 'enabled' | 'disabled' | 'error'>('loading');
   const [profile, setProfileState] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [avatarFallbackReady, setAvatarFallbackReady] = useState(false);
-  const [sessionLoading, setSessionLoading] = useState(() => !!getAuthToken() || hasStoredSessionHint());
+  const [sessionLoading, setSessionLoading] = useState(() => !!getAuthToken() || hasStoredSessionHint() || githubResult === 'success');
 
   const isLoggedIn = !!token && !!username;
   const registrationEmailCodeEnabled = registrationConfigStatus === 'enabled';
@@ -109,6 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     api.get<PublicConfigResponse>('/api/config/public')
       .then((config) => {
         if (!active) return;
+        setFeatures(config);
         setRegistrationConfigStatus(config.registration_email_code_enabled ? 'enabled' : 'disabled');
       })
       .catch(() => {
@@ -197,7 +206,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       // If there is no persisted login metadata, there is no known session to restore.
-      if (!hasStoredSessionHint()) {
+      if (!hasStoredSessionHint() && githubResult !== 'success') {
         if (!cancelled) {
           setSessionLoading(false);
         }
@@ -351,6 +360,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         avatarPending: isLoggedIn && !avatar && !avatarFallbackReady,
         sessionLoading,
         login,
+        githubEnabled: !!features?.github_enabled,
+        passkeyEnabled: !!features?.passkey_enabled,
+        loginWithPasskey: async () => {
+          const res = await authenticatePasskey();
+          persist(res.token, res.username, res.role);
+        },
         registrationEmailCodeEnabled,
         registrationConfigStatus,
         sendRegistrationCode,
@@ -361,7 +376,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile,
       }}
     >
+      {githubResult && !sessionLoading && <GitHubNotice result={githubResult} loggedIn={isLoggedIn} />}
       {children}
     </AuthContext.Provider>
   );
+}
+
+function GitHubNotice({ result, loggedIn }: { result: string; loggedIn: boolean }) {
+  const { showToast } = useToast();
+  const { t } = useTranslation('auth');
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('github')) return;
+    url.searchParams.delete('github');
+    history.replaceState(history.state, '', url);
+    const ok = loggedIn && (result === 'success' || result === 'linked');
+    const reason = ok || ['existing', 'email', 'conflict'].includes(result) ? result : 'failed';
+    showToast(t(`methods.${reason}`), ok ? 'success' : 'error');
+  }, [result, loggedIn, showToast, t]);
+  return null;
 }

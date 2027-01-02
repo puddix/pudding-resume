@@ -337,6 +337,25 @@ Admins can edit prompts at `/admin/ai-prompts` for polishing, translation, diagn
 | `VITE_API_BASE` | API base URL. Leave empty for same-origin deployment | (empty) |
 | `VITE_FONT_BASE_URL` | Initial/fallback font CDN base URL for browser loading | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
 
+### Optional sign-in methods
+
+Email and password remain available. GitHub and passkeys are independently disabled by default. Edit `backend/.env` for local development or the root `.env` for Compose. Restart the backend or recreate its container. Startup migrations add the identity, passkey and temporary verification tables.
+
+```dotenv
+GITHUB_OAUTH_ENABLED=true
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GITHUB_ORIGIN=https://resume.example.com
+PASSKEY_ENABLED=true
+PASSKEY_RP_ID=resume.example.com
+PASSKEY_RP_NAME=Pudding Resume
+PASSKEY_ORIGIN=https://resume.example.com
+```
+
+- [Create a GitHub OAuth App](https://github.com/settings/applications/new) and fill in the client ID and secret on the server. Set the callback URL to `https://resume.example.com/api/auth/github/callback`. Proxy `/api` on the same site to the backend. GitHub sign-in requests `user:email` and creates accounts with verified primary email addresses. If the email is registered, sign in first and link GitHub in account security.
+- Use the browser origin without a path or trailing slash. Use HTTPS in production and include the origin in `ALLOWED_ORIGINS`. Local development can use `http://localhost:5173` and RP ID `localhost`. The RP ID must match the hostname without scheme or port. Changing it makes existing passkeys unusable.
+- Add passkeys in account security after signing in. GitHub users can set their first password there, which is required before account deletion. Ensure users have another sign-in method before disabling a provider.
+
 ## 📦 Build
 
 ### Frontend

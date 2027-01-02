@@ -24,6 +24,8 @@ export interface VerifyRegistrationCodeResponse {
 
 export interface PublicConfigResponse {
   registration_email_code_enabled: boolean;
+  github_enabled?: boolean;
+  passkey_enabled?: boolean;
 }
 
 export interface AuthResponse {
@@ -39,6 +41,7 @@ export interface ErrorResponse {
 
 /** User profile returned from GET /api/user/profile */
 export interface UserProfile {
+  has_password?: boolean;
   id: string;
   username: string;
   email: string;

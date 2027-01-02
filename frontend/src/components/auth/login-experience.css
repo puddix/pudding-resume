@@ -387,3 +387,17 @@
     transition-duration: 1ms !important;
   }
 }
+
+.pudding-alt-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #8885);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pudding-alt-login:hover:not(:disabled) { color: var(--theme-accent); border-color: currentColor; }
+.pudding-alt-login:disabled { opacity: .55; }

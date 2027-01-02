@@ -74,7 +74,7 @@ func permanentlyDeleteUser(tx *gorm.DB, userID string) error {
 		&models.UserDailyStats{},
 		&models.UserStats{},
 		&models.UserQuota{},
-		&models.UserPreference{},
+		&models.UserPreference{}, &models.UserIdentity{}, &models.UserPasskey{}, &models.AuthFlow{},
 	}
 	for _, model := range deleteByUserID {
 		if err := tx.Unscoped().Where("user_id = ?", userID).Delete(model).Error; err != nil {

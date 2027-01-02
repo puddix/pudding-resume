@@ -60,7 +60,7 @@ func Init(cfg *config.Config) {
 	// Auto-migrate: GORM will create tables if they don't exist.
 	// Note: the database itself must be created manually beforehand.
 	if err := DB.AutoMigrate(
-		&models.User{}, &models.UserPreference{},
+		&models.User{}, &models.UserPreference{}, &models.UserIdentity{}, &models.UserPasskey{}, &models.AuthFlow{},
 		&models.AIUsageLog{}, &models.AIPrompt{}, &models.AIPromptVersion{},
 		&models.PuddingWallet{}, &models.PuddingTransaction{}, &models.PuddingPrice{},
 		&models.Resume{}, &models.ResumeShare{},

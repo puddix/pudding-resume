@@ -260,38 +260,8 @@ func Register(cfg *config.Config, emailCodes ...EmailCodeService) gin.HandlerFun
 				Password:        hashedPassword,
 				EmailVerifiedAt: emailVerifiedAt,
 			}
-			if err := tx.Create(&user).Error; err != nil {
-				return err
-			}
+			return initializeUser(tx, &user)
 
-			if err := createPuddingWallet(tx, user.ID); err != nil {
-				return err
-			}
-			pref := models.UserPreference{
-				UserID:    user.ID,
-				ThemeMode: "system",
-				Language:  "zh-CN",
-			}
-			if err := tx.Create(&pref).Error; err != nil {
-				return err
-			}
-
-			quota := models.UserQuota{
-				UserID:     user.ID,
-				MaxResumes: 10,
-			}
-			if err := tx.Create(&quota).Error; err != nil {
-				return err
-			}
-
-			stats := models.UserStats{
-				UserID: user.ID,
-			}
-			if err := tx.Create(&stats).Error; err != nil {
-				return err
-			}
-
-			return nil
 		})
 		if err != nil {
 			if message, conflict := registrationConflictMessage(err); conflict {
@@ -359,22 +329,7 @@ func Login(cfg *config.Config) gin.HandlerFunc {
 			return
 		}
 
-		// Record last login time
-		now := time.Now()
-		database.DB.Model(&user).Update("last_login_at", now)
-
-		// Generate access + refresh token pair, set cookie
-		accessToken, err := generateAndSetTokens(c, &user, cfg)
-		if err != nil {
-			respondError(c, http.StatusInternalServerError, "服务器内部错误")
-			return
-		}
-
-		c.JSON(http.StatusOK, AuthResponse{
-			Token:    accessToken,
-			Username: user.Username,
-			Role:     user.Role,
-		})
+		completeLogin(c, cfg, user)
 	}
 }
 
@@ -609,4 +564,58 @@ func extractAuthClaimsFromContext(c *gin.Context, secret string) (*utils.Claims,
 	}
 
 	return claims, ""
+}
+
+func initializeUser(tx *gorm.DB, user *models.User) error {
+	if err := tx.Create(user).Error; err != nil {
+		return err
+	}
+
+	if err := createPuddingWallet(tx, user.ID); err != nil {
+		return err
+	}
+	pref := models.UserPreference{
+		UserID:    user.ID,
+		ThemeMode: "system",
+		Language:  "zh-CN",
+	}
+	if err := tx.Create(&pref).Error; err != nil {
+		return err
+	}
+
+	quota := models.UserQuota{
+		UserID:     user.ID,
+		MaxResumes: 10,
+	}
+	if err := tx.Create(&quota).Error; err != nil {
+		return err
+	}
+
+	stats := models.UserStats{
+		UserID: user.ID,
+	}
+	if err := tx.Create(&stats).Error; err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func completeLogin(c *gin.Context, cfg *config.Config, user models.User) {
+	// Record last login time
+	now := time.Now()
+	database.DB.Model(&user).Update("last_login_at", now)
+
+	// Generate access + refresh token pair, set cookie
+	accessToken, err := generateAndSetTokens(c, &user, cfg)
+	if err != nil {
+		respondError(c, http.StatusInternalServerError, "服务器内部错误")
+		return
+	}
+
+	c.JSON(http.StatusOK, AuthResponse{
+		Token:    accessToken,
+		Username: user.Username,
+		Role:     user.Role,
+	})
 }

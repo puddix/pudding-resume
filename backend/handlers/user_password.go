@@ -37,7 +37,7 @@ func ChangePassword(c *gin.Context) {
 	}
 
 	// Verify old password
-	if !utils.CheckPassword(req.OldPassword, user.Password) {
+	if user.Password != "" && !utils.CheckPassword(req.OldPassword, user.Password) {
 		respondError(c, http.StatusBadRequest, "原密码错误")
 		return
 	}
@@ -50,10 +50,11 @@ func ChangePassword(c *gin.Context) {
 	}
 
 	// Update password AND increment token_version (invalidate all existing sessions)
-	if err := database.DB.Model(&models.User{}).Where("id = ?", userID).Updates(map[string]any{
+	result := database.DB.Model(&models.User{}).Where("id = ? AND token_version = ?", userID, user.TokenVersion).Updates(map[string]any{
 		"password":      hashedPassword,
 		"token_version": gorm.Expr("token_version + 1"),
-	}).Error; err != nil {
+	})
+	if result.Error != nil || result.RowsAffected != 1 {
 		respondError(c, http.StatusInternalServerError, "密码修改失败，请稍后重试")
 		return
 	}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { api } from '../../utils/api';
 
-export function ChangePasswordForm({ onSuccess }: { onSuccess: () => Promise<void> }) {
+export function ChangePasswordForm({ onSuccess, initial }: { initial?: boolean; onSuccess: () => Promise<void> }) {
   const { t } = useTranslation('auth');
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -17,7 +17,7 @@ export function ChangePasswordForm({ onSuccess }: { onSuccess: () => Promise<voi
     if (saving) return;
     setError('');
 
-    if (!oldPassword) {
+    if (!initial && !oldPassword) {
       setError(t('profile.passwordRequired'));
       return;
     }
@@ -93,7 +93,7 @@ export function ChangePasswordForm({ onSuccess }: { onSuccess: () => Promise<voi
 
   return (
     <form onSubmit={handleSubmit} className="admin-form grid gap-4 pt-5" aria-labelledby="change-password-title">
-      {field('profile-old-password', t('profile.oldPassword'), t('profile.oldPasswordPlaceholder'), oldPassword, setOldPassword)}
+      {!initial && field('profile-old-password', t('profile.oldPassword'), t('profile.oldPasswordPlaceholder'), oldPassword, setOldPassword)}
       {field('profile-new-password', t('profile.newPassword'), t('profile.newPasswordPlaceholder'), newPassword, setNewPassword)}
       {field('profile-confirm-password', t('profile.confirmPassword'), t('profile.confirmPasswordPlaceholder'), confirmPassword, setConfirmPassword)}
 
@@ -108,7 +108,7 @@ export function ChangePasswordForm({ onSuccess }: { onSuccess: () => Promise<voi
         <p className="text-xs leading-5 text-[var(--list-muted)]">{t('profile.passwordHint')}</p>
         <button type="submit" disabled={saving} className="profile-primary ml-auto">
           {saving && <Loader2 size={16} className="animate-spin" aria-hidden />}
-          {saving ? t('profile.updatingPassword') : t('profile.changePassword')}
+          {saving ? t('profile.updatingPassword') : t(initial ? 'methods.setPassword' : 'profile.changePassword')}
         </button>
       </div>
     </form>

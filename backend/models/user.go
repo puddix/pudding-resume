@@ -11,7 +11,7 @@ type User struct {
 	ID              UUID           `json:"id" gorm:"type:uuid;primaryKey;comment:用户唯一标识（UUID v4）"`
 	Username        string         `json:"username" gorm:"size:64;not null;comment:用户名（展示用，可重复）"`
 	Email           string         `json:"email" gorm:"size:128;not null;comment:邮箱地址"`
-	Password        string         `json:"-" gorm:"size:256;not null;comment:密码哈希（json:\"-\" 禁止序列化输出）"`
+	Password        string         `json:"-" gorm:"size:256;not null;comment:密码哈希，未设置密码时为空字符串（json:\"-\" 禁止序列化输出）"`
 	Avatar          string         `json:"avatar" gorm:"size:512;comment:头像文件路径（相对于 uploads/avatars）"`
 	Role            string         `json:"role" gorm:"size:32;default:user;not null;index;comment:用户角色（user / admin）"`
 	TokenVersion    int            `json:"-" gorm:"default:0;not null;comment:令牌版本号，递增会使所有旧 token 失效"`

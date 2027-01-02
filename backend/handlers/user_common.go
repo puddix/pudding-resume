@@ -11,6 +11,7 @@ type UpdateProfileRequest struct {
 }
 
 type UserProfileResponse struct {
+	HasPassword            bool   `json:"has_password"`
 	ID                     string `json:"id"`
 	Username               string `json:"username"`
 	Email                  string `json:"email"`
@@ -56,7 +57,7 @@ type AvatarResponse struct {
 }
 
 type ChangePasswordRequest struct {
-	OldPassword string `json:"old_password" binding:"required"`
+	OldPassword string `json:"old_password"`
 	NewPassword string `json:"new_password" binding:"required"`
 }
 
@@ -112,6 +113,7 @@ func formatUserProfile(user *models.User) UserProfileResponse {
 	database.DB.Where("user_id = ?", user.ID).First(&pref)
 
 	return UserProfileResponse{
+		HasPassword:            user.Password != "",
 		ID:                     string(user.ID),
 		Username:               user.Username,
 		Email:                  user.Email,

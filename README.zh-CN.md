@@ -358,6 +358,25 @@ Redis 用于保存短期验证码、注册凭证、频率限制计数以及待�
 | `VITE_API_BASE` | API 基础路径，留空表示同源部署 | (空) |
 | `VITE_FONT_BASE_URL` | 字体 CDN 初始/回退地址（浏览器加载用） | `https://cdn.jsdelivr.net/gh/puddix/pudding-resume-fonts@v1.1.0` |
 
+### 可选登录方式
+
+邮箱密码登录始终可用。GitHub 和通行密钥默认关闭，可独立启用。本地开发修改 `backend/.env`，Compose 修改根目录 `.env`，然后重启后端或重新创建容器。后端启动时自动创建身份、通行密钥和临时验证表。
+
+```dotenv
+GITHUB_OAUTH_ENABLED=true
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GITHUB_ORIGIN=https://resume.example.com
+PASSKEY_ENABLED=true
+PASSKEY_RP_ID=resume.example.com
+PASSKEY_RP_NAME=Pudding Resume
+PASSKEY_ORIGIN=https://resume.example.com
+```
+
+- 在 [GitHub 创建 OAuth App](https://github.com/settings/applications/new)，填写客户端 ID 和密钥。回调地址设为 `https://resume.example.com/api/auth/github/callback`。确保同一站点的 `/api` 转发到后端，密钥仅放在服务端。授权范围为 `user:email`。首次登录使用 GitHub 已验证的主邮箱创建账号。如果邮箱已注册，先登录原账号，再到个人中心的账号安全页绑定 GitHub。
+- 两个 Origin 均填写浏览器访问的完整来源，不含路径或结尾斜杠。生产使用 HTTPS，确保 `ALLOWED_ORIGINS` 包含该来源。本地开发可使用 `http://localhost:5173` 和 RP ID `localhost`。RP ID 必须与通行密钥来源的主机名一致，不含协议和端口。更换 RP ID 后旧密钥无法使用。
+- 登录后在账号安全页添加一个或多个通行密钥，之后可直接在登录页使用。仅通过 GitHub 注册的用户可以在此设置首个密码。注销账号需要先设置密码。停用某种登录方式前，请确保用户有其他可用方式。
+
 ## 📦 打包构建
 
 ### 前端构建

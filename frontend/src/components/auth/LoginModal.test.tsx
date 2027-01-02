@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../utils/i18n';
 
-const mocks = vi.hoisted(() => ({ login: vi.fn(), showToast: vi.fn() }));
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ login: mocks.login }) }));
+const mocks = vi.hoisted(() => ({ githubEnabled: false, passkeyEnabled: false, loginWithPasskey: vi.fn(), login: vi.fn(), showToast: vi.fn() }));
+vi.mock('../../context/AuthContext', () => ({ useAuth: () => mocks }));
 vi.mock('../common/Toast', () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
 import { LoginModal } from './LoginModal';
 import { finishAuthTransition } from './authTransition.test-utils';
@@ -24,7 +24,29 @@ function next(email = 'user@example.com') {
 
 describe('two-step login', () => {
   beforeEach(() => vi.clearAllMocks());
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    mocks.githubEnabled = false;
+    mocks.passkeyEnabled = false;
+  });
+
+  it('keeps email available with only GitHub enabled', () => {
+    mocks.githubEnabled = true;
+    renderLogin();
+    expect(screen.getByRole('button', { name: /GitHub/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /通行密钥/ })).toBeNull();
+    next();
+    expect(screen.getByLabelText('密码')).toBeTruthy();
+  });
+
+  it('starts a passkey login without an email when only passkeys are enabled', async () => {
+    mocks.passkeyEnabled = true;
+    renderLogin();
+    expect(screen.queryByRole('button', { name: /GitHub/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /通行密钥/ }));
+    await waitFor(() => expect(mocks.loginWithPasskey).toHaveBeenCalledOnce());
+    expect(mocks.login).not.toHaveBeenCalled();
+  });
 
   it('offers language and theme controls without a logo, back button or Escape dismissal', () => {
     const onClose = vi.fn();

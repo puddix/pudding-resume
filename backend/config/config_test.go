@@ -154,3 +154,34 @@ func TestValidateRejectsUnknownDatabaseDriver(t *testing.T) {
 		t.Fatalf("invalid DB_DRIVER error = %v", err)
 	}
 }
+
+func TestOptionalLoginConfig(t *testing.T) {
+	cfg := &Config{AppEnv: "development"}
+	if err := cfg.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	cfg.GitHubEnabled = true
+	if cfg.Validate() == nil {
+		t.Fatal("missing GitHub configuration accepted")
+	}
+	cfg.GitHubOrigin = "https://resume.example.org"
+	cfg.GitHubClientID = "id"
+	cfg.GitHubClientSecret = "secret"
+	if err := cfg.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	cfg.GitHubEnabled = false
+	cfg.PasskeyEnabled = true
+	cfg.PasskeyRPName = "Resume"
+	cfg.PasskeyRPID = "localhost"
+	cfg.PasskeyOrigin = "http://localhost:5173"
+	if err := cfg.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	for _, origin := range []string{"https://other.example.org", "http://localhost:5173/path", "https://localhost?x=1"} {
+		cfg.PasskeyOrigin = origin
+		if cfg.Validate() == nil {
+			t.Fatalf("accepted %s", origin)
+		}
+	}
+}

@@ -242,6 +242,8 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 		})
 		api.GET("/config/public", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
+				"github_enabled":                  cfg.GitHubEnabled,
+				"passkey_enabled":                 cfg.PasskeyEnabled,
 				"registration_email_code_enabled": cfg.RegistrationEmailCodeEnabled,
 			})
 		})
@@ -264,6 +266,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 		user := api.Group("/user")
 		user.Use(middleware.AuthRequired(cfg))
 		{
+			handlers.RegisterIdentityRoutes(auth, user, cfg)
 			user.GET("/profile", handlers.GetProfile)
 			user.PUT("/profile", handlers.UpdateProfile)
 			user.PUT("/password", handlers.ChangePassword)

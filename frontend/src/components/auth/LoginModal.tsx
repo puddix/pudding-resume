@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, LockKeyhole, Mail } from 'lucide-react';
+import { startGitHub } from '../../api/identity';
+import { Github, Fingerprint, ArrowLeft, LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
 import { AuthField, AuthSubmit } from './AuthForm';
@@ -17,7 +18,7 @@ interface Props extends AuthLanguageProps {
 type LoginField = 'email' | 'password';
 
 export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange }: Props) {
-  const { login } = useAuth();
+  const { login, githubEnabled, passkeyEnabled, loginWithPasskey } = useAuth();
   const { showToast } = useToast();
   const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
@@ -96,6 +97,21 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
     setFieldErrors({});
     setGlobalError('');
   });
+
+  async function alternative(method: 'github' | 'passkey') {
+    setLoading(true);
+    setGlobalError('');
+    try {
+      if (method === 'github') return await startGitHub(false);
+      await loginWithPasskey();
+      showToast(t('login.loginSuccess'), 'success');
+      onClose();
+    } catch {
+      setGlobalError(method === 'github' ? 'methods.failed' : 'methods.passkeyFailed');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   if (!open) return null;
 
@@ -180,6 +196,15 @@ export function LoginModal({ open, onClose, onSwitchToRegister, onLanguageChange
               {loading ? t('login.loading') : t(step === 'email' ? 'login.next' : 'login.submit')}
             </AuthSubmit>
           </form>
+
+          {step === 'email' && (githubEnabled || passkeyEnabled) && (
+            <div className="mt-4 grid gap-2">
+              {githubEnabled && <button type="button" className="pudding-alt-login" disabled={loading || exiting}
+                onClick={() => alternative('github')}><Github size={18} />{t('methods.github')}</button>}
+              {passkeyEnabled && <button type="button" className="pudding-alt-login" disabled={loading || exiting}
+                onClick={() => alternative('passkey')}><Fingerprint size={18} />{t('methods.passkey')}</button>}
+            </div>
+          )}
 
           <footer className="pudding-auth-footer">
             {step === 'email' ? (

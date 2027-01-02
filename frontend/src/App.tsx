@@ -136,12 +136,7 @@ function LocalePublicLayout() {
     return <Navigate to={`/en${location.search}${location.hash}`} state={location.state} replace />;
   }
 
-  return (
-    <>
-      <HomePage />
-      <Outlet />
-    </>
-  );
+  return <Outlet />;
 }
 
 function LocaleAuthModal({ mode }: { mode: 'login' | 'register' }) {
@@ -196,19 +191,19 @@ function App() {
           <AuthProvider>
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
+                <Route path="/zh-CN/*" element={<LegacyLocaleRedirect />} />
+                <Route path="/en-US/*" element={<LegacyLocaleRedirect />} />
+                <Route element={<LocalePublicLayout />}>
+                  <Route path="/login" element={<LocaleAuthModal mode="login" />} />
+                  <Route path="/register" element={<LocaleAuthModal mode="register" />} />
+                  <Route path="/en/login" element={<LocaleAuthModal mode="login" />} />
+                  <Route path="/en/register" element={<LocaleAuthModal mode="register" />} />
+                  <Route element={<MainLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/en" element={<HomePage />} />
+                  </Route>
+                </Route>
                 <Route element={<MainLayout />}>
-                  <Route path="/" element={<LocalePublicLayout />}>
-                    <Route index element={null} />
-                    <Route path="login" element={<LocaleAuthModal mode="login" />} />
-                    <Route path="register" element={<LocaleAuthModal mode="register" />} />
-                  </Route>
-                  <Route path="/en" element={<LocalePublicLayout />}>
-                    <Route index element={null} />
-                    <Route path="login" element={<LocaleAuthModal mode="login" />} />
-                    <Route path="register" element={<LocaleAuthModal mode="register" />} />
-                  </Route>
-                  <Route path="/zh-CN/*" element={<LegacyLocaleRedirect />} />
-                  <Route path="/en-US/*" element={<LegacyLocaleRedirect />} />
                   <Route path="/resumes" element={<ResumeListRoute />} />
                   <Route path="/resumes/page/:page" element={<ResumeListRoute />} />
                   <Route path="/templates" element={<TemplatesPage />} />

@@ -92,6 +92,8 @@ func TestPublishAllTemplateDraftsRouteRequiresAuthentication(t *testing.T) {
 func TestPublicConfigReportsRegistrationEmailCodeFlag(t *testing.T) {
 	cfg := config.Load()
 	cfg.RegistrationEmailCodeEnabled = true
+	cfg.GitHubEnabled = false
+	cfg.PasskeyEnabled = false
 	router := NewRouter(cfg, t.TempDir())
 
 	request := httptest.NewRequest(http.MethodGet, "/api/config/public", nil)
@@ -114,8 +116,8 @@ func TestPublicConfigReportsRegistrationEmailCodeFlag(t *testing.T) {
 	if err := json.Unmarshal(response.Body.Bytes(), &fields); err != nil {
 		t.Fatalf("decode public config fields: %v", err)
 	}
-	if len(fields) != 1 {
-		t.Fatalf("public config fields = %#v, want only registration_email_code_enabled", fields)
+	if len(fields) != 3 || fields["github_enabled"] != false || fields["passkey_enabled"] != false {
+		t.Fatalf("public config fields = %#v, want only the three authentication flags", fields)
 	}
 }
 
