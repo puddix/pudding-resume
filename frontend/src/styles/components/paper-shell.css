@@ -1,4 +1,4 @@
-:is(.app-layout, .shared-resume-view) {
+:is(.app-layout, .shared-resume-view, .pudding-login-shell) {
   --paper-serif: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', SimSun, serif;
   --paper-ink: var(--text-primary);
   --paper-muted: var(--text-secondary);
@@ -6,7 +6,7 @@
   --paper-rule: rgb(57 42 24 / 13%);
   --paper-heart: #b82a42;
 }
-.dark :is(.app-layout, .shared-resume-view) {
+.dark :is(.app-layout, .shared-resume-view, .pudding-login-shell) {
   --paper-rule: rgb(255 246 230 / 16%);
   --paper-heart: #ff8d9e;
 }

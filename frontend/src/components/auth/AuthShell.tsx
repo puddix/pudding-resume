@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Languages } from 'lucide-react';
+import { Heart, Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { saveSettings, type SupportedLanguage } from '../../utils/localSettings';
 import { lockModalScroll } from '../../utils/modalScrollLock';
@@ -61,7 +61,10 @@ export function AuthShell({ mode, onLanguageChange, children }: AuthShellProps) 
       </header>
       <section className={`pudding-login-panel ${mode === 'register' ? 'pudding-register-panel' : ''}`}>
         <div className={`pudding-auth-card admin-list ${workspaceCardClass}`}>
-          {children}
+          <div className="pudding-auth-mascot" aria-hidden>
+            <PuddingSticker />
+          </div>
+          <div className="overflow-clip">{children}</div>
         </div>
       </section>
     </div>,
@@ -72,12 +75,10 @@ export function AuthShell({ mode, onLanguageChange, children }: AuthShellProps) 
 export function AuthHeading({ title, description }: { title: string; description: string }) {
   return (
     <header className="pudding-auth-heading" aria-live="polite">
-      <div className="min-w-0">
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </div>
-      <div className="pudding-auth-mascot" aria-hidden>
-        <PuddingSticker />
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <div className="pudding-auth-divider" aria-hidden>
+        <Heart size={13} fill="currentColor" />
       </div>
     </header>
   );

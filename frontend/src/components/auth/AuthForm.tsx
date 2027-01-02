@@ -31,6 +31,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
           id={id}
           ref={ref}
           className="admin-input"
+          data-password={isPassword || undefined}
           type={isPassword && visible ? 'text' : type}
           aria-invalid={Boolean(errorKey)}
           aria-describedby={`${id}-error`}
