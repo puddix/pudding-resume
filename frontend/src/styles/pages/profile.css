@@ -238,3 +238,95 @@
 @container (max-width: 108px) {
   .profile-metrics:lang(en) .admin-overview-icon { display: none; }
 }
+
+.profile-signin-links,
+.profile-signin-links button,
+.profile-method-info,
+.profile-method-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+.profile-signin-links {
+  margin-top: 6px;
+  flex-wrap: wrap;
+  row-gap: 3px;
+  font-size: 12px;
+}
+.profile-signin-links button {
+  gap: 5px;
+  min-height: 24px;
+  color: var(--list-muted);
+  overflow-wrap: anywhere;
+}
+.profile-signin-links button:hover { color: var(--theme-accent); text-decoration: underline; }
+.profile-method-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--list-line);
+  font-size: 14px;
+}
+.profile-method-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.profile-method-row button:disabled { opacity: .5; cursor: not-allowed; }
+.profile-method-info { overflow-wrap: anywhere; }
+.profile-method-info > :first-child, .profile-signin-links svg { flex: none; }
+.profile-method-info strong, .profile-method-editor strong { font-weight: 600; }
+.profile-method-info p { margin-top: 3px; font-size: 13px; color: var(--list-muted); }
+.profile-method-key { padding-inline-start: 32px; }
+.profile-method-key .profile-method-info { flex: 1 1 240px; }
+.profile-method-key .profile-method-info p { font-size: 12px; margin-top: 5px; }
+.profile-key-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--list-accent);
+  background: var(--list-soft);
+}
+.profile-key-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 500px;
+}
+.profile-key-rename .admin-input { flex: 1 1 210px; height: 38px; padding-inline: 12px; }
+.profile-key-rename .admin-input:focus {
+  outline: none;
+  border-color: var(--list-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--list-accent) 12%, transparent);
+}
+.profile-key-rename .profile-primary,
+.profile-key-rename button.admin-list-control {
+  height: 38px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.profile-linked {
+  margin-inline-start: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(16 185 129 / 10%);
+  color: #047857;
+  font-size: 12px;
+}
+.dark .profile-linked { color: #6ee7b7; }
+.profile-method-editor {
+  width: 100%;
+  padding: 14px;
+  background: var(--list-soft);
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.profile-method-editor input.admin-input { flex: 1 1 180px; min-width: 0; max-width: 320px; }
+@container profile-panel (max-width: 500px) {
+  .profile-method-key { padding-inline-start: 0; }
+  .profile-method-key .profile-method-info { flex-basis: 100%; align-items: flex-start; }
+  .profile-key-rename .admin-input { flex-basis: 100%; font-size: 16px; }
+  .profile-method-info { flex-basis: 100%; }
+}

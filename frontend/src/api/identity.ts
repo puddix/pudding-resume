@@ -25,3 +25,11 @@ export async function addPasskey() {
   const response = await startRegistration({ optionsJSON: options.publicKey });
   await api.post(`/api/user/passkey/finish/${id}`, response);
 }
+
+export async function unlinkWithPasskey(target: string) {
+  const { startAuthentication } = await import('@simplewebauthn/browser');
+  const path = `/api/user/identities/${target}`;
+  const { id, options } = await api.post<Ceremony<PublicKeyCredentialRequestOptionsJSON>>(`${path}/verify`, {});
+  const response = await startAuthentication({ optionsJSON: options.publicKey });
+  await api.del(`${path}?challenge=${id}`, response);
+}

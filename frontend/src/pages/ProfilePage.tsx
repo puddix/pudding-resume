@@ -12,6 +12,7 @@ import { normalizeLanguage } from '../utils/localSettings';
 import { EditProfileModal } from './profile/EditProfileModal';
 import { QuotaPanel } from './profile/QuotaPanel';
 import { ResumeActivityHeatmap } from './profile/ResumeActivityHeatmap';
+import { useLoginMethods } from './profile/useLoginMethods';
 import { ProfileInfo } from './profile/ProfileInfo';
 import { PuddingWallet } from '../components/PuddingWallet';
 import { AccountSecurity } from './profile/AccountSecurity';
@@ -28,6 +29,7 @@ export default function ProfilePage() {
   const { isLoggedIn, profile, profileLoading, sessionLoading, setProfile, refreshProfile, logout } = useAuth();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation('auth');
+  const methods = useLoginMethods();
   const [params, setParams] = useSearchParams();
   const tab = tabs.find(item => item.id === params.get('tab'))?.id ?? 'overview';
   const setTab = (id: typeof tabs[number]['id']) => {
@@ -65,8 +67,10 @@ export default function ProfilePage() {
     }
   }, [isLoggedIn, navigate, sessionLoading, showToast, t]);
 
-  // Wait for silent session restore before deciding whether the user is logged in.
-  if (sessionLoading || (profileLoading && !profile)) return <MainContentLoading />;
+  // Keep the existing loader until the first layout has all its variable-height rows.
+  if (sessionLoading || (profileLoading && !profile) || (tab !== 'redeem' && methods.initialLoading)) {
+    return <MainContentLoading />;
+  }
   if (!isLoggedIn) {
     return null;
   }
@@ -112,6 +116,11 @@ export default function ProfilePage() {
               <div id="profile-panel-overview" role="tabpanel" aria-labelledby="profile-tab-overview"
                 hidden={tab !== 'overview'} className="space-y-4 sm:space-y-6">
                 <ProfileInfo
+                  methods={methods}
+                  onManage={() => {
+                    setTab('security');
+                    document.getElementById('profile-tab-security')?.focus();
+                  }}
                   profile={profile}
                   onAvatarUpdate={setProfile}
                   onEdit={() => setEditOpen(true)}
@@ -127,6 +136,7 @@ export default function ProfilePage() {
                 hidden={tab !== 'security'}>
                 {tab === 'security' && (
                   <AccountSecurity
+                    methods={methods}
                     profile={profile}
                     onPasswordChanged={() => endSession('password')}
                     onDeactivate={() => setDeactivateOpen(true)}

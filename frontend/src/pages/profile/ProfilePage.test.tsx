@@ -27,6 +27,9 @@ const profile = {
 };
 
 const auth = {
+  registrationConfigStatus: 'disabled',
+  githubEnabled: false,
+  passkeyEnabled: false,
   sessionLoading: false,
   profileLoading: false,
   profile,
@@ -84,12 +87,125 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  auth.registrationConfigStatus = 'disabled';
+  auth.githubEnabled = false;
+  auth.passkeyEnabled = false;
   auth.sessionLoading = false;
   vi.spyOn(api, 'get').mockResolvedValue({ balance: 0 });
   vi.mocked(fetchUserActivity).mockResolvedValue({ heatmap: [], total_edits: 0, active_days: 0 });
 });
 
 describe('ProfilePage', () => {
+  it.each(['/profile', '/profile?tab=security'])('keeps one loading state until bindings are ready on %s', async path => {
+    auth.githubEnabled = true;
+    auth.passkeyEnabled = true;
+    let resolve!: (data: unknown) => void;
+    const pending = new Promise(done => { resolve = done; });
+    vi.mocked(api.get).mockImplementation(url => url === '/api/user/identities' ? pending : Promise.resolve({ balance: 0 }));
+    renderProfile({}, path);
+    expect(screen.getByRole('status')).toHaveTextContent('加载中');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    await act(async () => resolve({
+      identities: [{ id: 'gh', provider: 'github', label: 'alice' }],
+      passkeys: [{ id: 'key', name: 'Laptop', created_at: '2026-12-30T00:00:00Z' }],
+    }));
+    const panel = within(screen.getByRole('tabpanel'));
+    expect(panel.getByText('@alice')).toBeVisible();
+    expect(panel.getByText(path.includes('security') ? 'Laptop' : '通行密钥 · 1 个')).toBeVisible();
+  });
+
+  it('does not show an incomplete overview while public settings are pending', () => {
+    auth.registrationConfigStatus = 'loading';
+    renderProfile();
+    expect(screen.getByRole('status')).toHaveTextContent('加载中');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(api.get).not.toHaveBeenCalledWith('/api/user/identities');
+  });
+
+  it('shows the wallet even while public settings are pending', () => {
+    auth.registrationConfigStatus = 'loading';
+    renderProfile({}, '/profile?tab=redeem');
+    expect(screen.getByRole('tab', { name: '布丁钱包' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('releases the loader and allows retry when bindings fail', async () => {
+    auth.githubEnabled = true;
+    vi.mocked(api.get).mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue({ identities: [], passkeys: [] });
+    renderProfile({}, '/profile?tab=security');
+    await userEvent.click(await screen.findByRole('button', { name: '重试' }));
+    expect(await screen.findByRole('button', { name: '绑定 GitHub' })).toBeVisible();
+  });
+
+
+  it('shows GitHub binding without avatar controls and verifies unlinking', async () => {
+    auth.githubEnabled = true;
+    vi.mocked(api.get).mockResolvedValue({
+      identities: [{ id: 'github-id', provider: 'github', label: 'alice', avatar_url: '/legacy-avatar.png' }], passkeys: [],
+    });
+    const user = userEvent.setup();
+    renderProfile();
+    await user.click(await screen.findByRole('button', { name: '@alice' }));
+    expect(screen.getByRole('tab', { name: '安全设置' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('已绑定')).toBeVisible();
+    expect(screen.queryByText('添加通行密钥')).toBeNull();
+    const panel = screen.getByRole('tabpanel', { name: '安全设置' });
+    expect(within(panel).getByText('@alice')).toBeVisible();
+    expect(panel.querySelector('img')).toBeNull();
+    expect(within(panel).queryByRole('button', { name: '使用 GitHub 头像' })).toBeNull();
+    const del = vi.spyOn(api, 'del').mockResolvedValue({});
+    await user.click(screen.getByRole('button', { name: '解除绑定' }));
+    expect(del).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('当前密码'), 'correct');
+    await user.click(screen.getByRole('button', { name: '确认移除' }));
+    expect(del).toHaveBeenCalledWith('/api/user/identities/github-id', { password: 'correct' });
+  });
+
+  it('shows failed passkey removal in the top toast and keeps verification open', async () => {
+    auth.passkeyEnabled = true;
+    vi.mocked(api.get).mockResolvedValue({
+      identities: [], passkeys: [{ id: 'key-id', name: 'Laptop', created_at: '2026-12-30T00:00:00Z' }],
+    });
+    vi.spyOn(api, 'del').mockRejectedValue(new Error('verification failed'));
+    const user = userEvent.setup();
+    renderProfile({}, '/profile?tab=security');
+    await user.click(await screen.findByRole('button', { name: '移除' }));
+    await user.type(screen.getByLabelText('当前密码'), 'wrong');
+    await user.click(screen.getByRole('button', { name: '确认移除' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('data-type', 'error');
+    expect(alert).toHaveTextContent('移除失败');
+    expect(screen.getByRole('main')).not.toContainElement(alert);
+    expect(screen.getByRole('button', { name: '确认移除' })).toBeEnabled();
+  });
+
+  it('renames a passkey from the overview shortcut without enabling GitHub', async () => {
+    auth.passkeyEnabled = true;
+    const key = { id: 'key-id', name: 'Laptop', created_at: '2026-12-30T00:00:00Z' };
+    vi.mocked(api.get).mockResolvedValue({ identities: [], passkeys: [key] });
+    const put = vi.spyOn(api, 'put').mockResolvedValue({});
+    const user = userEvent.setup();
+    renderProfile();
+    expect(screen.queryByText('绑定 GitHub')).toBeNull();
+    await user.click(await screen.findByRole('button', { name: '通行密钥 · 1 个' }));
+    await user.click(screen.getByRole('button', { name: '重命名' }));
+    const draft = screen.getByLabelText('通行密钥名称');
+    expect(draft).toHaveFocus();
+    expect(draft).toHaveValue('Laptop');
+    expect(screen.queryByRole('button', { name: '重命名' })).toBeNull();
+    await user.keyboard('Draft{Escape}');
+    expect(screen.getByText('Laptop')).toBeVisible();
+    expect(put).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '重命名' }));
+    const input = screen.getByLabelText('通行密钥名称');
+    await user.clear(input);
+    await user.type(input, 'Desktop');
+    vi.mocked(api.get).mockResolvedValue({ identities: [], passkeys: [{ ...key, name: 'Desktop' }] });
+    await user.click(screen.getByRole('button', { name: '保存' }));
+    expect(put).toHaveBeenCalledWith('/api/user/passkeys/key-id', { name: 'Desktop' });
+    expect(await screen.findByText('Desktop')).toBeVisible();
+  });
+
   it('keeps the loader in the main content while restoring the session', () => {
     auth.sessionLoading = true;
     renderProfile();

@@ -49,7 +49,7 @@ func loadPasskeyUser(db *gorm.DB, id string) (*passkeyUser, error) {
 	return &u, nil
 }
 
-func registerPasskeys(auth, user *gin.RouterGroup, cfg *config.Config) {
+func registerPasskeys(auth, user *gin.RouterGroup, cfg *config.Config) *webauthn.WebAuthn {
 	wa, err := webauthn.New(&webauthn.Config{
 		RPID:                   cfg.PasskeyRPID,
 		RPDisplayName:          cfg.PasskeyRPName,
@@ -138,15 +138,8 @@ func registerPasskeys(auth, user *gin.RouterGroup, cfg *config.Config) {
 			if err != nil {
 				return err
 			}
-			if key.Authenticator.CloneWarning {
-				return errors.New("unexpected signature counter")
-			}
 			account = u.(*passkeyUser).User
-			data, err := json.Marshal(key)
-			if err != nil {
-				return err
-			}
-			return tx.Model(&models.UserPasskey{}).Where("user_id = ? AND credential_hash = ?", account.ID, digest(key.ID)).Update("credential", string(data)).Error
+			return saveAssertion(tx, account.ID, key)
 		})
 		if err != nil {
 			respondError(c, 400, "通行密钥验证失败")
@@ -158,4 +151,53 @@ func registerPasskeys(auth, user *gin.RouterGroup, cfg *config.Config) {
 		group.POST("/passkey/start", checkOrigin, begin)
 		group.POST("/passkey/finish/:id", checkOrigin, finish)
 	}
+	user.POST("/identities/:id/verify", checkOrigin, func(c *gin.Context) {
+		u, err := loadPasskeyUser(database.DB, middleware.GetUserID(c))
+		if err != nil || len(u.keys) == 0 {
+			respondError(c, 400, "没有可用的通行密钥")
+			return
+		}
+		opts, session, err := wa.BeginLogin(u, webauthn.WithUserVerification(protocol.VerificationRequired))
+		data, e := json.Marshal(unlinkSession{Target: c.Param("id"), Session: session})
+		id := uuid.NewString()
+		if err != nil || e != nil || saveFlow(c, id, "unlink", string(data)) != nil {
+			respondError(c, 500, "无法开始验证")
+			return
+		}
+		c.Header("Cache-Control", "no-store")
+		c.JSON(200, gin.H{"id": id, "options": opts})
+	})
+	return wa
+}
+
+type unlinkSession struct {
+	Target  string
+	Session *webauthn.SessionData
+}
+
+func verifyUnlink(c *gin.Context, tx *gorm.DB, wa *webauthn.WebAuthn, flow models.AuthFlow, target string) error {
+	var challenge unlinkSession
+	if json.Unmarshal([]byte(flow.Data), &challenge) != nil || challenge.Target != target || challenge.Session == nil {
+		return errInvalidFlow
+	}
+	u, err := loadPasskeyUser(tx, string(*flow.UserID))
+	if err != nil {
+		return err
+	}
+	key, err := wa.FinishLogin(u, *challenge.Session, c.Request)
+	if err != nil {
+		return err
+	}
+	return saveAssertion(tx, u.ID, key)
+}
+
+func saveAssertion(tx *gorm.DB, uid models.UUID, key *webauthn.Credential) error {
+	if key.Authenticator.CloneWarning {
+		return errors.New("unexpected signature counter")
+	}
+	data, err := json.Marshal(key)
+	if err != nil {
+		return err
+	}
+	return tx.Model(&models.UserPasskey{}).Where("user_id = ? AND credential_hash = ?", uid, digest(key.ID)).Update("credential", string(data)).Error
 }

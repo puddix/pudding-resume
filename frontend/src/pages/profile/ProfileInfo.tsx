@@ -1,15 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Clock3, Pencil } from 'lucide-react';
+import type { LoginMethodsState } from './useLoginMethods';
+import { Github, Fingerprint, CalendarDays, Clock3, Pencil } from 'lucide-react';
 import { workspaceCardClass } from '../../components/common/WorkspaceControls';
 import type { UserProfile } from '../../types/auth';
 import { AvatarSection } from './AvatarSection';
 
 export function ProfileInfo({
   profile,
+  methods,
+  onManage,
   onAvatarUpdate,
   onEdit,
 }: {
   profile: UserProfile;
+  methods: LoginMethodsState;
+  onManage: () => void;
   onAvatarUpdate: (profile: UserProfile) => void;
   onEdit: () => void;
 }) {
@@ -36,6 +41,27 @@ export function ProfileInfo({
             <p className="profile-email mt-1 text-[13px] text-[var(--list-muted)] sm:text-sm">
               {profile.email}
             </p>
+            {methods.failed && (
+              <div className="profile-signin-links">
+                <button type="button" onClick={onManage}>{t('methods.manage')}</button>
+              </div>
+            )}
+            {methods.ready && (
+              <div className="profile-signin-links">
+                {methods.githubEnabled && (
+                  <button type="button" onClick={onManage} title={t('methods.manage')}>
+                    <Github size={14} aria-hidden />
+                    <span>{methods.github ? `@${methods.github.label}` : t('methods.link')}</span>
+                  </button>
+                )}
+                {methods.passkeyEnabled && (
+                  <button type="button" onClick={onManage} title={t('methods.manage')}>
+                    <Fingerprint size={14} aria-hidden />
+                    {methods.keys.length ? t('methods.keyCount', { count: methods.keys.length }) : t('methods.add')}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

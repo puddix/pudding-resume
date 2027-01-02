@@ -14,6 +14,7 @@ type UserIdentity struct {
 type UserPasskey struct {
 	ID             UUID      `gorm:"primaryKey" json:"id"`
 	UserID         UUID      `gorm:"not null;index" json:"-"`
+	Name           string    `gorm:"size:40" json:"name"`
 	CredentialHash string    `gorm:"size:64;not null;uniqueIndex" json:"-"`
 	Credential     string    `gorm:"type:text;not null" json:"-"`
 	CreatedAt      time.Time `json:"created_at"`

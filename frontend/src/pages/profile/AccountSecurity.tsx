@@ -2,6 +2,7 @@ import { CalendarDays, Clock3, KeyRound, Mail, ShieldCheck, UserRoundX } from 'l
 import { useTranslation } from 'react-i18next';
 import { workspaceCardClass } from '../../components/common/WorkspaceControls';
 import type { UserProfile } from '../../types/auth';
+import type { LoginMethodsState } from './useLoginMethods';
 import { LoginMethods } from './LoginMethods';
 import { ChangePasswordForm } from './ChangePasswordForm';
 
@@ -9,10 +10,12 @@ const panel = `admin-list profile-panel ${workspaceCardClass}`;
 
 export function AccountSecurity({
   profile,
+  methods,
   onPasswordChanged,
   onDeactivate,
 }: {
   profile: UserProfile;
+  methods: LoginMethodsState;
   onPasswordChanged: () => Promise<void>;
   onDeactivate: () => void;
 }) {
@@ -20,7 +23,7 @@ export function AccountSecurity({
 
   return (
     <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-      <LoginMethods hasPassword={profile.has_password !== false} />
+      <LoginMethods methods={methods} hasPassword={profile.has_password !== false} />
       <section aria-labelledby="change-password-title" className={panel}>
         <header className="admin-record-heading">
           <span className="admin-record-icon" aria-hidden><KeyRound size={19} /></span>

@@ -26,6 +26,7 @@ import (
 	"pudding-resume-backend/config"
 	"pudding-resume-backend/database"
 	"pudding-resume-backend/models"
+	"pudding-resume-backend/utils"
 )
 
 func identityTestRouter(t *testing.T) (*gin.Engine, models.UUID) {
@@ -52,24 +53,30 @@ func identityTestRouter(t *testing.T) (*gin.Engine, models.UUID) {
 	return r, id
 }
 
-func TestLastLoginMethod(t *testing.T) {
+func TestUnlinkPasswordVerification(t *testing.T) {
 	r, id := identityTestRouter(t)
 	link := models.UserIdentity{ID: models.NewUUID(), UserID: id, Provider: "github", Subject: "123"}
 	if err := database.DB.Create(&link).Error; err != nil {
 		t.Fatal(err)
 	}
-	remove := func(want int) {
+	remove := func(password string, want int) {
 		w := httptest.NewRecorder()
-		r.ServeHTTP(w, httptest.NewRequest("DELETE", "/api/user/identities/"+string(link.ID), nil))
+		body, _ := json.Marshal(gin.H{"password": password})
+		r.ServeHTTP(w, httptest.NewRequest("DELETE", "/api/user/identities/"+string(link.ID), bytes.NewReader(body)))
 		if w.Code != want {
 			t.Fatalf("remove: %d %s", w.Code, w.Body)
 		}
 	}
-	remove(409)
-	if err := database.DB.Model(&models.User{}).Where("id = ?", id).Update("password", "hash").Error; err != nil {
+	remove("", 403)
+	hash, err := utils.HashPassword("correct")
+	if err != nil {
 		t.Fatal(err)
 	}
-	remove(200)
+	if err := database.DB.Model(&models.User{}).Where("id = ?", id).Update("password", hash).Error; err != nil {
+		t.Fatal(err)
+	}
+	remove("wrong", 403)
+	remove("correct", 200)
 }
 
 func TestPasskeyRoundTrip(t *testing.T) {
@@ -136,6 +143,47 @@ func TestPasskeyRoundTrip(t *testing.T) {
 		t.Fatal("missing login token")
 	}
 	post(path, credential, 400)
+
+	keyID := models.NewUUID()
+	if err := database.DB.Model(&models.UserPasskey{}).Where("user_id = ?", id).Update("id", keyID).Error; err != nil {
+		t.Fatal(err)
+	}
+	unlink := func(target models.UUID, counter byte, want int) {
+		path := "user/identities/" + string(target)
+		var flow struct {
+			ID      string
+			Options struct{ PublicKey struct{ Challenge string } }
+		}
+		if err := json.Unmarshal(post(path+"/verify", nil, 200), &flow); err != nil {
+			t.Fatal(err)
+		}
+		client, _ := json.Marshal(gin.H{"type": "webauthn.get", "origin": "https://example.org", "challenge": flow.Options.PublicKey.Challenge})
+		data := append(rp[:], 5, 0, 0, 0, counter)
+		hash := sha256.Sum256(client)
+		message := sha256.Sum256(append(data, hash[:]...))
+		signature, err := ecdsa.SignASN1(rand.Reader, key, message[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		credential["response"] = gin.H{"clientDataJSON": enc(client), "authenticatorData": enc(data), "signature": enc(signature), "userHandle": enc([]byte(id))}
+		payload, _ := json.Marshal(credential)
+		for _, status := range []int{want, 403} {
+			req := httptest.NewRequest("DELETE", "/api/"+path+"?challenge="+flow.ID, bytes.NewReader(payload))
+			req.Header.Set("Origin", "https://example.org")
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			r.ServeHTTP(w, req)
+			if w.Code != status {
+				t.Fatalf("unlink: want %d got %d %s", status, w.Code, w.Body)
+			}
+		}
+	}
+	unlink(keyID, 2, 409)
+	link := models.UserIdentity{ID: models.NewUUID(), UserID: id, Provider: "github", Subject: "123"}
+	if err := database.DB.Create(&link).Error; err != nil {
+		t.Fatal(err)
+	}
+	unlink(link.ID, 3, 200)
 }
 
 type githubTransport func(*http.Request) (*http.Response, error)
@@ -196,4 +244,32 @@ func TestGitHubExplicitLink(t *testing.T) {
 		t.Fatal("missing explicit link")
 	}
 	run("auth", "success")
+}
+
+func TestRenameOwnPasskey(t *testing.T) {
+	r, uid := identityTestRouter(t)
+	key := models.UserPasskey{ID: models.NewUUID(), UserID: uid, CredentialHash: "abc", Credential: "secret"}
+	if err := database.DB.Create(&key).Error; err != nil {
+		t.Fatal(err)
+	}
+	rename := func(id models.UUID, name string, want int) {
+		body, _ := json.Marshal(gin.H{"name": name})
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest("PUT", "/api/user/passkeys/"+string(id), bytes.NewReader(body)))
+		if w.Code != want {
+			t.Fatalf("rename: %d %s", w.Code, w.Body)
+		}
+	}
+	rename(key.ID, "  ", 400)
+	rename(key.ID, strings.Repeat("a", 41), 400)
+	rename(key.ID, "  Laptop ", 200)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", "/api/user/identities", nil))
+	if !strings.Contains(w.Body.String(), `"name":"Laptop"`) || strings.Contains(w.Body.String(), "secret") {
+		t.Fatal(w.Body)
+	}
+	if err := database.DB.Model(&key).Update("user_id", models.NewUUID()).Error; err != nil {
+		t.Fatal(err)
+	}
+	rename(key.ID, "Other", 404)
 }
