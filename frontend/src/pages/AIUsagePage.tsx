@@ -1,7 +1,4 @@
-import { MainContentLoading } from '../components/common/PageLoading';
 import {
-  lazy,
-  Suspense,
   useEffect,
   useMemo,
   useState,
@@ -17,12 +14,11 @@ import {
   type AIUsageRecord,
   type AIUsageResponse,
 } from '../api/usage';
-import { PageHeading } from '../components/common/PageHeading';
+import { AIUsageLayout } from './AIUsageLayout';
 import { useToast } from '../components/common/Toast';
 import { useAuth } from '../context/AuthContext';
+import { TrendCard } from './admin/TrendCard';
 import { buildDashboardDays } from './admin/dateChartUtils';
-
-const TrendCard = lazy(() => import('./admin/TrendCard').then(({ TrendCard }) => ({ default: TrendCard })));
 
 const PROVIDER_LABELS: Record<string, string> = {
   openai: 'OpenAI',
@@ -110,16 +106,13 @@ function EmptyState({ t }: { t: (key: string) => string }) {
 }
 
 function UsageTrend({ data, title }: { data: AIUsageResponse; title: string }) {
+  const { heatmap } = data;
   const days = useMemo(() => buildDashboardDays({
     daily_new_users: [],
-    daily_tokens: (data.heatmap ?? []).map(day => ({ date: day.date, tokens: day.total_tokens })),
-  }), [data.heatmap]);
+    daily_tokens: (heatmap ?? []).map(day => ({ date: day.date, tokens: day.total_tokens })),
+  }), [heatmap]);
 
-  return (
-    <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-gray-100" />}>
-      <TrendCard days={days} metric="tokens" title={title} initialRange={7} />
-    </Suspense>
-  );
+  return <TrendCard days={days} metric="tokens" title={title} initialRange={7} />;
 }
 
 type HeatmapMetric = keyof typeof HEATMAP_PALETTES;
@@ -234,7 +227,7 @@ function UsageHeatmap({
               role="tab"
               aria-selected={metric === tab.id}
               onClick={() => setMetric(tab.id)}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+              className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
                 metric === tab.id
                   ? 'ai-usage-control bg-[var(--theme-accent)] text-[var(--theme-accent-foreground)]'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:!text-slate-100'
@@ -581,7 +574,7 @@ export default function AIUsagePage() {
         if (!cancelled) setData(res);
       })
       .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : t('aiUsage.loadingFailed');
+        const message = err instanceof Error && err.message ? err.message : t('aiUsage.loadingFailed');
         if (!cancelled) {
           setError(message);
           showToast(message, 'error');
@@ -596,54 +589,46 @@ export default function AIUsagePage() {
     };
   }, [isLoggedIn, month, recentPage, recentPageSize, refreshKey, showToast, t]);
 
-  if (sessionLoading || (loading && !data && !error)) {
-    return <MainContentLoading label={t('aiUsage.loadingUsage')} />;
+  if (sessionLoading || !isLoggedIn || (!data && !error)) {
+    return <AIUsageLayout />;
   }
 
   const hasData = (data?.total.request_count ?? 0) > 0;
   return (
-      <main className="app-content ai-usage-content pb-16">
-        <div className="page-content">
-          <PageHeading title={t('aiUsage.title')} description={t('aiUsage.description')} />
-
-          <div className="space-y-5">
-
-          {error && (
-            <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-400/30 dark:text-red-300">
-              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              <div>
-                <p className="font-medium">{t('aiUsage.loadingFailed')}</p>
-                <p className="mt-1">{error}</p>
-              </div>
-            </div>
-          )}
-
-          {data && <UsageTrend data={data} title={t('aiUsage.usageTrend')} />}
-
-          {data && !hasData && <EmptyState t={t} />}
-
-          {data && hasData && (
-            <>
-              <UsageHeatmap data={data} t={t} />
-              <UsageLogsTable
-                records={data.recent}
-                total={data.recent_total}
-                page={recentPage}
-                pageSize={recentPageSize}
-                onPageChange={setRecentPage}
-                onPageSizeChange={(size) => {
-                  setRecentPage(1);
-                  setRecentPageSize(size);
-                }}
-                onRefresh={() => setRefreshKey((key) => key + 1)}
-                loading={loading}
-                t={t}
-              />
-            </>
-          )}
-
+    <AIUsageLayout>
+      {error && (
+        <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-400/30 dark:text-red-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+          <div>
+            <p className="font-medium">{t('aiUsage.loadingFailed')}</p>
+            <p className="mt-1">{error}</p>
           </div>
         </div>
-      </main>
+      )}
+
+      {data && <UsageTrend data={data} title={t('aiUsage.usageTrend')} />}
+
+      {data && !hasData && <EmptyState t={t} />}
+
+      {data && hasData && (
+        <>
+          <UsageHeatmap data={data} t={t} />
+          <UsageLogsTable
+            records={data.recent}
+            total={data.recent_total}
+            page={recentPage}
+            pageSize={recentPageSize}
+            onPageChange={setRecentPage}
+            onPageSizeChange={(size) => {
+              setRecentPage(1);
+              setRecentPageSize(size);
+            }}
+            onRefresh={() => setRefreshKey((key) => key + 1)}
+            loading={loading}
+            t={t}
+          />
+        </>
+      )}
+    </AIUsageLayout>
   );
 }

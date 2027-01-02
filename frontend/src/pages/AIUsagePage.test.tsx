@@ -87,15 +87,36 @@ describe('AIUsagePage', () => {
     auth.sessionLoading = true;
     renderUsagePage();
     expect(screen.getByRole('status')).toHaveTextContent('正在加载用量信息');
-    expect(screen.getByRole('main')).toHaveClass('app-content');
+    expect(screen.getByRole('main')).toHaveClass('app-content', 'ai-usage-content');
+    expect(screen.getByRole('heading', { name: 'AI 用量趋势' })).toBeInTheDocument();
+    expect(screen.getByText('用量热力图')).toBeInTheDocument();
     expect(fetchAIUsage).not.toHaveBeenCalled();
+  });
+
+  it('keeps heatmap tabs pill-shaped throughout metric changes', async () => {
+    const user = userEvent.setup();
+    renderUsagePage();
+    const tabs = await screen.findAllByRole('tab');
+    for (const name of ['请求', '费用', 'Token']) {
+      const tab = screen.getByRole('tab', { name });
+      await user.click(tab);
+      expect(tab).toHaveAttribute('aria-selected', 'true');
+      for (const button of tabs) {
+        expect(button).toHaveClass('rounded-full', 'transition-colors');
+      }
+    }
   });
 
   it('shows the usage trend alongside detailed usage statistics', async () => {
     const user = userEvent.setup();
     renderUsagePage();
 
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(screen.getByRole('heading', { name: 'AI 用量趋势' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('正在加载用量信息');
     const range = await screen.findByRole('button', { name: 'AI 用量趋势统计时段' }, { timeout: 5000 });
+    expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
+    expect(screen.queryByText('正在加载用量信息')).not.toBeInTheDocument();
     expect(range).toHaveTextContent('近 7 天');
     expect(screen.getByText('1,400')).toBeInTheDocument();
     expect(screen.getByText('用量热力图')).toBeInTheDocument();

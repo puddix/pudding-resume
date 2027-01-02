@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FullPageLoading, MainContentLoading, PageLoading } from './components/common/PageLoading';
 import { FloatingHeader } from './components/common/FloatingHeader';
+import { AIUsageLayout } from './pages/AIUsageLayout';
 import { ResumeListRoute } from './pages/ResumeListRoute';
 import { RouteScrollReset } from './components/common/RouteScrollReset';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, parsePath, useLocation, useNavigate } from 'react-router-dom';
@@ -253,9 +254,9 @@ function RouteLoadingFallback({ inLayout = false }: { inLayout?: boolean }) {
   if (stripLocalePrefix(pathname) === '/') {
     return <PageLoading className="fixed inset-0 z-[60] bg-[var(--homepage-paper)]" />;
   }
+  if (/^\/ai-usage\/?$/.test(pathname)) return <AIUsageLayout />;
   const label = /^\/templates(?:\/|$)/.test(pathname) ? t('templatesPage.loading')
     : /^\/resume(?:\/|$)/.test(pathname) ? t('loadResume')
-    : /^\/ai-usage\/?$/.test(pathname) ? t('aiUsage.loadingUsage')
     : undefined;
   if (!inLayout) return <FullPageLoading label={label} />;
   return <MainContentLoading label={label} />;
