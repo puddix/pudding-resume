@@ -92,7 +92,7 @@ export function AtsProgressDock() {
     }
   }, [activeAiTask, ats, releaseAiTask, requestAiTask, showToast, t]);
 
-  if (!visibleStatus) return null;
+  if (!visibleStatus || (activeAiTask === 'ats' && !ats.loading)) return null;
 
   const isSuccess = visibleStatus === 'success';
   const isError = visibleStatus === 'error';
@@ -184,7 +184,6 @@ export function EditorReadyLayout({
   const latestDataRef = useRef(data);
   const translationUndoRef = useRef<string | null>(null);
   const translateAbortRef = useRef<AbortController | null>(null);
-  const [isTranslating, setIsTranslating] = useState(false);
   const [translateTask, setTranslateTask] = useState<{
     visible: boolean;
     status: TaskProgressStatus;
@@ -192,6 +191,7 @@ export function EditorReadyLayout({
     description: string;
     progress: number;
   } | null>(null);
+  const isTranslating = translateTask?.status === 'loading';
 
   latestDataRef.current = data;
 
@@ -239,7 +239,7 @@ export function EditorReadyLayout({
   }, [translateTask]);
 
   const handleTranslateResume = useCallback(async () => {
-    if (isTranslating) return;
+    if (translateAbortRef.current) return;
 
     const confirmed = await confirm({
       title: t('translation.confirmTitle'),
@@ -252,14 +252,7 @@ export function EditorReadyLayout({
 
     if (!requestAiTask('translate')) return;
 
-    setIsTranslating(true);
-    setTranslateTask({
-      visible: true,
-      status: 'loading',
-      title: t('translation.loadingTitle'),
-      description: t('translation.loadingDescription'),
-      progress: 18,
-    });
+    setTranslateTask(null);
 
     try {
       const controller = new AbortController();
@@ -267,6 +260,13 @@ export function EditorReadyLayout({
       const result = await translateResumeToEnglish(
         latestDataRef.current,
         {
+          onStart: () => setTranslateTask({
+            visible: true,
+            status: 'loading',
+            title: t('translation.loadingTitle'),
+            description: t('translation.loadingDescription'),
+            progress: 18,
+          }),
           onProgress: (event) => {
             setTranslateTask((current) => {
               if (!current || current.status !== 'loading') return current;
@@ -296,7 +296,10 @@ export function EditorReadyLayout({
       });
       void triggerSave();
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        setTranslateTask(null);
+        return;
+      }
       const message = error instanceof Error && error.message.trim()
         ? error.message
         : t('translation.fallbackError');
@@ -309,10 +312,9 @@ export function EditorReadyLayout({
       });
     } finally {
       translateAbortRef.current = null;
-      setIsTranslating(false);
       releaseAiTask('translate');
     }
-  }, [confirm, dispatch, isTranslating, releaseAiTask, requestAiTask, t]);
+  }, [confirm, dispatch, releaseAiTask, requestAiTask, t]);
 
   const confirmAtsBeforeExport = useCallback(async () => {
     if (!ats.result || ats.result.score >= 60) return true;

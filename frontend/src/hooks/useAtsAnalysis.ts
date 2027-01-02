@@ -176,6 +176,7 @@ export function useAtsAnalysis(resumeId?: string | null) {
   }, []);
 
   const runAnalysis = useCallback(async () => {
+    if (requestAbortRef.current) return false;
     const jobDescription = state.jobDescription.trim();
     if (jobDescription.length < 20) {
       setState((current) => ({
@@ -187,31 +188,26 @@ export function useAtsAnalysis(resumeId?: string | null) {
 
     const controller = new AbortController();
     requestAbortRef.current = controller;
-    clearProgressTimer();
-
-    setState((current) => ({
-      ...current,
-      loading: true,
-      progress: 5,
-      progressStage: 'request',
-      receivedChars: 0,
-      error: null,
-    }));
-
-    progressTimerRef.current = window.setInterval(() => {
-      setState((current) => {
-        if (!current.loading) return current;
-        const progress = getNextSimulatedProgress(current.progress);
-        return {
-          ...current,
-          progress,
-          progressStage: getSimulatedAtsStage(progress),
-        };
-      });
-    }, 600);
 
     try {
       const result = await analyzeAts(data, jobDescription, i18n.language, {
+        onStart: () => {
+          setState((current) => ({
+            ...current,
+            loading: true,
+            progress: 5,
+            progressStage: 'request',
+            receivedChars: 0,
+            error: null,
+          }));
+          progressTimerRef.current = window.setInterval(() => {
+            setState((current) => {
+              if (!current.loading) return current;
+              const progress = getNextSimulatedProgress(current.progress);
+              return { ...current, progress, progressStage: getSimulatedAtsStage(progress) };
+            });
+          }, 600);
+        },
         onProgress: (event) => {
           setState((current) => {
             if (!current.loading) return current;
@@ -232,7 +228,6 @@ export function useAtsAnalysis(resumeId?: string | null) {
           });
         },
       }, controller.signal);
-      clearProgressTimer();
       const normalizedResult = normalizeResult(result);
       const analyzedAt = Date.now();
       const item: AtsHistoryItem = {

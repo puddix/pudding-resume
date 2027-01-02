@@ -29,6 +29,7 @@ import { RegisterModal } from './components/auth/RegisterModal';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
 import { ConfirmProvider } from './components/common/ConfirmModal';
+import { PuddingConfirmation } from './components/PuddingConfirmation';
 import { GlobalContextMenu } from './components/common/GlobalContextMenu';
 import { saveSettings, type LocalSettingsPayload, type SupportedLanguage } from './utils/localSettings';
 import { applyThemeMode, readStoredThemeMode, rememberThemeMode, type ThemeMode } from './utils/themeMode';
@@ -188,6 +189,7 @@ function App() {
     <BrowserRouter>
       <ToastProvider>
         <ConfirmProvider>
+          <PuddingConfirmation />
           <AuthProvider>
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>

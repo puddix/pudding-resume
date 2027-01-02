@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { TaskProgressDock } from './TaskProgressDock';
+import { ExportProgressDock } from './ExportProgressDock';
+import '../../utils/i18n';
 
 describe('TaskProgressDock', () => {
   afterEach(() => {
@@ -8,6 +10,15 @@ describe('TaskProgressDock', () => {
     vi.unstubAllGlobals();
     document.getElementById('progress-pill-root')?.remove();
     document.getElementById('task-progress-dock-root')?.remove();
+  });
+
+  it.each(['pdf', 'png', 'wordFixed', 'wordEditable'] as const)('replaces %s progress with just the completion message', (format) => {
+    const progress = { active: true, format, progress: 68, message: '', status: 'running' as const };
+    const { rerender } = render(<ExportProgressDock progress={progress} />);
+    expect(screen.getByRole('status').textContent).toContain('68%');
+    const message = '导出完成';
+    rerender(<ExportProgressDock progress={{ ...progress, status: 'success', progress: 100, message }} />);
+    expect(screen.getByRole('status').textContent).toBe(message);
   });
 
   it.each([false, true])('centers translation progress at the top (mobile=%s)', (mobile) => {

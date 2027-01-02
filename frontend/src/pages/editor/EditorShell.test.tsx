@@ -6,6 +6,7 @@ import type { CanvasToolbarActions } from '../../components/preview/CanvasFloati
 import { resumeReducer } from '../../features/resume/model/resumeReducer';
 import { createEmptyResumeData } from '../../utils/resumeDraft';
 import { EditorReadyLayout } from './EditorShell';
+import { translateResumeToEnglish } from '../../api/ai';
 
 const undoDiagnosis = vi.fn(() => true);
 let toolbar: CanvasToolbarActions;
@@ -26,7 +27,7 @@ vi.mock('../../components/common/Toast', () => ({ useToast: () => ({}) }));
 vi.mock('../../components/common/ConfirmModal', () => ({ useConfirm: () => ({ confirm: async () => true }) }));
 vi.mock('../../components/common/SaveSync', () => ({ triggerSave: vi.fn() }));
 vi.mock('../../api/ai', () => ({
-  translateResumeToEnglish: async () => ({ resume_data: { ...createEmptyResumeData(), summary: 'Translated' } }),
+  translateResumeToEnglish: vi.fn(async () => ({ resume_data: { ...createEmptyResumeData(), summary: 'Translated' } })),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('../../utils/i18n', () => ({ default: { t: (key: string) => key } }));
@@ -55,6 +56,25 @@ function Editor() {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+
+it('shows progress only after translation starts and clears it on abort', async () => {
+  let start!: () => void;
+  let abort!: () => void;
+  vi.mocked(translateResumeToEnglish).mockImplementationOnce((_, callbacks) => new Promise((_, reject) => {
+    start = () => callbacks?.onStart?.();
+    abort = () => reject(new DOMException('Cancelled', 'AbortError'));
+  }));
+  render(<Editor />);
+  await act(async () => { void toolbar.onTranslateResume(); });
+  expect(toolbar.isTranslating).toBe(false);
+  expect(screen.queryByText('translation.loadingTitle')).toBeNull();
+  act(() => start());
+  expect(toolbar.isTranslating).toBe(true);
+  expect(screen.getByText('translation.loadingTitle')).toBeTruthy();
+  await act(async () => abort());
+  expect(toolbar.isTranslating).toBe(false);
+  expect(screen.queryByText('translation.loadingTitle')).toBeNull();
 });
 
 it('dismisses translation success like export and lets the toolbar undo before older diagnosis actions', async () => {

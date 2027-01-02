@@ -5,7 +5,7 @@ import { lockModalScroll } from '../../utils/modalScrollLock';
 
 interface ConfirmOptions {
   title: string;
-  message: string;
+  message: React.ReactNode;
   confirmText?: string;
   cancelText?: string;
   confirmVariant?: 'danger' | 'primary' | 'theme';
@@ -35,19 +35,26 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const messageId = useId();
   const cancelButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
+  const pending = useRef<ConfirmState | null>(null);
+
+  useEffect(() => () => {
+    pending.current?.resolve(false);
+    pending.current = null;
+  }, []);
 
   const confirm = useCallback((options: ConfirmOptions): Promise<boolean> => {
+    // A second request must never replace a decision still awaiting consent.
+    if (pending.current) return Promise.resolve(false);
     return new Promise((resolve) => {
-      setState({
-        ...options,
-        resolve,
-      });
+      pending.current = { ...options, resolve };
+      setState(pending.current);
     });
   }, []);
 
   const handleClose = useCallback(
     (result: boolean) => {
-      if (state) {
+      if (state && pending.current === state) {
+        pending.current = null;
         state.resolve(result);
         setState(null);
       }
@@ -101,21 +108,21 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               aria-modal="true"
               aria-label={state.title}
               aria-describedby={messageId}
-              className="modal-panel relative p-6 w-[380px] max-w-[90vw]"
+              className="modal-panel relative p-6 w-[380px] max-w-[90vw] max-h-[90dvh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Title */}
-              <h3 className="text-base font-semibold text-gray-800 mb-2">{state.title}</h3>
+              <h3 className="text-base font-semibold text-gray-800 dark:text-slate-100 mb-2">{state.title}</h3>
 
               {/* Message */}
-              <p id={messageId} className="text-sm text-gray-500 leading-relaxed mb-6">{state.message}</p>
+              <div id={messageId} className="text-sm text-gray-500 dark:text-slate-300 leading-relaxed mb-6">{state.message}</div>
 
               {/* Buttons */}
               <div className="flex justify-end gap-3">
                 <button
                   ref={cancelButton}
                   onClick={() => handleClose(false)}
-                  className="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
                 >
                   {state.cancelText || t('button.cancel')}
                 </button>

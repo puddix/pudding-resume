@@ -27,12 +27,15 @@ export function DiagnosisProgressDock() {
       return;
     }
 
-    if (previousLoadingRef.current) {
+    // Wallet checks can fail before the diagnosis stream starts.
+    if (previousLoadingRef.current || diagnosis.error) {
       setVisibleState(diagnosis.error ? 'error' : 'success');
       hideTimerRef.current = window.setTimeout(() => {
         setVisibleState(null);
         hideTimerRef.current = null;
       }, diagnosis.error ? 4800 : 3200);
+    } else {
+      setVisibleState(null);
     }
     previousLoadingRef.current = false;
 

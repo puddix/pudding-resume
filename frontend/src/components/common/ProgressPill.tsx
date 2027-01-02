@@ -85,17 +85,16 @@ export function ProgressPill({
               pathLength="1" strokeLinecap="round" strokeLinejoin="round" />}
           </svg>
         )}
-        <span className="grid min-w-0">
-          {(status === 'loading' || taskType === 'export') && (
-            <span className="progress-pill-running" aria-hidden={complete}>
-              <span className="truncate">{title}</span>
-              <span className="w-[4ch] shrink-0 text-right tabular-nums text-[var(--text-secondary)]" aria-hidden="true">
-                {Math.round(percent)}%
-              </span>
+        {status === 'loading' ? (
+          <span className="progress-pill-running">
+            <span className="truncate">{title}</span>
+            <span className="w-[4ch] shrink-0 text-right tabular-nums text-[var(--text-secondary)]" aria-hidden="true">
+              {Math.round(percent)}%
             </span>
-          )}
-          {status !== 'loading' && <span className="progress-pill-result">{failed ? title : result}</span>}
-        </span>
+          </span>
+        ) : (
+          <span className="progress-pill-result">{failed ? title : result}</span>
+        )}
       </div>
       {failed && error && <p className="progress-pill-error">{error}</p>}
       {actions?.map(action => (

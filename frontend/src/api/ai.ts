@@ -47,6 +47,7 @@ export interface TranslationStreamEvent {
 }
 
 export interface TranslationStreamCallbacks {
+  onStart?: () => void;
   onProgress?: (event: TranslationStreamEvent) => void;
 }
 
@@ -92,6 +93,8 @@ export async function translateResumeToEnglish(
     headers.Authorization = `Bearer ${token}`;
   }
 
+  signal?.throwIfAborted();
+  callbacks.onStart?.();
   let response: Response;
   try {
     response = await fetch(url, {
@@ -163,6 +166,7 @@ export function fetchAiModels(): Promise<{ models: string[] }> {
 
 /** Callbacks for streaming AI diagnosis progress */
 export interface DiagnosisStreamCallbacks {
+  onStart?: () => void;
   onProgress: (text: string) => void;
   onResult: (items: DiagnosisItem[]) => void;
   onError: (message: string) => void;
@@ -188,6 +192,8 @@ export async function aiDiagnoseStream(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
+  signal?.throwIfAborted();
+  callbacks.onStart?.();
   let response: Response;
   try {
     response = await fetch(url, {
@@ -300,6 +306,7 @@ export interface AtsAnalysisStreamEvent {
 }
 
 export interface AtsAnalysisStreamCallbacks {
+  onStart?: () => void;
   onProgress?: (event: AtsAnalysisStreamEvent) => void;
 }
 
@@ -344,6 +351,8 @@ async function fetchAtsAnalysisStream(
     headers.Authorization = `Bearer ${token}`;
   }
 
+  signal?.throwIfAborted();
+  callbacks.onStart?.();
   let response: Response;
   try {
     response = await fetch(url, {

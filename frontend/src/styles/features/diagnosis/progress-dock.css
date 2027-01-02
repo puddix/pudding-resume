@@ -35,11 +35,8 @@
   overflow-wrap: anywhere;
 }
 .progress-pill-main > svg { flex: none; }
-.progress-pill-running, .progress-pill-result { grid-area: 1 / 1; justify-self: center; }
-.progress-pill-running { display: flex; min-width: 0; gap: 6px; }
-.progress-pill-running[aria-hidden="true"] { opacity: 0; }
-.progress-pill[data-task-type="export"][data-complete="true"] .progress-pill-main > svg { translate: 9px 0; }
-.progress-pill[data-task-type="export"] .progress-pill-result { margin-left: 9px; }
+.progress-pill-running, .progress-pill-result { min-width: 0; line-height: 20px; }
+.progress-pill-running { display: flex; align-items: center; gap: 6px; }
 .progress-pill[data-error="false"] .progress-pill-main > svg { color: #3b82f6; }
 .progress-pill[data-complete="true"] .progress-pill-main > svg { color: #059669; }
 .progress-pill button {
@@ -74,9 +71,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .progress-pill { animation: progress-enter 320ms cubic-bezier(.2,.8,.2,1) backwards; }
-  .progress-pill-main > svg { transition: color 280ms ease 120ms, translate 280ms ease 120ms; }
-  .progress-pill-running { transition: opacity 150ms ease 110ms; }
-  .progress-pill[data-task-type="export"] .progress-pill-result { animation-delay: 240ms; }
+  .progress-pill-main > svg { transition: color 280ms ease 120ms; }
   .progress-pill-check {
     stroke-dasharray: 1;
     animation: progress-check 260ms ease-out 220ms backwards;

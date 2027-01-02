@@ -58,6 +58,21 @@ export function selectOfficialAI(id: string, enabled: boolean) {
   localStorage.setItem('pudding:official:' + id, String(enabled));
 }
 
+type PuddingConfirmation = (details: {
+  label: string;
+  price: number;
+  balance: number;
+  zh: boolean;
+}) => Promise<boolean>;
+
+let requestConfirmation: PuddingConfirmation | undefined;
+export function registerPuddingConfirmation(handler: PuddingConfirmation) {
+  requestConfirmation = handler;
+  return () => {
+    if (requestConfirmation === handler) requestConfirmation = undefined;
+  };
+}
+
 export async function confirmPudding(feature: Feature) {
   const zh = i18n.language.startsWith('zh');
   const account = currentAccount;
@@ -70,9 +85,9 @@ export async function confirmPudding(feature: Feature) {
     throw new Error(zh ? `需要 ${price} 布丁，当前余额 ${wallet.balance}。可在「设置 → AI 服务商」中启用自定义 AI 服务商。` : `Need ${price} Pudding, balance ${wallet.balance}. Enable a custom provider in Settings → AI Service.`);
   }
   const label = featureLabels(zh)[feature];
-  const ok = window.confirm(zh
-    ? `官方 AI · ${label}\n本次消耗 ${price} 布丁，余额 ${wallet.balance} → ${wallet.balance - price}。失败自动退还。\n确认继续？`
-    : `Official AI · ${label}\nCost: ${price} Pudding. Balance: ${wallet.balance} → ${wallet.balance - price}. Refunded on failure.\nContinue?`);
-  if (!ok) throw new DOMException(zh ? '已取消，未扣费' : 'Cancelled without charge', 'AbortError');
+  const ok = await requestConfirmation?.({ label, price, balance: wallet.balance, zh });
+  if (!ok || account !== currentAccount) {
+    throw new DOMException(zh ? '已取消，未扣费' : 'Cancelled without charge', 'AbortError');
+  }
   return { price, request_id: crypto.randomUUID() };
 }

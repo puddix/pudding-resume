@@ -100,8 +100,14 @@ describe('PreviewPanel', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: jd } });
     type Result = Awaited<ReturnType<typeof analyzeAts>>;
     let finish!: (result: Result) => void;
-    vi.mocked(analyzeAts).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    let start!: () => void;
+    vi.mocked(analyzeAts).mockImplementationOnce((_, _jd, _language, callbacks) => new Promise(resolve => {
+      start = () => callbacks?.onStart?.();
+      finish = resolve;
+    }));
     fireEvent.click(screen.getByText('atsPanel.analyze'));
+    expect(screen.queryByText('atsPanel.analyzing')).toBeNull();
+    act(() => start());
     expect(screen.getByText('atsPanel.analyzing')).toBeTruthy();
     const handle = screen.getByLabelText('atsPanel.expandSheet');
     handle.setPointerCapture = vi.fn();

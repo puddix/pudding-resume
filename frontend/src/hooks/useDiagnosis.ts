@@ -109,8 +109,6 @@ export function useDiagnosis() {
     const abortController = new AbortController();
     abortRef.current = abortController;
 
-    setState((prev) => ({ ...prev, loading: true, error: null, items: [], streamingText: '' }));
-
     try {
       await new Promise<void>((resolve, reject) => {
         let settled = false;
@@ -128,6 +126,9 @@ export function useDiagnosis() {
         aiDiagnoseStream(
           content,
           {
+            onStart: () => {
+              setState((prev) => ({ ...prev, loading: true, error: null, items: [], streamingText: '' }));
+            },
             onProgress: (text: string) => {
               if (abortController.signal.aborted) return;
               setState((prev) => ({ ...prev, streamingText: text }));
@@ -174,17 +175,17 @@ export function useDiagnosis() {
           diagnosisLanguage,
         )
           .then(() => {
-            if (abortController.signal.aborted || settled) return;
+            abortController.signal.throwIfAborted();
+            if (settled) return;
             fail(new Error(i18nInstance.t('diagnosisError.failed', { ns: 'editor', lng: diagnosisLanguage })));
           })
           .catch((err: unknown) => {
-            if (abortController.signal.aborted) return;
             fail(err instanceof Error ? err : new Error(String(err)));
           });
       });
       return true;
     } catch (err: unknown) {
-      if (isAbortError(err)) return false;
+      if (abortController.signal.aborted || isAbortError(err)) return false;
       setState((prev) => ({
         ...prev,
         loading: false,
