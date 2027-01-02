@@ -6,6 +6,7 @@ import (
 	"pudding-resume-backend/models"
 	"time"
 
+	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
@@ -30,6 +31,12 @@ func dailyStatsUpsertUpdates(field string, increment int64) map[string]any {
 }
 
 func UpsertDailyStats(userID string, field string, increment int64) {
+	if err := upsertDailyStats(database.DB, userID, field, increment); err != nil {
+		fmt.Printf("UpsertDailyStats: %v\n", err)
+	}
+}
+
+func upsertDailyStats(db *gorm.DB, userID string, field string, increment int64) error {
 	today := time.Now().Format("2006-01-02")
 
 	entry := models.UserDailyStats{
@@ -49,15 +56,11 @@ func UpsertDailyStats(userID string, field string, increment int64) {
 	case "edit_count":
 		entry.EditCount = int(increment)
 	default:
-		fmt.Printf("UpsertDailyStats: unknown field %s\n", field)
-		return
+		return fmt.Errorf("unknown field %s", field)
 	}
 
-	err := database.DB.Clauses(clause.OnConflict{
+	return db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "user_id"}, {Name: "date"}},
 		DoUpdates: clause.Assignments(dailyStatsUpsertUpdates(field, increment)),
 	}).Create(&entry).Error
-	if err != nil {
-		fmt.Printf("UpsertDailyStats: %v\n", err)
-	}
 }

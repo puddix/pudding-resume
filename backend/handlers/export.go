@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 
 	"pudding-resume-backend/config"
 	"pudding-resume-backend/database"
@@ -92,7 +91,6 @@ func handleExport(cfg *config.Config, format string,
 
 	return func(c *gin.Context) {
 		userID := middleware.GetUserID(c)
-		isLoggedIn := userID != ""
 
 		var req services.ExportHTMLRequest
 		if err := c.ShouldBindJSON(&req); err != nil {
@@ -111,23 +109,20 @@ func handleExport(cfg *config.Config, format string,
 			return
 		}
 
+		if !exportAllowed(c, checkExportQuota(userID)) {
+			return
+		}
+
 		// Generate output
 		data, fontTimedOut, err := generate(&req, cfg)
-		if err != nil {
+		if err != nil || len(data) == 0 {
 			fmt.Printf("%s export error (userID=%s): %v\n", format, userID, err)
 			c.JSON(http.StatusInternalServerError, gin.H{"message": strings.ToUpper(format) + " 生成失败，请稍后重试"})
 			return
 		}
 
-		// Track export stats for logged-in users
-		if isLoggedIn {
-			database.DB.Model(&models.UserStats{}).
-				Where("user_id = ?", userID).
-				UpdateColumn("total_exports", gorm.Expr("total_exports + 1"))
-			database.DB.Model(&models.UserStats{}).
-				Where("user_id = ?", userID).
-				UpdateColumn("last_active_at", time.Now())
-			UpsertDailyStats(userID, "exports_count", 1)
+		if !exportAllowed(c, consumeExport(userID)) {
+			return
 		}
 
 		filename := req.Filename

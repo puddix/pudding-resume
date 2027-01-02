@@ -3,6 +3,8 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
 import { useToast } from '../components/common/Toast';
+import { useAuth } from '../context/AuthContext';
+import { recordLocalExport } from '../api/export';
 import { isExportJsonWithSettingsEnabled } from '../context/AuthContext';
 import { normalizeFontFamilyId } from '../config/fonts';
 import { getSectionTitleSpacingBase } from '../config/sectionTitleSpacing';
@@ -137,6 +139,7 @@ export function useExportJSON(setExportProgress: SetExportProgress) {
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
   const { showToast } = useToast();
+  const { refreshProfile } = useAuth();
   const { t } = useTranslation('resume');
 
   const exportJSON = useCallback(async () => {
@@ -162,6 +165,9 @@ export function useExportJSON(setExportProgress: SetExportProgress) {
       const filename = `${ui.resumeMeta.name || t('export.defaultFileName')}.json`;
 
       // 创建 Blob 并触发下载
+      await recordLocalExport();
+      await refreshProfile();
+
       const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

@@ -11,12 +11,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 
 	"pudding-resume-backend/config"
-	"pudding-resume-backend/database"
+
 	"pudding-resume-backend/middleware"
-	"pudding-resume-backend/models"
+
 	"pudding-resume-backend/services"
 )
 
@@ -176,19 +175,6 @@ func exportMeta(format string) (contentType string, fileExt string, ok bool) {
 	}
 }
 
-func trackExportStats(userID string) {
-	if userID == "" {
-		return
-	}
-	database.DB.Model(&models.UserStats{}).
-		Where("user_id = ?", userID).
-		UpdateColumn("total_exports", gorm.Expr("total_exports + 1"))
-	database.DB.Model(&models.UserStats{}).
-		Where("user_id = ?", userID).
-		UpdateColumn("last_active_at", time.Now())
-	UpsertDailyStats(userID, "exports_count", 1)
-}
-
 func StartExportJob(cfg *config.Config, format string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		contentType, fileExt, ok := exportMeta(format)
@@ -210,6 +196,10 @@ func StartExportJob(cfg *config.Config, format string) gin.HandlerFunc {
 		}
 		if allowed, errMsg := validateExportPermission(userID, req.ResumeID); !allowed {
 			c.JSON(http.StatusForbidden, gin.H{"message": errMsg})
+			return
+		}
+
+		if !exportAllowed(c, checkExportQuota(userID)) {
 			return
 		}
 
@@ -255,14 +245,19 @@ func StartExportJob(cfg *config.Config, format string) gin.HandlerFunc {
 			} else {
 				data, fontTimedOut, err = services.ExportResumePNGWithProgress(&req, cfg, emit)
 			}
-			if err != nil {
+			if err != nil || len(data) == 0 {
 				fmt.Printf("%s export job error (userID=%s, jobID=%s): %v\n", format, userID, job.id, err)
 				job.fail(strings.ToUpper(format) + " 生成失败，请稍后重试")
 				globalExportJobs.removeAfter(job.id, 3*time.Minute)
 				return
 			}
 
-			trackExportStats(userID)
+			if err := consumeExport(userID); err != nil {
+				_, message := exportErrorResponse(err)
+				job.fail(message)
+				globalExportJobs.removeAfter(job.id, 3*time.Minute)
+				return
+			}
 			job.finish(data, fontTimedOut)
 			globalExportJobs.removeAfter(job.id, 15*time.Minute)
 		}()

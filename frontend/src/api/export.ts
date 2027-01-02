@@ -2,7 +2,7 @@
  * Resume export API client.
  * Sends pre-rendered HTML to the backend which renders PDF/PNG.
  */
-import { getAuthToken, handleUnauthorized } from '../utils/api';
+import { api, getAuthToken, handleUnauthorized } from '../utils/api';
 import i18n from '../utils/i18n';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
@@ -38,6 +38,11 @@ async function parseErrorResponse(response: Response, fallback: string): Promise
     /* ignore */
   }
   return message;
+}
+
+export async function recordLocalExport(): Promise<void> {
+  if (!getAuthToken()) return;
+  await api.post('/api/resumes/export/local', {});
 }
 
 async function exportHtml(

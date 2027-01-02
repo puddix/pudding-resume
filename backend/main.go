@@ -287,6 +287,7 @@ func NewRouter(cfg *config.Config, avatarDir string, dependencies ...AuthDepende
 		resumes := api.Group("/resumes")
 		resumes.Use(middleware.AuthRequired(cfg))
 		{
+			resumes.POST("/export/local", handlers.RecordLocalExport)
 			resumes.GET("", handlers.ListResumes)
 			resumes.POST("", handlers.CreateResume)
 			resumes.GET("/latest", handlers.GetLatestResume)

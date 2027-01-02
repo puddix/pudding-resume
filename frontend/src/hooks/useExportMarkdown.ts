@@ -3,6 +3,8 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
 import { useToast } from '../components/common/Toast';
+import { useAuth } from '../context/AuthContext';
+import { recordLocalExport } from '../api/export';
 import { generateMarkdown } from '../utils/exportMarkdown';
 
 export function useExportMarkdown(setExportProgress: SetExportProgress) {
@@ -10,6 +12,7 @@ export function useExportMarkdown(setExportProgress: SetExportProgress) {
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
   const { showToast } = useToast();
+  const { refreshProfile } = useAuth();
   const { t } = useTranslation('resume');
 
   const exportMarkdown = useCallback(async () => {
@@ -26,6 +29,9 @@ export function useExportMarkdown(setExportProgress: SetExportProgress) {
       const filename = `${ui.resumeMeta.name || t('export.defaultFileName')}.md`;
 
       // 创建 Blob 并触发下载
+      await recordLocalExport();
+      await refreshProfile();
+
       const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
 import { useToast } from '../components/common/Toast';
+import { useAuth } from '../context/AuthContext';
 import { exportResumeWithProgress } from '../api/export';
 import { extractPNGSelfContainedHTML, collectDocumentStyles, processContinuousPNGPageHTML, wrapAsDocument } from '../utils/exportHTML';
 import { getLayoutCSS } from '../registry/layouts';
@@ -19,6 +20,7 @@ export function useExportPNG(setExportProgress: SetExportProgress, previewRef: R
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
   const { showToast } = useToast();
+  const { refreshProfile } = useAuth();
   const { t, i18n } = useTranslation(['resume', 'editor']);
 
   const exportPNG = useCallback(async (resumeId?: string) => {
@@ -121,6 +123,7 @@ export function useExportPNG(setExportProgress: SetExportProgress, previewRef: R
           },
         );
 
+        await refreshProfile();
         downloadExportBlob(blob, `${resumeName}.png`);
 
         if (fontTimedOut) {

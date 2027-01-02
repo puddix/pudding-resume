@@ -3,7 +3,8 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
 import { useToast } from '../components/common/Toast';
-import { exportResumeWithProgress } from '../api/export';
+import { useAuth } from '../context/AuthContext';
+import { exportResumeWithProgress, recordLocalExport } from '../api/export';
 import { extractSelfContainedHTML, collectDocumentStyles, processElementHTML, wrapAsDocument } from '../utils/exportHTML';
 import { getLayoutCSS } from '../registry/layouts';
 import { generateExportFontCSS, waitForFontsReady } from '../config/fontRegistry';
@@ -22,6 +23,7 @@ export function useDocumentExport(setExportProgress: SetExportProgress) {
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
   const { showToast } = useToast();
+  const { refreshProfile } = useAuth();
   const { t, i18n } = useTranslation(['resume', 'editor']);
 
   const exportDocument = useCallback(async (format: 'pdf' | WordMode, resumeId?: string) => {
@@ -146,6 +148,9 @@ export function useDocumentExport(setExportProgress: SetExportProgress) {
             });
           }
         }
+
+        if (format === 'wordEditable') await recordLocalExport();
+        await refreshProfile();
 
         const filename = format === 'pdf'
           ? resumeName + '.pdf'
