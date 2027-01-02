@@ -5,10 +5,12 @@ FROM golang:1.26-trixie AS backend-builder
 WORKDIR /src/backend
 
 COPY backend/go.mod backend/go.sum ./
-RUN go mod download
+ARG GOPROXY=https://proxy.golang.org,direct
+RUN --mount=type=cache,target=/go/pkg/mod go mod download -x
 
 COPY backend/ ./
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/pudding-resume .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/pudding-resume .
 
 FROM node:24-bookworm-slim AS frontend-builder
 

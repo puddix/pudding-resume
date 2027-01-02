@@ -18,6 +18,8 @@ services:
     build:
       context: .
       target: backend
+      args:
+        GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
     init: true
     environment:
       APP_ENV: ${APP_ENV:-production}
