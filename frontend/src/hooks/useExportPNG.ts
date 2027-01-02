@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
+import type { SetExportProgress } from './useExportProgress';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
 import { useToast } from '../components/common/Toast';
@@ -6,7 +7,6 @@ import { exportResumeWithProgress } from '../api/export';
 import { extractPNGSelfContainedHTML, collectDocumentStyles, processContinuousPNGPageHTML, wrapAsDocument } from '../utils/exportHTML';
 import { getLayoutCSS } from '../registry/layouts';
 import { generateExportFontCSS, waitForFontsReady } from '../config/fontRegistry';
-import type { ExportProgressState } from '../types/export';
 import {
   buildExportThemeCSS,
   createExportSnapshot,
@@ -14,34 +14,17 @@ import {
   sanitizeExportFileName,
 } from '../utils/exportPipeline';
 
-export function useExportPNG(previewRef: React.RefObject<HTMLDivElement>) {
+export function useExportPNG(setExportProgress: SetExportProgress, previewRef: React.RefObject<HTMLDivElement>) {
   const [isExportingPNG, setIsExportingPNG] = useState(false);
-  const [exportProgress, setExportProgress] = useState<ExportProgressState | null>(null);
-  const progressHideTimerRef = useRef<number | null>(null);
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation(['resume', 'editor']);
 
-  const scheduleHideProgress = useCallback((delay: number) => {
-    if (progressHideTimerRef.current !== null) {
-      window.clearTimeout(progressHideTimerRef.current);
-    }
-    progressHideTimerRef.current = window.setTimeout(() => {
-      setExportProgress(null);
-      progressHideTimerRef.current = null;
-    }, delay);
-  }, []);
-
   const exportPNG = useCallback(async (resumeId?: string) => {
     if (!resumeData) {
       console.warn('No resume data to export');
       return;
-    }
-
-    if (progressHideTimerRef.current !== null) {
-      window.clearTimeout(progressHideTimerRef.current);
-      progressHideTimerRef.current = null;
     }
 
     const setProgress = (progress: number, message: string, stage?: string) => {
@@ -152,7 +135,6 @@ export function useExportPNG(previewRef: React.RefObject<HTMLDivElement>) {
           message: t('editor:export.progressCompletePng'),
           stage: 'complete',
         });
-        scheduleHideProgress(2600);
       } finally {
         dispose();
       }
@@ -166,12 +148,11 @@ export function useExportPNG(previewRef: React.RefObject<HTMLDivElement>) {
         message,
         stage: 'error',
       });
-      scheduleHideProgress(4200);
       showToast(message, 'error');
     } finally {
       setIsExportingPNG(false);
     }
-  }, [i18n.language, previewRef, resumeData, scheduleHideProgress, showToast, t, ui]);
+  }, [i18n.language, previewRef, resumeData, setExportProgress, showToast, t, ui]);
 
-  return { exportPNG, isExportingPNG, exportProgress };
+  return { exportPNG, isExportingPNG };
 }

@@ -1,5 +1,5 @@
 export type WordMode = 'wordFixed' | 'wordEditable';
-export type ExportFormat = 'pdf' | 'png' | WordMode;
+export type ExportFormat = 'pdf' | 'png' | 'md' | 'json' | WordMode;
 
 export interface ExportProgressState {
   active: boolean;

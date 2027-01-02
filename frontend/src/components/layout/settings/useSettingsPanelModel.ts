@@ -95,7 +95,7 @@ export function useSettingsPanelModel() {
     } catch (error) {
       // 应用失败 — 回滚到旧主题
       updateTheme(prevTheme);
-      showToast(t('document.toast.themeApplyFailed'));
+      showToast(t('document.toast.themeApplyFailed'), 'error');
       throw error; // 重新抛出，让 ThemeDrawer 感知失败
     }
   };
@@ -106,7 +106,7 @@ export function useSettingsPanelModel() {
       (e) => e.layoutId && e.layoutId !== ui.theme.layoutId,
     );
     if (candidates.length === 0) {
-      showToast(t('document.toast.randomThemeNoOther'));
+      showToast(t('document.toast.randomThemeNoOther'), 'info');
       return;
     }
 

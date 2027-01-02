@@ -86,7 +86,7 @@ export function useAISettings({
     try {
       const res = await fetchAiModels();
       setAvailableModels(res.models);
-      if (res.models.length === 0) showToast(t('aiService.noModelsFetched'));
+      if (res.models.length === 0) showToast(t('aiService.noModelsFetched'), 'info');
       else setModelDropdownOpen(true);
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : t('aiService.fetchModelsFailed'), 'error');

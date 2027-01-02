@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, XCircle } from 'lucide-react';
+import { Info, X, XCircle } from 'lucide-react';
 import type { TaskProgressStatus, TaskProgressType } from './TaskProgressDock';
 
 export interface ProgressAction {
@@ -10,8 +10,8 @@ export interface ProgressAction {
 }
 
 interface ProgressProps {
-  taskType?: TaskProgressType;
-  status: TaskProgressStatus;
+  taskType?: TaskProgressType | 'toast';
+  status: TaskProgressStatus | 'info';
   title: string;
   result: string;
   error?: string;
@@ -28,7 +28,7 @@ function getProgressRoot() {
   if (!root) {
     root = document.createElement('div');
     root.id = 'progress-pill-root';
-    root.className = 'no-print pointer-events-none fixed inset-x-3 top-[var(--global-editor-topbar-height)] z-[10035] flex flex-col items-center gap-2';
+    root.className = 'no-print pointer-events-none fixed inset-x-3 top-[var(--global-editor-topbar-height)] z-[10100] flex flex-col items-center gap-2';
     root.dataset.exportExclude = 'progress-pill-root';
     document.body.appendChild(root);
   }
@@ -75,8 +75,12 @@ export function ProgressPill({
       data-error={failed}
       data-exiting={exiting}
     >
-      <div className="progress-pill-main" role={failed ? 'alert' : 'status'}>
-        {failed ? <XCircle size={20} className="shrink-0 text-rose-500" /> : (
+      <div
+        className="progress-pill-main"
+        role={failed ? 'alert' : 'status'}
+        data-type={taskType === 'toast' ? status : undefined}
+      >
+        {status === 'info' ? <Info size={20} aria-hidden="true" /> : failed ? <XCircle size={20} className="shrink-0 text-rose-500" /> : (
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor">
             <circle cx="10" cy="10" r="8" strokeWidth="2.4" opacity=".16" />
             <circle cx="10" cy="10" r="8" strokeWidth="2.4" transform="rotate(-90 10 10)"
@@ -93,7 +97,7 @@ export function ProgressPill({
             </span>
           </span>
         ) : (
-          <span className="progress-pill-result">{failed ? title : result}</span>
+          <span className="progress-pill-result whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{failed ? title : result}</span>
         )}
       </div>
       {failed && error && <p className="progress-pill-error">{error}</p>}

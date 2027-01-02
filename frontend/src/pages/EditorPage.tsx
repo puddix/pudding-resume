@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ExportProgressDock } from '../components/common/ExportProgressDock';
 import { FullPageLoading } from '../components/common/PageLoading';
 import { ResumeProvider, AppProvider, HistoryProvider, useResume, useAppUI } from '../context/ResumeContext';
+import { useExportProgress } from '../hooks/useExportProgress';
 import { useDocumentExport } from '../hooks/useDocumentExport';
 import { useExportPNG } from '../hooks/useExportPNG';
 import { useExportMarkdown } from '../hooks/useExportMarkdown';
@@ -29,10 +30,11 @@ import { useAutoFitResume } from './editor/useAutoFitResume';
 
 function EditorContent({ resumeId }: { resumeId?: string }) {
   const navigate = useNavigate();
-  const { previewRef, exportPDF, exportWord, isExporting, exportProgress: documentProgress } = useDocumentExport();
-  const { exportPNG, isExportingPNG, exportProgress: pngExportProgress } = useExportPNG(previewRef);
-  const { exportMarkdown, isExportingMD } = useExportMarkdown();
-  const { exportJSON, isExportingJSON } = useExportJSON();
+  const { exportProgress, setExportProgress } = useExportProgress();
+  const { previewRef, exportPDF, exportWord, isExporting } = useDocumentExport(setExportProgress);
+  const { exportPNG, isExportingPNG } = useExportPNG(setExportProgress, previewRef);
+  const { exportMarkdown, isExportingMD } = useExportMarkdown(setExportProgress);
+  const { exportJSON, isExportingJSON } = useExportJSON(setExportProgress);
   const { dataReady } = useResume();
   const { isLoggedIn } = useAuth();
   const { ui } = useAppUI();
@@ -176,7 +178,7 @@ function EditorContent({ resumeId }: { resumeId?: string }) {
         onClose={() => setShowRegister(false)}
         onSwitchToLogin={() => { setShowRegister(false); setShowLogin(true); }}
       />
-      <ExportProgressDock progress={isExportingPNG ? pngExportProgress : documentProgress ?? pngExportProgress} />
+      <ExportProgressDock progress={exportProgress} />
     </div>
   );
 }

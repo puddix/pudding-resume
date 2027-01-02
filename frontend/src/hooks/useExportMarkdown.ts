@@ -1,10 +1,11 @@
+import type { SetExportProgress } from './useExportProgress';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
 import { useToast } from '../components/common/Toast';
 import { generateMarkdown } from '../utils/exportMarkdown';
 
-export function useExportMarkdown() {
+export function useExportMarkdown(setExportProgress: SetExportProgress) {
   const [isExporting, setIsExporting] = useState(false);
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
@@ -35,14 +36,21 @@ export function useExportMarkdown() {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      showToast(t('export.markdownSuccess'), 'success');
+      setExportProgress({
+        active: true,
+        format: 'md',
+        status: 'success',
+        progress: 100,
+        message: t('export.markdownSuccess'),
+      });
     } catch (err) {
+      setExportProgress(null);
       console.error('Markdown export failed:', err);
       showToast(t('export.markdownFailed'), 'error');
     } finally {
       setIsExporting(false);
     }
-  }, [resumeData, ui.resumeMeta.name, showToast, t]);
+  }, [resumeData, ui.resumeMeta.name, setExportProgress, showToast, t]);
 
   return { exportMarkdown, isExportingMD: isExporting };
 }

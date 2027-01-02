@@ -1,59 +1,54 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { ToastProvider, useToast } from './Toast';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider, useToast, type ToastType } from './Toast';
+import { ExportProgressDock } from './ExportProgressDock';
+import '../../utils/i18n';
 
-function ToastTrigger() {
+function ToastTrigger({ type }: { type: ToastType }) {
   const { showToast } = useToast();
-  useEffect(() => showToast('保存失败', 'error'), [showToast]);
+  useEffect(() => showToast(type, type), [showToast, type]);
   return null;
 }
 
 describe('ToastProvider', () => {
-  it('renders toast notifications above modal layers', () => {
-    vi.useFakeTimers();
-    render(<ToastProvider><ToastTrigger /></ToastProvider>);
-
-    const toast = screen.getByText('保存失败');
-    const toastElement = toast.closest('[data-toast]');
-    expect(toastElement?.classList.contains('toast')).toBe(true);
-    expect(toastElement?.classList.contains('toast--error')).toBe(true);
-    expect(toastElement?.getAttribute('role')).toBe('alert');
-    expect(toast.closest('.toast-region')?.classList.contains('z-[10100]')).toBe(true);
-
-    act(() => vi.advanceTimersByTime(5000));
-    expect(toastElement?.classList.contains('toast--exiting')).toBe(true);
-
-    act(() => vi.advanceTimersByTime(300));
-    expect(screen.queryByText('保存失败')).toBeNull();
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => {
+    cleanup();
+    document.getElementById('progress-pill-root')?.remove();
     vi.useRealTimers();
   });
 
-  it('dismisses a toast from its close button', () => {
-    vi.useFakeTimers();
-    render(<ToastProvider><ToastTrigger /></ToastProvider>);
+  it.each(['success', 'error', 'info'] as const)('renders %s in the shared progress stack', type => {
+    render(<ToastProvider><ToastTrigger type={type} /></ToastProvider>);
+    const message = screen.getByRole(type === 'error' ? 'alert' : 'status');
+    expect(message.textContent).toBe(type);
+    const pill = message.closest('.progress-pill');
+    expect(pill?.getAttribute('data-complete')).toBe(String(type === 'success'));
+    expect(pill?.getAttribute('data-error')).toBe(String(type === 'error'));
+    expect(pill?.parentElement?.id).toBe('progress-pill-root');
+    expect(pill?.parentElement?.classList.contains('z-[10100]')).toBe(true);
+    expect(screen.getByText(type).classList.contains('whitespace-pre-wrap')).toBe(true);
 
-    const closeButton = screen.getByRole('button', { name: '关闭通知' });
-    fireEvent.click(closeButton);
-
-    expect(screen.getByText('保存失败').closest('[data-toast]')?.classList.contains('toast--exiting')).toBe(true);
-    act(() => vi.advanceTimersByTime(300));
-    expect(screen.queryByText('保存失败')).toBeNull();
-
-    act(() => vi.runAllTimers());
-    vi.useRealTimers();
+    act(() => vi.advanceTimersByTime(type === 'success' ? 2400 : 5000));
+    expect(pill?.getAttribute('data-exiting')).toBe('true');
+    act(() => vi.advanceTimersByTime(190));
+    expect(screen.queryByText(type)).toBeNull();
   });
 
-  it('wraps long messages instead of truncating them', () => {
-    vi.useFakeTimers();
-    render(<ToastProvider><ToastTrigger /></ToastProvider>);
-
-    const message = screen.getByText('保存失败');
-    expect(message.classList.contains('whitespace-pre-wrap')).toBe(true);
-    expect(message.classList.contains('break-words')).toBe(true);
-    expect(message.classList.contains('[overflow-wrap:anywhere]')).toBe(true);
-
-    act(() => vi.runAllTimers());
-    vi.useRealTimers();
+  it('dismisses only the selected notice while an export is running', () => {
+    render(
+      <ToastProvider>
+        <ExportProgressDock progress={{ active: true, format: 'pdf', status: 'running', progress: 50, message: '' }} />
+        <ToastTrigger type="info" />
+        <ToastTrigger type="error" />
+      </ToastProvider>,
+    );
+    expect(document.querySelectorAll('#progress-pill-root > .progress-pill')).toHaveLength(3);
+    fireEvent.click(screen.getAllByRole('button')[0]);
+    act(() => vi.advanceTimersByTime(190));
+    expect(screen.queryByText('info')).toBeNull();
+    expect(screen.getByRole('alert').textContent).toBe('error');
+    expect(screen.getByRole('status').textContent).toContain('50%');
   });
 });

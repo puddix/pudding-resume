@@ -12,7 +12,7 @@ describe('TaskProgressDock', () => {
     document.getElementById('task-progress-dock-root')?.remove();
   });
 
-  it.each(['pdf', 'png', 'wordFixed', 'wordEditable'] as const)('replaces %s progress with just the completion message', (format) => {
+  it.each(['pdf', 'png', 'wordFixed', 'wordEditable', 'md', 'json'] as const)('replaces %s progress with just the completion message', (format) => {
     const progress = { active: true, format, progress: 68, message: '', status: 'running' as const };
     const { rerender } = render(<ExportProgressDock progress={progress} />);
     expect(screen.getByRole('status').textContent).toContain('68%');

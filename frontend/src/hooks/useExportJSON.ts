@@ -1,3 +1,4 @@
+import type { SetExportProgress } from './useExportProgress';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
@@ -131,7 +132,7 @@ export function createExportThemeSettings(theme: ThemeSettings): ExportThemeSett
   return settings;
 }
 
-export function useExportJSON() {
+export function useExportJSON(setExportProgress: SetExportProgress) {
   const [isExporting, setIsExporting] = useState(false);
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
@@ -171,14 +172,21 @@ export function useExportJSON() {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      showToast(t('export.jsonSuccess'), 'success');
+      setExportProgress({
+        active: true,
+        format: 'json',
+        status: 'success',
+        progress: 100,
+        message: t('export.jsonSuccess'),
+      });
     } catch (err) {
+      setExportProgress(null);
       console.error('JSON export failed:', err);
       showToast(t('export.jsonFailed'), 'error');
     } finally {
       setIsExporting(false);
     }
-  }, [resumeData, ui.resumeMeta.id, ui.resumeMeta.name, ui.theme, showToast, t]);
+  }, [resumeData, ui.resumeMeta.id, ui.resumeMeta.name, ui.theme, setExportProgress, showToast, t]);
 
   return { exportJSON, isExportingJSON: isExporting };
 }

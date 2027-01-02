@@ -101,7 +101,7 @@ export function EditorPanel({ isMobile = false }: EditorPanelProps) {
   }, []);
 
   const handleBlockedDrag = useCallback(() => {
-    showToast(t('sectionSort.collapseBeforeDrag'));
+    showToast(t('sectionSort.collapseBeforeDrag'), 'info');
   }, [showToast, t]);
 
   const handleDragEnd = useCallback(

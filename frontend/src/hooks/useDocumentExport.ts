@@ -1,3 +1,4 @@
+import type { SetExportProgress } from './useExportProgress';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResume, useAppUI } from '../context/ResumeContext';
@@ -6,7 +7,7 @@ import { exportResumeWithProgress } from '../api/export';
 import { extractSelfContainedHTML, collectDocumentStyles, processElementHTML, wrapAsDocument } from '../utils/exportHTML';
 import { getLayoutCSS } from '../registry/layouts';
 import { generateExportFontCSS, waitForFontsReady } from '../config/fontRegistry';
-import type { ExportProgressState, WordMode } from '../types/export';
+import type { WordMode } from '../types/export';
 import {
   buildExportThemeCSS,
   createExportSnapshot,
@@ -15,35 +16,18 @@ import {
   waitForPaginationReady,
 } from '../utils/exportPipeline';
 
-export function useDocumentExport() {
+export function useDocumentExport(setExportProgress: SetExportProgress) {
   const [isExporting, setIsExporting] = useState(false);
-  const [exportProgress, setExportProgress] = useState<ExportProgressState | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const progressHideTimerRef = useRef<number | null>(null);
   const { data: resumeData } = useResume();
   const { ui } = useAppUI();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation(['resume', 'editor']);
 
-  const scheduleHideProgress = useCallback((delay: number) => {
-    if (progressHideTimerRef.current !== null) {
-      window.clearTimeout(progressHideTimerRef.current);
-    }
-    progressHideTimerRef.current = window.setTimeout(() => {
-      setExportProgress(null);
-      progressHideTimerRef.current = null;
-    }, delay);
-  }, []);
-
   const exportDocument = useCallback(async (format: 'pdf' | WordMode, resumeId?: string) => {
     if (!resumeData) {
       console.warn('No resume data to export');
       return;
-    }
-
-    if (progressHideTimerRef.current !== null) {
-      window.clearTimeout(progressHideTimerRef.current);
-      progressHideTimerRef.current = null;
     }
 
     const setProgress = (progress: number, message: string, stage?: string) => {
@@ -180,7 +164,6 @@ export function useDocumentExport() {
           message: format === 'pdf' ? t('editor:export.progressCompletePdf') : t('editor:export.progressCompleteWord'),
           stage: 'complete',
         });
-        scheduleHideProgress(2600);
       } finally {
         dispose();
       }
@@ -195,14 +178,13 @@ export function useDocumentExport() {
         message,
         stage: 'error',
       });
-      scheduleHideProgress(4200);
       showToast(message, 'error');
     } finally {
       setIsExporting(false);
     }
-  }, [i18n.language, resumeData, scheduleHideProgress, showToast, t, ui]);
+  }, [i18n.language, resumeData, setExportProgress, showToast, t, ui]);
 
   const exportPDF = useCallback((resumeId?: string) => exportDocument('pdf', resumeId), [exportDocument]);
   const exportWord = useCallback((mode: WordMode, resumeId?: string) => exportDocument(mode, resumeId), [exportDocument]);
-  return { previewRef, exportPDF, exportWord, isExporting, exportProgress };
+  return { previewRef, exportPDF, exportWord, isExporting };
 }

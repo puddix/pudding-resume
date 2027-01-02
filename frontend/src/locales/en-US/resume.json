@@ -154,9 +154,9 @@
     "documentTitle": "Resume Export",
     "previewNotFound": "Preview area not found",
     "fontLoadTimeout": "Font loading timed out. The {{format}} layout may differ from the preview.",
-    "jsonSuccess": "JSON exported",
+    "jsonSuccess": "JSON export complete",
     "jsonFailed": "JSON export failed",
-    "markdownSuccess": "Markdown exported",
+    "markdownSuccess": "Markdown export complete",
     "markdownFailed": "Markdown export failed",
     "pdfFailed": "PDF export failed. Please try again later.",
     "pngFailed": "PNG export failed. Please try again later."

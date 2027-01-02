@@ -154,9 +154,9 @@
     "documentTitle": "简历导出",
     "previewNotFound": "预览区域未找到",
     "fontLoadTimeout": "字体加载超时，{{format}} 排版可能与预览不一致",
-    "jsonSuccess": "JSON 导出成功",
+    "jsonSuccess": "JSON 导出完成",
     "jsonFailed": "JSON 导出失败",
-    "markdownSuccess": "Markdown 导出成功",
+    "markdownSuccess": "Markdown 导出完成",
     "markdownFailed": "Markdown 导出失败",
     "pdfFailed": "PDF 导出失败，请稍后重试",
     "pngFailed": "PNG 导出失败，请稍后重试"

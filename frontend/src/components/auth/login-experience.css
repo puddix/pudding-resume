@@ -46,7 +46,7 @@
 
 /* Leave the language and theme controls reachable during code delivery. */
 @media (max-width: 900px) {
-  body:has(> .pudding-login-shell) > .toast-region {
+  body:has(> .pudding-login-shell) > #progress-pill-root {
     top: max(var(--app-header-height), env(safe-area-inset-top));
   }
 }

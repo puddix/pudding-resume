@@ -8,6 +8,7 @@ import { ResumeCardPreviewProvider } from '../preview/ResumeCardPreviewProvider'
 import { useOutsideClick } from '../../hooks/useOutsideClick';
 import type { SharedResumeResponse } from '../../api/share';
 import { normalizeThemeSettings, type ThemeSettings } from '../../types/resume';
+import { useExportProgress } from '../../hooks/useExportProgress';
 import { useDocumentExport } from '../../hooks/useDocumentExport';
 import { useExportPNG } from '../../hooks/useExportPNG';
 import { useExportMarkdown } from '../../hooks/useExportMarkdown';
@@ -97,10 +98,11 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
   }, []);
 
   // ---- Export hooks (now inside ResumeCardPreviewProvider) ----
-  const { previewRef: exportRef, exportPDF, exportWord, isExporting: isExportingPDF, exportProgress: documentProgress } = useDocumentExport();
-  const { exportPNG, isExportingPNG, exportProgress: pngExportProgress } = useExportPNG(exportRef);
-  const { exportMarkdown, isExportingMD } = useExportMarkdown();
-  const { exportJSON, isExportingJSON } = useExportJSON();
+  const { exportProgress, setExportProgress } = useExportProgress();
+  const { previewRef: exportRef, exportPDF, exportWord, isExporting: isExportingPDF } = useDocumentExport(setExportProgress);
+  const { exportPNG, isExportingPNG } = useExportPNG(setExportProgress, exportRef);
+  const { exportMarkdown, isExportingMD } = useExportMarkdown(setExportProgress);
+  const { exportJSON, isExportingJSON } = useExportJSON(setExportProgress);
 
   // ---- Export menu state ----
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -637,7 +639,7 @@ function SharedResumeViewInner({ data }: SharedResumeViewProps) {
         </CanvasFloatingToolbar>
       </div>
 
-      <ExportProgressDock progress={isExportingPNG ? pngExportProgress : documentProgress ?? pngExportProgress} />
+      <ExportProgressDock progress={exportProgress} />
 
     </div>
   );

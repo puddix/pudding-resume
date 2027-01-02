@@ -58,6 +58,20 @@
   color: var(--theme-accent-foreground);
 }
 .progress-pill button:focus-visible { outline: 2px solid var(--theme-accent); }
+/* Keep the dismiss button alongside wrapped notifications. */
+.progress-pill[data-task-type="toast"] { flex-wrap: nowrap; }
+.progress-pill[data-task-type="toast"] button {
+  flex: none;
+  min-width: 28px;
+  min-height: 28px;
+  color: var(--text-secondary);
+}
+.progress-pill[data-task-type="toast"] button:hover { background: var(--bg-hover); }
+.progress-pill[data-task-type="toast"] .progress-pill-result {
+  max-height: 25dvh;
+  overflow-y: auto;
+  pointer-events: auto;
+}
 .progress-pill-error {
   order: 1;
   flex-basis: 100%;
