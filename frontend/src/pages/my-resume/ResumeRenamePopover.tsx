@@ -1,10 +1,11 @@
+import type { ResumePopoverPosition } from './useResumeMenu';
 import { createPortal } from 'react-dom';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface ResumeRenamePopoverProps {
   open: boolean;
-  position: { top: number; left: number };
+  position: ResumePopoverPosition;
   popoverRef: RefObject<HTMLDivElement | null>;
   value: string;
   onChange: (value: string) => void;
@@ -22,7 +23,8 @@ export function ResumeRenamePopover({
     <div
       ref={popoverRef as RefObject<HTMLDivElement>}
       className="resume-popover-enter fixed z-[101] w-[240px] rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_12px_32px_rgba(15,23,42,0.10)] dark:border-slate-800 dark:bg-slate-950"
-      style={{ top: position.top, left: position.left }}
+      data-side={position.side}
+      style={{ top: position.top, left: position.left, maxHeight: position.maxHeight, maxWidth: position.maxWidth }}
       onClick={(event) => event.stopPropagation()}
     >
       <p className="mb-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">{t('list.rename')}</p>

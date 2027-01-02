@@ -15,7 +15,7 @@ describe('ResumeRenamePopover', () => {
     render(
       <ResumeRenamePopover
         open
-        position={{ top: 320, left: 640 }}
+        position={{ top: 320, left: 640, side: 'top', maxWidth: 900, maxHeight: 500 }}
         popoverRef={createRef<HTMLDivElement>()}
         value="Resume"
         onChange={vi.fn()}
@@ -34,7 +34,7 @@ describe('ResumeRenamePopover', () => {
     render(
       <ResumeRenamePopover
         open
-        position={{ top: 320, left: 640 }}
+        position={{ top: 320, left: 640, side: 'top', maxWidth: 900, maxHeight: 500 }}
         popoverRef={createRef<HTMLDivElement>()}
         value="Resume"
         onChange={vi.fn()}

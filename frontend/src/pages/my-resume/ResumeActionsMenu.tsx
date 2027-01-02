@@ -1,3 +1,4 @@
+import type { ResumePopoverPosition } from './useResumeMenu';
 import { createPortal } from 'react-dom';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,7 @@ import type { DisplayResume } from './useResumeLibrary';
 
 interface ResumeActionsMenuProps {
   menuOpenId: string | null;
-  menuPos: { top: number; left: number };
+  menuPos: ResumePopoverPosition;
   menuRef: RefObject<HTMLDivElement>;
   resumes: DisplayResume[];
   onClose: () => void;
@@ -36,8 +37,9 @@ createPortal(
             {/* Dropdown */}
             <div
               ref={menuRef}
-              className={`${mobile ? 'resume-actions-glass' : 'anheyu-glass-popover'} resume-popover-enter fixed z-[101] w-[148px] overflow-hidden rounded-[14px] p-1.5`}
-              style={{ top: menuPos.top, left: menuPos.left }}
+              className={`${mobile ? 'resume-actions-glass' : 'anheyu-glass-popover'} resume-popover-enter fixed z-[101] w-[148px] rounded-[14px] p-1.5`}
+              data-side={menuPos.side}
+              style={{ top: menuPos.top, left: menuPos.left, maxHeight: menuPos.maxHeight, maxWidth: menuPos.maxWidth }}
             >
               <button
                 type="button"

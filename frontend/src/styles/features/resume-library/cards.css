@@ -212,6 +212,14 @@
   will-change: transform;
 }
 
+@media (hover: hover) {
+  /* The menu backdrop takes hover away. Keep the anchor still before measuring it. */
+  .resume-grid-card[data-popover-open='true'] {
+    transform: translate3d(0, -3px, 0);
+    transition-property: box-shadow, border-color;
+  }
+}
+
 .resume-grid-card:hover {
   transform: translate3d(0, -3px, 0);
   border-color: var(--theme-accent);

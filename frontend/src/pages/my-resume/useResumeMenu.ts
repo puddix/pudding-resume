@@ -1,83 +1,54 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-const MENU_WIDTH = 148;
-const MENU_ESTIMATED_HEIGHT = 196;
-const RENAME_POPOVER_WIDTH = 240;
-const RENAME_POPOVER_ESTIMATED_HEIGHT = 142;
-const MENU_GAP = 8;
-const MENU_VIEWPORT_PADDING = 8;
+const GAP = 8;
+const PADDING = 12;
+const FLIP_BUFFER = 16;
 
-interface MenuAnchorRect {
-  top: number;
-  right: number;
-  bottom: number;
-}
+type Side = 'top' | 'bottom';
 
-interface MenuViewport {
-  width: number;
-  height: number;
-}
-
-export function calculateResumeMenuPosition(
-  rect: MenuAnchorRect,
-  viewport: MenuViewport,
-  menuHeight: number,
+export function calculateResumePopoverPosition(
+  anchor: Pick<DOMRect, 'top' | 'right' | 'bottom'>,
+  viewport: { width: number; height: number; offsetLeft?: number; offsetTop?: number },
+  size: { width: number; height: number },
+  previous?: Side,
 ) {
-  const spaceBelow = viewport.height - rect.bottom;
-  const spaceAbove = rect.top;
-  const showBelow = spaceBelow >= menuHeight + MENU_GAP || spaceBelow >= spaceAbove;
+  const { offsetLeft = 0, offsetTop = 0 } = viewport;
+  const above = Math.max(0, anchor.top - offsetTop - GAP - PADDING);
+  const below = Math.max(0, offsetTop + viewport.height - anchor.bottom - GAP - PADDING);
 
-  const rawTop = showBelow
-    ? rect.bottom + MENU_GAP
-    : rect.top - menuHeight - MENU_GAP;
-  const maxTop = Math.max(
-    MENU_VIEWPORT_PADDING,
-    viewport.height - menuHeight - MENU_VIEWPORT_PADDING,
-  );
-  const top = Math.min(Math.max(MENU_VIEWPORT_PADDING, rawTop), maxTop);
-
-  let left = rect.right - MENU_WIDTH;
-  if (left < MENU_VIEWPORT_PADDING) left = MENU_VIEWPORT_PADDING;
-  if (left + MENU_WIDTH > viewport.width - MENU_VIEWPORT_PADDING) {
-    left = viewport.width - MENU_WIDTH - MENU_VIEWPORT_PADDING;
+  // Return to the preferred side only once it has room to spare.
+  let side: Side;
+  if (above >= size.height) {
+    side = previous === 'bottom' && below >= size.height && above < size.height + FLIP_BUFFER
+      ? 'bottom' : 'top';
+  } else if (below >= size.height) {
+    side = 'bottom';
+  } else if (previous && Math.abs(above - below) < FLIP_BUFFER) {
+    side = previous;
+  } else {
+    side = above >= below ? 'top' : 'bottom';
   }
 
-  return { top, left };
+  const maxHeight = side === 'top' ? above : below;
+  const maxWidth = Math.max(0, viewport.width - 2 * PADDING);
+  const width = Math.min(size.width, maxWidth);
+  const left = Math.max(offsetLeft + PADDING, Math.min(
+    anchor.right - width, offsetLeft + viewport.width - PADDING - width,
+  ));
+  const top = side === 'top'
+    ? anchor.top - GAP - Math.min(size.height, maxHeight)
+    : anchor.bottom + GAP;
+  return { side, top, left, maxHeight, maxWidth };
 }
 
-export function calculateResumeRenamePosition(
-  rect: MenuAnchorRect,
-  viewport: MenuViewport,
-  popoverHeight: number,
-) {
-  const spaceBelow = viewport.height - rect.bottom;
-  const spaceAbove = rect.top;
-  const showBelow = spaceBelow >= popoverHeight + MENU_GAP || spaceBelow >= spaceAbove;
-  const rawTop = showBelow
-    ? rect.bottom + MENU_GAP
-    : rect.top - popoverHeight - MENU_GAP;
-  const maxTop = Math.max(
-    MENU_VIEWPORT_PADDING,
-    viewport.height - popoverHeight - MENU_VIEWPORT_PADDING,
-  );
-  const top = Math.min(Math.max(MENU_VIEWPORT_PADDING, rawTop), maxTop);
-  const maxLeft = Math.max(
-    MENU_VIEWPORT_PADDING,
-    viewport.width - RENAME_POPOVER_WIDTH - MENU_VIEWPORT_PADDING,
-  );
-  const left = Math.min(
-    Math.max(MENU_VIEWPORT_PADDING, rect.right - RENAME_POPOVER_WIDTH),
-    maxLeft,
-  );
-
-  return { top, left };
-}
+export type ResumePopoverPosition = ReturnType<typeof calculateResumePopoverPosition>;
 
 export function useResumeMenu() {
   // Dropdown menu state
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-  const [renamePos, setRenamePos] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState<ResumePopoverPosition>({
+    top: 0, left: 0, side: 'top', maxWidth: 240, maxHeight: 240,
+  });
   const menuBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const menuRef = useRef<HTMLDivElement | null>(null);
   const renamePopoverRef = useRef<HTMLDivElement | null>(null);
@@ -86,97 +57,67 @@ export function useResumeMenu() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
 
-  const getMenuPosition = useCallback((id: string) => {
-    const btn = menuBtnRefs.current[id];
-    if (!btn || !document.body.contains(btn)) return null;
-
-    const rect = btn.getBoundingClientRect();
-    const viewport = { height: window.innerHeight, width: window.innerWidth };
-
-    if (rect.bottom < 0 || rect.top > viewport.height) return null;
-
-    const measuredHeight = menuRef.current?.getBoundingClientRect().height;
-    const menuHeight = measuredHeight && measuredHeight > 0
-      ? measuredHeight
-      : MENU_ESTIMATED_HEIGHT;
-    return calculateResumeMenuPosition(rect, viewport, menuHeight);
-  }, []);
-
-  const updateMenuPosition = useCallback((id: string) => {
-    const nextPosition = getMenuPosition(id);
-    if (!nextPosition) {
-      setMenuOpenId((currentId) => (currentId === id ? null : currentId));
-      return;
-    }
-    setMenuPos(nextPosition);
-  }, [getMenuPosition]);
-
-  const updateRenamePosition = useCallback((id: string) => {
-    const btn = menuBtnRefs.current[id];
-    if (!btn || !document.body.contains(btn)) {
-      setRenamingId((currentId) => (currentId === id ? null : currentId));
-      return;
-    }
-
-    const rect = btn.getBoundingClientRect();
-    const viewport = { height: window.innerHeight, width: window.innerWidth };
-    if (rect.bottom < 0 || rect.top > viewport.height) {
-      setRenamingId((currentId) => (currentId === id ? null : currentId));
-      return;
-    }
-
-    const measuredHeight = renamePopoverRef.current?.getBoundingClientRect().height;
-    const popoverHeight = measuredHeight && measuredHeight > 0
-      ? measuredHeight
-      : RENAME_POPOVER_ESTIMATED_HEIGHT;
-    setRenamePos(calculateResumeRenamePosition(rect, viewport, popoverHeight));
-  }, []);
-
-  // Open menu on button click and position it above or below based on available space.
-  const handleMenuToggle = useCallback((e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
+  const handleMenuToggle = useCallback((event: React.MouseEvent, id: string) => {
+    event.stopPropagation();
     setRenamingId(null);
-    if (menuOpenId === id) {
-      setMenuOpenId(null);
-      return;
-    }
-    const nextPosition = getMenuPosition(id);
-    if (!nextPosition) return;
-    setMenuPos(nextPosition);
-    setMenuOpenId(id);
-  }, [getMenuPosition, menuOpenId]);
+    setMenuOpenId(current => current === id ? null : id);
+  }, []);
 
-  // The menu has a different height when "upload to cloud" is omitted.
-  // Measure the rendered portal before paint so an above-positioned menu
-  // keeps the same gap from its trigger regardless of its actions.
   useLayoutEffect(() => {
-    if (menuOpenId) updateMenuPosition(menuOpenId);
-    if (renamingId) updateRenamePosition(renamingId);
-  }, [menuOpenId, renamingId, updateMenuPosition, updateRenamePosition]);
+    const id = menuOpenId ?? renamingId;
+    const popover = menuOpenId ? menuRef.current : renamePopoverRef.current;
+    if (!id || !popover) return;
 
-  useEffect(() => {
-    const activeId = menuOpenId ?? renamingId;
-    if (!activeId) return;
+    const visual = window.visualViewport;
+    let previous: Side | undefined;
+    const update = () => {
+      const button = menuBtnRefs.current[id];
+      const rect = button?.getBoundingClientRect();
+      const viewport = visual ?? {
+        width: window.innerWidth, height: window.innerHeight, offsetTop: 0, offsetLeft: 0,
+      };
+      if (!button?.isConnected || !rect ||
+          rect.bottom <= viewport.offsetTop || rect.top >= viewport.offsetTop + viewport.height ||
+          rect.right <= viewport.offsetLeft || rect.left >= viewport.offsetLeft + viewport.width) {
+        if (menuOpenId) setMenuOpenId(null);
+        else setRenamingId(null);
+        return;
+      }
 
-    let frameId: number | null = null;
+      // Layout dimensions ignore the entrance scale. Include clipped content and borders.
+      const height = popover.scrollHeight + popover.offsetHeight - popover.clientHeight;
+      const next = calculateResumePopoverPosition(rect, viewport, {
+        width: popover.offsetWidth, height,
+      }, previous);
+      previous = next.side;
+      setPosition(next);
+    };
+
+    let frame: number | undefined;
     const scheduleUpdate = () => {
-      if (frameId !== null) return;
-      frameId = window.requestAnimationFrame(() => {
-        frameId = null;
-        if (menuOpenId) updateMenuPosition(menuOpenId);
-        if (renamingId) updateRenamePosition(renamingId);
+      if (frame !== undefined) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = undefined;
+        update();
       });
     };
 
-    scheduleUpdate();
+    update();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleUpdate) : null;
+    observer?.observe(popover);
     window.addEventListener('resize', scheduleUpdate);
     window.addEventListener('scroll', scheduleUpdate, true);
+    visual?.addEventListener('resize', scheduleUpdate);
+    visual?.addEventListener('scroll', scheduleUpdate);
     return () => {
-      if (frameId !== null) window.cancelAnimationFrame(frameId);
+      observer?.disconnect();
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
       window.removeEventListener('resize', scheduleUpdate);
       window.removeEventListener('scroll', scheduleUpdate, true);
+      visual?.removeEventListener('resize', scheduleUpdate);
+      visual?.removeEventListener('scroll', scheduleUpdate);
     };
-  }, [menuOpenId, renamingId, updateMenuPosition, updateRenamePosition]);
+  }, [menuOpenId, renamingId]);
 
   // Close menu on click outside
   const handleMenuClose = useCallback(() => {
@@ -212,7 +153,7 @@ export function useResumeMenu() {
 
 
   return {
-    menuOpenId, setMenuOpenId, menuPos, renamePos, menuBtnRefs, menuRef, renamePopoverRef,
+    menuOpenId, setMenuOpenId, menuPos: position, renamePos: position, menuBtnRefs, menuRef, renamePopoverRef,
     renamingId, setRenamingId, renameValue, setRenameValue,
     handleMenuToggle, handleMenuClose,
   };

@@ -168,17 +168,30 @@
 @keyframes resume-popover-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(var(--resume-enter-y)) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
 .resume-popover-enter {
+  --resume-enter-y: -4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transform-origin: top right;
-  animation: resume-popover-in 180ms ease-out both;
+}
+
+.resume-popover-enter[data-side='top'] {
+  --resume-enter-y: 4px;
+  transform-origin: bottom right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .resume-popover-enter {
+    animation: resume-popover-in 150ms ease-out both;
+  }
 }
 
 /* Editor topbar actions share one geometry while their surfaces communicate priority. */

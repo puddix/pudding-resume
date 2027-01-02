@@ -34,7 +34,10 @@ export function ResumeCard({
                         className="relative group w-full"
                       >
                         {/* 缁熶竴鍗＄墖瀹瑰櫒 */}
-                        <div className="resume-grid-card theme-color-transition w-full rounded-[22px] border border-slate-200/60 overflow-hidden relative">
+                        <div
+                          data-popover-open={isMenuOpen || isRenaming || undefined}
+                          className="resume-grid-card theme-color-transition w-full rounded-[22px] border border-slate-200/60 overflow-hidden relative"
+                        >
                           <div className="pointer-events-none invisible" aria-hidden="true">
                             <div className="aspect-[4/5] w-full" />
                             <div className="resume-grid-card-footer-spacer" />
