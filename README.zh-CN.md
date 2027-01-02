@@ -16,7 +16,33 @@ Pudding Resume（布丁简历）是一个前后端分离的在线简历编辑与
 
 ## 🖼️ 项目预览
 
+### 桌面端编辑器
 
+![左侧编辑简历内容，中间实时预览，右侧调整主题和排版](./docs/preview/editor.jpg)
+
+### 模板与简历管理
+
+| 简历模板 | 我的简历 |
+| :---: | :---: |
+| ![按岗位或求职阶段筛选模板](./docs/preview/templates.jpg) | ![新建、导入和管理简历](./docs/preview/resumes.jpg) |
+
+### 设置与导出
+
+| 偏好设置 | 导出格式 |
+| :---: | :---: |
+| ![设置自动保存间隔、外观和界面语言](./docs/preview/settings.jpg) | ![导出为 PDF、PNG、Word、Markdown 或 JSON](./docs/preview/export.jpg) |
+
+### 首页与吉祥物
+
+| 产品首页 | 布丁吉祥物 |
+| :---: | :---: |
+| ![从首页开始制作简历或浏览模板](./docs/preview/home.jpg) | ![手捧信封的布丁和周围的贴纸](./docs/preview/mascot.jpg) |
+
+### 移动端编辑器
+
+<p align="center">
+  <img src="./docs/preview/mobile.jpg" width="540" alt="手机端左图为简历分页预览，右图为个人信息编辑">
+</p>
 
 ## 🛠️ 技术栈
 

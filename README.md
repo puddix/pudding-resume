@@ -16,7 +16,33 @@ The React frontend and Go backend run as separate services.
 
 ## 🖼️ Preview
 
+### Desktop editor
 
+![Edit your resume on the left, preview it in the center, and adjust the layout on the right](./docs/preview/editor.jpg)
+
+### Templates and resume management
+
+| Browse templates | My resumes |
+| :---: | :---: |
+| ![Filter templates by role or career stage](./docs/preview/templates.jpg) | ![Create, import, and manage resumes](./docs/preview/resumes.jpg) |
+
+### Settings and export
+
+| Editor preferences | Export formats |
+| :---: | :---: |
+| ![Set the autosave interval, appearance, and language](./docs/preview/settings.jpg) | ![Export as PDF, PNG, Word, Markdown, or JSON](./docs/preview/export.jpg) |
+
+### Home and mascot
+
+| Home page | Pudding mascot |
+| :---: | :---: |
+| ![Start a resume or browse templates from the home page](./docs/preview/home.jpg) | ![Pudding holding an envelope surrounded by stickers](./docs/preview/mascot.jpg) |
+
+### Mobile editor
+
+<p align="center">
+  <img src="./docs/preview/mobile.jpg" width="540" alt="Mobile resume preview on the left and personal information editor on the right">
+</p>
 
 ## 🛠️ Tech Stack
 
